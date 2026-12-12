@@ -10,8 +10,7 @@ use chrono::{DateTime, Duration, Utc};
 
 use super::net::{answer_of, is_cloudflare_protected, ProxyContext};
 use super::{
-    back_off, valid, AnswerError, DownloadError, FetchError, Fetched, IndexerEngine, NabIndexer, Query,
-    Service,
+    valid, AnswerError, DownloadError, FetchError, Fetched, IndexerEngine, NabIndexer, Query, Service,
 };
 use crate::prowlarr::caps::Capabilities;
 use crate::prowlarr::cardigann::dom::Document;
@@ -259,7 +258,7 @@ impl Service {
                     });
                 }
                 tracing::warn!("{}: {}", indexer.name, e.message());
-                self.record_failure(indexer.id, back_off(&e), now).await;
+                self.record_search_failure(indexer, criteria, &e, now).await;
             }
         }
         let privacy = privacy_of(engine.def.kind.as_deref());

@@ -330,6 +330,8 @@ impl IndexerClient {
         is_recent: bool,
         interactive: bool,
     ) -> Result<RecentFetch, IndexerError> {
+        // Only Unarr's own Prowlarr is told (`INTERACTIVE_HEADER`).
+        let interactive = interactive && super::is_own_prowlarr(&definition.settings.api_key);
         let mut releases: Vec<ReleaseInfo> = Vec::new();
         let mut fully_updated = false;
         let now = Utc::now();
@@ -453,8 +455,8 @@ impl IndexerClient {
             .releases)
     }
 
-    /// `Fetch(criteria)`: a search; an interactive one says so to the
-    /// indexer ([`super::INTERACTIVE_HEADER`]).
+    /// `Fetch(criteria)`: a search; an interactive one says so to Unarr's
+    /// Prowlarr ([`super::INTERACTIVE_HEADER`]).
     pub async fn search(
         &self,
         definition: &IndexerDefinition,
@@ -524,6 +526,87 @@ fn jackett_all(settings: &NewznabSettings) -> Option<ValidationFailure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An interactive search tells only Unarr's own Prowlarr, by its API
+    /// key: another indexer never sees a header the original does not send.
+    #[tokio::test]
+    async fn only_unarrs_prowlarr_is_told_a_search_is_interactive() {
+        use std::sync::{Arc, Mutex};
+        const CAPS: &str = r#"<?xml version="1.0" encoding="UTF-8"?><caps><searching><search available="yes" supportedParams="q"/><tv-search available="yes" supportedParams="q,season,ep"/></searching><categories><category id="5000" name="TV"/></categories></caps>"#;
+        const EMPTY: &str =
+            r#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>"#;
+        /// Each search request's API key, and whether it was told.
+        type Seen = Arc<Mutex<Vec<(String, bool)>>>;
+        let seen: Seen = Arc::default();
+        let app = axum::Router::new()
+            .route(
+                "/api",
+                axum::routing::get(
+                    |axum::extract::State(seen): axum::extract::State<Seen>,
+                     uri: axum::http::Uri,
+                     headers: axum::http::HeaderMap| async move {
+                        let query = uri.query().unwrap_or("").to_string();
+                        if query.contains("t=caps") {
+                            return ([("content-type", "application/xml")], CAPS);
+                        }
+                        let key = query
+                            .split('&')
+                            .find_map(|p| p.strip_prefix("apikey="))
+                            .unwrap_or("")
+                            .to_string();
+                        seen.lock()
+                            .unwrap()
+                            .push((key, headers.contains_key(super::super::INTERACTIVE_HEADER)));
+                        ([("content-type", "application/rss+xml")], EMPTY)
+                    },
+                ),
+            )
+            .with_state(seen.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        super::super::set_own_prowlarr_key(None, "own-prowlarr-key");
+        let client = IndexerClient::new(crate::http::build(std::time::Duration::from_secs(5)));
+        let criteria = SearchCriteria {
+            series: crate::indexers::request::SeriesIds::default(),
+            scene_titles: vec!["Doc".into()],
+            mode: crate::indexers::request::SearchMode::Default,
+            kind: crate::indexers::request::SearchKind::Season { season: 2 },
+        };
+        for (key, interactive, told) in [
+            ("own-prowlarr-key", true, true),
+            ("own-prowlarr-key", false, false),
+            ("someone-else", true, false),
+        ] {
+            let definition = IndexerDefinition {
+                id: 1,
+                name: "i".into(),
+                kind: IndexerKind::Torznab,
+                settings: NewznabSettings {
+                    base_url: format!("http://{addr}"),
+                    api_path: "/api".into(),
+                    api_key: key.into(),
+                    categories: vec![5000],
+                    ..NewznabSettings::default()
+                },
+                enable_rss: true,
+                enable_automatic_search: true,
+                enable_interactive_search: true,
+                priority: 25,
+                download_client_id: 0,
+                season_search_maximum_single_episode_age: 0,
+                tags: Vec::new(),
+            };
+            seen.lock().unwrap().clear();
+            client.search(&definition, &criteria, interactive).await.unwrap();
+            let seen = seen.lock().unwrap().clone();
+            assert!(!seen.is_empty(), "{key} {interactive}");
+            assert!(
+                seen.iter().all(|(k, t)| k == key && *t == told),
+                "{key} {interactive}: {seen:?}"
+            );
+        }
+    }
 
     /// `BasicRssParserFixture.should_decode_html_entities_in_item_title`
     /// (Radarr 7): an entity left in a title once the XML is read is

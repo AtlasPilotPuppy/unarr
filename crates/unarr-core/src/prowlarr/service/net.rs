@@ -375,13 +375,28 @@ impl Service {
     /// `IndexerHttpClient.ExecuteProxiedAsync`.
     pub(crate) async fn execute_proxied(
         &self,
+        request: Request,
+        ctx: &ProxyContext,
+    ) -> Result<Response, FetchError> {
+        self.execute_proxied_with(request, ctx, None, false).await
+    }
+
+    /// [`Service::execute_proxied`] with the request to the site, the one
+    /// sent before any challenge is seen, waiting `short` at most and,
+    /// with `retry`, asked once more after a time-out. The solver's call
+    /// and the request sent again with its solution keep their own waits:
+    /// a solve under way is never cut short nor run twice.
+    async fn execute_proxied_with(
+        &self,
         mut request: Request,
         ctx: &ProxyContext,
+        short: Option<StdDuration>,
+        retry: bool,
     ) -> Result<Response, FetchError> {
         let (address, solver) = self.proxies_for(ctx).await?;
         request.proxy = address;
         let Some(solver) = solver else {
-            return self.execute(request, ctx.rate_limit).await;
+            return self.execute_short(request, ctx, short, retry).await;
         };
         // PreRequest: tried as it is, its errors kept; the solved user
         // agent of the host when the request has none.
@@ -392,13 +407,17 @@ impl Service {
                 request.set_header("User-Agent", Some(&ua));
             }
         }
-        let response = self.execute(request, ctx.rate_limit).await?;
+        let response = self.execute_short(request, ctx, short, retry).await?;
         if !is_cloudflare_protected(&response) {
             return Ok(response);
         }
         // PostResponse: solved, then sent again with the solution.
         // Kept under the host the answer came from, after any redirect.
         let mut again = response.request.clone();
+        if short.is_some() {
+            // The request's own wait: a short one is set only where it had none.
+            again.timeout = None;
+        }
         let solution = self.solve(&solver, &again).await?;
         self.solver_agents
             .lock()
@@ -412,63 +431,76 @@ impl Service {
         self.execute(again, ctx.rate_limit).await
     }
 
+    /// One request to the site, waiting `short` at most when given and,
+    /// with `retry`, asked once more after a time-out; a time-out is
+    /// worded with the time it waited, not `HttpClient`'s 100 s.
+    async fn execute_short(
+        &self,
+        mut request: Request,
+        ctx: &ProxyContext,
+        short: Option<StdDuration>,
+        retry: bool,
+    ) -> Result<Response, FetchError> {
+        let Some(timeout) = short else {
+            return self.execute(request, ctx.rate_limit).await;
+        };
+        request.timeout = Some(timeout);
+        let mut outcome = self.execute(request.clone(), ctx.rate_limit).await;
+        if retry && matches!(outcome, Err(FetchError::Timeout(_))) {
+            tracing::debug!(
+                "No answer from {} within {} s, asking again",
+                crate::http::redact(&request.url),
+                timeout.as_secs()
+            );
+            tokio::time::sleep(self.retry_delay(ctx, 0)).await;
+            outcome = self.execute(request, ctx.rate_limit).await;
+        }
+        outcome.map_err(|e| match e {
+            FetchError::Timeout(_) => super::cardigann::timed_out(timeout),
+            e => e,
+        })
+    }
+
+    /// The wait before the `attempt`-th retry: the indexer's rate limit,
+    /// doubled each time (the service's limit caps it, so the tests' zero
+    /// is none).
+    fn retry_delay(&self, ctx: &ProxyContext, attempt: u32) -> StdDuration {
+        let interval = *self.rate_limit.read().recover();
+        interval.min(ctx.rate_limit) * 2u32.pow(attempt)
+    }
+
     /// `HttpIndexerBase.ExecuteRequestAsync`'s retry: an answer of 5xx or
     /// 408 asked again twice, after the indexer's rate limit, then twice
-    /// that (the service's limit caps the wait, so the tests' zero is
-    /// none).
+    /// that.
     ///
     /// A request of a search someone waits for (`short`, from
     /// [`Criteria::short_timeout`](crate::prowlarr::search::Criteria::short_timeout))
     /// waits the service's interactive timeout at most, unless the indexer
-    /// sets a Query Timeout of its own (`request.timeout`, which wins) or
-    /// a FlareSolverr proxy shares its tags: the proxy that would solve
-    /// its challenge needs the long wait, and this is the same test
-    /// [`Service::execute_proxied`] makes to send it there. One that times
-    /// out is asked once more after the rate limit; a second time-out
-    /// fails the indexer for this search, as any other error does.
+    /// sets a Query Timeout of its own (`request.timeout`, which wins).
+    /// That holds for the request to the site only: behind a FlareSolverr
+    /// proxy, the solver's call and the request sent again with its
+    /// solution keep their waits ([`Service::execute_proxied_with`]). The
+    /// first request that times out is asked once more after the rate
+    /// limit; a second time-out fails the indexer for this search, as any
+    /// other error does.
     pub(crate) async fn execute_with_retries(
         &self,
         request: &Request,
         ctx: &ProxyContext,
         short: bool,
     ) -> Result<Response, FetchError> {
-        let mut request = request.clone();
-        let short = if short && request.timeout.is_none() && self.proxies_for(ctx).await?.1.is_none() {
-            let timeout = self.interactive_timeout();
-            request.timeout = Some(timeout);
-            Some(timeout)
-        } else {
-            None
-        };
-        let delay = |attempt: u32| {
-            let interval = *self.rate_limit.read().recover();
-            interval.min(ctx.rate_limit) * 2u32.pow(attempt)
-        };
-        let send = || async {
-            match (self.execute_proxied(request.clone(), ctx).await, short) {
-                // Worded with the time it waited, not `HttpClient`'s 100 s.
-                (Err(FetchError::Timeout(_)), Some(timeout)) => Err(super::cardigann::timed_out(timeout)),
-                (outcome, _) => outcome,
-            }
-        };
-        let mut response = match send().await {
-            Err(FetchError::Timeout(_)) if short.is_some() => {
-                tracing::debug!(
-                    "No answer from {} within {} s, asking again",
-                    crate::http::redact(&request.url),
-                    short.unwrap_or_default().as_secs()
-                );
-                tokio::time::sleep(delay(0)).await;
-                send().await?
-            }
-            outcome => outcome?,
-        };
+        let short = (short && request.timeout.is_none()).then(|| self.interactive_timeout());
+        let mut response = self
+            .execute_proxied_with(request.clone(), ctx, short, true)
+            .await?;
         for attempt in 0..2u32 {
             if !(response.has_server_error() || response.status == 408) {
                 break;
             }
-            tokio::time::sleep(delay(attempt)).await;
-            response = send().await?;
+            tokio::time::sleep(self.retry_delay(ctx, attempt)).await;
+            response = self
+                .execute_proxied_with(request.clone(), ctx, short, false)
+                .await?;
         }
         Ok(response)
     }
@@ -664,6 +696,10 @@ mod tests {
         solver_bodies: Mutex<Vec<Value>>,
         guarded_hits: Mutex<usize>,
         port: Mutex<u16>,
+        /// How long the solver takes, and the guarded page once solved.
+        solver_delay: Mutex<StdDuration>,
+        page_delay: Mutex<StdDuration>,
+        stalled_hits: Mutex<usize>,
     }
 
     async fn guarded(State(s): State<Arc<Stand>>, headers: HeaderMap) -> AxumResponse {
@@ -677,6 +713,8 @@ mod tests {
             .and_then(|v| v.to_str().ok())
             .unwrap_or("");
         if cookie.contains("cf_clearance=solved") && ua == "Solved/1.0" {
+            let delay = *s.page_delay.lock().unwrap();
+            tokio::time::sleep(delay).await;
             return "the page".into_response();
         }
         (
@@ -716,7 +754,16 @@ mod tests {
             .into_response()
     }
 
+    /// A site that does not answer in time.
+    async fn stalled(State(s): State<Arc<Stand>>) -> AxumResponse {
+        *s.stalled_hits.lock().unwrap() += 1;
+        tokio::time::sleep(StdDuration::from_secs(5)).await;
+        "late".into_response()
+    }
+
     async fn solver(State(s): State<Arc<Stand>>, body: String) -> AxumResponse {
+        let delay = *s.solver_delay.lock().unwrap();
+        tokio::time::sleep(delay).await;
         s.solver_bodies
             .lock()
             .unwrap()
@@ -745,6 +792,7 @@ mod tests {
             .route("/hop", get(hop))
             .route("/echo", get(echo))
             .route("/hop-echo", get(hop_echo))
+            .route("/stalled", get(stalled))
             .route("/v1", post(solver))
             .with_state(stand.clone());
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1015,6 +1063,48 @@ mod tests {
             .await
             .unwrap_err();
         assert!(matches!(err, FetchError::Transport(_)), "{err:?}");
+    }
+
+    /// Behind FlareSolverr, an interactive search's request to the site
+    /// waits the short timeout and is asked once more (TorrentDownload,
+    /// tagged for Byparr, hung a minute before any challenge); the
+    /// solver's call and the request sent again with its solution, each
+    /// longer than the short timeout here, keep their own waits.
+    #[tokio::test]
+    async fn behind_flaresolverr_only_the_request_to_the_site_gets_the_short_timeout() {
+        let (service, stand, base) = setup().await;
+        let short = StdDuration::from_millis(300);
+        service.set_interactive_timeout(short);
+        add_proxy(&service, 1, "FlareSolverr", &base, vec![3]).await;
+
+        let started = Instant::now();
+        let request = Request::new(Method::Get, format!("{base}/stalled"));
+        let err = service
+            .execute_with_retries(&request, &ctx(vec![3]), true)
+            .await
+            .unwrap_err();
+        assert!(
+            started.elapsed() < StdDuration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
+        assert!(
+            matches!(&err, FetchError::Timeout(m) if m.contains("Timeout of 0 seconds")),
+            "{err:?}"
+        );
+        assert_eq!(*stand.stalled_hits.lock().unwrap(), 2, "asked once more");
+        assert!(stand.solver_bodies.lock().unwrap().is_empty());
+
+        *stand.solver_delay.lock().unwrap() = short * 2;
+        *stand.page_delay.lock().unwrap() = short * 2;
+        let request = Request::new(Method::Get, format!("{base}/guarded"));
+        let answer = service
+            .execute_with_retries(&request, &ctx(vec![3]), true)
+            .await
+            .unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "solved once");
+        assert_eq!(*stand.guarded_hits.lock().unwrap(), 2);
     }
 
     #[tokio::test]

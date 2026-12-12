@@ -9,9 +9,7 @@ use std::time::Duration as StdDuration;
 use chrono::{DateTime, Duration, Utc};
 
 use super::net::{answer_of, is_cloudflare_protected, ProxyContext};
-use super::{
-    back_off, valid, Answer, AnswerError, DownloadError, FetchError, Fetched, NabIndexer, Query, Service,
-};
+use super::{valid, Answer, AnswerError, DownloadError, FetchError, Fetched, NabIndexer, Query, Service};
 use crate::prowlarr::caps::Capabilities;
 use crate::prowlarr::cardigann::http::{Request, Response};
 use crate::prowlarr::natives::{self, Login, LoginState, ParseError, Side, Site};
@@ -190,7 +188,7 @@ impl Service {
                     }
                 }
                 tracing::warn!("{}: {}", indexer.name, e.message());
-                self.record_failure(indexer.id, back_off(&e), now).await;
+                self.record_search_failure(indexer, criteria, &e, now).await;
             }
         }
         let mut seen = std::collections::HashSet::new();

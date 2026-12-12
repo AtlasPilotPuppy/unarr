@@ -3133,47 +3133,68 @@ Asked by the maintainer on 12 December 2026.
   TorrentDownload's site answered a `504` after 60 s (a gateway in front of
   it giving up, not a timeout of Unarr's, whose wait is `HttpClient`'s
   100 s), the retry 2 s later had a `200` in 116 ms, and the 4,981 releases
-  waited for it. The originals do the same: Prowlarr cannot tell an
-  application's interactive search from an automatic one, and waits as
-  long for both.
+  waited for it. TorrentDownload is tagged for Byparr: the request that
+  hung was the one to the site, before any challenge, with no call to the
+  solver. The originals do the same: Prowlarr cannot tell an application's
+  interactive search from an automatic one, and waits as long for both.
 - **Decision.** A search someone waits for gets a short timeout per
-  request to an indexer, `INTERACTIVE_TIMEOUT` (15 s, a constant, not a
-  setting): Prowlarr's own interactive search, and an application's,
+  request to an indexer's site, `INTERACTIVE_TIMEOUT` (15 s, a constant,
+  not a setting): Prowlarr's own interactive search, and an application's,
   which Unarr's Sonarr, Radarr and Lidarr mark with the header
-  `X-Unarr-Interactive: true` on the requests of an interactive search
-  (`indexers::INTERACTIVE_HEADER`). A request that times out is asked
-  once more after the indexer's rate limit; one that times out again fails
-  the indexer for this search, as any error does (a warning in Prowlarr's
-  log with the time it waited, a failure in its status), and the other
-  indexers' releases come back without it, in at most about twice the
-  timeout and the delay. An automatic search, an RSS sync and an indexer's
-  test keep the long wait and the original's retries.
+  `X-Unarr-Interactive: true` (`indexers::INTERACTIVE_HEADER`). The first
+  request that times out is asked once more after the indexer's rate
+  limit; one that times out again fails the indexer for this search, as
+  any error does (a warning in Prowlarr's log with the time it waited, a
+  failure in its status), and the other indexers' releases come back
+  without it. An automatic search, an RSS sync and an indexer's test keep
+  the long wait and the original's retries.
+- **The worst case.** The time-out, its retry, then the two retries of a
+  5xx: four requests of 15 s at most and the waits between them (2, 2 and
+  4 s at the default rate limit), about 68 s per page of the indexer,
+  still under the 100 s an application waits for Prowlarr.
+- **FlareSolverr.** Behind a FlareSolverr proxy (FlareSolverr or Byparr)
+  only the request to the site gets the short timeout: a site that shows
+  a challenge shows it at once. The solver's call keeps its own timeout
+  (the proxy's `requestTimeout` and 5 s), and the request sent again with
+  the solution the request's own wait; neither is asked again on a
+  time-out, so a solve under way is never cut short nor run twice, and a
+  time-out of theirs is not worded as a 15 s one
+  (`Service::execute_proxied_with`).
 - **What keeps the long wait.** An indexer with a Query Timeout of its own
   (Prowlarr's per-indexer setting, 10 to 600 s): it wins, as for every
-  search, and its time-out is not asked again. An indexer a FlareSolverr
-  proxy shares a tag with (FlareSolverr or Byparr): solving a challenge can
-  take longer than 15 s, and the request that goes first, before a
-  challenge is seen, cannot know whether one will come. The test is the one
-  `execute_proxied` makes to send a request to the solver (`proxies_for`).
-  The generic Newznab and Torznab indexers never go through a solver.
+  search, and its time-out is not asked again. The requests of a re-login
+  in the middle of a search, which come only after the site has just
+  answered.
+- **The back-off.** A time-out under the short wait counts as a failure
+  but does not move the back-off up (`record_search_failure`): an indexer
+  that always answers after 15 s would otherwise climb to hours on
+  interactive searches alone, and be blocked for RSS and automatic
+  searches meanwhile. Its first failure still sets the back-off's first
+  level, as any failure does.
+- **The header.** Sent only to an indexer whose API key is that of a
+  Prowlarr of this process (`indexers::set_own_prowlarr_key`, kept by
+  `AppState` at the start and on each change of the key), the key the
+  applications' sync writes into every indexer it adds: an indexer added
+  by hand, or the original Prowlarr, never sees a header the original does
+  not send (section 21.13). Unarr's Sonarr talking to an Unarr Prowlarr
+  of another process does not send it, and the search waits as with the
+  originals. Prowlarr's search cache (section 21.15) keys an answer
+  without it: an application's interactive search asks for the same
+  releases as its automatic one.
 - **Options weighed.** A timeout in Sonarr's own request to Prowlarr:
   Sonarr cannot see which of Prowlarr's indexers go through FlareSolverr,
   and cutting its request leaves Prowlarr's at work. A setting: the
   per-indexer Query Timeout already lets one indexer wait longer or less,
   and a second, global one would have no field in the originals' UI.
-- **The header.** Sent to every indexer of an interactive search, not only
-  to Unarr's Prowlarr, which a Torznab indexer of Sonarr cannot be told
-  from: an indexer that is not Unarr's ignores a header it does not know,
-  but sees one the original does not send (section 21.13 gives indexers
-  the original's user agent). The original Prowlarr ignores it, and waits
-  as before. Prowlarr's search cache (section 21.15) keys an answer
-  without it: an application's interactive search asks for the same
-  releases as its automatic one.
-- **How it is done.** `Service::execute_with_retries` (the Cardigann,
-  native and Knaben indexers) and `Service::fetch_page` (Newznab and
-  Torznab), `Criteria::short_timeout`, `IndexerClient::search` and its
+- **How it is done.** `Service::execute_with_retries` and
+  `execute_proxied_with` (the Cardigann, native and Knaben indexers),
+  `Service::fetch_page` (Newznab and Torznab, which never go through a
+  solver), `Criteria::short_timeout`, `IndexerClient::search` and its
   movie and music siblings with their `interactive`, the Newznab route
-  reading the header. The tests: `crates/unarr-core/tests/prowlarr_interactive_timeout.rs`
+  reading the header. The tests:
+  `crates/unarr-core/tests/prowlarr_interactive_timeout.rs` (Cardigann,
+  Torznab, FlareSolverr-tagged, Query Timeout), the solver's waits in
+  `prowlarr::service::net`'s tests, the header in `indexers::client`'s,
   and, Sonarr through Prowlarr over HTTP,
   `crates/unarr-api/tests/prowlarr_interactive_through.rs`.
 

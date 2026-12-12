@@ -307,8 +307,8 @@ pub enum GrabError {
 /// sets no Query Timeout of its own, where the originals wait `HttpClient`'s
 /// 100 seconds: one site that does not answer held every interactive
 /// search for a minute, the other indexers' releases ready since its
-/// first second. A request through a FlareSolverr proxy keeps the long
-/// wait: solving a challenge can take longer than this.
+/// first second. Behind a FlareSolverr proxy it holds for the request to
+/// the site only: the solve keeps its own waits (`execute_proxied_with`).
 pub const INTERACTIVE_TIMEOUT: StdDuration = StdDuration::from_secs(15);
 
 /// Prowlarr's indexer layer: one per Prowlarr personality.
@@ -709,7 +709,7 @@ impl Service {
                     }
                 }
                 tracing::warn!("{} {}: {}", indexer.name, crate::http::redact(&url), e.message());
-                self.record_failure(indexer.id, back_off(&e), now).await;
+                self.record_search_failure(indexer, criteria, &e, now).await;
             }
         }
         let privacy = "private";
@@ -823,9 +823,34 @@ impl Service {
 
     /// `RecordFailure`, escalating; `minimum` is the back-off a limit asks.
     pub async fn record_failure(&self, id: i64, minimum: Duration, now: DateTime<Utc>) {
+        self.record_failure_escalating(id, minimum, true, now).await
+    }
+
+    /// A search's failure. A time-out under the short wait of an
+    /// interactive search does not move the back-off up: an indexer that
+    /// always answers after it would climb to hours on interactive
+    /// searches alone, and be blocked for RSS and automatic ones too.
+    pub(crate) async fn record_search_failure(
+        &self,
+        indexer: &NabIndexer,
+        criteria: &Criteria,
+        e: &FetchError,
+        now: DateTime<Utc>,
+    ) {
+        self.record_failure_escalating(indexer.id, back_off(e), escalates(indexer, criteria, e), now)
+            .await
+    }
+
+    async fn record_failure_escalating(
+        &self,
+        id: i64,
+        minimum: Duration,
+        escalate: bool,
+        now: DateTime<Utc>,
+    ) {
         let policy = Policy::indexer(Some(crate::time::process_start()));
         self.update_status(id, move |status| {
-            status_rules::record_failure_with(status, now, minimum, true, &policy);
+            status_rules::record_failure_with(status, now, minimum, escalate, &policy);
             true
         })
         .await;
@@ -1651,6 +1676,15 @@ pub(crate) fn valid(r: &Release, interactive: bool, indexer: &str) -> bool {
 /// The back-off a failure asks: the indexer's `Retry-After` (an hour when
 /// it names none) on a 429, an hour on a request limit, the escalation's
 /// otherwise.
+/// Whether a search's failure moves the indexer's back-off up: not a
+/// time-out under the short wait ([`Service::record_search_failure`]).
+fn escalates(indexer: &NabIndexer, criteria: &Criteria, e: &FetchError) -> bool {
+    let short = criteria.short_timeout()
+        && indexer.query_timeout.filter(|t| *t > 0).is_none()
+        && matches!(e, FetchError::Timeout(_));
+    !short
+}
+
 pub(crate) fn back_off(e: &FetchError) -> Duration {
     match e {
         FetchError::Answered(a, AnswerError::TooManyRequests) => a
@@ -1927,4 +1961,48 @@ fn clean_file_name(name: &str) -> String {
         out = out.replace(bad, good);
     }
     out.trim().to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn indexer(query_timeout: Option<i64>) -> NabIndexer {
+        NabIndexer::from_provider(&Provider {
+            kind: ProviderKind::Indexer,
+            id: 1,
+            name: "i".into(),
+            implementation: "Torznab".into(),
+            config_contract: "TorznabSettings".into(),
+            settings: serde_json::json!({
+                "baseUrl": "https://torznab.invalid/",
+                "baseSettings": {"queryTimeout": query_timeout},
+            }),
+            tags: Vec::new(),
+            attributes: serde_json::json!({"enable": true}),
+        })
+        .unwrap()
+    }
+
+    /// Only a time-out under the short wait keeps the back-off where it
+    /// is: an automatic search's, one under the indexer's own Query
+    /// Timeout, and any other error move it up as before.
+    #[test]
+    fn only_a_short_timeout_leaves_the_back_off_where_it_is() {
+        let timeout = FetchError::Timeout("t".into());
+        let other = FetchError::Transport("t".into());
+        let app = Criteria {
+            app_interactive: true,
+            ..Criteria::default()
+        };
+        let own = Criteria {
+            interactive: true,
+            ..Criteria::default()
+        };
+        assert!(!escalates(&indexer(None), &app, &timeout));
+        assert!(!escalates(&indexer(None), &own, &timeout));
+        assert!(escalates(&indexer(None), &Criteria::default(), &timeout));
+        assert!(escalates(&indexer(Some(30)), &app, &timeout));
+        assert!(escalates(&indexer(None), &app, &other));
+    }
 }

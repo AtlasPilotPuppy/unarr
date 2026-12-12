@@ -263,6 +263,11 @@ impl AppState {
         runtime: RuntimeInfo,
         logs: LogBuffer,
     ) -> AppState {
+        // The applications of this process tell this Prowlarr, by its key,
+        // which searches are interactive (`INTERACTIVE_HEADER`).
+        if personality == Personality::Prowlarr {
+            unarr_core::indexers::set_own_prowlarr_key(None, &settings.host.api_key);
+        }
         // The series side takes the process-wide clients; any other
         // personality has its own, so that the proxy and certificate
         // settings saved for one never reach another's requests.
@@ -869,8 +874,12 @@ impl AppState {
             runtime.notifier().set_instance_name(&settings.instance_name);
         }
         let key = settings.host.api_key.clone();
-        let changed = self.settings().host.api_key != key;
+        let old = self.settings().host.api_key.clone();
+        let changed = old != key;
         *self.0.settings.write().recover() = Arc::new(settings);
+        if changed && self.personality() == Personality::Prowlarr {
+            unarr_core::indexers::set_own_prowlarr_key(Some(&old), &key);
+        }
         // `ApiKeyChangedEvent`: every application's indexers carry the key.
         if changed && self.personality() == Personality::Prowlarr {
             if let Some(applications) = self.0.applications.get() {
