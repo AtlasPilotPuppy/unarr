@@ -578,7 +578,7 @@ async fn grab_pending(state: &AppState, id: i64) -> ApiResult<()> {
             | unarr_core::downloads::GrabError::ReleaseUnavailable(m) => {
                 ApiError::ClientMessage(axum::http::StatusCode::CONFLICT, m)
             }
-            other => crate::routes::radarr::release::grab_error(other),
+            other => crate::routes::release::grab_error(other),
         })?;
     broadcast_queue(state);
     Ok(())

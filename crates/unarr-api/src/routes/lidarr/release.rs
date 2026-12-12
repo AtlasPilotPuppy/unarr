@@ -16,7 +16,7 @@ use unarr_core::validation::ValidationFailure;
 
 use crate::error::{ApiError, ApiResult};
 use crate::query::Params;
-use crate::routes::radarr::release::grab_error;
+use crate::routes::release::grab_error;
 use crate::state::AppState;
 
 /// A quality model as the resources show it.

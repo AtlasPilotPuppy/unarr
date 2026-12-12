@@ -7,7 +7,6 @@ use axum::http::Uri;
 use axum::Json;
 use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
-use unarr_core::downloads::GrabError;
 use unarr_core::indexers::rss::ReleaseInfo;
 use unarr_core::model::{Protocol, ProviderKind, QualityModel};
 use unarr_core::movies::decision::{self, MovieCatalog, MovieDecision, StoreMovieLookup};
@@ -18,6 +17,7 @@ use unarr_core::validation::ValidationFailure;
 use super::resources::{formats_resource, languages_resource, quality_resource};
 use crate::error::{ApiError, ApiResult};
 use crate::query::Params;
+use crate::routes::release::grab_error;
 use crate::state::AppState;
 
 /// `GET /release?movieId=` | nothing (RSS).
@@ -148,22 +148,6 @@ pub fn release_resource(decision: &MovieDecision, release_weight: i64, now: Date
     set("indexerFlags", json!(indexer_flag_names(release.indexer_flags)));
     set("releaseWeight", json!(release_weight));
     Value::Object(m)
-}
-
-/// What a grab can fail with, as the API answers it.
-pub(crate) fn grab_error(e: GrabError) -> ApiError {
-    match e {
-        GrabError::ReleaseDownload(message) | GrabError::ReleaseUnavailable(message) => {
-            tracing::error!(error = %message, "getting the release from the indexer failed");
-            ApiError::ClientMessage(
-                axum::http::StatusCode::CONFLICT,
-                "Getting release from indexer failed".into(),
-            )
-        }
-        GrabError::NoClient(message) => ApiError::Internal(anyhow::anyhow!("{message}")),
-        GrabError::Client(e) => ApiError::Internal(e.into_anyhow()),
-        GrabError::Other(e) => ApiError::Internal(e),
-    }
 }
 
 /// `POST /release`: a release a search listed, sent to a download client.

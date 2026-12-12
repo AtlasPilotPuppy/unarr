@@ -96,28 +96,29 @@ pub async fn grab(State(state): State<AppState>, Json(body): Json<Value>) -> Api
     };
     let remote = resolve_grab_target(&state, remote, &body).await?;
     let download_client_id = body["downloadClientId"].as_i64();
-    match state
+    state
         .downloads()
         .download_report(&remote, download_client_id, state.now())
         .await
-    {
-        Ok(_) => {}
-        Err(GrabError::ReleaseDownload(message)) | Err(GrabError::ReleaseUnavailable(message)) => {
+        .map_err(grab_error)?;
+    Ok(Json(release_echo(&body)))
+}
+
+/// What a grab can fail with, as the API answers it. Shared by every
+/// personality, so its log line names none of them.
+pub(crate) fn grab_error(e: GrabError) -> ApiError {
+    match e {
+        GrabError::ReleaseDownload(message) | GrabError::ReleaseUnavailable(message) => {
             tracing::error!(error = %message, "getting the release from the indexer failed");
-            return Err(ApiError::ClientMessage(
+            ApiError::ClientMessage(
                 axum::http::StatusCode::CONFLICT,
                 "Getting release from indexer failed".into(),
-            ));
+            )
         }
-        Err(GrabError::NoClient(message)) => {
-            return Err(ApiError::Internal(anyhow::anyhow!("{message}")));
-        }
-        Err(GrabError::Client(e)) => {
-            return Err(ApiError::Internal(e.into_anyhow()));
-        }
-        Err(GrabError::Other(e)) => return Err(ApiError::Internal(e)),
+        GrabError::NoClient(message) => ApiError::Internal(anyhow::anyhow!("{message}")),
+        GrabError::Client(e) => ApiError::Internal(e.into_anyhow()),
+        GrabError::Other(e) => ApiError::Internal(e),
     }
-    Ok(Json(release_echo(&body)))
 }
 
 /// `DownloadRelease`'s filling in of the series and episodes: an override
