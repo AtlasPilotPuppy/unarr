@@ -85,15 +85,21 @@ impl IndexerClient {
         }
     }
 
-    /// `GET` a URL as the originals' indexer requests do (`Accept: rss`).
-    async fn get(&self, url: &str) -> Result<(reqwest::StatusCode, Option<String>, String), IndexerError> {
-        let response = self
-            .http
-            .get(url)
-            .header(
-                reqwest::header::ACCEPT,
-                "application/rss+xml, text/rss+xml, application/xml, text/xml",
-            )
+    /// `GET` a URL as the originals' indexer requests do (`Accept: rss`);
+    /// an interactive search's says so ([`super::INTERACTIVE_HEADER`]).
+    async fn get(
+        &self,
+        url: &str,
+        interactive: bool,
+    ) -> Result<(reqwest::StatusCode, Option<String>, String), IndexerError> {
+        let mut request = self.http.get(url).header(
+            reqwest::header::ACCEPT,
+            "application/rss+xml, text/rss+xml, application/xml, text/xml",
+        );
+        if interactive {
+            request = request.header(super::INTERACTIVE_HEADER, "true");
+        }
+        let response = request
             .send()
             .await
             .map_err(|e| IndexerError::from_reqwest(&e, url))?;
@@ -121,7 +127,7 @@ impl IndexerClient {
             }
         }
         let url = caps_url(settings);
-        let (status, _, body) = self.get(&url).await?;
+        let (status, _, body) = self.get(&url, false).await?;
         if !status.is_success() {
             return Err(IndexerError::Http {
                 status: status.as_u16(),
@@ -154,7 +160,17 @@ impl IndexerClient {
 
     /// One feed page.
     pub async fn fetch_page(&self, url: &str, kind: IndexerKind) -> Result<Vec<ReleaseInfo>, IndexerError> {
-        let (status, content_type, body) = self.get(url).await?;
+        self.fetch_page_for(url, kind, false).await
+    }
+
+    /// One feed page, of an interactive search or not.
+    async fn fetch_page_for(
+        &self,
+        url: &str,
+        kind: IndexerKind,
+        interactive: bool,
+    ) -> Result<Vec<ReleaseInfo>, IndexerError> {
+        let (status, content_type, body) = self.get(url, interactive).await?;
         if !status.is_success() {
             if status.is_server_error() {
                 return Err(IndexerError::Http {
@@ -312,7 +328,10 @@ impl IndexerClient {
         page_size: i64,
         last_rss: Option<&LastRssRelease>,
         is_recent: bool,
+        interactive: bool,
     ) -> Result<RecentFetch, IndexerError> {
+        // Only Unarr's own Prowlarr is told (`INTERACTIVE_HEADER`).
+        let interactive = interactive && super::is_own_prowlarr(&definition.settings.api_key);
         let mut releases: Vec<ReleaseInfo> = Vec::new();
         let mut fully_updated = false;
         let now = Utc::now();
@@ -320,7 +339,7 @@ impl IndexerClient {
             for pageable in tier {
                 let mut paged: Vec<ReleaseInfo> = Vec::new();
                 for url in pageable {
-                    let page = self.fetch_page(url, definition.kind).await?;
+                    let page = self.fetch_page_for(url, definition.kind, interactive).await?;
                     let page_len = page.len();
                     paged.extend(page.iter().cloned());
                     if is_recent && !page.is_empty() {
@@ -384,6 +403,7 @@ impl IndexerClient {
             caps.page_size_for(self.personality),
             last_rss,
             true,
+            false,
         )
         .await
     }
@@ -393,6 +413,7 @@ impl IndexerClient {
         &self,
         definition: &IndexerDefinition,
         criteria: &crate::movies::request::MovieSearchCriteria,
+        interactive: bool,
     ) -> Result<Vec<ReleaseInfo>, IndexerError> {
         let caps = self.capabilities(&definition.settings).await?;
         let generator = self.generator(&definition.settings, &caps);
@@ -404,6 +425,7 @@ impl IndexerClient {
                 caps.page_size_for(self.personality),
                 None,
                 false,
+                interactive,
             )
             .await?
             .releases)
@@ -415,6 +437,7 @@ impl IndexerClient {
         &self,
         definition: &IndexerDefinition,
         criteria: &crate::music::request::MusicSearchCriteria,
+        interactive: bool,
     ) -> Result<Vec<ReleaseInfo>, IndexerError> {
         let caps = self.capabilities(&definition.settings).await?;
         let generator = self.generator(&definition.settings, &caps);
@@ -426,16 +449,19 @@ impl IndexerClient {
                 caps.page_size_for(self.personality),
                 None,
                 false,
+                interactive,
             )
             .await?
             .releases)
     }
 
-    /// `Fetch(criteria)`: a search.
+    /// `Fetch(criteria)`: a search; an interactive one says so to Unarr's
+    /// Prowlarr ([`super::INTERACTIVE_HEADER`]).
     pub async fn search(
         &self,
         definition: &IndexerDefinition,
         criteria: &SearchCriteria,
+        interactive: bool,
     ) -> Result<Vec<ReleaseInfo>, IndexerError> {
         let caps = self.capabilities(&definition.settings).await?;
         let generator = self.generator(&definition.settings, &caps);
@@ -447,6 +473,7 @@ impl IndexerClient {
                 caps.page_size_for(self.personality),
                 None,
                 false,
+                interactive,
             )
             .await?
             .releases)
@@ -499,6 +526,87 @@ fn jackett_all(settings: &NewznabSettings) -> Option<ValidationFailure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An interactive search tells only Unarr's own Prowlarr, by its API
+    /// key: another indexer never sees a header the original does not send.
+    #[tokio::test]
+    async fn only_unarrs_prowlarr_is_told_a_search_is_interactive() {
+        use std::sync::{Arc, Mutex};
+        const CAPS: &str = r#"<?xml version="1.0" encoding="UTF-8"?><caps><searching><search available="yes" supportedParams="q"/><tv-search available="yes" supportedParams="q,season,ep"/></searching><categories><category id="5000" name="TV"/></categories></caps>"#;
+        const EMPTY: &str =
+            r#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>"#;
+        /// Each search request's API key, and whether it was told.
+        type Seen = Arc<Mutex<Vec<(String, bool)>>>;
+        let seen: Seen = Arc::default();
+        let app = axum::Router::new()
+            .route(
+                "/api",
+                axum::routing::get(
+                    |axum::extract::State(seen): axum::extract::State<Seen>,
+                     uri: axum::http::Uri,
+                     headers: axum::http::HeaderMap| async move {
+                        let query = uri.query().unwrap_or("").to_string();
+                        if query.contains("t=caps") {
+                            return ([("content-type", "application/xml")], CAPS);
+                        }
+                        let key = query
+                            .split('&')
+                            .find_map(|p| p.strip_prefix("apikey="))
+                            .unwrap_or("")
+                            .to_string();
+                        seen.lock()
+                            .unwrap()
+                            .push((key, headers.contains_key(super::super::INTERACTIVE_HEADER)));
+                        ([("content-type", "application/rss+xml")], EMPTY)
+                    },
+                ),
+            )
+            .with_state(seen.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        super::super::set_own_prowlarr_key(None, "own-prowlarr-key");
+        let client = IndexerClient::new(crate::http::build(std::time::Duration::from_secs(5)));
+        let criteria = SearchCriteria {
+            series: crate::indexers::request::SeriesIds::default(),
+            scene_titles: vec!["Doc".into()],
+            mode: crate::indexers::request::SearchMode::Default,
+            kind: crate::indexers::request::SearchKind::Season { season: 2 },
+        };
+        for (key, interactive, told) in [
+            ("own-prowlarr-key", true, true),
+            ("own-prowlarr-key", false, false),
+            ("someone-else", true, false),
+        ] {
+            let definition = IndexerDefinition {
+                id: 1,
+                name: "i".into(),
+                kind: IndexerKind::Torznab,
+                settings: NewznabSettings {
+                    base_url: format!("http://{addr}"),
+                    api_path: "/api".into(),
+                    api_key: key.into(),
+                    categories: vec![5000],
+                    ..NewznabSettings::default()
+                },
+                enable_rss: true,
+                enable_automatic_search: true,
+                enable_interactive_search: true,
+                priority: 25,
+                download_client_id: 0,
+                season_search_maximum_single_episode_age: 0,
+                tags: Vec::new(),
+            };
+            seen.lock().unwrap().clear();
+            client.search(&definition, &criteria, interactive).await.unwrap();
+            let seen = seen.lock().unwrap().clone();
+            assert!(!seen.is_empty(), "{key} {interactive}");
+            assert!(
+                seen.iter().all(|(k, t)| k == key && *t == told),
+                "{key} {interactive}: {seen:?}"
+            );
+        }
+    }
 
     /// `BasicRssParserFixture.should_decode_html_entities_in_item_title`
     /// (Radarr 7): an entity left in a title once the XML is read is

@@ -90,7 +90,14 @@ agent, `Sonarr/4.0.20.3014 (ubuntu 24.04)`, `Radarr/7.0.3.10918 (ubuntu
 24.04)`, `Prowlarr/3.1.0.5799 (ubuntu 24.04)` or `Lidarr/3.1.6.5079 (ubuntu
 24.04)`, as it already did towards the Servarr metadata servers: indexers
 and Prowlarr see the application Unarr replaces (`docs/DESIGN.md`, section
-21.13).
+21.13). An interactive search, Prowlarr's own or one of Unarr's Sonarr, Radarr
+and Lidarr (whose requests to a Prowlarr of the same process say so with
+`X-Unarr-Interactive: true`), waits 15 s for a request to an indexer's
+site, asks it once more, then leaves the indexer out failed, without
+moving its back-off up, and shows the others' releases; the originals
+wait 100 s for every search. An automatic search and RSS keep that wait,
+and so do an indexer with its own Query Timeout and a FlareSolverr
+proxy's solve (`docs/DESIGN.md`, section 21.17).
 
 **Fixed before the first version**: the Plex connection's *Authenticate
 with Plex.tv* gave no token and its *Server* menu stayed empty, every

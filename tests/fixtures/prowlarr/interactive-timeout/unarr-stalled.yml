@@ -1,0 +1,45 @@
+---
+id: unarr-stalled
+name: Unarr Stalled
+description: "Hand-made for Unarr's tests: a site the test makes answer late, no login, one page of rows"
+language: en-US
+type: public
+encoding: UTF-8
+links:
+  - https://stalled.test/
+
+caps:
+  categorymappings:
+    - {id: tv, cat: TV, desc: "TV"}
+
+  modes:
+    search: [q]
+    tv-search: [q, season, ep]
+
+settings: []
+
+search:
+  paths:
+    - path: searchd
+  inputs:
+    q: "{{ .Keywords }}"
+
+  rows:
+    selector: tr.release
+
+  fields:
+    title:
+      selector: td.title
+    download:
+      selector: a
+      attribute: href
+    category:
+      text: tv
+    size:
+      text: "1 GB"
+    date:
+      text: "now"
+    seeders:
+      text: 10
+    leechers:
+      text: 1

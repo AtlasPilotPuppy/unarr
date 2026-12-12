@@ -7,7 +7,7 @@ use chrono::{DateTime, Duration, Utc};
 use serde_json::{json, Map, Value};
 
 use super::net::{answer_of, is_cloudflare_protected};
-use super::{back_off, valid, AnswerError, FetchError, Fetched, NabIndexer, Query, Service};
+use super::{valid, AnswerError, FetchError, Fetched, NabIndexer, Query, Service};
 use crate::prowlarr::caps::Capabilities;
 use crate::prowlarr::cardigann::http::{Method, Request, Response};
 use crate::prowlarr::categories;
@@ -281,7 +281,7 @@ impl Service {
                     });
                 }
                 tracing::warn!("{}: {}", indexer.name, e.message());
-                self.record_failure(indexer.id, back_off(&e), now).await;
+                self.record_search_failure(indexer, criteria, &e, now).await;
             }
         }
         let mut seen = std::collections::HashSet::new();
@@ -303,7 +303,9 @@ impl Service {
         if let Some(t) = indexer.query_timeout.filter(|t| *t > 0) {
             request.timeout = Some(StdDuration::from_secs(t.clamp(2, 600) as u64));
         }
-        let response = self.execute_with_retries(&request, &ctx).await?;
+        let response = self
+            .execute_with_retries(&request, &ctx, criteria.short_timeout())
+            .await?;
         if is_cloudflare_protected(&response) {
             return Err(FetchError::Answered(
                 Box::new(answer_of(&response)),

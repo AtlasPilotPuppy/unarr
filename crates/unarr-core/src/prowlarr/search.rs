@@ -179,6 +179,12 @@ pub enum Kind {
 pub struct Criteria {
     pub kind: Kind,
     pub interactive: bool,
+    /// An application's interactive search, as its header said
+    /// ([`crate::indexers::INTERACTIVE_HEADER`]): its releases are those
+    /// of any application's search (`interactive` stays false), its
+    /// requests wait as briefly as Prowlarr's own interactive search's
+    /// ([`Criteria::short_timeout`]).
+    pub app_interactive: bool,
     pub indexer_ids: Vec<i64>,
     pub search_term: Option<String>,
     pub categories: Vec<i32>,
@@ -226,6 +232,15 @@ pub fn imdb_number(value: Option<&str>) -> Option<i32> {
 }
 
 impl Criteria {
+    /// Someone waits for this search: Prowlarr's own interactive search,
+    /// or an application's. Its indexers' requests get the short timeout
+    /// (`Service::set_interactive_timeout`), a request that times out is
+    /// asked once more, and an indexer that does not answer then is left
+    /// out of this search rather than holding up the others' releases.
+    pub fn short_timeout(&self) -> bool {
+        self.interactive || self.app_interactive
+    }
+
     /// `ReleaseSearchService.Search`: the criteria of a request, by `t`.
     pub fn from_request(request: &NewznabRequest, indexer_ids: Vec<i64>, interactive: bool) -> Criteria {
         let kind = match request.t.as_deref() {

@@ -23,6 +23,36 @@ pub fn tags_fit(indexer_tags: &[i64], item_tags: &[i64]) -> bool {
 }
 pub use settings::NewznabSettings;
 
+/// The header of an interactive search's requests to an indexer, which
+/// the originals do not send: Unarr's Prowlarr reads it to give the
+/// search the short wait of its own interactive search
+/// (`prowlarr::service::INTERACTIVE_TIMEOUT`), so one indexer that does
+/// not answer leaves the others' releases on screen in seconds rather
+/// than a minute. Sent only to an indexer that carries the API key of a
+/// Prowlarr of this process ([`set_own_prowlarr_key`]), as the sync writes
+/// it: no other indexer sees a header that the original does not send.
+pub const INTERACTIVE_HEADER: &str = "X-Unarr-Interactive";
+
+/// The API keys of the Prowlarr personalities of this process (one, but
+/// for the tests).
+static OWN_PROWLARR_KEYS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// A Prowlarr of this process has the API key `key`, in place of `old`.
+pub fn set_own_prowlarr_key(old: Option<&str>, key: &str) {
+    use crate::sync::Recover;
+    let mut keys = OWN_PROWLARR_KEYS.lock().recover();
+    keys.retain(|k| Some(k.as_str()) != old);
+    if !key.is_empty() && !keys.iter().any(|k| k == key) {
+        keys.push(key.to_string());
+    }
+}
+
+/// Whether an indexer with `api_key` is a Prowlarr of this process.
+pub fn is_own_prowlarr(api_key: &str) -> bool {
+    use crate::sync::Recover;
+    !api_key.is_empty() && OWN_PROWLARR_KEYS.lock().recover().iter().any(|k| k == api_key)
+}
+
 use crate::model::{Protocol, Provider};
 use crate::validation::ValidationFailure;
 use crate::Personality;
