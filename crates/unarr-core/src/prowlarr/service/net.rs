@@ -156,14 +156,18 @@ impl Service {
         format!("{base}/{host}{}{query}", parsed.path())
     }
 
-    /// One exchange, no redirect followed.
+    /// One exchange, no redirect followed; after the host's turn, unless
+    /// `turn` is `None` (a request whose `RateLimit` is zero, which
+    /// `HttpClient` neither waits for nor counts).
     async fn send_once(
         &self,
         request: &Request,
-        minimum: StdDuration,
+        turn: Option<StdDuration>,
         any_host: bool,
     ) -> Result<Response, FetchError> {
-        self.wait_turn_at_least(&request.url, minimum).await;
+        if let Some(minimum) = turn {
+            self.wait_turn_at_least(&request.url, minimum).await;
+        }
         trace_request(request.method.as_str(), &request.url);
         let started = Instant::now();
         let target = if any_host {
@@ -250,16 +254,16 @@ impl Service {
         request: Request,
         minimum: StdDuration,
     ) -> Result<Response, FetchError> {
-        self.execute_on(request, minimum, false).await
+        self.execute_on(request, Some(minimum), false).await
     }
 
     async fn execute_on(
         &self,
         mut request: Request,
-        minimum: StdDuration,
+        turn: Option<StdDuration>,
         any_host: bool,
     ) -> Result<Response, FetchError> {
-        let mut response = self.send_once(&request, minimum, any_host).await?;
+        let mut response = self.send_once(&request, turn, any_host).await?;
         if request.allow_auto_redirect && response.has_redirect() {
             let mut chain = vec![request.url.clone()];
             let mut gathered: Vec<(String, String)> = Vec::new();
@@ -295,7 +299,7 @@ impl Service {
                     .iter()
                     .map(|(k, v)| (k.clone(), Some(v.clone())))
                     .collect();
-                response = self.send_once(&request, minimum, any_host).await?;
+                response = self.send_once(&request, turn, any_host).await?;
                 // `response.Cookies.Add(responseCookies)`.
                 for (k, v) in &gathered {
                     if !response.cookies.iter().any(|(n, _)| n == k) {
@@ -456,8 +460,10 @@ impl Service {
             }
         };
         request.suppress_http_error = false;
+        // Neither the solver's request nor the `/ping` has a `RateLimit`:
+        // no turn of its host.
         let any_host = kind == ProxyKind::FlareSolverr;
-        match self.execute_on(request, StdDuration::ZERO, any_host).await {
+        match self.execute_on(request, None, any_host).await {
             Ok(response) => {
                 let mut failures = Vec::new();
                 if kind == ProxyKind::FlareSolverr && response.status != 200 {
@@ -559,7 +565,9 @@ impl Service {
     ) -> Result<(Vec<(String, String)>, String), FetchError> {
         let failed = |m: String| FetchError::Unreadable(m);
         let call = self.solver_call(solver, request).await?;
-        let answer = self.execute_on(call, StdDuration::ZERO, true).await?;
+        // `GenerateFlareSolverrRequest` sets no `RateLimit`, so the call
+        // waits no turn of the solver's host (#147).
+        let answer = self.execute_on(call, None, true).await?;
         if answer.status != 200 && answer.status != 500 {
             return Err(failed(format!(
                 "HTTP StatusCode not 200 or 500. Status is :{}",
@@ -1045,6 +1053,94 @@ mod tests {
             matches!(&err, FetchError::Unreadable(m) if m == "HTTP StatusCode not 200 or 500. Status is :BadGateway"),
             "{err:?}"
         );
+    }
+
+    #[tokio::test]
+    async fn the_solver_is_called_for_each_indexer_without_waiting_its_hosts_turn() {
+        // Three sites behind Cloudflare and one solver, each its own host
+        // (the mock answers them by name), the service's 2 s turn on.
+        #[derive(Default)]
+        struct Seen {
+            solver_calls: Mutex<Vec<Instant>>,
+        }
+        async fn site(headers: HeaderMap) -> AxumResponse {
+            let cookie = headers
+                .get(header::COOKIE)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("");
+            if cookie.contains("cf_clearance=solved") {
+                return "the page".into_response();
+            }
+            (
+                StatusCode::FORBIDDEN,
+                [
+                    (header::SERVER, "cloudflare"),
+                    (header::CONTENT_TYPE, "text/html"),
+                ],
+                CHALLENGE,
+            )
+                .into_response()
+        }
+        async fn solver(State(s): State<Arc<Seen>>) -> AxumResponse {
+            s.solver_calls.lock().unwrap().push(Instant::now());
+            axum::Json(json!({
+                "status": "ok",
+                "solution": {"cookies": [{"name": "cf_clearance", "value": "solved"}], "userAgent": "Solved/1.0"},
+            }))
+            .into_response()
+        }
+        let (service, _stand, _base) = setup().await;
+        let seen = Arc::new(Seen::default());
+        let app = Router::new()
+            .route("/{site}/guarded", get(site))
+            .route("/solver.invalid/v1", post(solver))
+            .with_state(seen.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        service.set_upstream(Some(base));
+        let interval = StdDuration::from_secs(2);
+        service.set_rate_limit(interval);
+        add_proxy(&service, 1, "FlareSolverr", "http://solver.invalid:8191", vec![3]).await;
+
+        let started = Instant::now();
+        let search = |n: i64| {
+            let request = Request::new(Method::Get, format!("https://site{n}.example/guarded"));
+            let ctx = ProxyContext {
+                indexer_id: n,
+                tags: vec![3],
+                rate_limit: interval,
+            };
+            let service = &service;
+            async move { service.execute_proxied(request, &ctx).await }
+        };
+        let answers = tokio::join!(search(1), search(2), search(3));
+        let elapsed = started.elapsed();
+        for answer in [answers.0, answers.1, answers.2] {
+            assert_eq!(answer.unwrap().content(), "the page");
+        }
+        let calls = seen.solver_calls.lock().unwrap().clone();
+        assert_eq!(calls.len(), 3);
+        // The solver's host has no turn: none waited for one, none taken.
+        assert!(
+            !service
+                .last_request
+                .lock()
+                .unwrap()
+                .contains_key("solver.invalid"),
+            "the solver's calls are not counted"
+        );
+        let spread = calls
+            .iter()
+            .max()
+            .unwrap()
+            .duration_since(*calls.iter().min().unwrap());
+        assert!(
+            spread < interval / 2,
+            "the solver's calls waited turns: {spread:?}"
+        );
+        // Each site's own turn is kept: its request again waits it.
+        assert!(elapsed >= interval, "{elapsed:?}");
     }
 
     #[tokio::test]

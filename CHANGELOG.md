@@ -123,6 +123,13 @@ originals write theirs; the first start after this change moves those an
 earlier build kept in the database into it. An original's `config.xml`
 read in place is still never written.
 
+Prowlarr's calls to a FlareSolverr indexer proxy (FlareSolverr or Byparr)
+waited the 2 s turn of the proxy's host: when several indexers of a search
+met a Cloudflare challenge, each further one reached the proxy 2 s after
+the last (#147). The calls go at once now, as the original's do, whose
+request to the proxy has no rate limit; each site's own requests keep
+their turn.
+
 **From a `main` build before `4600d61`**: Sonarr's "Backup Now" wrote its
 backups under `Backups/scheduled`: listed as scheduled, and deleted by
 the next scheduled backup once older than the retention (28 days unless
