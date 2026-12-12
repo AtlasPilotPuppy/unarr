@@ -460,10 +460,10 @@ impl Service {
             }
         };
         request.suppress_http_error = false;
-        // The solver's request has no `RateLimit`: no turn of its host.
+        // Neither the solver's request nor the `/ping` has a `RateLimit`:
+        // no turn of its host.
         let any_host = kind == ProxyKind::FlareSolverr;
-        let turn = (!any_host).then_some(StdDuration::ZERO);
-        match self.execute_on(request, turn, any_host).await {
+        match self.execute_on(request, None, any_host).await {
             Ok(response) => {
                 let mut failures = Vec::new();
                 if kind == ProxyKind::FlareSolverr && response.status != 200 {
