@@ -3123,6 +3123,60 @@ Issue #138.
   (the registration and the wait). The tests use the mock indexers only:
   `crates/unarr-mock/tests/backlog.rs`.
 
+### 21.17 An interactive search waits 15 seconds for an indexer
+
+Asked by the maintainer on 12 December 2026.
+
+- **The question.** An interactive search shows its releases once every
+  indexer has answered. On 12 December an interactive search of Sonarr
+  through Prowlarr asked 22 indexers: 21 answered within half a second,
+  TorrentDownload's site answered a `504` after 60 s (a gateway in front of
+  it giving up, not a timeout of Unarr's, whose wait is `HttpClient`'s
+  100 s), the retry 2 s later had a `200` in 116 ms, and the 4,981 releases
+  waited for it. The originals do the same: Prowlarr cannot tell an
+  application's interactive search from an automatic one, and waits as
+  long for both.
+- **Decision.** A search someone waits for gets a short timeout per
+  request to an indexer, `INTERACTIVE_TIMEOUT` (15 s, a constant, not a
+  setting): Prowlarr's own interactive search, and an application's,
+  which Unarr's Sonarr, Radarr and Lidarr mark with the header
+  `X-Unarr-Interactive: true` on the requests of an interactive search
+  (`indexers::INTERACTIVE_HEADER`). A request that times out is asked
+  once more after the indexer's rate limit; one that times out again fails
+  the indexer for this search, as any error does (a warning in Prowlarr's
+  log with the time it waited, a failure in its status), and the other
+  indexers' releases come back without it, in at most about twice the
+  timeout and the delay. An automatic search, an RSS sync and an indexer's
+  test keep the long wait and the original's retries.
+- **What keeps the long wait.** An indexer with a Query Timeout of its own
+  (Prowlarr's per-indexer setting, 10 to 600 s): it wins, as for every
+  search, and its time-out is not asked again. An indexer a FlareSolverr
+  proxy shares a tag with (FlareSolverr or Byparr): solving a challenge can
+  take longer than 15 s, and the request that goes first, before a
+  challenge is seen, cannot know whether one will come. The test is the one
+  `execute_proxied` makes to send a request to the solver (`proxies_for`).
+  The generic Newznab and Torznab indexers never go through a solver.
+- **Options weighed.** A timeout in Sonarr's own request to Prowlarr:
+  Sonarr cannot see which of Prowlarr's indexers go through FlareSolverr,
+  and cutting its request leaves Prowlarr's at work. A setting: the
+  per-indexer Query Timeout already lets one indexer wait longer or less,
+  and a second, global one would have no field in the originals' UI.
+- **The header.** Sent to every indexer of an interactive search, not only
+  to Unarr's Prowlarr, which a Torznab indexer of Sonarr cannot be told
+  from: an indexer that is not Unarr's ignores a header it does not know,
+  but sees one the original does not send (section 21.13 gives indexers
+  the original's user agent). The original Prowlarr ignores it, and waits
+  as before. Prowlarr's search cache (section 21.15) keys an answer
+  without it: an application's interactive search asks for the same
+  releases as its automatic one.
+- **How it is done.** `Service::execute_with_retries` (the Cardigann,
+  native and Knaben indexers) and `Service::fetch_page` (Newznab and
+  Torznab), `Criteria::short_timeout`, `IndexerClient::search` and its
+  movie and music siblings with their `interactive`, the Newznab route
+  reading the header. The tests: `crates/unarr-core/tests/prowlarr_interactive_timeout.rs`
+  and, Sonarr through Prowlarr over HTTP,
+  `crates/unarr-api/tests/prowlarr_interactive_through.rs`.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

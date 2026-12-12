@@ -140,7 +140,14 @@ impl Service {
                     let mut page_size = spec.page_size;
                     for request in pageable {
                         let (answer, page) = self
-                            .native_page(site.as_ref(), indexer, &caps, request, now)
+                            .native_page(
+                                site.as_ref(),
+                                indexer,
+                                &caps,
+                                request,
+                                criteria.short_timeout(),
+                                now,
+                            )
                             .await?;
                         if page_size == 1 {
                             page_size = page.len();
@@ -202,6 +209,7 @@ impl Service {
         indexer: &NabIndexer,
         caps: &Capabilities,
         request: &Request,
+        short: bool,
         now: DateTime<Utc>,
     ) -> Result<(Answer, Vec<Release>), FetchError> {
         let ctx = Self::native_context(indexer, site);
@@ -219,7 +227,7 @@ impl Service {
                 request.timeout = Some(StdDuration::from_secs(t.clamp(2, 600) as u64));
             }
         }
-        let mut response = self.execute_with_retries(&request, &ctx).await?;
+        let mut response = self.execute_with_retries(&request, &ctx, short).await?;
         if site.check_login(&response).map_err(bare_error)? {
             tracing::trace!("Attempting to re-auth based on indexer search response");
             let cookies = self.native_login(site, indexer, now).await?;
@@ -455,7 +463,7 @@ impl Service {
         let Some(first) = chain.first() else {
             return vec!["No rss feed query available. This may be an issue with the indexer or your indexer category settings.".into()];
         };
-        match self.native_page(site.as_ref(), indexer, &caps, first, now).await {
+        match self.native_page(site.as_ref(), indexer, &caps, first, false, now).await {
             Ok((_, releases)) if releases.is_empty() => vec!["Query successful, but no results were returned from your indexer. This may be an issue with the indexer, your indexer category settings, or other indexer settings such as search freeleech only etc. See the FAQ for details.".into()],
             Ok(_) => Vec::new(),
             Err(FetchError::Answered(_, AnswerError::Feed(FeedError::RequestLimit))) => Vec::new(),

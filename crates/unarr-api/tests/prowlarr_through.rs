@@ -115,7 +115,7 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
         },
     };
     let found = sonarr
-        .search(&nzbgeek, &criteria)
+        .search(&nzbgeek, &criteria, false)
         .await
         .expect("Sonarr's search through Prowlarr");
     let first = found.first().expect("an episode found");
@@ -134,7 +134,7 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
     // A torrent indexer: the file comes through Prowlarr itself.
     let therarbg = through(IndexerKind::Torznab, address, 23, &[5030, 5040]);
     let torrents = sonarr
-        .search(&therarbg, &criteria)
+        .search(&therarbg, &criteria, false)
         .await
         .expect("a torrent search");
     let link = torrents
@@ -167,7 +167,7 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
         scene_titles: vec!["Nightmare Alley".into()],
     };
     let found = radarr
-        .search_movie(&movies, &criteria)
+        .search_movie(&movies, &criteria, false)
         .await
         .expect("Radarr's search through Prowlarr");
     assert!(!found.is_empty(), "the movie found");

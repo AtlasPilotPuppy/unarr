@@ -55,7 +55,7 @@ pub(crate) fn request_timeout(indexer: &NabIndexer) -> StdDuration {
 
 /// What a step past the request's timeout fails with, worded as the
 /// original's `HttpClient` words its own.
-fn timed_out(timeout: StdDuration) -> FetchError {
+pub(crate) fn timed_out(timeout: StdDuration) -> FetchError {
     FetchError::Timeout(format!(
         "The request was canceled due to the configured HttpClient.Timeout of {} seconds elapsing.",
         timeout.as_secs()
@@ -296,7 +296,14 @@ impl Service {
                 continue;
             };
             let (answer, page) = self
-                .cardigann_page(engine, indexer, &request, &mut vars, now)
+                .cardigann_page(
+                    engine,
+                    indexer,
+                    &request,
+                    &mut vars,
+                    criteria.short_timeout(),
+                    now,
+                )
                 .await?;
             if page_size == 1 {
                 page_size = page.len();
@@ -314,13 +321,15 @@ impl Service {
         Ok(releases)
     }
 
-    /// `FetchPage` and `FetchIndexerResponse`.
+    /// `FetchPage` and `FetchIndexerResponse`; `short` for a search
+    /// someone waits for (`Service::execute_with_retries`).
     async fn cardigann_page(
         &self,
         engine: &Engine,
         indexer: &NabIndexer,
         search: &SearchRequest,
         vars: &mut crate::prowlarr::cardigann::template::Vars,
+        short: bool,
         now: DateTime<Utc>,
     ) -> Result<(super::Answer, Vec<crate::prowlarr::release::Release>), FetchError> {
         let rate = Self::rate_of(engine);
@@ -341,7 +350,7 @@ impl Service {
             request.timeout = Some(StdDuration::from_secs(t.clamp(2, 600) as u64));
         }
         let timeout = request_timeout(indexer);
-        let mut response = self.execute_with_retries(&request, &ctx).await?;
+        let mut response = self.execute_with_retries(&request, &ctx, short).await?;
         let needed = {
             let (engine, response) = (engine.clone(), response.clone());
             bounded(timeout, move || engine.login_needed(&response)).await?
@@ -1233,7 +1242,7 @@ impl Service {
                             .map_err(engine_error)?
                         {
                             let (_, page) = self
-                                .cardigann_page(&engine, indexer, &request, &mut vars, now)
+                                .cardigann_page(&engine, indexer, &request, &mut vars, false, now)
                                 .await?;
                             return Ok(Some(page.len()));
                         }
@@ -1390,7 +1399,7 @@ mod tests {
             .unwrap()
             .unwrap();
         let err = service
-            .cardigann_page(&engine, &indexer, &search, &mut vars, now)
+            .cardigann_page(&engine, &indexer, &search, &mut vars, false, now)
             .await
             .unwrap_err();
         assert!(

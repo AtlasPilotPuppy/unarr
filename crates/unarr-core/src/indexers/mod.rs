@@ -23,6 +23,14 @@ pub fn tags_fit(indexer_tags: &[i64], item_tags: &[i64]) -> bool {
 }
 pub use settings::NewznabSettings;
 
+/// The header of an interactive search's requests to an indexer, which
+/// the originals do not send: Unarr's Prowlarr reads it to give the
+/// search the short wait of its own interactive search
+/// (`prowlarr::service::INTERACTIVE_TIMEOUT`), so one indexer that does
+/// not answer leaves the others' releases on screen in seconds rather
+/// than a minute. Any other indexer ignores it.
+pub const INTERACTIVE_HEADER: &str = "X-Unarr-Interactive";
+
 use crate::model::{Protocol, Provider};
 use crate::validation::ValidationFailure;
 use crate::Personality;

@@ -303,7 +303,9 @@ impl Service {
         if let Some(t) = indexer.query_timeout.filter(|t| *t > 0) {
             request.timeout = Some(StdDuration::from_secs(t.clamp(2, 600) as u64));
         }
-        let response = self.execute_with_retries(&request, &ctx).await?;
+        let response = self
+            .execute_with_retries(&request, &ctx, criteria.short_timeout())
+            .await?;
         if is_cloudflare_protected(&response) {
             return Err(FetchError::Answered(
                 Box::new(answer_of(&response)),

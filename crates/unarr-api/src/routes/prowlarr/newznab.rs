@@ -393,7 +393,14 @@ pub async fn served(
         }
         "search" | "tvsearch" | "music" | "book" | "movie" => {
             nz.host = caller.host().await;
-            let criteria = Criteria::from_request(&nz, vec![id], false);
+            let mut criteria = Criteria::from_request(&nz, vec![id], false);
+            // An application's interactive search (Unarr's Sonarr, Radarr
+            // and Lidarr say so): the short wait, the releases as for any
+            // application's search.
+            criteria.app_interactive = request
+                .headers()
+                .get(unarr_core::indexers::INTERACTIVE_HEADER)
+                .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"true"));
             let releases = match service.search(&criteria, now).await {
                 Ok(r) => r,
                 Err(unarr_core::prowlarr::service::SearchError::Failed(e)) => {

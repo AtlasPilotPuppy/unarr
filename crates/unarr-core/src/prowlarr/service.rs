@@ -302,6 +302,15 @@ pub enum GrabError {
     Other(String),
 }
 
+/// How long a request of an interactive search, Prowlarr's own or an
+/// application's ([`Criteria::short_timeout`]), waits for an indexer that
+/// sets no Query Timeout of its own, where the originals wait `HttpClient`'s
+/// 100 seconds: one site that does not answer held every interactive
+/// search for a minute, the other indexers' releases ready since its
+/// first second. A request through a FlareSolverr proxy keeps the long
+/// wait: solving a challenge can take longer than this.
+pub const INTERACTIVE_TIMEOUT: StdDuration = StdDuration::from_secs(15);
+
 /// Prowlarr's indexer layer: one per Prowlarr personality.
 pub struct Service {
     db: Db,
@@ -315,6 +324,9 @@ pub struct Service {
     /// `RateLimit` between two requests to one host, and when each host
     /// was last asked.
     rate_limit: RwLock<StdDuration>,
+    /// How long a request of an interactive search waits for an indexer
+    /// ([`INTERACTIVE_TIMEOUT`]; the tests take less).
+    interactive_timeout: RwLock<StdDuration>,
     last_request: Mutex<HashMap<String, Instant>>,
     /// The client each protocol's last grab went to, for the turn.
     last_client: Mutex<HashMap<String, i64>>,
@@ -362,6 +374,7 @@ impl Service {
                 definitions: 0,
             }),
             rate_limit: RwLock::new(StdDuration::from_secs(2)),
+            interactive_timeout: RwLock::new(INTERACTIVE_TIMEOUT),
             last_request: Mutex::new(HashMap::new()),
             last_client: Mutex::new(HashMap::new()),
             solver_agents: Mutex::new(HashMap::new()),
@@ -440,6 +453,16 @@ impl Service {
     /// original; the tests take none).
     pub fn set_rate_limit(&self, interval: StdDuration) {
         *self.rate_limit.write().recover() = interval;
+    }
+
+    /// How long a request of an interactive search waits
+    /// ([`INTERACTIVE_TIMEOUT`]; the tests take less).
+    pub fn set_interactive_timeout(&self, timeout: StdDuration) {
+        *self.interactive_timeout.write().recover() = timeout;
+    }
+
+    pub(crate) fn interactive_timeout(&self) -> StdDuration {
+        *self.interactive_timeout.read().recover()
     }
 
     fn target(&self, url: &str) -> String {
@@ -656,7 +679,13 @@ impl Service {
             .query_timeout
             .filter(|t| *t > 0)
             .map(|t| StdDuration::from_secs(t.clamp(MIN_QUERY_TIMEOUT, MAX_QUERY_TIMEOUT) as u64));
-        match self.fetch_page(indexer, &caps, &url, timeout).await {
+        // A search someone waits for: the short wait, unless the indexer
+        // sets its own (no FlareSolverr on this path, `nab_proxy`).
+        let short = (timeout.is_none() && criteria.short_timeout()).then(|| self.interactive_timeout());
+        match self
+            .fetch_page(indexer, &caps, &url, timeout.or(short), short.is_some())
+            .await
+        {
             Ok((answer, releases)) => {
                 self.update_cookies(indexer.id, now).await;
                 out.queries.push(Query {
@@ -699,10 +728,33 @@ impl Service {
         caps: &Capabilities,
         url: &str,
         timeout: Option<StdDuration>,
+        short: bool,
     ) -> Result<(Answer, Vec<Release>), FetchError> {
         let interval = *self.rate_limit.read().recover();
         let proxy = self.nab_proxy(indexer).await?;
-        let mut answer = self.get(url, timeout, true, proxy.as_deref()).await?;
+        let get = || async {
+            match self.get(url, timeout, true, proxy.as_deref()).await {
+                // The short wait of an interactive search, worded with the
+                // time it waited.
+                Err(FetchError::Timeout(_)) if short => {
+                    Err(cardigann::timed_out(timeout.unwrap_or(INTERACTIVE_TIMEOUT)))
+                }
+                outcome => outcome,
+            }
+        };
+        // An interactive search's request that times out is asked once
+        // more (`Service::execute_with_retries`).
+        let mut answer = match get().await {
+            Err(FetchError::Timeout(_)) if short => {
+                tracing::debug!(
+                    "No answer from {} in time, asking again",
+                    crate::http::redact(url)
+                );
+                tokio::time::sleep(interval).await;
+                get().await?
+            }
+            outcome => outcome?,
+        };
         // Two more tries on a server error or a time-out, the delay
         // growing from the rate limit.
         for attempt in 0..2u32 {
@@ -710,7 +762,7 @@ impl Service {
                 break;
             }
             tokio::time::sleep(interval * 2u32.pow(attempt)).await;
-            answer = self.get(url, timeout, true, proxy.as_deref()).await?;
+            answer = get().await?;
         }
         if answer.status == 429 {
             return Err(FetchError::Answered(
@@ -1222,10 +1274,13 @@ impl Service {
             };
             (cache.proxies, definitions)
         };
+        // An application's interactive search waits less, and asks for
+        // the same releases: its answer is the automatic search's.
         let asked = Criteria {
             source: String::new(),
             host: String::new(),
             indexer_ids: Vec::new(),
+            app_interactive: false,
             ..criteria.clone()
         };
         Some(format!(
@@ -1515,7 +1570,7 @@ impl Service {
             ..Criteria::default()
         };
         let (url, _) = request_url(&indexer.settings, &caps, &criteria);
-        match self.fetch_page(indexer, &caps, &url, None).await {
+        match self.fetch_page(indexer, &caps, &url, None, false).await {
             Ok((_, releases)) if releases.is_empty() => {
                 return vec!["Query successful, but no results were returned from your indexer. This may be an issue with the indexer, your indexer category settings, or other indexer settings such as search freeleech only etc. See the FAQ for details.".into()];
             }

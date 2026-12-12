@@ -189,7 +189,9 @@ impl IndexerService {
             tasks.spawn(async move {
                 (
                     position,
-                    service.fetch_one(&definition, Some(&criteria), now).await,
+                    service
+                        .fetch_with(&definition, Query::Series(&criteria), interactive, now)
+                        .await,
                 )
             });
         }
@@ -230,7 +232,7 @@ impl IndexerService {
                 (
                     position,
                     service
-                        .fetch_with(&definition, Query::Movie(&criteria), now)
+                        .fetch_with(&definition, Query::Movie(&criteria), interactive, now)
                         .await,
                 )
             });
@@ -272,7 +274,7 @@ impl IndexerService {
                 (
                     position,
                     service
-                        .fetch_with(&definition, Query::Music(&criteria), now)
+                        .fetch_with(&definition, Query::Music(&criteria), interactive, now)
                         .await,
                 )
             });
@@ -298,26 +300,33 @@ impl IndexerService {
             Some(criteria) => Query::Series(criteria),
             None => Query::Rss,
         };
-        self.fetch_with(definition, query, now).await
+        self.fetch_with(definition, query, false, now).await
     }
 
+    /// One indexer's answer; an interactive search's requests say so
+    /// ([`super::INTERACTIVE_HEADER`]).
     async fn fetch_with(
         &self,
         definition: &IndexerDefinition,
         query: Query<'_>,
+        interactive: bool,
         now: DateTime<Utc>,
     ) -> Vec<ReleaseInfo> {
         let id = definition.id;
         let result = match query {
-            Query::Series(criteria) => self.client.search(definition, criteria).await.map(|r| (r, None)),
+            Query::Series(criteria) => self
+                .client
+                .search(definition, criteria, interactive)
+                .await
+                .map(|r| (r, None)),
             Query::Movie(criteria) => self
                 .client
-                .search_movie(definition, criteria)
+                .search_movie(definition, criteria, interactive)
                 .await
                 .map(|r| (r, None)),
             Query::Music(criteria) => self
                 .client
-                .search_music(definition, criteria)
+                .search_music(definition, criteria, interactive)
                 .await
                 .map(|r| (r, None)),
             Query::Rss => {

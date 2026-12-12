@@ -416,19 +416,59 @@ impl Service {
     /// 408 asked again twice, after the indexer's rate limit, then twice
     /// that (the service's limit caps the wait, so the tests' zero is
     /// none).
+    ///
+    /// A request of a search someone waits for (`short`, from
+    /// [`Criteria::short_timeout`](crate::prowlarr::search::Criteria::short_timeout))
+    /// waits the service's interactive timeout at most, unless the indexer
+    /// sets a Query Timeout of its own (`request.timeout`, which wins) or
+    /// a FlareSolverr proxy shares its tags: the proxy that would solve
+    /// its challenge needs the long wait, and this is the same test
+    /// [`Service::execute_proxied`] makes to send it there. One that times
+    /// out is asked once more after the rate limit; a second time-out
+    /// fails the indexer for this search, as any other error does.
     pub(crate) async fn execute_with_retries(
         &self,
         request: &Request,
         ctx: &ProxyContext,
+        short: bool,
     ) -> Result<Response, FetchError> {
-        let mut response = self.execute_proxied(request.clone(), ctx).await?;
+        let mut request = request.clone();
+        let short = if short && request.timeout.is_none() && self.proxies_for(ctx).await?.1.is_none() {
+            let timeout = self.interactive_timeout();
+            request.timeout = Some(timeout);
+            Some(timeout)
+        } else {
+            None
+        };
+        let delay = |attempt: u32| {
+            let interval = *self.rate_limit.read().recover();
+            interval.min(ctx.rate_limit) * 2u32.pow(attempt)
+        };
+        let send = || async {
+            match (self.execute_proxied(request.clone(), ctx).await, short) {
+                // Worded with the time it waited, not `HttpClient`'s 100 s.
+                (Err(FetchError::Timeout(_)), Some(timeout)) => Err(super::cardigann::timed_out(timeout)),
+                (outcome, _) => outcome,
+            }
+        };
+        let mut response = match send().await {
+            Err(FetchError::Timeout(_)) if short.is_some() => {
+                tracing::debug!(
+                    "No answer from {} within {} s, asking again",
+                    crate::http::redact(&request.url),
+                    short.unwrap_or_default().as_secs()
+                );
+                tokio::time::sleep(delay(0)).await;
+                send().await?
+            }
+            outcome => outcome?,
+        };
         for attempt in 0..2u32 {
             if !(response.has_server_error() || response.status == 408) {
                 break;
             }
-            let interval = *self.rate_limit.read().recover();
-            tokio::time::sleep(interval.min(ctx.rate_limit) * 2u32.pow(attempt)).await;
-            response = self.execute_proxied(request.clone(), ctx).await?;
+            tokio::time::sleep(delay(attempt)).await;
+            response = send().await?;
         }
         Ok(response)
     }
