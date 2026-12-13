@@ -3070,7 +3070,7 @@ Asked by the maintainer on 10 December 2026.
   unchanged; the tests' services start with it off unless a test turns it
   on (`crates/unarr-core/tests/prowlarr_search_cache.rs`).
 
-### 21.16 A backlog search of Unarr's own, off by default
+### 21.16 A backlog search of Unarr's own, on by default
 
 Issue #138.
 
@@ -3081,8 +3081,9 @@ Issue #138.
 - **Decision.** A scheduled task of Unarr's own, `Unarr.BacklogSearchCommand`
   (*Backlog Search* in System > Tasks, `BacklogSearch` to `/command`),
   in Sonarr, Radarr and Lidarr. Its settings are in the environment only
-  (`UNARR_<APP>_BACKLOG_MINUTES`, 0 by default, and
-  `UNARR_<APP>_BACKLOG_COUNT`, 10): the embedded UIs are the originals'
+  (`UNARR_<APP>_BACKLOG_MINUTES`, 1440 by default, and
+  `UNARR_<APP>_BACKLOG_COUNT`, 1: one search a day per application, about
+  one request of each indexer's daily quota): the embedded UIs are the originals'
   builds, with no field for them. Off, the task is not registered, an
   existing one is removed at the next start (`ensure_defaults_with`), and
   `/command` knows no such name: the application answers as the original.
