@@ -71,8 +71,10 @@ original lists.
 
 **After an upgrade** from a version where it was off by default: an
 install that set nothing gets the task at the next start, and its first
-run a day later. One that set its own values keeps them. One that had set
-an interval and drops it keeps its last run and takes the daily interval.
+run a day later. One that set both values keeps them. One that set only
+the interval now searches 1 item per run, not 10; set
+`UNARR_<APP>_BACKLOG_COUNT=10` to keep the old count. One that had set an
+interval and drops it keeps its last run and takes the daily interval.
 
 **The budget.** Searches per day are `COUNT × 1440 / MINUTES` per
 application. A search sends about one request to every indexer enabled

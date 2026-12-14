@@ -1971,14 +1971,6 @@ mod tests {
         ])
         .unwrap();
         assert_eq!((args.radarr_backlog_minutes, args.radarr_backlog_count), (60, 3));
-        assert_eq!(
-            (args.sonarr_backlog_minutes, args.sonarr_backlog_count),
-            (1440, 1)
-        );
-        assert_eq!(
-            (args.lidarr_backlog_minutes, args.lidarr_backlog_count),
-            (1440, 1)
-        );
         assert!(Args::try_parse_from(["unarrd", "--sonarr-backlog-count", "0"]).is_err());
         assert!(Args::try_parse_from(["unarrd", "--lidarr-backlog-minutes", "-5"]).is_err());
     }

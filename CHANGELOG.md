@@ -82,7 +82,8 @@ finds, write tags other than FLAC and MP3, or load plugins
 search for 15 minutes (`--search-cache-minutes`, 0 turns it off) and
 answers the same search from it: a release published meanwhile shows up
 once the answer expires (`docs/DESIGN.md`, section 21.15). Sonarr, Radarr and Lidarr can search
-their backlog a few items at a time, a task of Unarr's own that the
+their backlog one item at a time by default (more with
+`UNARR_<APP>_BACKLOG_COUNT`), a task of Unarr's own that the
 originals do not have, on by default at one search a day per application
 (`UNARR_<APP>_BACKLOG_MINUTES=1440`, `UNARR_<APP>_BACKLOG_COUNT=1`; `0`
 minutes turns it off, and it is then absent from System > Tasks;
@@ -144,6 +145,13 @@ backups under `Backups/scheduled`: listed as scheduled, and deleted by
 the next scheduled backup once older than the retention (28 days unless
 set). Move them to `Backups/manual`, where only a manual backup's
 clean-up reaches them; Radarr's were already there.
+
+**From a `main` build before #152**: the backlog search was off by
+default, 10 items per run. An install that set nothing now gets the task
+at its next start, its first run a day later; set
+`UNARR_<APP>_BACKLOG_MINUTES=0` to keep it off. One that set only the
+interval now searches 1 item per run, not 10; set
+`UNARR_<APP>_BACKLOG_COUNT=10` to keep the old count.
 
 **The project moved** to `github.com/unarr-hq/unarr`, and the image with
 it: it is now `ghcr.io/unarr-hq/unarr`. Change the image name in your

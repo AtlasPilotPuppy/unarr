@@ -3087,6 +3087,12 @@ Issue #138.
   builds, with no field for them. Off, the task is not registered, an
   existing one is removed at the next start (`ensure_defaults_with`), and
   `/command` knows no such name: the application answers as the original.
+- **On by default**, at the owner's request (2026-12-13; it was off
+  before). By default Unarr therefore differs from the originals: one more
+  task in System > Tasks, `BacklogSearch` accepted by `/command`, and
+  indexer quota spent without the user asking, about one request per
+  indexer per application a day. `UNARR_<APP>_BACKLOG_MINUTES=0` restores
+  the original's behaviour.
 - **What a run does.** One command, which calls the applications' own bulk
   searches (`search_bulk` of Sonarr, Radarr and Lidarr) one unit at a
   time: a movie, an album, or a Sonarr season group (the missing episodes
