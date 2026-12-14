@@ -3232,8 +3232,8 @@ Asked by the maintainer for #155, after #153.
   the host the request was sent to when the site answered from another
   one: a site that redirects to `www.` is not challenged on each search.
   The original keeps it under the final host only.
-- **Not done.** A limit on concurrent solves per proxy (#153's other
-  proposal).
+- **Not done here.** A limit on concurrent solves per proxy (#153's other
+  proposal): section 21.19.
 - **How it is done.** `Service::execute_proxied_with`,
   `stored_solver_agent` and `store_solver_agent`
   (`prowlarr/service/net.rs`), `store::prowlarr::solver_user_agents`.
@@ -3241,6 +3241,48 @@ Asked by the maintainer for #155, after #153.
   restart: one solve, then a search on a new service over the same
   database asks the site once), and `prowlarr::service::net`'s (expiry,
   another host, another indexer, an old row, the redirect).
+
+### 21.19 One FlareSolverr call at a time per proxy
+
+Asked by the maintainer on 14 December 2026 (#157, after #153).
+
+- **The question.** An interactive search asks every indexer at once, as
+  the original's `Task.WhenAll`. When several indexers tagged for one
+  FlareSolverr proxy meet a challenge in the same search, the solver opens
+  one browser per call: on a 4-core NAS four of them exceeded Byparr's
+  3 GB (`OOMKilled`) and all four timed out at 100 s, where one at a time
+  each passes in about 30 s (#153). Section 21.18 keeps the clearance
+  across restarts, so challenges are rarer, but when the cookies expire
+  they still start together. The original queues nothing in front of a
+  solver (only .NET's 12 connections per server).
+- **Decision.** One queue per FlareSolverr proxy, by its host: at most
+  `UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY` calls to the solver at a time
+  (`--prowlarr-flaresolverr-concurrency`, default 1, `0` is the default),
+  the indexers' solves and a proxy's Test alike. Only the calls to the
+  solver wait: the request to the site, the one that shows a challenge
+  or sends a stored clearance, and the request sent again with a solution
+  never do.
+- **The wait.** It counts against the call's own timeout (the proxy's
+  Request Timeout and 5 s): a call whose turn comes late has what is left,
+  and one whose turn does not come in time fails as a time-out, leaving
+  the queue to the others. An interactive search keeps its bound (section
+  21.17) and answers without the indexers whose turn did not come; such an
+  indexer fails for that search as any time-out does, and in an
+  interactive search does not move the back-off up (section 21.17). A wait is logged at Debug with the indexer's name and the time
+  waited.
+- **Options weighed.** A queue per indexer: the indexers of one search
+  share the solver, not a host. No limit, as the original, with a larger
+  solver: the issue's machine has none. A setting in the proxy's form:
+  the original's form has no such field.
+- **How it is done.** `Service::solver_exchange`, `solver_queue` and
+  `set_solver_concurrency` (`prowlarr/service/net.rs`, `service.rs`),
+  `set_default_solver_concurrency` from `unarrd`. The tests, in
+  `prowlarr::service::net`, against a solver stub that counts the calls
+  under way: four tagged indexers in one search never send more than the
+  limit at once (1, then 2); a site with no challenge or with a stored
+  clearance answers while a solve is under way; a call whose turn comes
+  late fails within its own timeout, one whose turn never comes fails
+  without calling the solver, and the next one is not held by either.
 
 ## 22. The server outside the API, as the originals' pipeline
 

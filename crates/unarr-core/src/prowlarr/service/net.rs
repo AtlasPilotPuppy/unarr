@@ -22,6 +22,8 @@ const MAX_REDIRECTS: usize = 5;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ProxyContext {
     pub indexer_id: i64,
+    /// For the log only.
+    pub indexer_name: String,
     pub tags: Vec<i64>,
     /// The `RateLimit` of the indexer.
     pub rate_limit: StdDuration,
@@ -431,7 +433,7 @@ impl Service {
             // The request's own wait: a short one is set only where it had none.
             again.timeout = None;
         }
-        let solution = self.solve(&solver, &again).await?;
+        let solution = self.solve(&solver, &again, &ctx.indexer_name).await?;
         let mut hosts = vec![again.host()];
         if host != hosts[0] {
             hosts.push(host);
@@ -580,7 +582,9 @@ impl Service {
         let Some(kind) = ProxyKind::of(&p.implementation) else {
             return Vec::new();
         };
-        let mut request = match kind {
+        // Neither the solver's request nor the `/ping` has a `RateLimit`:
+        // no turn of its host. The solver's waits its queue's (#157).
+        let outcome = match kind {
             ProxyKind::FlareSolverr => {
                 let solver = Solver {
                     host: p.settings["host"].as_str().unwrap_or("").to_string(),
@@ -588,22 +592,20 @@ impl Service {
                 };
                 let mut ping = Request::new(Method::Get, proxies::PING_URL);
                 ping.allow_auto_redirect = true;
-                match self.solver_call(&solver, &ping).await {
+                let mut call = match self.solver_call(&solver, &ping).await {
                     Ok(call) => call,
                     Err(e) => return vec![proxies::unable_to_connect(&e.message())],
-                }
+                };
+                call.suppress_http_error = false;
+                self.solver_exchange(&solver, call, &p.name).await
             }
             _ => {
                 let mut ping = Request::new(Method::Get, proxies::PING_URL);
                 ping.proxy = proxies::address(p);
-                ping
+                self.execute_on(ping, None, false).await
             }
         };
-        request.suppress_http_error = false;
-        // Neither the solver's request nor the `/ping` has a `RateLimit`:
-        // no turn of its host.
-        let any_host = kind == ProxyKind::FlareSolverr;
-        match self.execute_on(request, None, any_host).await {
+        match outcome {
             Ok(response) => {
                 let mut failures = Vec::new();
                 if kind == ProxyKind::FlareSolverr && response.status != 200 {
@@ -697,17 +699,60 @@ impl Service {
         Ok(call)
     }
 
+    /// Not in the original (#157): a call to the solver, once its queue
+    /// gives it a turn (the service's concurrency, per solver). The wait
+    /// counts against the call's own timeout: a call whose turn does not
+    /// come in time fails as a time-out, and leaves the queue.
+    /// `GenerateFlareSolverrRequest` sets no `RateLimit`, so the call
+    /// waits no turn of the solver's host (#147).
+    async fn solver_exchange(
+        &self,
+        solver: &Solver,
+        mut call: Request,
+        who: &str,
+    ) -> Result<Response, FetchError> {
+        let limit = call
+            .timeout
+            .unwrap_or_else(|| StdDuration::from_secs((solver.request_timeout + 5).max(1) as u64));
+        let queue = self.solver_queue(&solver.host);
+        let started = Instant::now();
+        let _turn = match queue.clone().try_acquire_owned() {
+            Ok(turn) => turn,
+            Err(_) => match tokio::time::timeout(limit, queue.acquire_owned()).await {
+                Ok(Ok(turn)) => {
+                    tracing::debug!(
+                        "{who}: waited {} ms for FlareSolverr's turn",
+                        started.elapsed().as_millis()
+                    );
+                    turn
+                }
+                _ => {
+                    tracing::debug!(
+                        "{who}: FlareSolverr's turn did not come within {} s",
+                        limit.as_secs()
+                    );
+                    return Err(super::cardigann::timed_out(limit));
+                }
+            },
+        };
+        let left = limit.saturating_sub(started.elapsed());
+        if left.is_zero() {
+            return Err(super::cardigann::timed_out(limit));
+        }
+        call.timeout = Some(left);
+        self.execute_on(call, None, true).await
+    }
+
     /// The solver's cookies and user agent for a request.
     async fn solve(
         &self,
         solver: &Solver,
         request: &Request,
+        who: &str,
     ) -> Result<(Vec<(String, String)>, String), FetchError> {
         let failed = |m: String| FetchError::Unreadable(m);
         let call = self.solver_call(solver, request).await?;
-        // `GenerateFlareSolverrRequest` sets no `RateLimit`, so the call
-        // waits no turn of the solver's host (#147).
-        let answer = self.execute_on(call, None, true).await?;
+        let answer = self.solver_exchange(solver, call, who).await?;
         if answer.status != 200 && answer.status != 500 {
             return Err(failed(format!(
                 "HTTP StatusCode not 200 or 500. Status is :{}",
@@ -906,6 +951,7 @@ mod tests {
     fn ctx(tags: Vec<i64>) -> ProxyContext {
         ProxyContext {
             indexer_id: 7,
+            indexer_name: "Indexer 7".into(),
             tags,
             rate_limit: StdDuration::ZERO,
         }
@@ -1335,6 +1381,9 @@ mod tests {
         service.set_upstream(Some(base));
         let interval = StdDuration::from_secs(2);
         service.set_rate_limit(interval);
+        // Three calls at once: what is measured is the host's turn, not the
+        // solver's queue (#157).
+        service.set_solver_concurrency(3);
         add_proxy(&service, 1, "FlareSolverr", "http://solver.invalid:8191", vec![3]).await;
 
         let started = Instant::now();
@@ -1344,6 +1393,7 @@ mod tests {
                 indexer_id: n,
                 tags: vec![3],
                 rate_limit: interval,
+                ..ProxyContext::default()
             };
             let service = &service;
             async move { service.execute_proxied(request, &ctx).await }
@@ -1604,5 +1654,185 @@ mod tests {
         assert_eq!(sub.cookie_header().as_deref(), Some("session=secret"));
         sub.url = "https://eviltracker.example/x".into();
         assert_eq!(sub.cookie_header(), None);
+    }
+
+    /// A solver that takes `delay` and counts the calls under way, and
+    /// sites by name: `/<host>/guarded` behind Cloudflare until solved,
+    /// `/<host>/open` never (#157).
+    #[derive(Default)]
+    struct Queue {
+        delay: Mutex<StdDuration>,
+        under_way: Mutex<usize>,
+        most: Mutex<usize>,
+        calls: Mutex<usize>,
+    }
+
+    async fn queue_stand(delay: StdDuration, request_timeout: i64) -> (Service, Arc<Queue>) {
+        async fn site(
+            axum::extract::Path(page): axum::extract::Path<(String, String)>,
+            headers: HeaderMap,
+        ) -> AxumResponse {
+            let cookie = headers
+                .get(header::COOKIE)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("");
+            if page.1 == "open" || cookie.contains("cf_clearance=solved") {
+                return "the page".into_response();
+            }
+            (
+                StatusCode::FORBIDDEN,
+                [
+                    (header::SERVER, "cloudflare"),
+                    (header::CONTENT_TYPE, "text/html"),
+                ],
+                CHALLENGE,
+            )
+                .into_response()
+        }
+        async fn solver(State(q): State<Arc<Queue>>) -> AxumResponse {
+            {
+                let mut under_way = q.under_way.lock().unwrap();
+                *under_way += 1;
+                *q.calls.lock().unwrap() += 1;
+                let mut most = q.most.lock().unwrap();
+                *most = (*most).max(*under_way);
+            }
+            let delay = *q.delay.lock().unwrap();
+            tokio::time::sleep(delay).await;
+            *q.under_way.lock().unwrap() -= 1;
+            axum::Json(json!({
+                "status": "ok",
+                "solution": {"cookies": [{"name": "cf_clearance", "value": "solved"}], "userAgent": "Solved/1.0"},
+            }))
+            .into_response()
+        }
+        let (service, _stand, _base) = setup().await;
+        let queue = Arc::new(Queue::default());
+        *queue.delay.lock().unwrap() = delay;
+        let app = Router::new()
+            .route("/{site}/{page}", get(site))
+            .route("/solver.invalid/v1", post(solver))
+            .with_state(queue.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        service.set_upstream(Some(base));
+        let p = Provider {
+            kind: ProviderKind::IndexerProxy,
+            id: 1,
+            name: "Byparr".into(),
+            implementation: "FlareSolverr".into(),
+            config_contract: "FlareSolverrSettings".into(),
+            settings: json!({"host": "http://solver.invalid:8191", "requestTimeout": request_timeout}),
+            tags: vec![3],
+            attributes: json!({}),
+        };
+        service
+            .db
+            .call(move |c| store::providers::insert_provider(c, &p))
+            .await
+            .unwrap();
+        (service, queue)
+    }
+
+    fn indexer(n: i64) -> ProxyContext {
+        ProxyContext {
+            indexer_id: n,
+            indexer_name: format!("Indexer {n}"),
+            tags: vec![3],
+            rate_limit: StdDuration::ZERO,
+        }
+    }
+
+    async fn fetch(service: &Service, n: i64, page: &str) -> Result<Response, FetchError> {
+        let request = Request::new(Method::Get, format!("https://site{n}.example/{page}"));
+        service.execute_proxied(request, &indexer(n)).await
+    }
+
+    #[tokio::test]
+    async fn the_tagged_indexers_of_one_search_take_the_solver_in_turns() {
+        for limit in [1usize, 2] {
+            let (service, queue) = queue_stand(StdDuration::from_millis(300), 5).await;
+            service.set_solver_concurrency(limit);
+            let answers = tokio::join!(
+                fetch(&service, 1, "guarded"),
+                fetch(&service, 2, "guarded"),
+                fetch(&service, 3, "guarded"),
+                fetch(&service, 4, "guarded"),
+            );
+            for answer in [answers.0, answers.1, answers.2, answers.3] {
+                assert_eq!(answer.unwrap().content(), "the page");
+            }
+            assert_eq!(*queue.calls.lock().unwrap(), 4);
+            assert_eq!(*queue.most.lock().unwrap(), limit, "at most {limit} at once");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_request_that_meets_no_challenge_does_not_wait_for_the_solver() {
+        let (service, queue) = queue_stand(StdDuration::from_secs(3), 5).await;
+        let solving = fetch(&service, 1, "guarded");
+        let others = async {
+            // Once the solve is under way.
+            while *queue.under_way.lock().unwrap() == 0 {
+                tokio::time::sleep(StdDuration::from_millis(10)).await;
+            }
+            let started = Instant::now();
+            // A site with no challenge, and one whose clearance is kept.
+            assert_eq!(fetch(&service, 2, "open").await.unwrap().content(), "the page");
+            let mut cleared = Request::new(Method::Get, "https://site3.example/guarded");
+            cleared
+                .cookies
+                .push(("cf_clearance".into(), Some("solved".into())));
+            let answer = service.execute_proxied(cleared, &indexer(3)).await.unwrap();
+            assert_eq!(answer.content(), "the page");
+            started.elapsed()
+        };
+        let (solved, waited) = tokio::join!(solving, others);
+        assert_eq!(solved.unwrap().content(), "the page");
+        assert!(waited < StdDuration::from_secs(1), "{waited:?}");
+        assert_eq!(*queue.calls.lock().unwrap(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_queued_call_past_its_timeout_fails_and_leaves_the_queue() {
+        // Request Timeout 0: each call to the solver waits 5 s in all.
+        let (service, queue) = queue_stand(StdDuration::from_secs(3), 0).await;
+        let held = service
+            .solver_queue("http://solver.invalid:8191")
+            .acquire_owned()
+            .await
+            .unwrap();
+        let started = Instant::now();
+        let late = fetch(&service, 1, "guarded");
+        let release = async {
+            tokio::time::sleep(StdDuration::from_secs(3)).await;
+            drop(held);
+        };
+        let (late, ()) = tokio::join!(late, release);
+        let elapsed = started.elapsed();
+        // Its turn came after 3 s, the solver takes 3 more: the wait
+        // counted, it failed at 5 s as a time-out.
+        assert!(matches!(late, Err(FetchError::Timeout(_))), "{late:?}");
+        assert!(elapsed < StdDuration::from_millis(5800), "{elapsed:?}");
+
+        // A call whose turn never comes fails at 5 s without a call, and
+        // the next one is not held by it.
+        let held = service
+            .solver_queue("http://solver.invalid:8191")
+            .acquire_owned()
+            .await
+            .unwrap();
+        *queue.delay.lock().unwrap() = StdDuration::ZERO;
+        let calls = *queue.calls.lock().unwrap();
+        let started = Instant::now();
+        let never = fetch(&service, 2, "guarded").await;
+        assert!(matches!(never, Err(FetchError::Timeout(_))), "{never:?}");
+        assert!(started.elapsed() >= StdDuration::from_secs(5));
+        assert_eq!(*queue.calls.lock().unwrap(), calls, "no call without a turn");
+        drop(held);
+        let started = Instant::now();
+        assert_eq!(fetch(&service, 3, "guarded").await.unwrap().content(), "the page");
+        assert!(started.elapsed() < StdDuration::from_secs(1));
     }
 }

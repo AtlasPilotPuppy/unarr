@@ -48,6 +48,16 @@ static DEFAULT_SEARCH_TTL: std::sync::atomic::AtomicU64 = std::sync::atomic::Ato
 pub fn set_default_search_cache(ttl: StdDuration) {
     DEFAULT_SEARCH_TTL.store(ttl.as_secs(), std::sync::atomic::Ordering::Relaxed);
 }
+
+/// The calls a `Service` made from now on sends to one FlareSolverr proxy
+/// at a time (`--prowlarr-flaresolverr-concurrency`).
+static DEFAULT_SOLVER_CONCURRENCY: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+
+/// Not in the original (#157): how many calls a `Service` made from now
+/// on sends to one FlareSolverr proxy at a time; zero is the default, one.
+pub fn set_default_solver_concurrency(calls: usize) {
+    DEFAULT_SOLVER_CONCURRENCY.store(calls.max(1), std::sync::atomic::Ordering::Relaxed);
+}
 /// `IndexerBaseSettings.MinQueryTimeout`, `MaxQueryTimeout`.
 const MIN_QUERY_TIMEOUT: i64 = 2;
 const MAX_QUERY_TIMEOUT: i64 = 600;
@@ -333,6 +343,10 @@ pub struct Service {
     /// FlareSolverr's user agent, per host it solved (its `UserAgent`
     /// cache).
     solver_agents: Mutex<HashMap<String, String>>,
+    /// Not in the original (#157): the turns of each FlareSolverr proxy,
+    /// by its host, and how many calls one sends at a time.
+    solver_queues: Mutex<HashMap<String, Arc<tokio::sync::Semaphore>>>,
+    solver_concurrency: RwLock<usize>,
     /// Where the definitions are read from, and those parsed for the
     /// engine (`GetCachedDefinition`), until the next update.
     definitions: RwLock<Option<Arc<super::definitions::Definitions>>>,
@@ -378,6 +392,10 @@ impl Service {
             last_request: Mutex::new(HashMap::new()),
             last_client: Mutex::new(HashMap::new()),
             solver_agents: Mutex::new(HashMap::new()),
+            solver_queues: Mutex::new(HashMap::new()),
+            solver_concurrency: RwLock::new(
+                DEFAULT_SOLVER_CONCURRENCY.load(std::sync::atomic::Ordering::Relaxed),
+            ),
             definitions: RwLock::new(None),
             parsed: Mutex::new(HashMap::new()),
             outbound: RwLock::new(None),
@@ -436,6 +454,7 @@ impl Service {
     pub(crate) async fn nab_proxy(&self, indexer: &NabIndexer) -> Result<Option<String>, FetchError> {
         let ctx = ProxyContext {
             indexer_id: indexer.id,
+            indexer_name: indexer.name.clone(),
             tags: indexer.tags.clone(),
             rate_limit: StdDuration::ZERO,
         };
@@ -459,6 +478,24 @@ impl Service {
     /// ([`INTERACTIVE_TIMEOUT`]; the tests take less).
     pub fn set_interactive_timeout(&self, timeout: StdDuration) {
         *self.interactive_timeout.write().recover() = timeout;
+    }
+
+    /// How many calls one FlareSolverr proxy is sent at a time (zero is
+    /// one); the calls already waiting keep the queue they joined.
+    pub fn set_solver_concurrency(&self, calls: usize) {
+        *self.solver_concurrency.write().recover() = calls.max(1);
+        self.solver_queues.lock().recover().clear();
+    }
+
+    /// The queue of the FlareSolverr proxy at `host`, made on first use.
+    pub(crate) fn solver_queue(&self, host: &str) -> Arc<tokio::sync::Semaphore> {
+        let calls = *self.solver_concurrency.read().recover();
+        self.solver_queues
+            .lock()
+            .recover()
+            .entry(host.trim_end_matches('/').to_string())
+            .or_insert_with(|| Arc::new(tokio::sync::Semaphore::new(calls)))
+            .clone()
     }
 
     pub(crate) fn interactive_timeout(&self) -> StdDuration {
