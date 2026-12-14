@@ -3311,8 +3311,13 @@ Decided by the maintainer on 14 December 2026 (#151).
   an application does not have, so the row of a database imported from
   Radarr, or created by an earlier Unarr, goes at the next start. The
   Radarr goldens of `system/task` and the housekeeping's database have
-  the row removed; `radarr_drops_the_clear_expired_cache_row_it_holds`
-  tests an imported row.
+  the row removed. `radarr_drops_the_clear_expired_cache_row_it_holds`
+  tests a stored row; `an_imported_clear_expired_cache_task_is_dropped_at_the_start`
+  (`contract_radarr.rs`) imports a copy of the fixture given the
+  original's row, starts, and checks that the other tasks keep their last
+  run, that a saved setting's intervals (`refresh_intervals_for`) and the
+  housekeeping (`FixFutureRunScheduledTasks`) do not put it back, since
+  both only change stored rows, and that `system/task` does not list it.
 
 ## 22. The server outside the API, as the originals' pipeline
 
