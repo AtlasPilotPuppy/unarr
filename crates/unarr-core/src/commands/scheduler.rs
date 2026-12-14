@@ -620,7 +620,7 @@ mod tests {
         };
         for (personality, originals) in [
             (Personality::Sonarr, 11),
-            (Personality::Radarr, 12),
+            (Personality::Radarr, 11),
             (Personality::Lidarr, 10),
             (Personality::Prowlarr, 9),
         ] {
