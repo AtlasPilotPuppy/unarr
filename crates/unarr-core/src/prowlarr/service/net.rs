@@ -498,8 +498,11 @@ impl Service {
                 break;
             }
             tokio::time::sleep(self.retry_delay(ctx, attempt)).await;
+            // The request as it was last sent: the original retries the
+            // `HttpRequest` that `PostResponse` gave the solver's cookies
+            // and user agent, so a retry meets no challenge again (#153).
             response = self
-                .execute_proxied_with(request.clone(), ctx, short, false)
+                .execute_proxied_with(response.request, ctx, short, false)
                 .await?;
         }
         Ok(response)
@@ -700,6 +703,8 @@ mod tests {
         solver_delay: Mutex<StdDuration>,
         page_delay: Mutex<StdDuration>,
         stalled_hits: Mutex<usize>,
+        /// How many server errors the guarded page answers once solved.
+        solved_errors: Mutex<usize>,
     }
 
     async fn guarded(State(s): State<Arc<Stand>>, headers: HeaderMap) -> AxumResponse {
@@ -713,6 +718,15 @@ mod tests {
             .and_then(|v| v.to_str().ok())
             .unwrap_or("");
         if cookie.contains("cf_clearance=solved") && ua == "Solved/1.0" {
+            let failing = {
+                let mut errors = s.solved_errors.lock().unwrap();
+                let failing = *errors > 0;
+                *errors = errors.saturating_sub(1);
+                failing
+            };
+            if failing {
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            }
             let delay = *s.page_delay.lock().unwrap();
             tokio::time::sleep(delay).await;
             return "the page".into_response();
@@ -1105,6 +1119,31 @@ mod tests {
         assert_eq!(answer.content(), "the page");
         assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "solved once");
         assert_eq!(*stand.guarded_hits.lock().unwrap(), 2);
+    }
+
+    /// A solved request that answers a server error is asked again as it
+    /// was sent, the solver's cookies and user agent on it: the original's
+    /// retry sends the same `HttpRequest`, which `PostResponse` changed
+    /// (#153). The challenge is not met again.
+    #[tokio::test]
+    async fn a_retry_after_a_solve_keeps_the_solution() {
+        let (service, stand, base) = setup().await;
+        add_proxy(&service, 1, "FlareSolverr", &base, vec![3]).await;
+        *stand.solved_errors.lock().unwrap() = 1;
+        let request = Request::new(Method::Get, format!("{base}/guarded"));
+        let answer = service
+            .execute_with_retries(&request, &ctx(vec![3]), false)
+            .await
+            .unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "solved once");
+        // The challenge, the solved request's 500, its retry.
+        assert_eq!(*stand.guarded_hits.lock().unwrap(), 3);
+        assert_eq!(
+            answer.request.cookies,
+            [("cf_clearance".to_string(), Some("solved".to_string()))],
+            "the cookies the indexer keeps"
+        );
     }
 
     #[tokio::test]
