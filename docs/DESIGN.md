@@ -3507,8 +3507,12 @@ could not settle it. What changed, and what was decided on the way:
   scheduler of the others, with its own commands and tasks
   (`CommandBody::runs_in`): `CheckHealth`, `Housekeeping`,
   `CleanUpHistory`, `MessagingCleanup`, `Backup`, the log and update
-  ones. Listed and not run: the definitions' update (5c), the
-  applications' sync (5e), `ClearExpiredCache` (no such caches). Its
+  ones, the definitions' update (5c), the applications' sync (5e) and
+  `ClearExpiredCache` (#151): every five minutes, as the original's
+  `CacheManager.ClearExpired`, it drops the expired entries of the caches
+  that expire (the indexers' capabilities, the search cache, the releases
+  kept 30 minutes for a grab), which otherwise stayed in memory until the
+  next search, and its Last Execution moves as the original's. Its
   health checks are the indexers' status and long-term status, the
   indexers' download clients, the download clients' and notifications'
   status, with Prowlarr's wiki; the indexer proxies' check is 5c's

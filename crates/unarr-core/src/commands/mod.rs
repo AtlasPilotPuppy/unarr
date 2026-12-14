@@ -290,6 +290,9 @@ pub enum CommandBody {
     /// Prowlarr's `IndexerDefinitionUpdateCommand`: the definitions
     /// fetched from the Servarr server.
     IndexerDefinitionUpdate,
+    /// Prowlarr's `ClearExpiredCacheCommand`: the expired entries of the
+    /// caches that expire dropped.
+    ClearExpiredCache,
     /// Prowlarr's `ApplicationIndexerSyncCommand`: the indexers pushed to
     /// the applications; `force_sync` sends an update even when nothing
     /// changed.
@@ -544,6 +547,10 @@ const NAMES: &[(&str, &str)] = &[
     ("Housekeeping", "NzbDrone.Core.Housekeeping.HousekeepingCommand"),
     ("CleanUpHistory", "NzbDrone.Core.History.CleanUpHistoryCommand"),
     ("ClearHistory", "NzbDrone.Core.History.ClearHistoryCommand"),
+    (
+        "ClearExpiredCache",
+        "NzbDrone.Core.Caching.ClearExpiredCacheCommand",
+    ),
     (
         "IndexerDefinitionUpdate",
         "NzbDrone.Core.IndexerVersions.IndexerDefinitionUpdateCommand",
@@ -970,6 +977,7 @@ impl CommandBody {
                     | CommandBody::CleanUpHistory
                     | CommandBody::ClearHistory
                     | CommandBody::IndexerDefinitionUpdate
+                    | CommandBody::ClearExpiredCache
                     | CommandBody::ApplicationIndexerSync { .. }
                     | CommandBody::Backup { .. }
                     | CommandBody::ClearLog
@@ -989,6 +997,7 @@ impl CommandBody {
                             | CommandBody::CleanUpHistory
                             | CommandBody::ClearHistory
                             | CommandBody::IndexerDefinitionUpdate
+                            | CommandBody::ClearExpiredCache
                             | CommandBody::ApplicationIndexerSync { .. }
                     )
             }
@@ -1126,6 +1135,7 @@ impl CommandBody {
             "CleanUpHistory" => CommandBody::CleanUpHistory,
             "ClearHistory" => CommandBody::ClearHistory,
             "IndexerDefinitionUpdate" => CommandBody::IndexerDefinitionUpdate,
+            "ClearExpiredCache" => CommandBody::ClearExpiredCache,
             "ApplicationIndexerSync" => CommandBody::ApplicationIndexerSync {
                 force_sync: body["forceSync"].as_bool().unwrap_or(false),
             },
@@ -1307,6 +1317,7 @@ impl CommandBody {
             CommandBody::CleanUpHistory => "CleanUpHistory",
             CommandBody::ClearHistory => "ClearHistory",
             CommandBody::IndexerDefinitionUpdate => "IndexerDefinitionUpdate",
+            CommandBody::ClearExpiredCache => "ClearExpiredCache",
             CommandBody::ApplicationIndexerSync { .. } => "ApplicationIndexerSync",
             CommandBody::ApplicationUpdateCheck { .. } => "ApplicationUpdateCheck",
             CommandBody::UpdateSceneMapping => "UpdateSceneMapping",
@@ -1387,6 +1398,7 @@ impl CommandBody {
                 | CommandBody::Housekeeping
                 | CommandBody::CleanUpHistory
                 | CommandBody::IndexerDefinitionUpdate
+                | CommandBody::ClearExpiredCache
                 | CommandBody::UpdateSceneMapping
                 | CommandBody::CleanUpRecycleBin
                 | CommandBody::ResetQualityDefinitions { .. }

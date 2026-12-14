@@ -190,6 +190,8 @@ pub struct Runtime {
     definitions: std::sync::RwLock<Option<DefinitionHooks>>,
     /// Prowlarr's applications' sync.
     applications: std::sync::RwLock<Option<Arc<crate::prowlarr::applications::Applications>>>,
+    /// Prowlarr's indexer layer, whose caches `ClearExpiredCache` sweeps.
+    prowlarr: std::sync::RwLock<Option<Arc<crate::prowlarr::service::Service>>>,
     /// `EpisodeRefreshedService._searchCache`: recently aired episodes a
     /// refresh added, searched for once the series is scanned.
     refreshed_search: Mutex<std::collections::HashMap<i64, Vec<i64>>>,
@@ -417,6 +419,7 @@ impl Runtime {
             host: std::sync::RwLock::new(None),
             definitions: std::sync::RwLock::new(None),
             applications: std::sync::RwLock::new(None),
+            prowlarr: std::sync::RwLock::new(None),
             refreshed_search: Mutex::new(std::collections::HashMap::new()),
             root_folder_watching,
             backlog_tried: Mutex::new(std::collections::HashMap::new()),
@@ -466,6 +469,11 @@ impl Runtime {
     /// Prowlarr's applications, which `ApplicationIndexerSync` syncs.
     pub fn set_applications(&self, applications: Arc<crate::prowlarr::applications::Applications>) {
         *self.applications.write().recover() = Some(applications);
+    }
+
+    /// Prowlarr's indexer layer, whose caches `ClearExpiredCache` sweeps.
+    pub fn set_prowlarr_service(&self, service: Arc<crate::prowlarr::service::Service>) {
+        *self.prowlarr.write().recover() = Some(service);
     }
 
     /// Where Prowlarr's definitions are kept and how their update reaches
@@ -1283,6 +1291,13 @@ impl Runtime {
                 self.update_definitions().await;
                 Ok(())
             }
+            CommandBody::ClearExpiredCache => {
+                let service = self.prowlarr.read().recover().clone();
+                if let Some(service) = service {
+                    service.clear_expired();
+                }
+                Ok(())
+            }
             CommandBody::ApplicationIndexerSync { force_sync } => {
                 let sync = self.applications.read().recover().clone();
                 if let Some(sync) = sync {
@@ -1302,6 +1317,7 @@ impl Runtime {
             CommandBody::CleanUpHistory
             | CommandBody::ClearHistory
             | CommandBody::IndexerDefinitionUpdate
+            | CommandBody::ClearExpiredCache
             | CommandBody::ApplicationIndexerSync { .. } => Ok(()),
             CommandBody::RssSync => self.rss_sync(id).await,
             // Run as the refresh by `run`: never seen here.

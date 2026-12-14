@@ -160,9 +160,9 @@ fn lidarr_tasks(conn: &Connection) -> anyhow::Result<Vec<(String, i64)>> {
     .collect())
 }
 
-/// Prowlarr's default tasks (its `TaskManager`): those whose commands a
-/// later milestone brings (the definitions' update, the applications'
-/// sync) are listed and not run yet.
+/// Prowlarr's default tasks (its `TaskManager`), all run;
+/// `ClearExpiredCache` sweeps the expired entries of the indexer layer's
+/// caches (`Service::clear_expired`).
 fn prowlarr_tasks(conn: &Connection) -> anyhow::Result<Vec<(String, i64)>> {
     let backup_days = store::config::config(conn, "BackupInterval")?
         .and_then(|v| v.trim().parse::<i64>().ok())
