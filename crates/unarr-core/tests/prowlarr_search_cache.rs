@@ -100,7 +100,7 @@ async fn setup(ttl: StdDuration, attributes: serde_json::Value) -> Fixture {
     });
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+    let service = Service::shared(db.clone(), http.client, http.no_redirect);
     service.set_rate_limit(StdDuration::ZERO);
     service.set_search_cache(ttl);
     let p = Provider {
@@ -400,7 +400,7 @@ async fn changed_definitions_miss_what_was_kept() {
 
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+    let service = Service::shared(db.clone(), http.client, http.no_redirect);
     service.set_rate_limit(StdDuration::ZERO);
     service.set_upstream(Some(base));
     service.set_definitions(Arc::new(Definitions::from_dir(&dir)));

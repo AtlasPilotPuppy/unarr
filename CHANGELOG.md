@@ -110,7 +110,13 @@ section 21.18). Prowlarr sends one call at a time to each FlareSolverr
 proxy (`UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY`, default 1); the others
 wait their turn within their own timeout, so the tagged indexers of one
 search no longer open one solver browser each at once. The original sends
-them all together (#157, `docs/DESIGN.md`, section 21.19). Radarr does
+them all together (#157, `docs/DESIGN.md`, section 21.19). A
+FlareSolverr solve that has started runs to its end even when the search
+that asked gave up on its timeout, and its solution is kept: the indexer's
+cookies and the solver's user agent, so its next search goes straight to
+the site. The search still fails at its timeout. The original cancels the
+call with the search and throws the clearance away (#165,
+`docs/DESIGN.md`, section 21.21). Radarr does
 not list *Clear Expired Cache* in System > Tasks: Unarr's Radarr has no
 cache that expires, so the task had nothing to do; the row a database
 imported from Radarr holds is removed at the first start. The original

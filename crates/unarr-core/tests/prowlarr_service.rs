@@ -130,7 +130,7 @@ async fn setup() -> (Arc<Service>, Db, Arc<Site>, String) {
     let base = serve(site.clone()).await;
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+    let service = Service::shared(db.clone(), http.client, http.no_redirect);
     service.set_rate_limit(std::time::Duration::ZERO);
     (service, db, site, base)
 }

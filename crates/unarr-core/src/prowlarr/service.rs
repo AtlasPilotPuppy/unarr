@@ -366,6 +366,10 @@ pub struct Service {
     routed_invalid: RwLock<Vec<String>>,
     /// Told of each grab (`IndexerDownloadEvent`): the notifications.
     grab_listener: RwLock<Option<GrabListener>>,
+    /// The service itself, once shared ([`Service::shared`]): a solver's
+    /// call that has started runs on a task of its own, which outlives
+    /// the search that gave up on it (#165).
+    me: std::sync::OnceLock<std::sync::Weak<Service>>,
 }
 
 /// A solver's cookies and user agent for a host, and when they came.
@@ -410,7 +414,23 @@ impl Service {
             proxied: Mutex::new(HashMap::new()),
             routed_invalid: RwLock::new(Vec::new()),
             grab_listener: RwLock::new(None),
+            me: std::sync::OnceLock::new(),
         }
+    }
+
+    /// [`Service::new`], shared: the way the service is meant to be held.
+    /// Only a shared service lets a solver's call that has started outlive
+    /// the search that gave up on it (#165); an unshared one (some unit
+    /// tests) cuts it with the search.
+    pub fn shared(db: Db, http: reqwest::Client, no_redirect: reqwest::Client) -> Arc<Service> {
+        let service = Arc::new(Service::new(db, http, no_redirect));
+        let _ = service.me.set(Arc::downgrade(&service));
+        service
+    }
+
+    /// The service as shared ([`Service::shared`]), if it is.
+    pub(crate) fn me(&self) -> Option<Arc<Service>> {
+        self.me.get().and_then(std::sync::Weak::upgrade)
     }
 
     /// What hears of each grab.

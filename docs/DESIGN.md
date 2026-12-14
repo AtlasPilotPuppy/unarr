@@ -3319,6 +3319,49 @@ Decided by the maintainer on 14 December 2026 (#151).
   housekeeping (`FixFutureRunScheduledTasks`) do not put it back, since
   both only change stored rows, and that `system/task` does not list it.
 
+### 21.21 A FlareSolverr solve outlives the search that gave up on it
+
+Asked by the maintainer on 14 December 2026 (#165, after #157).
+
+- **The question.** The wait for the solver's turn counts against the
+  call's own timeout (section 21.19). On the maintainer's NAS, one search
+  with two tagged indexers: the first solve took 90 s, the second got its
+  turn with 5 s left and was cut 5 s into a solve that Byparr finished
+  26 s later. The clearance was thrown away, and the next search of that
+  indexer asked the solver again from scratch. The original cancels the
+  call with the search as well.
+- **Decision.** Once its turn came, the call to the solver runs on a task
+  of its own, under its own timeout (the proxy's Request Timeout and
+  5 s), and holds the turn until it ends: still one call at a time. The
+  search waits for it what is left of its time and, past it, fails as
+  before (`HttpClient.Timeout of 100 seconds`). A solution that comes
+  after is kept as one whose search went through: the solver's user agent
+  in memory and with the indexer (section 21.18), the solution for the
+  calls queued for that host (section 21.19), and the indexer's cookies,
+  those it keeps still valid and those the request was sent with overlaid
+  by the solver's, for 30 days (`UpdateCookies`). The next request of the
+  indexer to that host goes to the site with them and needs no solver
+  while the clearance holds. A call still waiting for its turn when its
+  search gives up leaves the queue, as before: it never started a solve.
+  Timeouts are unchanged. Logged at Info when a solution is kept so.
+- **Options weighed.** Waiting for the solve past the search's timeout:
+  the application that asked (Sonarr, Radarr) gives up at its own timeout
+  anyway. A longer timeout behind a solver: the same, and section 21.17
+  keeps the solve's own waits already.
+- **How it is done.** `Service::solve`, `solver_answer`,
+  `keep_cut_solution` and `keep_solver_agent` (`prowlarr/service/net.rs`):
+  the call's task sends its outcome on a channel; when the search is no
+  longer there to take it (its time ran out, or its future was dropped),
+  the task keeps the solution itself. The task needs the service by
+  `Arc`: `Service::shared` builds it so (the server and the integration
+  tests); a service built with `Service::new` alone cuts the call with the
+  search, as before. The tests, in `prowlarr::service::net`: with the
+  solver's turn held 4 s of a 5 s limit and a solver that takes 2 s, the
+  search fails at its timeout with the same error, and once the solver
+  answers the indexer's stored cookies and user agent hold the solution;
+  its next request carries them, also after a restart, and does not call
+  the solver.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

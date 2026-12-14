@@ -121,11 +121,11 @@ async fn the_cache_clean_up_runs_every_five_minutes() {
     let runtime = Runtime::new_prowlarr(db.clone(), clock, Default::default())
         .await
         .unwrap();
-    runtime.set_prowlarr_service(Arc::new(Service::new(
+    runtime.set_prowlarr_service(Service::shared(
         db.clone(),
         reqwest::Client::new(),
         reqwest::Client::new(),
-    )));
+    ));
     let task = || async {
         db.call(|c| store::providers::list_scheduled_tasks(c))
             .await

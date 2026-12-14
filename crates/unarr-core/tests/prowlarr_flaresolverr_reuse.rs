@@ -117,7 +117,7 @@ async fn a_solved_challenge_is_reused_by_the_next_searches() {
     .unwrap();
     let start = || {
         let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-        let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+        let service = Service::shared(db.clone(), http.client, http.no_redirect);
         service.set_rate_limit(std::time::Duration::ZERO);
         service.set_upstream(Some(address.clone()));
         service.set_definitions(Arc::new(Definitions::from_dir(FIXTURE)));

@@ -103,7 +103,7 @@ async fn setup_with(definition: &str) -> (Arc<Service>, NabIndexer) {
     tokio::spawn(async move { axum::serve(listener, Router::new().fallback(site)).await.unwrap() });
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db, http.client, http.no_redirect));
+    let service = Service::shared(db, http.client, http.no_redirect);
     service.set_rate_limit(Duration::ZERO);
     service.set_upstream(Some(base));
     service.set_definitions(Arc::new(Definitions::from_dir(FIXTURE)));

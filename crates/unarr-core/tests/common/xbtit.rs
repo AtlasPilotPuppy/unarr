@@ -134,7 +134,7 @@ pub async fn setup(rows: usize, query_timeout: i64) -> (Arc<Service>, NabIndexer
     let base = serve(rows).await;
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db, http.client, http.no_redirect));
+    let service = Service::shared(db, http.client, http.no_redirect);
     service.set_rate_limit(Duration::ZERO);
     service.set_upstream(Some(base));
     service.set_definitions(Arc::new(Definitions::from_dir(FIXTURE)));
