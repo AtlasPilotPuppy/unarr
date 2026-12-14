@@ -57,16 +57,19 @@ const RADARR_MIGRATIONS: &[&str] = &[
 ];
 
 /// Prowlarr's: the shared tables a personality without media needs, and
-/// its own.
-const PROWLARR_MIGRATIONS: &[&str] = &[concat!(
-    include_str!("../migrations/shared/0001_core.sql"),
-    include_str!("../migrations/shared/0002_provider_status.sql"),
-    include_str!("../migrations/shared/0004_commands.sql"),
-    include_str!("../migrations/shared/0006_sequences.sql"),
-    include_str!("../migrations/shared/0007_import_list_status.sql"),
-    include_str!("../migrations/shared/0010_update_history.sql"),
-    include_str!("../migrations/prowlarr/0001_prowlarr.sql")
-)];
+/// its own, then what its side added since.
+const PROWLARR_MIGRATIONS: &[&str] = &[
+    concat!(
+        include_str!("../migrations/shared/0001_core.sql"),
+        include_str!("../migrations/shared/0002_provider_status.sql"),
+        include_str!("../migrations/shared/0004_commands.sql"),
+        include_str!("../migrations/shared/0006_sequences.sql"),
+        include_str!("../migrations/shared/0007_import_list_status.sql"),
+        include_str!("../migrations/shared/0010_update_history.sql"),
+        include_str!("../migrations/prowlarr/0001_prowlarr.sql")
+    ),
+    include_str!("../migrations/prowlarr/0002_solver_user_agents.sql"),
+];
 
 /// Lidarr's: the shared tables and the music side, then what the music
 /// side added since.

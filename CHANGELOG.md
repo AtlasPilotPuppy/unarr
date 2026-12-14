@@ -100,7 +100,13 @@ site, asks it once more, then leaves the indexer out failed, without
 moving its back-off up, and shows the others' releases; the originals
 wait 100 s for every search. An automatic search and RSS keep that wait,
 and so do an indexer with its own Query Timeout and a FlareSolverr
-proxy's solve (`docs/DESIGN.md`, section 21.17).
+proxy's solve (`docs/DESIGN.md`, section 21.17). Prowlarr keeps a
+FlareSolverr solver's user agent with the indexer's cookies, so a
+search after a restart sends the stored clearance with the user agent it
+was issued for and is not challenged again; it expires with the cookies.
+It is also kept under the host first asked when the site redirected
+(to `www.`). The original forgets it at a restart (#155, `docs/DESIGN.md`,
+section 21.18).
 
 **Fixed before the first version**: the Plex connection's *Authenticate
 with Plex.tv* gave no token and its *Server* menu stayed empty, every

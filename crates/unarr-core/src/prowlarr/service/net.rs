@@ -399,11 +399,21 @@ impl Service {
             return self.execute_short(request, ctx, short, retry).await;
         };
         // PreRequest: tried as it is, its errors kept; the solved user
-        // agent of the host when the request has none.
+        // agent of the host when the request has none. Not in the original
+        // (#155): after a restart, the one the indexer keeps with its
+        // cookies, sent with them only.
         request.suppress_http_error = true;
         let host = request.host();
         if request.header("User-Agent").is_none_or(|ua| ua.trim().is_empty()) {
-            if let Some(ua) = self.solver_agents.lock().recover().get(&host).cloned() {
+            let kept = self.solver_agents.lock().recover().get(&host).cloned();
+            let kept = match kept {
+                Some(ua) => Some(ua),
+                None if request.cookie_header().is_some() => {
+                    self.stored_solver_agent(ctx.indexer_id, &host).await
+                }
+                None => None,
+            };
+            if let Some(ua) = kept {
                 request.set_header("User-Agent", Some(&ua));
             }
         }
@@ -412,23 +422,77 @@ impl Service {
             return Ok(response);
         }
         // PostResponse: solved, then sent again with the solution.
-        // Kept under the host the answer came from, after any redirect.
+        // Kept under the host the answer came from, after any redirect;
+        // not in the original (#155), also under the host asked first, so
+        // that a redirect (to `www.`) is not challenged again, and with the
+        // indexer's cookies, so that a restart keeps it.
         let mut again = response.request.clone();
         if short.is_some() {
             // The request's own wait: a short one is set only where it had none.
             again.timeout = None;
         }
         let solution = self.solve(&solver, &again).await?;
-        self.solver_agents
-            .lock()
-            .recover()
-            .insert(again.host(), solution.1.clone());
+        let mut hosts = vec![again.host()];
+        if host != hosts[0] {
+            hosts.push(host);
+        }
+        {
+            let mut agents = self.solver_agents.lock().recover();
+            for h in &hosts {
+                agents.insert(h.clone(), solution.1.clone());
+            }
+        }
+        self.store_solver_agent(ctx.indexer_id, hosts, &solution.1).await;
         again.set_header("User-Agent", Some(&solution.1));
         for (name, value) in solution.0 {
             again.cookies.retain(|(n, _)| *n != name);
             again.cookies.push((name, Some(value)));
         }
         self.execute(again, ctx.rate_limit).await
+    }
+
+    /// Not in the original (#155): the solver's user agent the indexer
+    /// keeps for `host`, while the cookies it was solved with last.
+    async fn stored_solver_agent(&self, indexer_id: i64, host: &str) -> Option<String> {
+        if indexer_id <= 0 {
+            return None;
+        }
+        let (agents, cookies, until) = self
+            .db
+            .call(move |c| store::prowlarr::solver_user_agents(c, indexer_id))
+            .await
+            .ok()?;
+        if cookies.is_none() || until.is_none_or(|u| u < chrono::Utc::now()) {
+            return None;
+        }
+        let agents: serde_json::Map<String, Value> = serde_json::from_str(agents.as_deref()?).ok()?;
+        agents.get(host)?.as_str().map(str::to_string)
+    }
+
+    /// Not in the original (#155): the solver's user agent kept with the
+    /// indexer's cookies, under each of `hosts`.
+    async fn store_solver_agent(&self, indexer_id: i64, hosts: Vec<String>, agent: &str) {
+        if indexer_id <= 0 {
+            return;
+        }
+        let agent = agent.to_string();
+        let stored = self
+            .db
+            .call(move |c| {
+                let (agents, _, _) = store::prowlarr::solver_user_agents(c, indexer_id)?;
+                let mut agents: serde_json::Map<String, Value> = agents
+                    .as_deref()
+                    .and_then(|a| serde_json::from_str(a).ok())
+                    .unwrap_or_default();
+                for h in hosts {
+                    agents.insert(h, Value::String(agent.clone()));
+                }
+                store::prowlarr::set_solver_user_agents(c, indexer_id, &Value::Object(agents).to_string())
+            })
+            .await;
+        if let Err(e) = stored {
+            tracing::warn!("Unable to keep the solver's user agent: {e}");
+        }
     }
 
     /// One request to the site, waiting `short` at most when given and,
@@ -1322,7 +1386,8 @@ mod tests {
         assert_eq!(answer.content(), "the page");
         let agents = service.solver_agents.lock().unwrap().clone();
         assert_eq!(agents.get("localhost").map(String::as_str), Some("Solved/1.0"));
-        assert!(!agents.contains_key("127.0.0.1"), "{agents:?}");
+        // Not in the original (#155): also under the host asked first.
+        assert_eq!(agents.get("127.0.0.1").map(String::as_str), Some("Solved/1.0"));
         // The next request to that host carries it.
         let port = base.rsplit(':').next().unwrap();
         let mut request = Request::new(Method::Get, format!("http://localhost:{port}/guarded"));
@@ -1331,6 +1396,141 @@ mod tests {
         assert!(answer.is_err(), "no user agent without the proxy");
         let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
         assert_eq!(answer.content(), "the page");
+    }
+
+    /// The user agents indexer 7 keeps, as stored.
+    async fn stored_agents(service: &Service) -> Option<Value> {
+        let (agents, _, _) = service
+            .db
+            .call(|c| store::prowlarr::solver_user_agents(c, 7))
+            .await
+            .unwrap();
+        agents.map(|a| serde_json::from_str(&a).unwrap())
+    }
+
+    /// A service over the same database: a restart, nothing in memory.
+    fn restarted(service: &Service) -> Service {
+        let http = crate::http::Clients::new(Personality::Prowlarr);
+        let again = Service::new(service.db.clone(), http.client, http.no_redirect);
+        again.set_rate_limit(StdDuration::ZERO);
+        again
+    }
+
+    #[tokio::test]
+    async fn after_a_restart_the_stored_user_agent_goes_with_the_cookie_until_it_expires() {
+        let (service, stand, base) = setup().await;
+        add_proxy(&service, 1, "FlareSolverr", &base, vec![3]).await;
+        let request = Request::new(Method::Get, format!("{base}/guarded"));
+        let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(stored_agents(&service).await, Some(json!({"127.0.0.1": "Solved/1.0"})));
+        // What the indexer then keeps (`UpdateCookies`).
+        let cookies = [("cf_clearance".to_string(), "solved".to_string())];
+        let now = chrono::Utc::now();
+        service
+            .store_cookies(7, Some(&cookies), Some(now + chrono::Duration::days(30)))
+            .await;
+        let with_cookie = |url: String| {
+            let mut r = Request::new(Method::Get, url);
+            r.set_cookies(&cookies);
+            r.cookie_scope = Some("127.0.0.1".into());
+            r
+        };
+
+        let service = restarted(&service);
+        let answer = service
+            .execute_proxied(with_cookie(format!("{base}/guarded")), &ctx(vec![3]))
+            .await
+            .unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "not solved again");
+        assert_eq!(
+            answer.request.header("User-Agent").map(str::to_string).as_deref(),
+            Some("Solved/1.0")
+        );
+        // Another indexer's request, or one without the cookie: none.
+        let mut other = with_cookie(format!("{base}/guarded"));
+        let ctx8 = ProxyContext { indexer_id: 8, ..ctx(vec![3]) };
+        other.set_header("User-Agent", None);
+        let answer = restarted(&service).execute_proxied(other, &ctx8).await.unwrap();
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 2, "{}", answer.content());
+        let service = restarted(&service);
+        let answer = service
+            .execute_proxied(Request::new(Method::Get, format!("{base}/echo")), &ctx(vec![3]))
+            .await
+            .unwrap();
+        assert_ne!(
+            answer.request.header("User-Agent").map(str::to_string).as_deref(),
+            Some("Solved/1.0")
+        );
+        // A host the cookie does not go to: none.
+        let port = base.rsplit(':').next().unwrap();
+        let answer = restarted(&service)
+            .execute_proxied(with_cookie(format!("http://localhost:{port}/echo")), &ctx(vec![3]))
+            .await
+            .unwrap();
+        assert_ne!(
+            answer.request.header("User-Agent").map(str::to_string).as_deref(),
+            Some("Solved/1.0")
+        );
+
+        // The cookie expired: the user agent with it.
+        service
+            .store_cookies(7, Some(&cookies), Some(now - chrono::Duration::minutes(1)))
+            .await;
+        let solves = stand.solver_bodies.lock().unwrap().len();
+        restarted(&service)
+            .execute_proxied(with_cookie(format!("{base}/guarded")), &ctx(vec![3]))
+            .await
+            .unwrap();
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), solves + 1, "solved again");
+        // Cookies cleared (a failed login): the user agents go too.
+        service.store_cookies(7, None, None).await;
+        assert_eq!(stored_agents(&service).await, None);
+    }
+
+    #[tokio::test]
+    async fn a_status_row_without_user_agents_still_loads() {
+        let (service, stand, base) = setup().await;
+        add_proxy(&service, 1, "FlareSolverr", &base, vec![3]).await;
+        // A row as an older build wrote it: cookies, no user agents.
+        let cookies = [("cf_clearance".to_string(), "solved".to_string())];
+        service
+            .store_cookies(7, Some(&cookies), Some(chrono::Utc::now() + chrono::Duration::days(30)))
+            .await;
+        assert_eq!(stored_agents(&service).await, None);
+        assert_eq!(service.stored_cookies(7, chrono::Utc::now()).await, Some(cookies.to_vec()));
+        let mut request = Request::new(Method::Get, format!("{base}/guarded"));
+        request.set_cookies(&cookies);
+        let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1);
+        assert_eq!(stored_agents(&service).await, Some(json!({"127.0.0.1": "Solved/1.0"})));
+    }
+
+    #[tokio::test]
+    async fn after_a_redirect_and_a_restart_the_first_host_is_not_challenged_again() {
+        let (service, stand, base) = setup().await;
+        add_proxy(&service, 1, "FlareSolverr", &base, vec![3]).await;
+        let mut request = Request::new(Method::Get, format!("{base}/hop"));
+        request.allow_auto_redirect = true;
+        service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
+        assert_eq!(
+            stored_agents(&service).await,
+            Some(json!({"localhost": "Solved/1.0", "127.0.0.1": "Solved/1.0"}))
+        );
+        let cookies = [("cf_clearance".to_string(), "solved".to_string())];
+        service
+            .store_cookies(7, Some(&cookies), Some(chrono::Utc::now() + chrono::Duration::days(30)))
+            .await;
+        // The first host, in memory and after a restart, carries it.
+        for service in [&service, &restarted(&service)] {
+            let mut request = Request::new(Method::Get, format!("{base}/guarded"));
+            request.set_cookies(&cookies);
+            let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
+            assert_eq!(answer.content(), "the page");
+        }
+        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "solved once");
     }
 
     #[tokio::test]
