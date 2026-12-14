@@ -544,7 +544,7 @@ fn begin_restore(personality: Personality, own_dir: &Path) -> anyhow::Result<Opt
         let (from, to) = (with_suffix(&db, suffix), with_suffix(&kept, suffix));
         let _ = std::fs::remove_file(&to);
         if from.exists() {
-            std::fs::rename(&from, &to).with_context(|| format!("setting {} aside", from.display()))?;
+            set_aside(&from, &to).with_context(|| format!("setting {} aside", from.display()))?;
         }
     }
     let config = own_dir.join("config.xml");
@@ -568,6 +568,16 @@ fn begin_restore(personality: Personality, own_dir: &Path) -> anyhow::Result<Opt
     let _ = std::fs::remove_dir_all(&dir);
     tracing::info!(kept = %kept.display(), "restored the database from the staged backup");
     Ok(None)
+}
+
+/// Move a database file to `to`. A file gone by now was not there to keep:
+/// SQLite deletes its `-wal` and `-shm` when the last connection closes,
+/// and a connection dropped just before may still be closing.
+fn set_aside(from: &Path, to: &Path) -> std::io::Result<()> {
+    match std::fs::rename(from, to) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        other => other,
+    }
 }
 
 /// Move a restore that cannot be applied out of the way, so the next start
@@ -1772,6 +1782,36 @@ mod tests {
         // Nothing staged any more: the next start changes nothing.
         let (db, _) = open_restoring(p, &own_dir, None).unwrap();
         assert_eq!(meta(&db, "test.state").as_deref(), Some("backup"));
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A database file SQLite deleted on close before the rename is not an
+    /// error; any other failure to set one aside still is.
+    #[test]
+    fn a_database_file_gone_before_it_is_set_aside_is_not_an_error() {
+        let dir = std::env::temp_dir().join(format!("unarr-set-aside-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let wal = dir.join("sonarr.db-wal");
+        let kept = dir.join("sonarr.db.before-restore-wal");
+
+        // Closed and deleted between `exists()` and the rename.
+        set_aside(&wal, &kept).unwrap();
+        assert!(!kept.exists());
+
+        // Present: moved.
+        std::fs::write(&wal, b"wal").unwrap();
+        set_aside(&wal, &kept).unwrap();
+        assert!(!wal.exists());
+        assert_eq!(std::fs::read(&kept).unwrap(), b"wal");
+
+        // Any other failure still fails: a file onto a non-empty folder.
+        let busy = dir.join("busy");
+        std::fs::create_dir_all(busy.join("inside")).unwrap();
+        std::fs::write(&wal, b"wal").unwrap();
+        assert!(set_aside(&wal, &busy).is_err());
+        assert!(wal.exists());
 
         let _ = std::fs::remove_dir_all(&dir);
     }
