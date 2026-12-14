@@ -17,8 +17,8 @@ Each option has an environment variable; the option wins.
 | `--ffprobe` | `UNARR_FFPROBE` | `ffprobe` on the `PATH` | The `ffprobe` binary for media info. The image has none: mount a static build, at `/usr/local/bin/ffprobe` it is on the `PATH`. |
 | `--fpcalc` | `UNARR_FPCALC` | `fpcalc` on the `PATH` | The chromaprint `fpcalc` binary for Lidarr's audio fingerprints. The image has none: mount a static build, at `/usr/local/bin/fpcalc` it is on the `PATH` (the [README](../README.md) says where to get one). Without it, Lidarr's health page says so and imports go on without fingerprints. |
 | `--search-cache-minutes` | `UNARR_SEARCH_CACHE_MINUTES` | `15` | How long Prowlarr keeps an indexer's answer to a search and answers the same search from it, without asking the indexer. `0` turns it off. RSS fetches and indexer tests are never kept. A release published meanwhile is seen once the answer expires. |
-| `--sonarr-backlog-minutes`, `--radarr-backlog-minutes`, `--lidarr-backlog-minutes` | `UNARR_SONARR_BACKLOG_MINUTES`, `UNARR_RADARR_BACKLOG_MINUTES`, `UNARR_LIDARR_BACKLOG_MINUTES` | `0` | Minutes between an application's backlog searches (below). `0` turns them off. |
-| `--sonarr-backlog-count`, `--radarr-backlog-count`, `--lidarr-backlog-count` | `UNARR_SONARR_BACKLOG_COUNT`, `UNARR_RADARR_BACKLOG_COUNT`, `UNARR_LIDARR_BACKLOG_COUNT` | `10` | Searches per backlog run: a movie, an album, or a Sonarr season group each. At least 1. |
+| `--sonarr-backlog-minutes`, `--radarr-backlog-minutes`, `--lidarr-backlog-minutes` | `UNARR_SONARR_BACKLOG_MINUTES`, `UNARR_RADARR_BACKLOG_MINUTES`, `UNARR_LIDARR_BACKLOG_MINUTES` | `1440` | Minutes between an application's backlog searches (below): one a day. `0` turns them off. |
+| `--sonarr-backlog-count`, `--radarr-backlog-count`, `--lidarr-backlog-count` | `UNARR_SONARR_BACKLOG_COUNT`, `UNARR_RADARR_BACKLOG_COUNT`, `UNARR_LIDARR_BACKLOG_COUNT` | `1` | Searches per backlog run: a movie, an album, or a Sonarr season group each. At least 1. |
 
 `unarrd healthcheck` is the health check (below); `unarrd --help` prints
 the options.
@@ -31,6 +31,13 @@ what came out while no indexer had it, and what is below the profile's
 cutoff are searched again only by *Search All* in *Wanted*, which searches
 the whole list at once and can trip an indexer's API limit or a Usenet
 indexer's daily quota.
+
+The backlog search is on by default, at one search a day per application
+(`UNARR_<APP>_BACKLOG_MINUTES=1440`, `UNARR_<APP>_BACKLOG_COUNT=1`): a
+default install spends about one request of each indexer's daily quota
+per application a day. `UNARR_<APP>_BACKLOG_MINUTES=0` turns it off for
+that application; a shorter interval or a higher count searches more (the
+budget, below).
 
 With `UNARR_<APP>_BACKLOG_MINUTES` above 0, the application gets a
 *Backlog Search* task (System > Tasks, where *Run* starts it by hand). Each
@@ -55,11 +62,19 @@ backed off after errors or a request limit are left out of every search
 already). Each run logs one line at Info: what it searched, what it
 skipped and why, and why it stopped.
 
-The first run waits at least 15 minutes after Unarr starts, even when the
-task is overdue, and the three applications are kept 5 minutes apart
-(Sonarr, Radarr, then Lidarr). With the interval back at 0, the task is
-removed at the next start and System > Tasks lists what the original
-lists.
+A newly registered task counts as run at the start, so its first run
+comes one interval later: a day, by default. An overdue run waits at least
+15 minutes after Unarr starts, and the three applications are kept 5
+minutes apart (Sonarr, Radarr, then Lidarr). With the interval back at 0,
+the task is removed at the next start and System > Tasks lists what the
+original lists.
+
+**After an upgrade** from a version where it was off by default: an
+install that set nothing gets the task at the next start, and its first
+run a day later. One that set both values keeps them. One that set only
+the interval now searches 1 item per run, not 10; set
+`UNARR_<APP>_BACKLOG_COUNT=10` to keep the old count. One that had set an
+interval and drops it keeps its last run and takes the daily interval.
 
 **The budget.** Searches per day are `COUNT × 1440 / MINUTES` per
 application. A search sends about one request to every indexer enabled
@@ -68,7 +83,8 @@ of the three applications' searches a day, plus what Prowlarr's own
 paging adds; more for Lidarr (a text search per album) and for a season of
 an anime or daily series (one request per episode). Keep that sum under each indexer's limit, as set in Prowlarr
 (*Query Limit*) or by the indexer, with room for RSS sync and your own
-searches: 10 searches every 60 minutes is 240 a day per application.
+searches: the default is 1 a day per application, 3 with all three; 10
+searches every 60 minutes would be 240 a day per application.
 
 **The risk.** An indexer that answers a request limit is backed off for at
 least an hour, by the application, for every use: while it is, RSS sync

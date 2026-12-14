@@ -199,9 +199,10 @@ health check.
   automatic one: fewer queries against the indexers' limits, but a release
   published meanwhile shows up only once that answer expires
   (`--search-cache-minutes`, 0 turns it off; the originals ask every time).
-- A backlog search, off by default: a few missing and cutoff-unmet
-  episodes, movies or albums searched at each run, the oldest searched
-  first, so the backlog is found without *Search All* and its burst of
+- A backlog search, on by default at one search a day per application:
+  missing and cutoff-unmet episodes, movies or albums searched one at a
+  time by default (more with `UNARR_<APP>_BACKLOG_COUNT`), the oldest
+  searched first, so the backlog is found without *Search All* and its burst of
   requests (`UNARR_<APP>_BACKLOG_MINUTES`, [docs/configuration.md](docs/configuration.md#backlog-search)).
 - Backups and restore, an original's backup included.
 - One static binary, one process; an internal error costs one request or

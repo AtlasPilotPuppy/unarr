@@ -1,4 +1,4 @@
-//! The backlog search: a task of Unarr's own, off by default, that
+//! The backlog search: a task of Unarr's own, on by default, that
 //! searches a few of the missing and cutoff-unmet items at each run, so
 //! that what the RSS feeds never brought is found without anyone pressing
 //! *Search All*, and without the burst of requests *Search All* makes.
@@ -30,8 +30,14 @@ pub const REPEAT_AFTER: Duration = Duration::days(7);
 /// refresh, the health checks) comes first.
 pub const START_DELAY: Duration = Duration::minutes(15);
 
-/// Searches per run when the setting is not given.
-pub const DEFAULT_COUNT: usize = 10;
+/// The daemon's default interval, when `UNARR_<APP>_BACKLOG_MINUTES` is
+/// not given: one run a day.
+pub const DEFAULT_MINUTES: u32 = 1440;
+
+/// The daemon's default searches per run, when `UNARR_<APP>_BACKLOG_COUNT`
+/// is not given: one item a day, about one request of each indexer's daily
+/// quota per application.
+pub const DEFAULT_COUNT: u32 = 1;
 
 /// The settings of one application's backlog search.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,11 +48,14 @@ pub struct Settings {
     pub count: usize,
 }
 
+/// Off: what an application gets when the daemon set nothing (the tests,
+/// the replays, Prowlarr). The daemon's defaults are [`DEFAULT_MINUTES`]
+/// and [`DEFAULT_COUNT`].
 impl Default for Settings {
     fn default() -> Settings {
         Settings {
             minutes: 0,
-            count: DEFAULT_COUNT,
+            count: DEFAULT_COUNT as usize,
         }
     }
 }

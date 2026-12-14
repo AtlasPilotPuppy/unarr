@@ -82,23 +82,23 @@ struct Args {
 
     /// Minutes between Sonarr's backlog searches, which search a few
     /// missing and cutoff-unmet episodes each time; 0 turns them off.
-    #[arg(long, env = "UNARR_SONARR_BACKLOG_MINUTES", default_value_t = 0)]
+    #[arg(long, env = "UNARR_SONARR_BACKLOG_MINUTES", default_value_t = unarr_core::commands::backlog::DEFAULT_MINUTES)]
     sonarr_backlog_minutes: u32,
     /// Searches per Sonarr backlog run (a season's missing episodes count
     /// as one).
-    #[arg(long, env = "UNARR_SONARR_BACKLOG_COUNT", default_value_t = 10, value_parser = clap::value_parser!(u32).range(1..))]
+    #[arg(long, env = "UNARR_SONARR_BACKLOG_COUNT", default_value_t = unarr_core::commands::backlog::DEFAULT_COUNT, value_parser = clap::value_parser!(u32).range(1..))]
     sonarr_backlog_count: u32,
     /// Minutes between Radarr's backlog searches; 0 turns them off.
-    #[arg(long, env = "UNARR_RADARR_BACKLOG_MINUTES", default_value_t = 0)]
+    #[arg(long, env = "UNARR_RADARR_BACKLOG_MINUTES", default_value_t = unarr_core::commands::backlog::DEFAULT_MINUTES)]
     radarr_backlog_minutes: u32,
     /// Movies searched per Radarr backlog run.
-    #[arg(long, env = "UNARR_RADARR_BACKLOG_COUNT", default_value_t = 10, value_parser = clap::value_parser!(u32).range(1..))]
+    #[arg(long, env = "UNARR_RADARR_BACKLOG_COUNT", default_value_t = unarr_core::commands::backlog::DEFAULT_COUNT, value_parser = clap::value_parser!(u32).range(1..))]
     radarr_backlog_count: u32,
     /// Minutes between Lidarr's backlog searches; 0 turns them off.
-    #[arg(long, env = "UNARR_LIDARR_BACKLOG_MINUTES", default_value_t = 0)]
+    #[arg(long, env = "UNARR_LIDARR_BACKLOG_MINUTES", default_value_t = unarr_core::commands::backlog::DEFAULT_MINUTES)]
     lidarr_backlog_minutes: u32,
     /// Albums searched per Lidarr backlog run.
-    #[arg(long, env = "UNARR_LIDARR_BACKLOG_COUNT", default_value_t = 10, value_parser = clap::value_parser!(u32).range(1..))]
+    #[arg(long, env = "UNARR_LIDARR_BACKLOG_COUNT", default_value_t = unarr_core::commands::backlog::DEFAULT_COUNT, value_parser = clap::value_parser!(u32).range(1..))]
     lidarr_backlog_count: u32,
 
     #[command(subcommand)]
@@ -1948,10 +1948,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(&data);
     }
 
-    /// The backlog searches are off unless an interval is given, and take
-    /// one search per run at least.
+    /// The backlog searches run once a day, one search each, unless set
+    /// otherwise; 0 minutes turns one off; a run takes one search at least.
     #[test]
-    fn the_backlog_settings_are_off_by_default() {
+    fn the_backlog_settings_default_to_one_search_a_day() {
+        let args = Args::try_parse_from(["unarrd"]).unwrap();
+        for (minutes, count) in [
+            (args.sonarr_backlog_minutes, args.sonarr_backlog_count),
+            (args.radarr_backlog_minutes, args.radarr_backlog_count),
+            (args.lidarr_backlog_minutes, args.lidarr_backlog_count),
+        ] {
+            assert_eq!((minutes, count), (1440, 1));
+        }
+        let args = Args::try_parse_from(["unarrd", "--lidarr-backlog-minutes", "0"]).unwrap();
+        assert_eq!(args.lidarr_backlog_minutes, 0);
         let args = Args::try_parse_from([
             "unarrd",
             "--radarr-backlog-minutes",
@@ -1961,8 +1971,6 @@ mod tests {
         ])
         .unwrap();
         assert_eq!((args.radarr_backlog_minutes, args.radarr_backlog_count), (60, 3));
-        assert_eq!((args.sonarr_backlog_minutes, args.sonarr_backlog_count), (0, 10));
-        assert_eq!((args.lidarr_backlog_minutes, args.lidarr_backlog_count), (0, 10));
         assert!(Args::try_parse_from(["unarrd", "--sonarr-backlog-count", "0"]).is_err());
         assert!(Args::try_parse_from(["unarrd", "--lidarr-backlog-minutes", "-5"]).is_err());
     }
