@@ -2,9 +2,10 @@
 //! proxy: the first search is solved, the next ones reuse the solution
 //! (the cookies the indexer keeps, the user agent kept per host) and do
 //! not ask the solver again, as `FlareSolverr.PreRequest` and
-//! `HttpIndexerBase.UpdateCookies` do in the original. Local stand-ins
-//! only; the definition is hand-made
-//! (`tests/fixtures/prowlarr/interactive-timeout`).
+//! `HttpIndexerBase.UpdateCookies` do in the original. Not in the
+//! original (#155): the user agent is kept with the cookies, so a restart
+//! does not ask the solver again. Local stand-ins only; the definition is
+//! hand-made (`tests/fixtures/prowlarr/interactive-timeout`).
 
 use std::sync::{Arc, Mutex};
 
@@ -114,24 +115,41 @@ async fn a_solved_challenge_is_reused_by_the_next_searches() {
     })
     .await
     .unwrap();
-    let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
-    service.set_rate_limit(std::time::Duration::ZERO);
-    service.set_upstream(Some(address.clone()));
-    service.set_definitions(Arc::new(Definitions::from_dir(FIXTURE)));
+    let start = || {
+        let http = unarr_core::http::Clients::new(Personality::Prowlarr);
+        let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+        service.set_rate_limit(std::time::Duration::ZERO);
+        service.set_upstream(Some(address.clone()));
+        service.set_definitions(Arc::new(Definitions::from_dir(FIXTURE)));
+        service
+    };
+    let search = |service: Arc<Service>, term: &'static str| async move {
+        let criteria = Criteria {
+            search_type: "search".into(),
+            search_term: Some(term.into()),
+            ..Criteria::default()
+        };
+        service.search(&criteria, Utc::now()).await.unwrap()
+    };
+    let service = start();
     for (i, term) in ["Doc 2025 S02", "Doc 2025 S03", "Doc 2025 S04"]
         .iter()
         .enumerate()
     {
-        let criteria = Criteria {
-            search_type: "search".into(),
-            search_term: Some((*term).into()),
-            ..Criteria::default()
-        };
-        let releases = service.search(&criteria, Utc::now()).await.unwrap();
+        let releases = search(service.clone(), term).await;
         assert_eq!(releases.len(), 1, "search {i}");
         let c = counts.lock().unwrap();
         assert_eq!(c.solver, 1, "search {i}: solved once, then reused");
         assert_eq!(c.site, 2 + i, "search {i}");
     }
+
+    // A restart: a new service over the same database, nothing in memory.
+    // The stored cookie goes out with the stored user agent: no challenge.
+    drop(service);
+    let service = start();
+    let releases = search(service, "Doc 2025 S05").await;
+    assert_eq!(releases.len(), 1, "after the restart");
+    let c = counts.lock().unwrap();
+    assert_eq!(c.solver, 1, "after the restart: not solved again");
+    assert_eq!(c.site, 5, "after the restart: one request, not challenged");
 }

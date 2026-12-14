@@ -3205,6 +3205,43 @@ Asked by the maintainer on 12 December 2026.
   and, Sonarr through Prowlarr over HTTP,
   `crates/unarr-api/tests/prowlarr_interactive_through.rs`.
 
+### 21.18 The FlareSolverr solver's user agent is kept across restarts
+
+Asked by the maintainer for #155, after #153.
+
+- **The question.** After a solve, the indexer keeps the solver's cookies,
+  `cf_clearance` among them, in its status for 30 days, as the original's
+  `HttpIndexerBase.UpdateCookies`; the solver's user agent is kept only in
+  memory, per host, as the original's `FlareSolverr.PreRequest`. Cloudflare
+  binds the clearance to that user agent: after a restart the cookie goes
+  out with the default user agent and the site challenges again. On a
+  machine powered off every night, the first search of the morning sends
+  every FlareSolverr-tagged indexer to the solver at once, and on small
+  hardware those parallel solves all time out (#153). The original forgets
+  the user agent at a restart as well.
+- **Decision.** The solver's user agent is kept with the indexer's
+  cookies, a JSON object host → user agent in the status row
+  (`provider_status.solver_user_agents`, Prowlarr's schema 2; a row
+  written before has none and loads as before). When no user agent is in
+  memory for the host, a request that carries the indexer's cookies is
+  sent with the one kept for that host. It goes only with the cookies:
+  not past their expiry, not once they are cleared (a failed login
+  forgets both), not to a host the cookies do not go to, and not to
+  another indexer's request.
+- **A redirect.** The user agent is also kept, in memory and stored, under
+  the host the request was sent to when the site answered from another
+  one: a site that redirects to `www.` is not challenged on each search.
+  The original keeps it under the final host only.
+- **Not done.** A limit on concurrent solves per proxy (#153's other
+  proposal).
+- **How it is done.** `Service::execute_proxied_with`,
+  `stored_solver_agent` and `store_solver_agent`
+  (`prowlarr/service/net.rs`), `store::prowlarr::solver_user_agents`.
+  The tests: `crates/unarr-core/tests/prowlarr_flaresolverr_reuse.rs` (a
+  restart: one solve, then a search on a new service over the same
+  database asks the site once), and `prowlarr::service::net`'s (expiry,
+  another host, another indexer, an old row, the redirect).
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage
@@ -3497,7 +3534,8 @@ could not settle it. What changed, and what was decided on the way:
   as it is; only an answer Cloudflare guards (its `Server` and its
   challenge pages) goes to the solver, whose cookies and user agent the
   request is sent again with; the user agent is kept per host, the
-  cookies go to the indexer's status with the rest. The proxy is chosen
+  cookies go to the indexer's status with the rest (and, since #155, the
+  user agent with them: section 21.18). The proxy is chosen
   by the indexer's tags, any one for an indexer not saved yet; the
   solver is told the general proxy (Settings > General), whose address
   the clearance is bound to. HTTP and SOCKS indexer proxies are 5e's:

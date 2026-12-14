@@ -557,7 +557,8 @@ pub fn insert_definition_version(conn: &Connection, v: &DefinitionVersion) -> an
 }
 
 /// The cookies an indexer's login left, kept in its status row as the
-/// original's `IndexerStatus.Cookies`, with their expiry.
+/// original's `IndexerStatus.Cookies`, with their expiry. Clearing them
+/// also forgets the solver's user agents kept with them.
 pub fn set_indexer_cookies(
     conn: &Connection,
     indexer_id: i64,
@@ -567,7 +568,8 @@ pub fn set_indexer_cookies(
     conn.execute(
         "INSERT INTO provider_status (kind, provider_id, cookies, cookies_expiration_date)
          VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (kind, provider_id) DO UPDATE SET cookies = ?3, cookies_expiration_date = ?4",
+         ON CONFLICT (kind, provider_id) DO UPDATE SET cookies = ?3, cookies_expiration_date = ?4,
+             solver_user_agents = CASE WHEN ?3 IS NULL THEN NULL ELSE solver_user_agents END",
         params![
             ProviderKind::Indexer.as_str(),
             indexer_id,
@@ -594,6 +596,45 @@ pub fn indexer_cookies(
     Ok(match row {
         None => (None, None),
         Some((cookies, until)) => (cookies, until.as_deref().and_then(time::parse_utc)),
+    })
+}
+
+/// Not in the original (#155): the FlareSolverr solver's user agents of
+/// an indexer, a JSON object host -> user agent, kept with its cookies.
+pub fn set_solver_user_agents(conn: &Connection, indexer_id: i64, agents: &str) -> anyhow::Result<()> {
+    conn.execute(
+        "INSERT INTO provider_status (kind, provider_id, solver_user_agents) VALUES (?1, ?2, ?3)
+         ON CONFLICT (kind, provider_id) DO UPDATE SET solver_user_agents = ?3",
+        params![ProviderKind::Indexer.as_str(), indexer_id, agents],
+    )?;
+    Ok(())
+}
+
+/// The solver's user agents an indexer keeps ([`set_solver_user_agents`]),
+/// with the cookies they go with and their expiry.
+#[derive(Debug, Default)]
+pub struct SolverUserAgents {
+    pub agents: Option<String>,
+    pub cookies: Option<String>,
+    pub cookies_expiration: Option<DateTime<Utc>>,
+}
+
+pub fn solver_user_agents(conn: &Connection, indexer_id: i64) -> anyhow::Result<SolverUserAgents> {
+    let row: Option<(Option<String>, Option<String>, Option<String>)> = conn
+        .query_row(
+            "SELECT solver_user_agents, cookies, cookies_expiration_date FROM provider_status
+             WHERE kind = ?1 AND provider_id = ?2",
+            params![ProviderKind::Indexer.as_str(), indexer_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?;
+    Ok(match row {
+        None => SolverUserAgents::default(),
+        Some((agents, cookies, until)) => SolverUserAgents {
+            agents,
+            cookies,
+            cookies_expiration: until.as_deref().and_then(time::parse_utc),
+        },
     })
 }
 

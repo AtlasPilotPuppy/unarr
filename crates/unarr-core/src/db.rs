@@ -57,16 +57,19 @@ const RADARR_MIGRATIONS: &[&str] = &[
 ];
 
 /// Prowlarr's: the shared tables a personality without media needs, and
-/// its own.
-const PROWLARR_MIGRATIONS: &[&str] = &[concat!(
-    include_str!("../migrations/shared/0001_core.sql"),
-    include_str!("../migrations/shared/0002_provider_status.sql"),
-    include_str!("../migrations/shared/0004_commands.sql"),
-    include_str!("../migrations/shared/0006_sequences.sql"),
-    include_str!("../migrations/shared/0007_import_list_status.sql"),
-    include_str!("../migrations/shared/0010_update_history.sql"),
-    include_str!("../migrations/prowlarr/0001_prowlarr.sql")
-)];
+/// its own, then what its side added since.
+const PROWLARR_MIGRATIONS: &[&str] = &[
+    concat!(
+        include_str!("../migrations/shared/0001_core.sql"),
+        include_str!("../migrations/shared/0002_provider_status.sql"),
+        include_str!("../migrations/shared/0004_commands.sql"),
+        include_str!("../migrations/shared/0006_sequences.sql"),
+        include_str!("../migrations/shared/0007_import_list_status.sql"),
+        include_str!("../migrations/shared/0010_update_history.sql"),
+        include_str!("../migrations/prowlarr/0001_prowlarr.sql")
+    ),
+    include_str!("../migrations/prowlarr/0002_solver_user_agents.sql"),
+];
 
 /// Lidarr's: the shared tables and the music side, then what the music
 /// side added since.
@@ -477,6 +480,32 @@ mod tests {
         for table in ["series", "episodes", "scene_mappings"] {
             assert!(!has(table), "{table}");
         }
+    }
+
+    /// Prowlarr's schema 2 on a database of schema 1 with an indexer's
+    /// cookies: they still load, with no solver's user agent (#155).
+    #[test]
+    fn prowlarr_solver_user_agents_keep_the_cookies_of_schema_1() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(PROWLARR_MIGRATIONS[0]).unwrap();
+        conn.pragma_update(None, "user_version", 1).unwrap();
+        conn.execute(
+            "INSERT INTO provider_status (kind, provider_id, cookies, cookies_expiration_date)
+             VALUES ('indexer', 3, '{\"cf_clearance\":\"x\"}', '2099-01-01T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+        migrate(&mut conn, Personality::Prowlarr).unwrap();
+        let v: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, 2);
+        let (cookies, until) = crate::store::prowlarr::indexer_cookies(&conn, 3).unwrap();
+        assert_eq!(cookies.as_deref(), Some(r#"{"cf_clearance":"x"}"#));
+        assert!(until.is_some());
+        let stored = crate::store::prowlarr::solver_user_agents(&conn, 3).unwrap();
+        assert_eq!(stored.agents, None);
+        assert_eq!(stored.cookies.as_deref(), Some(r#"{"cf_clearance":"x"}"#));
     }
 
     /// Radarr's migration 243 on a database Unarr wrote before it: the
