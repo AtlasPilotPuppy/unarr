@@ -1786,8 +1786,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A staged backup the original application wrote goes through the
-    /// importer; one that cannot be imported leaves everything as it was.
+    /// A database file SQLite deleted on close before the rename is not an
+    /// error; any other failure to set one aside still is.
     #[test]
     fn a_database_file_gone_before_it_is_set_aside_is_not_an_error() {
         let dir = std::env::temp_dir().join(format!("unarr-set-aside-{}", std::process::id()));
@@ -1816,6 +1816,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A staged backup the original application wrote goes through the
+    /// importer; one that cannot be imported leaves everything as it was.
     #[test]
     fn a_staged_original_backup_is_imported_or_abandoned() {
         let dir = std::env::temp_dir().join(format!("unarr-restore-orig-{}", std::process::id()));
