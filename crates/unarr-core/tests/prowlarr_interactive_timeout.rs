@@ -158,7 +158,7 @@ async fn setup(tags: Vec<i64>, base: Value, solver: bool) -> (Arc<Service>, Db, 
     .await
     .unwrap();
     let http = unarr_core::http::Clients::new(Personality::Prowlarr);
-    let service = Arc::new(Service::new(db.clone(), http.client, http.no_redirect));
+    let service = Service::shared(db.clone(), http.client, http.no_redirect);
     service.set_rate_limit(RETRY_DELAY);
     service.set_interactive_timeout(SHORT);
     service.set_upstream(Some(address));

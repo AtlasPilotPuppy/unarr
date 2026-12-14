@@ -433,24 +433,63 @@ impl Service {
             // The request's own wait: a short one is set only where it had none.
             again.timeout = None;
         }
-        let solution = self.solve(&solver, &again, &ctx.indexer_name).await?;
-        let mut hosts = vec![again.host()];
-        if host != hosts[0] {
-            hosts.push(host);
-        }
-        {
-            let mut agents = self.solver_agents.lock().recover();
-            for h in &hosts {
-                agents.insert(h.clone(), solution.1.clone());
-            }
-        }
-        self.store_solver_agent(ctx.indexer_id, hosts, &solution.1).await;
+        let solution = self.solve(&solver, &again, ctx, &host).await?;
+        self.keep_solver_agent(ctx.indexer_id, solution_hosts(&again, &host), &solution.1)
+            .await;
         again.set_header("User-Agent", Some(&solution.1));
         for (name, value) in solution.0 {
             again.cookies.retain(|(n, _)| *n != name);
             again.cookies.push((name, Some(value)));
         }
         self.execute(again, ctx.rate_limit).await
+    }
+
+    /// The solver's user agent, for the next requests to `hosts`: in
+    /// memory, and with the indexer's cookies (#155).
+    async fn keep_solver_agent(&self, indexer_id: i64, hosts: Vec<String>, agent: &str) {
+        {
+            let mut agents = self.solver_agents.lock().recover();
+            for h in &hosts {
+                agents.insert(h.clone(), agent.to_string());
+            }
+        }
+        self.store_solver_agent(indexer_id, hosts, agent).await;
+    }
+
+    /// Not in the original (#165): the solution of a solve whose search
+    /// gave up before it came, kept as a solve's that went through is: the
+    /// user agent ([`Service::keep_solver_agent`]) and the indexer's
+    /// cookies, those it keeps still valid and those the request was sent
+    /// with overlaid by the solver's, for 30 days (`UpdateCookies` after a
+    /// search). The next request of the indexer goes to the site with them.
+    async fn keep_cut_solution(
+        &self,
+        again: &Request,
+        ctx: &ProxyContext,
+        asked_host: &str,
+        solution: &(Vec<(String, String)>, String),
+    ) {
+        self.keep_solver_agent(ctx.indexer_id, solution_hosts(again, asked_host), &solution.1)
+            .await;
+        if ctx.indexer_id <= 0 {
+            return;
+        }
+        let now = chrono::Utc::now();
+        let mut cookies = self.stored_cookies(ctx.indexer_id, now).await.unwrap_or_default();
+        let sent = again
+            .cookies
+            .iter()
+            .filter_map(|(k, v)| v.clone().map(|v| (k.clone(), v)));
+        for (name, value) in sent.chain(solution.0.iter().cloned()) {
+            cookies.retain(|(n, _)| *n != name);
+            cookies.push((name, value));
+        }
+        self.store_cookies(
+            ctx.indexer_id,
+            Some(&cookies),
+            Some(now + chrono::Duration::days(30)),
+        )
+        .await;
     }
 
     /// Not in the original (#155): the solver's user agent the indexer
@@ -763,16 +802,24 @@ impl Service {
     /// original (#157): once its turn came, a solution the same solver
     /// gave for the same host while this one waited is taken instead of
     /// solving again; the turn is held until this one's is kept.
+    ///
+    /// Not in the original (#165), whose call is cancelled with the
+    /// search: once its turn came, the call runs on a task of its own,
+    /// under its own timeout, and holds the turn until it ends. The search
+    /// waits for it what is left of its time, and fails past it as it did;
+    /// a solution that comes after is kept for the indexer's next request
+    /// ([`Service::keep_cut_solution`]).
     async fn solve(
         &self,
         solver: &Solver,
         request: &Request,
-        who: &str,
+        ctx: &ProxyContext,
+        asked_host: &str,
     ) -> Result<(Vec<(String, String)>, String), FetchError> {
-        let failed = |m: String| FetchError::Unreadable(m);
+        let who = ctx.indexer_name.as_str();
         let asked = Instant::now();
         let mut call = self.solver_call(solver, request).await?;
-        let (_turn, left) = self
+        let (turn, left) = self
             .solver_turn(solver, Self::call_limit(solver, &call), who)
             .await?;
         let key = (solver.host.trim_end_matches('/').to_string(), request.host());
@@ -787,7 +834,55 @@ impl Service {
             tracing::debug!("{who}: FlareSolverr solved {} while it waited, reused", key.1);
             return Ok((cookies, agent));
         }
-        call.timeout = Some(left);
+        let Some(me) = self.me() else {
+            // An unshared service: the call is cut with the search.
+            call.timeout = Some(left);
+            let outcome = self.solver_answer(key, call).await;
+            drop(turn);
+            return outcome;
+        };
+        let (tx, mut rx) = tokio::sync::oneshot::channel();
+        let (again, ctx, asked_host) = (request.clone(), ctx.clone(), asked_host.to_string());
+        tokio::spawn(async move {
+            let _turn = turn;
+            let site = key.1.clone();
+            let outcome = me.solver_answer(key, call).await;
+            if let Err(Ok(solution)) = tx.send(outcome) {
+                tracing::info!(
+                    "{}: FlareSolverr solved {site} after the search gave up, kept for its next request",
+                    ctx.indexer_name
+                );
+                me.keep_cut_solution(&again, &ctx, &asked_host, &solution).await;
+            }
+        });
+        match tokio::time::timeout(left, &mut rx).await {
+            Ok(Ok(outcome)) => outcome,
+            Ok(Err(_)) => Err(FetchError::Transport(
+                "FlareSolverr's call ended without an answer".into(),
+            )),
+            Err(_) => {
+                // Closed first: an answer that came meanwhile is taken
+                // here, and any later one is kept by the call's task.
+                rx.close();
+                rx.try_recv().unwrap_or_else(|_| {
+                    tracing::debug!(
+                        "{who}: no answer from FlareSolverr within {} s, the solve goes on",
+                        left.as_secs()
+                    );
+                    Err(FetchError::Timeout(crate::indexers::HTTP_CLIENT_TIMED_OUT.into()))
+                })
+            }
+        }
+    }
+
+    /// The solver's answer to `call`, its solution kept under `key` (the
+    /// solver's host and the site's) for the calls that waited (#157).
+    async fn solver_answer(
+        &self,
+        key: (String, String),
+        call: Request,
+    ) -> Result<(Vec<(String, String)>, String), FetchError> {
+        let failed = |m: String| FetchError::Unreadable(m);
         let answer = self.execute_on(call, None, true).await?;
         if answer.status != 200 && answer.status != 500 {
             return Err(failed(format!(
@@ -820,6 +915,17 @@ impl Service {
             .insert(key, (Instant::now(), cookies.clone(), agent.clone()));
         Ok((cookies, agent))
     }
+}
+
+/// The hosts a solution is kept under: the one the answer came from,
+/// after any redirect, and, not in the original (#155), the one asked
+/// first, so that a redirect (to `www.`) is not challenged again.
+fn solution_hosts(again: &Request, asked_host: &str) -> Vec<String> {
+    let mut hosts = vec![again.host()];
+    if asked_host != hosts[0] {
+        hosts.push(asked_host.to_string());
+    }
+    hosts
 }
 
 #[cfg(test)]
@@ -949,7 +1055,7 @@ mod tests {
         .into_response()
     }
 
-    async fn setup() -> (Service, Arc<Stand>, String) {
+    async fn setup() -> (Arc<Service>, Arc<Stand>, String) {
         let stand = Arc::new(Stand::default());
         *stand.solver_status.lock().unwrap() = 200;
         let app = Router::new()
@@ -966,7 +1072,7 @@ mod tests {
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
         let http = crate::http::Clients::new(Personality::Prowlarr);
-        let service = Service::new(db, http.client, http.no_redirect);
+        let service = Service::shared(db, http.client, http.no_redirect);
         service.set_rate_limit(StdDuration::ZERO);
         (service, stand, format!("http://{address}"))
     }
@@ -1708,7 +1814,7 @@ mod tests {
         calls: Mutex<usize>,
     }
 
-    async fn queue_stand(delay: StdDuration, request_timeout: i64) -> (Service, Arc<Queue>) {
+    async fn queue_stand(delay: StdDuration, request_timeout: i64) -> (Arc<Service>, Arc<Queue>) {
         async fn site(
             axum::extract::Path(page): axum::extract::Path<(String, String)>,
             headers: HeaderMap,
@@ -1907,5 +2013,119 @@ mod tests {
         let started = Instant::now();
         assert_eq!(fetch(&service, 3, "guarded").await.unwrap().content(), "the page");
         assert!(started.elapsed() < StdDuration::from_secs(1));
+    }
+
+    /// The solver's turn held for `hold`, then the call of indexer 1 to a
+    /// solver that takes 2 s: with Request Timeout 0 (5 s in all), the
+    /// search gives up 1 s into the solve, as in #165.
+    async fn cut_solve(service: &Service) -> Result<Response, FetchError> {
+        let held = service
+            .solver_queue("http://solver.invalid:8191")
+            .acquire_owned()
+            .await
+            .unwrap();
+        let release = async {
+            tokio::time::sleep(StdDuration::from_secs(4)).await;
+            drop(held);
+        };
+        let (cut, ()) = tokio::join!(fetch(service, 1, "guarded"), release);
+        cut
+    }
+
+    #[tokio::test]
+    async fn a_solve_the_search_gave_up_on_is_kept_for_the_indexer() {
+        let (service, queue) = queue_stand(StdDuration::from_secs(2), 0).await;
+        let started = Instant::now();
+        let cut = cut_solve(&service).await;
+        // The search fails at its timeout, with the error it had.
+        assert!(
+            matches!(&cut, Err(FetchError::Timeout(m)) if m == crate::indexers::HTTP_CLIENT_TIMED_OUT),
+            "{cut:?}"
+        );
+        assert!(
+            started.elapsed() < StdDuration::from_millis(5800),
+            "{:?}",
+            started.elapsed()
+        );
+        assert_eq!(*queue.calls.lock().unwrap(), 1, "the solve had started");
+        // Nothing kept yet: the solver has not answered.
+        assert_eq!(service.stored_cookies(1, chrono::Utc::now()).await, None);
+
+        // Once it answers, the indexer keeps the solution.
+        let deadline = Instant::now() + StdDuration::from_secs(5);
+        let cookies = loop {
+            if let Some(c) = service.stored_cookies(1, chrono::Utc::now()).await {
+                break c;
+            }
+            assert!(Instant::now() < deadline, "the solution was not kept");
+            tokio::time::sleep(StdDuration::from_millis(50)).await;
+        };
+        assert_eq!(cookies, vec![("cf_clearance".to_string(), "solved".to_string())]);
+        let (_, until) = service
+            .db
+            .call(|c| store::prowlarr::indexer_cookies(c, 1))
+            .await
+            .unwrap();
+        let days = (until.unwrap() - chrono::Utc::now()).num_days();
+        assert!((29..=30).contains(&days), "{days}");
+        let stored = service
+            .db
+            .call(|c| store::prowlarr::solver_user_agents(c, 1))
+            .await
+            .unwrap();
+        let agents: Value = serde_json::from_str(&stored.agents.unwrap()).unwrap();
+        assert_eq!(agents, json!({"site1.example": "Solved/1.0"}));
+        assert_eq!(
+            service
+                .solver_agents
+                .lock()
+                .unwrap()
+                .get("site1.example")
+                .map(String::as_str),
+            Some("Solved/1.0")
+        );
+        // And the turn was held until then: free again.
+        assert!(service
+            .solver_queue("http://solver.invalid:8191")
+            .try_acquire_owned()
+            .is_ok());
+    }
+
+    #[tokio::test]
+    async fn the_next_request_goes_to_the_site_with_the_kept_solution() {
+        let (service, queue) = queue_stand(StdDuration::from_secs(2), 0).await;
+        assert!(cut_solve(&service).await.is_err());
+        let deadline = Instant::now() + StdDuration::from_secs(5);
+        let cookies = loop {
+            if let Some(c) = service.stored_cookies(1, chrono::Utc::now()).await {
+                break c;
+            }
+            assert!(Instant::now() < deadline, "the solution was not kept");
+            tokio::time::sleep(StdDuration::from_millis(50)).await;
+        };
+        // The indexer's next request, with its cookies as the engine sets
+        // them (`GetIndexerCookies`): straight to the site, no solver. Also
+        // after a restart, with the user agent kept with the cookies.
+        let next = || {
+            let mut r = Request::new(Method::Get, "https://site1.example/guarded");
+            r.set_cookies(&cookies);
+            r.cookie_scope = Some("site1.example".into());
+            r
+        };
+        let again = restarted(&service);
+        again.set_upstream(service.upstream.read().unwrap().clone());
+        for service in [service.clone(), Arc::new(again)] {
+            let started = Instant::now();
+            let answer = service.execute_proxied(next(), &indexer(1)).await.unwrap();
+            assert_eq!(answer.content(), "the page");
+            assert_eq!(answer.request.header("User-Agent"), Some("Solved/1.0"));
+            assert!(answer
+                .request
+                .cookie_header()
+                .unwrap()
+                .contains("cf_clearance=solved"));
+            assert!(started.elapsed() < StdDuration::from_secs(1));
+        }
+        assert_eq!(*queue.calls.lock().unwrap(), 1, "not solved again");
     }
 }

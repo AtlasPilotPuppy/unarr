@@ -160,6 +160,10 @@ impl std::fmt::Display for IndexerError {
 
 impl std::error::Error for IndexerError {}
 
+/// What a request past `HttpClient`'s timeout fails with.
+pub(crate) const HTTP_CLIENT_TIMED_OUT: &str =
+    "The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.";
+
 impl IndexerError {
     /// `ex.Message`, as the originals interpolate it into their texts.
     pub fn exception_message(&self) -> String {
@@ -190,10 +194,7 @@ impl IndexerError {
             })
             .unwrap_or_default();
         if e.is_timeout() {
-            return IndexerError::Timeout(
-                "The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing."
-                    .into(),
-            );
+            return IndexerError::Timeout(HTTP_CLIENT_TIMED_OUT.into());
         }
         if e.is_connect() {
             let text = format!("{e:?}").to_lowercase();

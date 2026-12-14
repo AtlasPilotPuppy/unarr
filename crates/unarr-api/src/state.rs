@@ -223,11 +223,11 @@ impl AppState {
     /// clients.
     pub fn prowlarr(&self) -> &Arc<unarr_core::prowlarr::service::Service> {
         self.0.prowlarr_service.get_or_init(|| {
-            let service = Arc::new(unarr_core::prowlarr::service::Service::new(
+            let service = unarr_core::prowlarr::service::Service::shared(
                 self.0.db.clone(),
                 self.0.http.client.clone(),
                 self.0.http.no_redirect.clone(),
-            ));
+            );
             service.set_definitions(self.prowlarr_definitions().definitions());
             // The indexer proxies' clients follow Settings > General's
             // certificate checks, as the shared clients do.
