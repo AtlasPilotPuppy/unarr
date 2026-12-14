@@ -402,6 +402,7 @@ impl AppState {
                 updated: Arc::new(move || service.clear_definitions()),
             });
             runtime.set_applications(self.applications().clone());
+            runtime.set_prowlarr_service(self.prowlarr().clone());
             // `IndexerDownloadEvent`: the notifications hear of each grab.
             let notifier = runtime.notifier().clone();
             let state = self.clone();

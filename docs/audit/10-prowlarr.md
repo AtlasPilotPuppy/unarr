@@ -50,9 +50,8 @@ The method of audit 8, applied to Prowlarr, by machine where it could be:
   stored and not applied: Unarr does not write the indexers' pages to its
   trace log. Low: a diagnostic of the original. It is what the homelab
   checklist uses, on the original, to capture the trackers' pages.
-- **`ClearExpiredCache`**, the original's five-minute task, has nothing
-  to clear in Unarr (its caches expire on their own); **`ApplicationUpdate`**
-  installs an update, which a container does not do. Low.
+- **`ApplicationUpdate`** installs an update, which a container does
+  not do. Low. (`ClearExpiredCache`, listed here before, runs since #151.)
 
 ## How it was run, and what went wrong first
 

@@ -106,3 +106,51 @@ fn the_history_clean_up_keeps_the_configured_days() {
     })
     .unwrap();
 }
+
+/// `ClearExpiredCache`, every five minutes: the scheduler pushes it once
+/// its interval passed, it runs, and its last run moves, as the
+/// original's does.
+#[tokio::test]
+async fn the_cache_clean_up_runs_every_five_minutes() {
+    const TASK: &str = "NzbDrone.Core.Caching.ClearExpiredCacheCommand";
+    let start = Utc.with_ymd_and_hms(2026, 12, 2, 18, 0, 0).unwrap();
+    let now = Arc::new(std::sync::Mutex::new(start));
+    let at = now.clone();
+    let clock: Clock = Arc::new(move || *at.lock().unwrap());
+    let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
+    let runtime = Runtime::new_prowlarr(db.clone(), clock, Default::default())
+        .await
+        .unwrap();
+    runtime.set_prowlarr_service(Arc::new(Service::new(
+        db.clone(),
+        reqwest::Client::new(),
+        reqwest::Client::new(),
+    )));
+    let task = || async {
+        db.call(|c| store::providers::list_scheduled_tasks(c))
+            .await
+            .unwrap()
+            .into_iter()
+            .find(|t| t.type_name == TASK)
+            .expect("the task")
+    };
+    assert_eq!(task().await.interval_minutes, 5);
+    // Registered at the start: not due before five minutes.
+    assert_eq!(runtime.tick_scheduler().await.unwrap(), 0);
+    let later = start + Duration::minutes(5) + Duration::seconds(30);
+    *now.lock().unwrap() = later;
+    // With the messaging clean-up, the other five-minute task.
+    assert_eq!(runtime.tick_scheduler().await.unwrap(), 2);
+    let clear = runtime
+        .queue()
+        .all()
+        .into_iter()
+        .find(|c| c.body == unarr_core::commands::CommandBody::ClearExpiredCache)
+        .expect("the task pushed");
+    assert!(!clear.send_updates_to_client);
+    while let Some(c) = runtime.queue().try_start(later) {
+        runtime.execute(c).await;
+    }
+    assert_eq!(task().await.last_execution, Some(later));
+    assert_eq!(runtime.tick_scheduler().await.unwrap(), 0);
+}

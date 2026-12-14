@@ -1400,6 +1400,27 @@ impl Service {
         cache.entries.insert((indexer_id, key), (fetched, Instant::now()));
     }
 
+    /// `CacheManager.ClearExpired` (`ClearExpiredCacheCommand`, every
+    /// five minutes): the expired entries of the caches that expire
+    /// dropped, the capabilities', the searches' and the releases kept for
+    /// a grab, so that they do not stay in memory while nobody searches.
+    pub fn clear_expired(&self) {
+        self.clear_expired_at(Instant::now());
+    }
+
+    /// [`Service::clear_expired`] as of `now`.
+    fn clear_expired_at(&self, now: Instant) {
+        let live = |at: &Instant, ttl: StdDuration| now.saturating_duration_since(*at) < ttl;
+        self.caps.lock().recover().retain(|_, (_, at)| live(at, CAPS_TTL));
+        self.releases
+            .lock()
+            .recover()
+            .retain(|_, (_, at)| live(at, RELEASE_TTL));
+        let mut searches = self.searches.lock().recover();
+        let ttl = searches.ttl;
+        searches.entries.retain(|_, (_, at)| live(at, ttl));
+    }
+
     // --- the releases of Prowlarr's own search
 
     /// Keep the releases of a Prowlarr search for a grab, half an hour.
@@ -2049,5 +2070,47 @@ mod tests {
         assert!(escalates(&indexer(None), &Criteria::default(), &timeout));
         assert!(escalates(&indexer(Some(30)), &app, &timeout));
         assert!(escalates(&indexer(None), &app, &other));
+    }
+
+    /// `ClearExpiredCache` drops what expired from the search cache and
+    /// from the releases kept for a grab, and keeps what has not.
+    #[test]
+    fn clearing_expired_cache_drops_the_expired_and_keeps_the_live() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let db = Db::open_in_memory_for(crate::Personality::Prowlarr).unwrap();
+        let service = Service::new(db, reqwest::Client::new(), reqwest::Client::new());
+        // Stored now, swept as of later: an `Instant` cannot go back
+        // before the machine's start.
+        let stored = Instant::now();
+        let later = stored + RELEASE_TTL + StdDuration::from_secs(60);
+        let ago = |secs: u64| later - StdDuration::from_secs(secs);
+        let release = |guid: &str| Release {
+            indexer_id: 1,
+            guid: Some(guid.into()),
+            ..Release::new(Protocol::Torrent)
+        };
+        {
+            let mut releases = service.releases.lock().recover();
+            releases.insert("1_old".into(), (release("old"), stored));
+            releases.insert("1_new".into(), (release("new"), ago(60)));
+        }
+        {
+            let mut searches = service.searches.lock().recover();
+            searches.ttl = StdDuration::from_secs(600);
+            searches
+                .entries
+                .insert((1, "old".into()), (Fetched::default(), stored));
+            searches
+                .entries
+                .insert((1, "new".into()), (Fetched::default(), ago(60)));
+        }
+        service.clear_expired_at(later);
+        let releases = service.releases.lock().recover();
+        assert_eq!(releases.keys().collect::<Vec<_>>(), vec!["1_new"]);
+        let searches = service.searches.lock().recover();
+        assert_eq!(
+            searches.entries.keys().collect::<Vec<_>>(),
+            vec![&(1, "new".to_string())]
+        );
     }
 }
