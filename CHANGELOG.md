@@ -106,7 +106,11 @@ search after a restart sends the stored clearance with the user agent it
 was issued for and is not challenged again; it expires with the cookies.
 It is also kept under the host first asked when the site redirected
 (to `www.`). The original forgets it at a restart (#155, `docs/DESIGN.md`,
-section 21.18).
+section 21.18). Prowlarr sends one call at a time to each FlareSolverr
+proxy (`UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY`, default 1); the others
+wait their turn within their own timeout, so the tagged indexers of one
+search no longer open one solver browser each at once. The original sends
+them all together (#157, `docs/DESIGN.md`, section 21.19).
 
 **Fixed before the first version**: the Plex connection's *Authenticate
 with Plex.tv* gave no token and its *Server* menu stayed empty, every

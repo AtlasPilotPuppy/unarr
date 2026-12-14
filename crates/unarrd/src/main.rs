@@ -79,6 +79,10 @@ struct Args {
     /// the same search again without asking the indexer; 0 turns it off.
     #[arg(long, env = "UNARR_SEARCH_CACHE_MINUTES", default_value_t = 15)]
     search_cache_minutes: u64,
+    /// Calls Prowlarr sends to one FlareSolverr proxy at a time; the
+    /// others wait their turn within their own timeout. 0 is the default.
+    #[arg(long, env = "UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY", default_value_t = 1)]
+    prowlarr_flaresolverr_concurrency: usize,
 
     /// Minutes between Sonarr's backlog searches, which search a few
     /// missing and cutoff-unmet episodes each time; 0 turns them off.
@@ -1172,6 +1176,7 @@ fn main() -> anyhow::Result<()> {
     unarr_core::prowlarr::service::set_default_search_cache(std::time::Duration::from_secs(
         args.search_cache_minutes.saturating_mul(60),
     ));
+    unarr_core::prowlarr::service::set_default_solver_concurrency(args.prowlarr_flaresolverr_concurrency);
     for (personality, minutes, count) in [
         (
             Personality::Sonarr,

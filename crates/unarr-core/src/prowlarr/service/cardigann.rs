@@ -149,6 +149,7 @@ impl Service {
     pub(crate) fn context(indexer: &NabIndexer, rate: StdDuration) -> ProxyContext {
         ProxyContext {
             indexer_id: indexer.id,
+            indexer_name: indexer.name.clone(),
             tags: indexer.tags.clone(),
             rate_limit: rate,
         }
