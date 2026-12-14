@@ -89,8 +89,8 @@ otherwise for that plan.
    or in a `docs/phase-*.md` the issue links. A plan that exists only in a
    chat is copied there first: a new session cannot read a claude.ai
    conversation.
-2. **The main conversation runs on Fable and only coordinates.** It hands
-   each step off, reviews it, updates the issue and reports to the user. It
+2. **The main conversation runs on Opus 5.5 at high effort and only
+   coordinates.** It hands each step off, reviews it, updates the issue and reports to the user. It
    writes no step's code.
 3. **Each step is developed in a new session on Opus** (`create_session`,
    this repository). Its handoff prompt is all it knows: the issue and the
@@ -102,7 +102,7 @@ otherwise for that plan.
    it needs no checks, see above), never
    merges, and ends by sending the main session a report: branch, PR, CI,
    what it did not do.
-4. **Effort**: the model's default. Leave `effort` unset unless the user
+4. **Effort** of a step session: the model's default. Leave `effort` unset unless the user
    names a level.
 5. **Review.** A step is done when its branches have `make ui && make check`
    green (unless they need no checks, see above), `docs/originals-comparison.md` updated when the step counts (see
