@@ -612,10 +612,14 @@ pub fn set_solver_user_agents(conn: &Connection, indexer_id: i64, agents: &str) 
 
 /// The solver's user agents an indexer keeps ([`set_solver_user_agents`]),
 /// with the cookies they go with and their expiry.
-pub fn solver_user_agents(
-    conn: &Connection,
-    indexer_id: i64,
-) -> anyhow::Result<(Option<String>, Option<String>, Option<DateTime<Utc>>)> {
+#[derive(Debug, Default)]
+pub struct SolverUserAgents {
+    pub agents: Option<String>,
+    pub cookies: Option<String>,
+    pub cookies_expiration: Option<DateTime<Utc>>,
+}
+
+pub fn solver_user_agents(conn: &Connection, indexer_id: i64) -> anyhow::Result<SolverUserAgents> {
     let row: Option<(Option<String>, Option<String>, Option<String>)> = conn
         .query_row(
             "SELECT solver_user_agents, cookies, cookies_expiration_date FROM provider_status
@@ -625,8 +629,12 @@ pub fn solver_user_agents(
         )
         .optional()?;
     Ok(match row {
-        None => (None, None, None),
-        Some((agents, cookies, until)) => (agents, cookies, until.as_deref().and_then(time::parse_utc)),
+        None => SolverUserAgents::default(),
+        Some((agents, cookies, until)) => SolverUserAgents {
+            agents,
+            cookies,
+            cookies_expiration: until.as_deref().and_then(time::parse_utc),
+        },
     })
 }
 

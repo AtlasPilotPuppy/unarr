@@ -457,15 +457,15 @@ impl Service {
         if indexer_id <= 0 {
             return None;
         }
-        let (agents, cookies, until) = self
+        let stored = self
             .db
             .call(move |c| store::prowlarr::solver_user_agents(c, indexer_id))
             .await
             .ok()?;
-        if cookies.is_none() || until.is_none_or(|u| u < chrono::Utc::now()) {
+        if stored.cookies.is_none() || stored.cookies_expiration.is_none_or(|u| u < chrono::Utc::now()) {
             return None;
         }
-        let agents: serde_json::Map<String, Value> = serde_json::from_str(agents.as_deref()?).ok()?;
+        let agents: serde_json::Map<String, Value> = serde_json::from_str(stored.agents.as_deref()?).ok()?;
         agents.get(host)?.as_str().map(str::to_string)
     }
 
@@ -479,8 +479,9 @@ impl Service {
         let stored = self
             .db
             .call(move |c| {
-                let (agents, _, _) = store::prowlarr::solver_user_agents(c, indexer_id)?;
-                let mut agents: serde_json::Map<String, Value> = agents
+                let stored = store::prowlarr::solver_user_agents(c, indexer_id)?;
+                let mut agents: serde_json::Map<String, Value> = stored
+                    .agents
                     .as_deref()
                     .and_then(|a| serde_json::from_str(a).ok())
                     .unwrap_or_default();
@@ -1400,12 +1401,12 @@ mod tests {
 
     /// The user agents indexer 7 keeps, as stored.
     async fn stored_agents(service: &Service) -> Option<Value> {
-        let (agents, _, _) = service
+        let stored = service
             .db
             .call(|c| store::prowlarr::solver_user_agents(c, 7))
             .await
             .unwrap();
-        agents.map(|a| serde_json::from_str(&a).unwrap())
+        stored.agents.map(|a| serde_json::from_str(&a).unwrap())
     }
 
     /// A service over the same database: a restart, nothing in memory.
@@ -1423,7 +1424,10 @@ mod tests {
         let request = Request::new(Method::Get, format!("{base}/guarded"));
         let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
         assert_eq!(answer.content(), "the page");
-        assert_eq!(stored_agents(&service).await, Some(json!({"127.0.0.1": "Solved/1.0"})));
+        assert_eq!(
+            stored_agents(&service).await,
+            Some(json!({"127.0.0.1": "Solved/1.0"}))
+        );
         // What the indexer then keeps (`UpdateCookies`).
         let cookies = [("cf_clearance".to_string(), "solved".to_string())];
         let now = chrono::Utc::now();
@@ -1450,10 +1454,18 @@ mod tests {
         );
         // Another indexer's request, or one without the cookie: none.
         let mut other = with_cookie(format!("{base}/guarded"));
-        let ctx8 = ProxyContext { indexer_id: 8, ..ctx(vec![3]) };
+        let ctx8 = ProxyContext {
+            indexer_id: 8,
+            ..ctx(vec![3])
+        };
         other.set_header("User-Agent", None);
         let answer = restarted(&service).execute_proxied(other, &ctx8).await.unwrap();
-        assert_eq!(stand.solver_bodies.lock().unwrap().len(), 2, "{}", answer.content());
+        assert_eq!(
+            stand.solver_bodies.lock().unwrap().len(),
+            2,
+            "{}",
+            answer.content()
+        );
         let service = restarted(&service);
         let answer = service
             .execute_proxied(Request::new(Method::Get, format!("{base}/echo")), &ctx(vec![3]))
@@ -1466,7 +1478,10 @@ mod tests {
         // A host the cookie does not go to: none.
         let port = base.rsplit(':').next().unwrap();
         let answer = restarted(&service)
-            .execute_proxied(with_cookie(format!("http://localhost:{port}/echo")), &ctx(vec![3]))
+            .execute_proxied(
+                with_cookie(format!("http://localhost:{port}/echo")),
+                &ctx(vec![3]),
+            )
             .await
             .unwrap();
         assert_ne!(
@@ -1483,7 +1498,11 @@ mod tests {
             .execute_proxied(with_cookie(format!("{base}/guarded")), &ctx(vec![3]))
             .await
             .unwrap();
-        assert_eq!(stand.solver_bodies.lock().unwrap().len(), solves + 1, "solved again");
+        assert_eq!(
+            stand.solver_bodies.lock().unwrap().len(),
+            solves + 1,
+            "solved again"
+        );
         // Cookies cleared (a failed login): the user agents go too.
         service.store_cookies(7, None, None).await;
         assert_eq!(stored_agents(&service).await, None);
@@ -1496,16 +1515,26 @@ mod tests {
         // A row as an older build wrote it: cookies, no user agents.
         let cookies = [("cf_clearance".to_string(), "solved".to_string())];
         service
-            .store_cookies(7, Some(&cookies), Some(chrono::Utc::now() + chrono::Duration::days(30)))
+            .store_cookies(
+                7,
+                Some(&cookies),
+                Some(chrono::Utc::now() + chrono::Duration::days(30)),
+            )
             .await;
         assert_eq!(stored_agents(&service).await, None);
-        assert_eq!(service.stored_cookies(7, chrono::Utc::now()).await, Some(cookies.to_vec()));
+        assert_eq!(
+            service.stored_cookies(7, chrono::Utc::now()).await,
+            Some(cookies.to_vec())
+        );
         let mut request = Request::new(Method::Get, format!("{base}/guarded"));
         request.set_cookies(&cookies);
         let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
         assert_eq!(answer.content(), "the page");
         assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1);
-        assert_eq!(stored_agents(&service).await, Some(json!({"127.0.0.1": "Solved/1.0"})));
+        assert_eq!(
+            stored_agents(&service).await,
+            Some(json!({"127.0.0.1": "Solved/1.0"}))
+        );
     }
 
     #[tokio::test]
@@ -1521,7 +1550,11 @@ mod tests {
         );
         let cookies = [("cf_clearance".to_string(), "solved".to_string())];
         service
-            .store_cookies(7, Some(&cookies), Some(chrono::Utc::now() + chrono::Duration::days(30)))
+            .store_cookies(
+                7,
+                Some(&cookies),
+                Some(chrono::Utc::now() + chrono::Duration::days(30)),
+            )
             .await;
         // The first host, in memory and after a restart, carries it.
         for service in [&service, &restarted(&service)] {
