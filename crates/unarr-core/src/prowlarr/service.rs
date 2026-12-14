@@ -347,6 +347,10 @@ pub struct Service {
     /// by its host, and how many calls one sends at a time.
     solver_queues: Mutex<HashMap<String, Arc<tokio::sync::Semaphore>>>,
     solver_concurrency: RwLock<usize>,
+    /// The last solution of each solver (by its host) for each site host,
+    /// and when it came: a call that waited its turn takes one that came
+    /// meanwhile rather than solving again (#157).
+    solver_solutions: Mutex<HashMap<(String, String), SolverSolution>>,
     /// Where the definitions are read from, and those parsed for the
     /// engine (`GetCachedDefinition`), until the next update.
     definitions: RwLock<Option<Arc<super::definitions::Definitions>>>,
@@ -363,6 +367,9 @@ pub struct Service {
     /// Told of each grab (`IndexerDownloadEvent`): the notifications.
     grab_listener: RwLock<Option<GrabListener>>,
 }
+
+/// A solver's cookies and user agent for a host, and when they came.
+pub(crate) type SolverSolution = (Instant, Vec<(String, String)>, String);
 
 /// What hears of a grab, before the grab is answered: the original's
 /// handler of `IndexerDownloadEvent` runs in the request.
@@ -393,6 +400,7 @@ impl Service {
             last_client: Mutex::new(HashMap::new()),
             solver_agents: Mutex::new(HashMap::new()),
             solver_queues: Mutex::new(HashMap::new()),
+            solver_solutions: Mutex::new(HashMap::new()),
             solver_concurrency: RwLock::new(
                 DEFAULT_SOLVER_CONCURRENCY.load(std::sync::atomic::Ordering::Relaxed),
             ),

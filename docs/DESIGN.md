@@ -3268,18 +3268,25 @@ Asked by the maintainer on 14 December 2026 (#157, after #153).
   the queue to the others. An interactive search keeps its bound (section
   21.17) and answers without the indexers whose turn did not come; such an
   indexer fails for that search as any time-out does, and in an
-  interactive search does not move the back-off up (section 21.17). A wait is logged at Debug with the indexer's name and the time
-  waited.
+  interactive search does not move the back-off up (section 21.17). A
+  wait is logged at Debug with the indexer's name and the time waited.
+- **A solution that came meanwhile.** Two requests to one site at once
+  (two applications' RSS syncs of one indexer) can both be challenged and
+  both queue. Once its turn comes, a call takes the solution the same
+  solver gave for the same host after it was asked, rather than solving
+  again; a call holds its turn until its solution is kept, so the next one
+  sees it.
 - **Options weighed.** A queue per indexer: the indexers of one search
   share the solver, not a host. No limit, as the original, with a larger
   solver: the issue's machine has none. A setting in the proxy's form:
   the original's form has no such field.
-- **How it is done.** `Service::solver_exchange`, `solver_queue` and
-  `set_solver_concurrency` (`prowlarr/service/net.rs`, `service.rs`),
+- **How it is done.** `Service::solver_turn`, `solver_exchange`, `solve`,
+  `solver_queue` and `set_solver_concurrency` (`prowlarr/service/net.rs`, `service.rs`),
   `set_default_solver_concurrency` from `unarrd`. The tests, in
   `prowlarr::service::net`, against a solver stub that counts the calls
   under way: four tagged indexers in one search never send more than the
-  limit at once (1, then 2); a site with no challenge or with a stored
+  limit at once (1, then 2); two requests to one site at once solve once;
+  a site with no challenge or with a stored
   clearance answers while a solve is under way; a call whose turn comes
   late fails within its own timeout, one whose turn never comes fails
   without calling the solver, and the next one is not held by either.

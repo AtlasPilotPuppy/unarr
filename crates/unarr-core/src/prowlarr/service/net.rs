@@ -699,24 +699,20 @@ impl Service {
         Ok(call)
     }
 
-    /// Not in the original (#157): a call to the solver, once its queue
-    /// gives it a turn (the service's concurrency, per solver). The wait
-    /// counts against the call's own timeout: a call whose turn does not
-    /// come in time fails as a time-out, and leaves the queue.
-    /// `GenerateFlareSolverrRequest` sets no `RateLimit`, so the call
-    /// waits no turn of the solver's host (#147).
-    async fn solver_exchange(
+    /// Not in the original (#157): a turn of the solver's queue (the
+    /// service's concurrency, per solver), and what is left of `limit`
+    /// once it came. The wait counts against the call's own timeout: a
+    /// call whose turn does not come in time fails as a time-out, and
+    /// leaves the queue.
+    async fn solver_turn(
         &self,
         solver: &Solver,
-        mut call: Request,
+        limit: StdDuration,
         who: &str,
-    ) -> Result<Response, FetchError> {
-        let limit = call
-            .timeout
-            .unwrap_or_else(|| StdDuration::from_secs((solver.request_timeout + 5).max(1) as u64));
+    ) -> Result<(tokio::sync::OwnedSemaphorePermit, StdDuration), FetchError> {
         let queue = self.solver_queue(&solver.host);
         let started = Instant::now();
-        let _turn = match queue.clone().try_acquire_owned() {
+        let turn = match queue.clone().try_acquire_owned() {
             Ok(turn) => turn,
             Err(_) => match tokio::time::timeout(limit, queue.acquire_owned()).await {
                 Ok(Ok(turn)) => {
@@ -739,11 +735,34 @@ impl Service {
         if left.is_zero() {
             return Err(super::cardigann::timed_out(limit));
         }
+        Ok((turn, left))
+    }
+
+    fn call_limit(solver: &Solver, call: &Request) -> StdDuration {
+        call.timeout
+            .unwrap_or_else(|| StdDuration::from_secs((solver.request_timeout + 5).max(1) as u64))
+    }
+
+    /// A call to the solver once its turn came ([`Service::solver_turn`]).
+    /// `GenerateFlareSolverrRequest` sets no `RateLimit`, so the call
+    /// waits no turn of the solver's host (#147).
+    async fn solver_exchange(
+        &self,
+        solver: &Solver,
+        mut call: Request,
+        who: &str,
+    ) -> Result<Response, FetchError> {
+        let (_turn, left) = self
+            .solver_turn(solver, Self::call_limit(solver, &call), who)
+            .await?;
         call.timeout = Some(left);
         self.execute_on(call, None, true).await
     }
 
-    /// The solver's cookies and user agent for a request.
+    /// The solver's cookies and user agent for a request. Not in the
+    /// original (#157): once its turn came, a solution the same solver
+    /// gave for the same host while this one waited is taken instead of
+    /// solving again; the turn is held until this one's is kept.
     async fn solve(
         &self,
         solver: &Solver,
@@ -751,8 +770,25 @@ impl Service {
         who: &str,
     ) -> Result<(Vec<(String, String)>, String), FetchError> {
         let failed = |m: String| FetchError::Unreadable(m);
-        let call = self.solver_call(solver, request).await?;
-        let answer = self.solver_exchange(solver, call, who).await?;
+        let asked = Instant::now();
+        let mut call = self.solver_call(solver, request).await?;
+        let (_turn, left) = self
+            .solver_turn(solver, Self::call_limit(solver, &call), who)
+            .await?;
+        let key = (solver.host.trim_end_matches('/').to_string(), request.host());
+        if let Some((_, cookies, agent)) = self
+            .solver_solutions
+            .lock()
+            .recover()
+            .get(&key)
+            .filter(|(at, _, _)| *at >= asked)
+            .cloned()
+        {
+            tracing::debug!("{who}: FlareSolverr solved {} while it waited, reused", key.1);
+            return Ok((cookies, agent));
+        }
+        call.timeout = Some(left);
+        let answer = self.execute_on(call, None, true).await?;
         if answer.status != 200 && answer.status != 500 {
             return Err(failed(format!(
                 "HTTP StatusCode not 200 or 500. Status is :{}",
@@ -777,7 +813,12 @@ impl Service {
         if cookies.is_empty() {
             return Err(failed("Empty cookies returned by FlareSolverr.".into()));
         }
-        Ok((cookies, solution["userAgent"].as_str().unwrap_or("").to_string()))
+        let agent = solution["userAgent"].as_str().unwrap_or("").to_string();
+        self.solver_solutions
+            .lock()
+            .recover()
+            .insert(key, (Instant::now(), cookies.clone(), agent.clone()));
+        Ok((cookies, agent))
     }
 }
 
@@ -1766,6 +1807,38 @@ mod tests {
             assert_eq!(*queue.calls.lock().unwrap(), 4);
             assert_eq!(*queue.most.lock().unwrap(), limit, "at most {limit} at once");
         }
+    }
+
+    #[tokio::test]
+    async fn a_queued_call_takes_the_solution_that_came_while_it_waited() {
+        // Two requests to one site at once (two applications' RSS syncs),
+        // both challenged: one solve, the second takes its solution.
+        let (service, queue) = queue_stand(StdDuration::from_millis(300), 5).await;
+        let request = || Request::new(Method::Get, "https://site1.example/guarded");
+        let ctx = indexer(1);
+        let (a, b) = tokio::join!(
+            service.execute_proxied(request(), &ctx),
+            service.execute_proxied(request(), &ctx),
+        );
+        assert_eq!(a.unwrap().content(), "the page");
+        assert_eq!(b.unwrap().content(), "the page");
+        assert_eq!(*queue.calls.lock().unwrap(), 1);
+
+        // A solution from before the request was asked is not taken: the
+        // site challenged it after that solve.
+        let mut stale = request();
+        stale
+            .cookies
+            .push(("cf_clearance".into(), Some("expired".into())));
+        assert_eq!(
+            service
+                .execute_proxied(stale, &indexer(1))
+                .await
+                .unwrap()
+                .content(),
+            "the page"
+        );
+        assert_eq!(*queue.calls.lock().unwrap(), 2);
     }
 
     #[tokio::test]
