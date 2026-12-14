@@ -482,6 +482,32 @@ mod tests {
         }
     }
 
+    /// Prowlarr's schema 2 on a database of schema 1 with an indexer's
+    /// cookies: they still load, with no solver's user agent (#155).
+    #[test]
+    fn prowlarr_solver_user_agents_keep_the_cookies_of_schema_1() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(PROWLARR_MIGRATIONS[0]).unwrap();
+        conn.pragma_update(None, "user_version", 1).unwrap();
+        conn.execute(
+            "INSERT INTO provider_status (kind, provider_id, cookies, cookies_expiration_date)
+             VALUES ('indexer', 3, '{\"cf_clearance\":\"x\"}', '2099-01-01T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+        migrate(&mut conn, Personality::Prowlarr).unwrap();
+        let v: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, 2);
+        let (cookies, until) = crate::store::prowlarr::indexer_cookies(&conn, 3).unwrap();
+        assert_eq!(cookies.as_deref(), Some(r#"{"cf_clearance":"x"}"#));
+        assert!(until.is_some());
+        let stored = crate::store::prowlarr::solver_user_agents(&conn, 3).unwrap();
+        assert_eq!(stored.agents, None);
+        assert_eq!(stored.cookies.as_deref(), Some(r#"{"cf_clearance":"x"}"#));
+    }
+
     /// Radarr's migration 243 on a database Unarr wrote before it: the
     /// flat media info becomes one entry per stream, as the original
     /// migrates it (its fixture `mediainfo_multiple_streamsFixture`), and

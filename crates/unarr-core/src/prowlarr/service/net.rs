@@ -1475,7 +1475,18 @@ mod tests {
             answer.request.header("User-Agent").map(str::to_string).as_deref(),
             Some("Solved/1.0")
         );
-        // A host the cookie does not go to: none.
+        // A host the cookie does not go to: none, though one is kept for it.
+        service
+            .db
+            .call(|c| {
+                store::prowlarr::set_solver_user_agents(
+                    c,
+                    7,
+                    r#"{"127.0.0.1": "Solved/1.0", "localhost": "Solved/1.0"}"#,
+                )
+            })
+            .await
+            .unwrap();
         let port = base.rsplit(':').next().unwrap();
         let answer = restarted(&service)
             .execute_proxied(
@@ -1558,7 +1569,8 @@ mod tests {
             .await;
         // The first host, in memory and after a restart, carries it.
         for service in [&service, &restarted(&service)] {
-            let mut request = Request::new(Method::Get, format!("{base}/guarded"));
+            let mut request = Request::new(Method::Get, format!("{base}/hop"));
+            request.allow_auto_redirect = true;
             request.set_cookies(&cookies);
             let answer = service.execute_proxied(request, &ctx(vec![3])).await.unwrap();
             assert_eq!(answer.content(), "the page");
