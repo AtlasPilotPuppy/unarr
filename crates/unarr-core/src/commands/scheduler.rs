@@ -75,7 +75,10 @@ fn default_tasks(conn: &Connection) -> anyhow::Result<Vec<(CommandBody, i64, Com
 
 /// Radarr's default tasks, `(type name, interval in minutes)`: its own
 /// `TaskManager` list. The ones whose commands a later milestone brings
-/// are listed and not run yet.
+/// are listed and not run yet. Radarr 7's *Clear Expired Cache* is left
+/// out: it drops the expired entries of in-memory caches, and Unarr's
+/// Radarr has none, so the row an imported or earlier database holds is
+/// removed at the start with the other tasks Unarr does not have.
 fn radarr_tasks(conn: &Connection) -> anyhow::Result<Vec<(String, i64)>> {
     let sonarr = default_tasks(conn)?;
     let interval_of = |body: CommandBody| {
@@ -90,9 +93,6 @@ fn radarr_tasks(conn: &Connection) -> anyhow::Result<Vec<(String, i64)>> {
     });
     Ok([
         ("NzbDrone.Core.Messaging.Commands.MessagingCleanupCommand", 5),
-        // Radarr 7 drops the expired entries of its in-memory caches every
-        // five minutes; listed, and not run: Unarr has no such caches.
-        ("NzbDrone.Core.Caching.ClearExpiredCacheCommand", 5),
         (super::RADARR_UPDATE_CHECK_TYPE, 6 * 60),
         ("NzbDrone.Core.HealthCheck.CheckHealthCommand", 6 * 60),
         ("NzbDrone.Core.Movies.Commands.RefreshMovieCommand", 24 * 60),
@@ -489,6 +489,35 @@ mod tests {
         .unwrap();
     }
 
+    const CLEAR_EXPIRED_CACHE: &str = "NzbDrone.Core.Caching.ClearExpiredCacheCommand";
+
+    #[test]
+    fn radarr_drops_the_clear_expired_cache_row_it_holds() {
+        use crate::Personality;
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        let now = Utc.with_ymd_and_hms(2026, 11, 11, 12, 0, 0).unwrap();
+        db.call_blocking(move |conn| {
+            // The row a database imported from Radarr 7 holds.
+            let imported = now - Duration::days(14);
+            store::providers::insert_scheduled_task(
+                conn,
+                &ScheduledTask {
+                    id: 0,
+                    type_name: CLEAR_EXPIRED_CACHE.to_string(),
+                    interval_minutes: 5,
+                    last_execution: Some(imported),
+                    last_start_time: Some(imported),
+                },
+            )?;
+            ensure_defaults_for(conn, Personality::Radarr, now)?;
+            let tasks = store::providers::list_scheduled_tasks(conn)?;
+            assert!(tasks.iter().all(|t| t.type_name != CLEAR_EXPIRED_CACHE));
+            assert_eq!(tasks.len(), 11);
+            Ok(())
+        })
+        .unwrap();
+    }
+
     #[test]
     fn radarr_keeps_its_own_tasks_and_commands() {
         use crate::Personality;
@@ -497,13 +526,9 @@ mod tests {
         db.call_blocking(move |conn| {
             ensure_defaults_for(conn, Personality::Radarr, now)?;
             let tasks = store::providers::list_scheduled_tasks(conn)?;
-            assert_eq!(tasks.len(), 12);
-            // Radarr 7's cache clean-up, every five minutes.
-            let clear = tasks
-                .iter()
-                .find(|t| t.type_name == "NzbDrone.Core.Caching.ClearExpiredCacheCommand")
-                .expect("ClearExpiredCache");
-            assert_eq!(clear.interval_minutes, 5);
+            assert_eq!(tasks.len(), 11);
+            // Radarr 7's cache clean-up is not listed: no cache expires.
+            assert!(tasks.iter().all(|t| t.type_name != CLEAR_EXPIRED_CACHE));
             for name in [
                 "NzbDrone.Core.Movies.Commands.RefreshMovieCommand",
                 "NzbDrone.Core.Movies.Commands.RefreshCollectionsCommand",
@@ -526,7 +551,7 @@ mod tests {
             assert_eq!(task.last_execution, Some(later));
             // Running it again changes nothing.
             ensure_defaults_for(conn, Personality::Radarr, now)?;
-            assert_eq!(store::providers::list_scheduled_tasks(conn)?.len(), 12);
+            assert_eq!(store::providers::list_scheduled_tasks(conn)?.len(), 11);
             Ok(())
         })
         .unwrap();

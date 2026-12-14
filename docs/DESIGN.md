@@ -3291,6 +3291,29 @@ Asked by the maintainer on 14 December 2026 (#157, after #153).
   late fails within its own timeout, one whose turn never comes fails
   without calling the solver, and the next one is not held by either.
 
+### 21.20 Radarr without *Clear Expired Cache*
+
+Decided by the maintainer on 14 December 2026 (#151).
+
+- **The question.** Radarr 7 runs `ClearExpiredCacheCommand` every 5
+  minutes: it drops the expired entries of its in-memory caches. Unarr
+  listed the task in System > Tasks and never ran it, so its *Last
+  Execution* stayed at the import date and the task looked stuck.
+- **Options.**
+  - *Drop the task from Radarr's list* (chosen).
+  - *Run it as an empty command*, so its *Last Execution* moves as the
+    original's: work that does nothing, shown as if it did something.
+- **Why.** Unarr's Radarr keeps no cache with an expiry, so there is
+  nothing to clear. Prowlarr does keep two (its search cache and the
+  releases kept for a grab), and runs the task (#151, second step).
+- **How it is done.** `radarr_tasks` (`commands/scheduler.rs`) no longer
+  lists it; `ensure_defaults_for` at every start removes the stored tasks
+  an application does not have, so the row of a database imported from
+  Radarr, or created by an earlier Unarr, goes at the next start. The
+  Radarr goldens of `system/task` and the housekeeping's database have
+  the row removed; `radarr_drops_the_clear_expired_cache_row_it_holds`
+  tests an imported row.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

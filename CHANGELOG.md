@@ -110,7 +110,11 @@ section 21.18). Prowlarr sends one call at a time to each FlareSolverr
 proxy (`UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY`, default 1); the others
 wait their turn within their own timeout, so the tagged indexers of one
 search no longer open one solver browser each at once. The original sends
-them all together (#157, `docs/DESIGN.md`, section 21.19).
+them all together (#157, `docs/DESIGN.md`, section 21.19). Radarr does
+not list *Clear Expired Cache* in System > Tasks: Unarr's Radarr has no
+cache that expires, so the task had nothing to do; the row a database
+imported from Radarr holds is removed at the first start. The original
+runs it every 5 minutes (#151, `docs/DESIGN.md`, section 21.20).
 
 **Fixed before the first version**: the Plex connection's *Authenticate
 with Plex.tv* gave no token and its *Server* menu stayed empty, every
