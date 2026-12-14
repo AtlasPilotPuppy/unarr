@@ -2069,6 +2069,87 @@ async fn housekeeping_repairs_users_and_task_runs_as_the_original() {
     housekeeping_repairs_as_the_original(&state, &fixture_dir().join("golden-housekeeping"), API_KEY).await;
 }
 
+/// A database imported from a Radarr 7 that holds *Clear Expired Cache*
+/// (the fixture, of an older Radarr, has none: a temporary copy gets the
+/// row). The start's `ensure_defaults_for` removes it, as Unarr's Radarr
+/// keeps no cache that expires (#151); the other imported tasks keep
+/// their last run, and neither a saved setting's intervals nor the
+/// housekeeping puts it back.
+#[tokio::test]
+async fn an_imported_clear_expired_cache_task_is_dropped_at_the_start() {
+    use unarr_core::commands::scheduler;
+    const CLEAR: &str = "NzbDrone.Core.Caching.ClearExpiredCacheCommand";
+    let dir = std::env::temp_dir().join(format!("unarr_contract_{}_clear_cache", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let legacy = dir.join("radarr.db");
+    std::fs::copy(fixture_dir().join("radarr.db"), &legacy).expect("fixture copy");
+    rusqlite::Connection::open(&legacy)
+        .and_then(|c| {
+            c.execute(
+                "INSERT INTO ScheduledTasks (TypeName, Interval, LastExecution, LastStartTime)
+                 VALUES (?1, 5, '2026-11-11 12:05:00.1234567Z', '2026-11-11 12:05:00.1000000Z')",
+                [CLEAR],
+            )
+        })
+        .expect("the original's row");
+    let db = Db::open_in_memory_for(Personality::Radarr).expect("in-memory db");
+    unarr_import::radarr::import(&legacy, &db).expect("import");
+    let _ = std::fs::remove_dir_all(&dir);
+    let imported = db
+        .call_blocking(|c| unarr_core::store::providers::list_scheduled_tasks(c))
+        .expect("tasks");
+    assert!(
+        imported.iter().any(|t| t.type_name == CLEAR),
+        "imported as the original has it"
+    );
+    let now = chrono::TimeZone::with_ymd_and_hms(&chrono::Utc, 2026, 11, 23, 18, 0, 0).unwrap();
+    db.call_blocking(move |c| {
+        scheduler::ensure_defaults_for(c, Personality::Radarr, now)?;
+        // `ConfigSavedEvent` and the housekeeping, after the start.
+        scheduler::refresh_intervals_for(c, Personality::Radarr)?;
+        unarr_core::movies::housekeeping::run(c, now);
+        Ok(())
+    })
+    .expect("the start");
+    let after = db
+        .call_blocking(|c| unarr_core::store::providers::list_scheduled_tasks(c))
+        .expect("tasks");
+    assert!(after.iter().all(|t| t.type_name != CLEAR), "{after:?}");
+    for task in imported.iter().filter(|t| t.type_name != CLEAR) {
+        let kept = after
+            .iter()
+            .find(|t| t.type_name == task.type_name)
+            .unwrap_or_else(|| panic!("{} kept", task.type_name));
+        assert_eq!(kept.last_execution, task.last_execution, "{}", task.type_name);
+    }
+    let host = unarr_import::config_xml::read(
+        &fixture_dir().join("config.xml"),
+        Personality::Radarr.default_port(),
+    )
+    .expect("config.xml");
+    let app_data =
+        std::env::temp_dir().join(format!("unarr_contract_{}_clear_cache_app", std::process::id()));
+    std::fs::create_dir_all(&app_data).expect("app data");
+    let state = AppState::new(
+        Personality::Radarr,
+        db,
+        Settings::from_host_config(host, Personality::Radarr),
+        RuntimeInfo::detect(app_data.clone()),
+        LogBuffer::new(),
+    );
+    let (status, body) = call(&unarr_api::router(state), "GET", "/api/v3/system/task", None).await;
+    let _ = std::fs::remove_dir_all(&app_data);
+    assert_eq!(status, StatusCode::OK);
+    let names: Vec<&str> = body
+        .as_array()
+        .expect("a list")
+        .iter()
+        .filter_map(|t| t["taskName"].as_str())
+        .collect();
+    assert!(!names.is_empty());
+    assert!(!names.contains(&"ClearExpiredCache"), "{names:?}");
+}
+
 /// What Radarr puts in a database it creates at its first start, against a
 /// recording of the original started without one
 /// (`tests/fixtures/radarr/golden-blank`): Unarr on a blank database, with
