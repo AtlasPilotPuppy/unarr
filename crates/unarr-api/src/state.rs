@@ -180,6 +180,8 @@ struct Inner {
     applications: OnceLock<Arc<unarr_core::prowlarr::applications::Applications>>,
     /// Radarr's `GET /movie` kept ready, made on first use.
     movie_index: OnceLock<crate::routes::radarr::movie_index::MovieIndex>,
+    /// Radarr's `GET /collection` kept ready, made on first use.
+    collection_index: OnceLock<crate::routes::radarr::collection_index::CollectionIndex>,
     /// `ReleasePushController.PushLock`: one push decided and processed
     /// at a time, so two pushes of one episode do not both grab.
     push_lock: tokio::sync::Mutex<()>,
@@ -255,6 +257,13 @@ impl AppState {
         self.0
             .movie_index
             .get_or_init(|| crate::routes::radarr::movie_index::MovieIndex::new(self))
+    }
+
+    /// Radarr's collections, kept ready.
+    pub fn collection_index(&self) -> &crate::routes::radarr::collection_index::CollectionIndex {
+        self.0
+            .collection_index
+            .get_or_init(|| crate::routes::radarr::collection_index::CollectionIndex::new(self))
     }
 
     /// Prowlarr's indexer definitions.
@@ -339,6 +348,7 @@ impl AppState {
             prowlarr_service: OnceLock::new(),
             applications: OnceLock::new(),
             movie_index: OnceLock::new(),
+            collection_index: OnceLock::new(),
             push_lock: tokio::sync::Mutex::new(()),
             auth_cookie: std::sync::OnceLock::new(),
             url_base: std::sync::OnceLock::new(),

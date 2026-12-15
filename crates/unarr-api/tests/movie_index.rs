@@ -165,3 +165,57 @@ async fn the_kept_movie_index_is_what_a_fresh_one_builds() {
     index.same("the clock set back", now - Duration::days(400)).await;
     let _ = std::fs::remove_dir_all(&covers);
 }
+
+async fn collections(state: &AppState) -> String {
+    let request = Request::builder()
+        .uri("/api/v3/collection")
+        .header("X-Api-Key", API_KEY)
+        .body(Body::empty())
+        .unwrap();
+    let response = unarr_api::router(state.clone()).oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response.headers()["content-type"],
+        "application/json; charset=utf-8"
+    );
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    String::from_utf8(bytes.to_vec()).unwrap()
+}
+
+/// `GET /collection`, kept ready (`routes::radarr::collection_index`): the
+/// bytes a fresh process builds, after each write it is made of.
+#[tokio::test]
+async fn the_kept_collections_are_what_fresh_ones_build() {
+    let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+    unarr_import::radarr::import(&fixture().join(Personality::Radarr.legacy_db_file()), &db).unwrap();
+    let covers = std::env::temp_dir().join(format!("unarr_collection_index_covers_{}", std::process::id()));
+    let kept = state_on(db.clone(), &covers);
+    let same = |what: &'static str| {
+        let (db, kept, covers) = (db.clone(), kept.clone(), covers.clone());
+        async move {
+            let answer = collections(&kept).await;
+            assert_eq!(answer, collections(&state_on(db, &covers)).await, "{what}");
+            answer
+        }
+    };
+    let write = |sql: &'static str| db.call_blocking(move |c| Ok(c.execute_batch(sql)?)).unwrap();
+    let first = same("the first answer").await;
+    assert!(
+        first.contains("\"movies\":[{"),
+        "the fixture's collections name movies"
+    );
+    assert_eq!(same("nothing written").await, first);
+    write("UPDATE collections SET monitored = 1 - monitored, title = 'Renamed' WHERE id = (SELECT min(id) FROM collections)");
+    same("a collection").await;
+    write(
+        "UPDATE movie_metadata SET title = 'Moved', collection_tmdb_id = (SELECT max(tmdb_id) FROM collections)
+             WHERE id = (SELECT max(id) FROM movie_metadata WHERE collection_tmdb_id > 0)",
+    );
+    same("a member").await;
+    write("DELETE FROM movies WHERE movie_metadata_id IN (SELECT id FROM movie_metadata WHERE collection_tmdb_id > 0) AND id = (SELECT max(id) FROM movies WHERE movie_metadata_id IN (SELECT id FROM movie_metadata WHERE collection_tmdb_id > 0))");
+    same("a member out of the library").await;
+    write("INSERT INTO import_exclusions (id, tmdb_id) SELECT 90001, max(tmdb_id) FROM movie_metadata WHERE collection_tmdb_id > 0");
+    same("an exclusion").await;
+    write("UPDATE naming_config SET movie_folder_format = '{Movie CleanTitle} [{TmdbId}]'");
+    same("the folder format").await;
+}

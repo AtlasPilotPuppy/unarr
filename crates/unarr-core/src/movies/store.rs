@@ -56,38 +56,134 @@ const METADATA_COLUMNS: &str = "md.id AS md_id, md.tmdb_id AS md_tmdb_id, md.imd
     md.popularity AS md_popularity, md.collection_tmdb_id AS md_collection_tmdb_id,
     md.collection_title AS md_collection_title, md.last_info_sync AS md_last_info_sync";
 
-fn metadata_from_row(row: &Row) -> anyhow::Result<MovieMetadata> {
+/// Where each column the decoders read is, found once a statement:
+/// `Row::get` by name compares the name with every column's, at every
+/// row and for each column (a third of `GET /collection`'s time at 2,000
+/// movies). The movie columns are absent from a metadata query.
+struct Columns {
+    md_id: usize,
+    md_tmdb_id: usize,
+    md_imdb_id: usize,
+    md_title: usize,
+    md_sort_title: usize,
+    md_clean_title: usize,
+    md_original_title: usize,
+    md_clean_original_title: usize,
+    md_original_language_id: usize,
+    md_status: usize,
+    md_overview: usize,
+    md_images: usize,
+    md_genres: usize,
+    md_keywords: usize,
+    md_ratings: usize,
+    md_recommendations: usize,
+    md_runtime: usize,
+    md_in_cinemas: usize,
+    md_physical_release: usize,
+    md_digital_release: usize,
+    md_year: usize,
+    md_secondary_year: usize,
+    md_certification: usize,
+    md_youtube_trailer_id: usize,
+    md_studio: usize,
+    md_website: usize,
+    md_popularity: usize,
+    md_collection_tmdb_id: usize,
+    md_collection_title: usize,
+    md_last_info_sync: usize,
+    id: usize,
+    path: usize,
+    monitored: usize,
+    quality_profile_id: usize,
+    minimum_availability: usize,
+    movie_file_id: usize,
+    tags: usize,
+    added: usize,
+    last_search_time: usize,
+    add_options: usize,
+}
+
+impl Columns {
+    fn of(stmt: &rusqlite::Statement<'_>) -> anyhow::Result<Columns> {
+        // A column a query does not select is never read by its decoder.
+        let at = |name: &str| -> anyhow::Result<usize> { Ok(stmt.column_index(name).unwrap_or(usize::MAX)) };
+        Ok(Columns {
+            md_id: at("md_id")?,
+            md_tmdb_id: at("md_tmdb_id")?,
+            md_imdb_id: at("md_imdb_id")?,
+            md_title: at("md_title")?,
+            md_sort_title: at("md_sort_title")?,
+            md_clean_title: at("md_clean_title")?,
+            md_original_title: at("md_original_title")?,
+            md_clean_original_title: at("md_clean_original_title")?,
+            md_original_language_id: at("md_original_language_id")?,
+            md_status: at("md_status")?,
+            md_overview: at("md_overview")?,
+            md_images: at("md_images")?,
+            md_genres: at("md_genres")?,
+            md_keywords: at("md_keywords")?,
+            md_ratings: at("md_ratings")?,
+            md_recommendations: at("md_recommendations")?,
+            md_runtime: at("md_runtime")?,
+            md_in_cinemas: at("md_in_cinemas")?,
+            md_physical_release: at("md_physical_release")?,
+            md_digital_release: at("md_digital_release")?,
+            md_year: at("md_year")?,
+            md_secondary_year: at("md_secondary_year")?,
+            md_certification: at("md_certification")?,
+            md_youtube_trailer_id: at("md_youtube_trailer_id")?,
+            md_studio: at("md_studio")?,
+            md_website: at("md_website")?,
+            md_popularity: at("md_popularity")?,
+            md_collection_tmdb_id: at("md_collection_tmdb_id")?,
+            md_collection_title: at("md_collection_title")?,
+            md_last_info_sync: at("md_last_info_sync")?,
+            id: at("id")?,
+            path: at("path")?,
+            monitored: at("monitored")?,
+            quality_profile_id: at("quality_profile_id")?,
+            minimum_availability: at("minimum_availability")?,
+            movie_file_id: at("movie_file_id")?,
+            tags: at("tags")?,
+            added: at("added")?,
+            last_search_time: at("last_search_time")?,
+            add_options: at("add_options")?,
+        })
+    }
+}
+
+fn metadata_from_row(row: &Row, c: &Columns) -> anyhow::Result<MovieMetadata> {
     Ok(MovieMetadata {
-        id: row.get("md_id")?,
-        tmdb_id: row.get("md_tmdb_id")?,
-        imdb_id: row.get("md_imdb_id")?,
-        title: row.get("md_title")?,
-        sort_title: row.get("md_sort_title")?,
-        clean_title: row.get("md_clean_title")?,
-        original_title: row.get("md_original_title")?,
-        clean_original_title: row.get("md_clean_original_title")?,
-        original_language_id: row.get("md_original_language_id")?,
-        status: parse_enum!(MovieStatus, row.get("md_status")?)?,
-        overview: row.get("md_overview")?,
-        images: from_json(row.get("md_images")?)?,
-        genres: from_json(row.get("md_genres")?)?,
-        keywords: from_json(row.get("md_keywords")?)?,
-        ratings: from_json(row.get("md_ratings")?)?,
-        recommendations: from_json(row.get("md_recommendations")?)?,
-        runtime: row.get("md_runtime")?,
-        in_cinemas: parse_ts(row.get("md_in_cinemas")?)?,
-        physical_release: parse_ts(row.get("md_physical_release")?)?,
-        digital_release: parse_ts(row.get("md_digital_release")?)?,
-        year: row.get("md_year")?,
-        secondary_year: row.get("md_secondary_year")?,
-        certification: row.get("md_certification")?,
-        youtube_trailer_id: row.get("md_youtube_trailer_id")?,
-        studio: row.get("md_studio")?,
-        website: row.get("md_website")?,
-        popularity: row.get("md_popularity")?,
-        collection_tmdb_id: row.get("md_collection_tmdb_id")?,
-        collection_title: row.get("md_collection_title")?,
-        last_info_sync: parse_ts(row.get("md_last_info_sync")?)?,
+        id: row.get(c.md_id)?,
+        tmdb_id: row.get(c.md_tmdb_id)?,
+        imdb_id: row.get(c.md_imdb_id)?,
+        title: row.get(c.md_title)?,
+        sort_title: row.get(c.md_sort_title)?,
+        clean_title: row.get(c.md_clean_title)?,
+        original_title: row.get(c.md_original_title)?,
+        clean_original_title: row.get(c.md_clean_original_title)?,
+        original_language_id: row.get(c.md_original_language_id)?,
+        status: parse_enum!(MovieStatus, row.get(c.md_status)?)?,
+        overview: row.get(c.md_overview)?,
+        images: from_json(row.get(c.md_images)?)?,
+        genres: from_json(row.get(c.md_genres)?)?,
+        keywords: from_json(row.get(c.md_keywords)?)?,
+        ratings: from_json(row.get(c.md_ratings)?)?,
+        recommendations: from_json(row.get(c.md_recommendations)?)?,
+        runtime: row.get(c.md_runtime)?,
+        in_cinemas: parse_ts(row.get(c.md_in_cinemas)?)?,
+        physical_release: parse_ts(row.get(c.md_physical_release)?)?,
+        digital_release: parse_ts(row.get(c.md_digital_release)?)?,
+        year: row.get(c.md_year)?,
+        secondary_year: row.get(c.md_secondary_year)?,
+        certification: row.get(c.md_certification)?,
+        youtube_trailer_id: row.get(c.md_youtube_trailer_id)?,
+        studio: row.get(c.md_studio)?,
+        website: row.get(c.md_website)?,
+        popularity: row.get(c.md_popularity)?,
+        collection_tmdb_id: row.get(c.md_collection_tmdb_id)?,
+        collection_title: row.get(c.md_collection_title)?,
+        last_info_sync: parse_ts(row.get(c.md_last_info_sync)?)?,
     })
 }
 
@@ -100,10 +196,11 @@ fn query_metadata(
     let mut stmt = conn.prepare(&format!(
         "SELECT {METADATA_COLUMNS} FROM movie_metadata md WHERE {filter} ORDER BY md.id"
     ))?;
+    let c = Columns::of(&stmt)?;
     let mut rows = stmt.query(params)?;
     let mut out = Vec::new();
     while let Some(row) = rows.next()? {
-        out.push(metadata_from_row(row)?);
+        out.push(metadata_from_row(row, &c)?);
     }
     Ok(out)
 }
@@ -143,22 +240,22 @@ pub fn insert_movie(conn: &Connection, m: &Movie) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn movie_from_row(row: &Row) -> anyhow::Result<Movie> {
+fn movie_from_row(row: &Row, c: &Columns) -> anyhow::Result<Movie> {
     Ok(Movie {
-        id: row.get("id")?,
-        metadata: metadata_from_row(row)?,
-        path: row.get("path")?,
-        monitored: row.get("monitored")?,
-        quality_profile_id: row.get("quality_profile_id")?,
-        minimum_availability: parse_enum!(MovieStatus, row.get("minimum_availability")?)?,
-        movie_file_id: row.get("movie_file_id")?,
-        tags: from_json(row.get("tags")?)?,
-        added: parse_ts(row.get("added")?)?,
+        id: row.get(c.id)?,
+        metadata: metadata_from_row(row, c)?,
+        path: row.get(c.path)?,
+        monitored: row.get(c.monitored)?,
+        quality_profile_id: row.get(c.quality_profile_id)?,
+        minimum_availability: parse_enum!(MovieStatus, row.get(c.minimum_availability)?)?,
+        movie_file_id: row.get(c.movie_file_id)?,
+        tags: from_json(row.get(c.tags)?)?,
+        added: parse_ts(row.get(c.added)?)?,
         add_options: row
-            .get::<_, Option<String>>("add_options")?
+            .get::<_, Option<String>>(c.add_options)?
             .map(|s| serde_json::from_str(&s))
             .transpose()?,
-        last_search_time: parse_ts(row.get("last_search_time")?)?,
+        last_search_time: parse_ts(row.get(c.last_search_time)?)?,
     })
 }
 
@@ -171,10 +268,11 @@ fn query_movies(
         "SELECT m.*, {METADATA_COLUMNS} FROM movies m JOIN movie_metadata md ON md.id = m.movie_metadata_id
          WHERE {filter} ORDER BY m.id"
     ))?;
+    let c = Columns::of(&stmt)?;
     let mut rows = stmt.query(params)?;
     let mut out = Vec::new();
     while let Some(row) = rows.next()? {
-        out.push(movie_from_row(row)?);
+        out.push(movie_from_row(row, &c)?);
     }
     Ok(out)
 }

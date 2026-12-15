@@ -243,38 +243,54 @@ pub async fn extra_files(State(state): State<AppState>, uri: Uri) -> ApiResult<J
 
 /// Collections with the movies each names and what the library and the
 /// exclusions say about them.
-struct Collections {
+pub(super) struct Collections {
     collections: Vec<Collection>,
-    members: Vec<unarr_core::movies::model::MovieMetadata>,
+    /// The metadata each collection names, by the collection's TMDB id.
+    members: HashMap<i64, Vec<unarr_core::movies::model::MovieMetadata>>,
     in_library: HashSet<i64>,
     excluded: HashSet<i64>,
     naming: unarr_core::movies::model::MovieNamingConfig,
 }
 
+/// What every collection's resource is made of, on the caller's connection.
+pub(super) fn read_collections(conn: &rusqlite::Connection) -> anyhow::Result<Collections> {
+    let mut members: HashMap<i64, Vec<_>> = HashMap::new();
+    for m in movies::metadata_in_collections(conn)? {
+        members.entry(m.collection_tmdb_id).or_default().push(m);
+    }
+    Ok(Collections {
+        collections: movies::list_collections(conn)?,
+        members,
+        in_library: movies::all_movie_tmdb_ids(conn)?,
+        excluded: movies::list_import_exclusions(conn)?
+            .into_iter()
+            .map(|e| e.tmdb_id)
+            .collect(),
+        naming: movies::naming(conn)?,
+    })
+}
+
 async fn load_collections(state: &AppState) -> anyhow::Result<Collections> {
-    state
-        .db()
-        .call(|conn| {
-            Ok(Collections {
-                collections: movies::list_collections(conn)?,
-                members: movies::metadata_in_collections(conn)?,
-                in_library: movies::all_movie_tmdb_ids(conn)?,
-                excluded: movies::list_import_exclusions(conn)?
-                    .into_iter()
-                    .map(|e| e.tmdb_id)
-                    .collect(),
-                naming: movies::naming(conn)?,
-            })
-        })
-        .await
+    state.db().call(|conn| read_collections(conn)).await
+}
+
+/// Every collection's resource, read now.
+pub(super) async fn all_collection_resources(state: &AppState) -> anyhow::Result<Vec<Value>> {
+    Ok(collection_resources(&load_collections(state).await?, None))
+}
+
+/// The resources of every collection, or of the one of a TMDB id.
+pub(super) fn collection_resources(all: &Collections, tmdb_id: Option<i64>) -> Vec<Value> {
+    all.collections
+        .iter()
+        .filter(|c| tmdb_id.is_none_or(|id| c.tmdb_id == id))
+        .map(|c| collection_resource(all, c))
+        .collect()
 }
 
 fn collection_resource(all: &Collections, c: &Collection) -> Value {
-    let members: Vec<_> = all
-        .members
-        .iter()
-        .filter(|m| m.collection_tmdb_id == c.tmdb_id)
-        .collect();
+    // In id order, as they were read.
+    let members: Vec<_> = all.members.get(&c.tmdb_id).into_iter().flatten().collect();
     let missing = members
         .iter()
         // A movie the lists exclude is not one the collection misses.
@@ -340,17 +356,16 @@ fn collection_resource(all: &Collections, c: &Collection) -> Value {
     out
 }
 
-/// `GET /collection`, all of them or the one of a TMDB id.
-pub async fn collections(State(state): State<AppState>, uri: Uri) -> ApiResult<Json<Vec<Value>>> {
+/// `GET /collection`, all of them or the one of a TMDB id. All of them,
+/// the page's request, is kept ready (`collection_index`).
+pub async fn collections(State(state): State<AppState>, uri: Uri) -> ApiResult<Response> {
     let tmdb_id = Params::from_uri(&uri).i64("tmdbId");
+    if tmdb_id.is_none() {
+        let body = super::collection_index::answer(&state).await?;
+        return Ok(([(header::CONTENT_TYPE, "application/json")], body).into_response());
+    }
     let all = load_collections(&state).await?;
-    Ok(Json(
-        all.collections
-            .iter()
-            .filter(|c| tmdb_id.is_none_or(|id| c.tmdb_id == id))
-            .map(|c| collection_resource(&all, c))
-            .collect(),
-    ))
+    Ok(Json(collection_resources(&all, tmdb_id)).into_response())
 }
 
 /// `GET /movie/{id}/folder`: the folder the naming settings would give

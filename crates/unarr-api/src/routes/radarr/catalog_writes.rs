@@ -579,7 +579,7 @@ pub async fn collection_update_many(
             state.now(),
         )
         .await?;
-    let Json(all) = super::movies::collections(State(state.clone()), "/collection".parse().unwrap()).await?;
+    let all = super::movies::all_collection_resources(&state).await?;
     // `UpdateCollections(...).ToResource()`: the collections without the
     // movies `MapToResource` would add.
     let mut out: Vec<Value> = all
