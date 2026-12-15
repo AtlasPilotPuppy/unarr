@@ -405,33 +405,33 @@ without it: about what the table above gives for the unwinding (28 to
 
 ### Real library (38 series, 193 movies)
 
-Library `real`; Unarr `6d6c2d3, sha256 037e0896af70`; Sonarr 4.0.20.3014, Radarr 7.0.3.10918; first start 300 s, idle 900 s, tail 300 s; .NET heap limit 768 MiB; 5 warm-up passes; 2026-12-07.
+Library `real`; Unarr `e0b3494, sha256 35e99d2aa7d2`; Sonarr 4.0.20.3014, Radarr 7.0.3.10918; first start 300 s, idle 900 s, tail 300 s; .NET heap limit 768 MiB; 20 warm-up passes; 2026-12-15.
 
 | | Sonarr + Radarr | Unarr | Less |
 |---|--:|--:|--:|
-| First answer on both ports | 1.82 s | 0.23 s | 7.9× sooner |
-| Idle, at the end of the idle window: RSS | 522 MiB | 40 MiB | 92 % |
-| Same, anonymous memory | 302 MiB | 17 MiB | 94 % |
-| Idle CPU, from minute 5 of the window | 19.9 s/h | 1.2 s/h | 94 % |
-| The reads: CPU | 2.95 s | 0.96 s | 67 % |
-| The reads: time | 2.89 s | 1.09 s | 62 % |
-| Peak anonymous memory during the reads | 393 MiB | 48 MiB | 88 % |
-| Anonymous memory at the end of the tail | 393 MiB | 40 MiB | 90 % |
-| Idle CPU in the tail, from its first minute | 8.7 s/h | 1.2 s/h | 86 % |
+| First answer on both ports | 1.96 s | 0.21 s | 9.2× sooner |
+| Idle, at the end of the idle window: RSS | 523 MiB | 42 MiB | 92 % |
+| Same, anonymous memory | 300 MiB | 19 MiB | 94 % |
+| Idle CPU, from minute 5 of the window | 20.9 s/h | 1.4 s/h | 93 % |
+| The reads: CPU | 3.32 s | 0.61 s | 82 % |
+| The reads: time | 3.59 s | 0.75 s | 79 % |
+| Peak anonymous memory during the reads | 393 MiB | 43 MiB | 89 % |
+| Anonymous memory at the end of the tail | 392 MiB | 40 MiB | 90 % |
+| Idle CPU in the tail, from its first minute | 8.5 s/h | 1.5 s/h | 82 % |
 
 | p50 / max, ms | Originals | Unarr |
 |---|--:|--:|
-| Sonarr /api/v3/series | 8.5 / 11.6 | 3.4 / 4.2 |
-| Sonarr /api/v3/history | 30.0 / 40.3 | 4.0 / 4.7 |
-| Sonarr /api/v3/wanted/missing | 5.3 / 8.9 | 2.6 / 4.6 |
-| Sonarr /api/v3/calendar | 4.9 / 5.9 | 2.0 / 2.4 |
-| Sonarr /api/v3/queue | 1.8 / 2.2 | 0.7 / 1.0 |
-| Radarr /api/v3/movie | 23.0 / 33.3 | 20.7 / 30.7 |
-| Radarr /api/v3/history | 25.3 / 37.6 | 7.4 / 10.1 |
-| Radarr /api/v3/wanted/missing | 18.6 / 30.3 | 4.1 / 4.6 |
-| Radarr /api/v3/calendar | 12.0 / 14.7 | 4.3 / 5.9 |
-| Radarr /api/v3/queue | 1.6 / 2.4 | 0.6 / 1.0 |
-| Sonarr /api/v3/episode | 5.9 / 44.1 | 2.3 / 4.6 |
+| Sonarr /api/v3/series | 8.9 / 11.0 | 3.7 / 5.4 |
+| Sonarr /api/v3/history | 33.6 / 93.4 | 4.7 / 7.3 |
+| Sonarr /api/v3/wanted/missing | 6.2 / 9.5 | 2.9 / 3.7 |
+| Sonarr /api/v3/calendar | 6.1 / 11.0 | 2.1 / 2.8 |
+| Sonarr /api/v3/queue | 1.9 / 21.8 | 0.9 / 2.2 |
+| Radarr /api/v3/movie | 28.3 / 36.8 | 0.9 / 1.2 |
+| Radarr /api/v3/history | 24.9 / 33.6 | 8.5 / 15.7 |
+| Radarr /api/v3/wanted/missing | 25.7 / 78.9 | 3.9 / 4.9 |
+| Radarr /api/v3/calendar | 14.1 / 19.1 | 4.0 / 7.4 |
+| Radarr /api/v3/queue | 1.7 / 2.3 | 0.6 / 1.0 |
+| Sonarr /api/v3/episode | 6.9 / 55.9 | 2.7 / 5.4 |
 
 ### Scaled library (950 series, 2,123 movies)
 
@@ -560,11 +560,10 @@ library `/queue`, 1.9 ms at the maximum against 1.3, a single request,
 0.4 ms at p50 against 1.2; on the scaled library no route is slower, at
 p50 or at the maximum.
 
-On the real library, in the `6d6c2d3` run (#87, the decisions of a
-Sonarr batch sharing their series and episodes), no route is slower than
-the original's, at p50 or at the maximum. Radarr's `/movie`, slower in
-the `2af4641`, `ed16a60`, `d9c712e` and `6087468` runs, is 20.7 ms at p50
-against 23.0.
+On the real library, in the `e0b3494` run (#10, section 4, Radarr's
+`/movie` and `/collection` kept ready), no route is slower than the
+original's, at p50 or at the maximum. Radarr's `/movie` is 0.9 ms at p50
+against 28.3.
 
 On the scaled library, in the `244fcb0` run (#10, section 4, Radarr's
 `/movie` and `/collection` kept ready), Sonarr's `/queue` at the maximum:
@@ -1595,6 +1594,7 @@ idle CPU of each side.
 
 | Date | Library | Unarr | Runs | Originals: idle RSS / CPU | Unarr: idle RSS / CPU | Note |
 |---|---|---|--:|--:|--:|---|
+| 2026-12-15 | real | `e0b3494` | 1 | 523 MiB / 20.9 s/h | 42 MiB / 1.4 s/h | #10, section 4 (`radarr/movie-collection-routes`): Radarr's `/movie` and `/collection` kept ready, let go after five idle minutes; twenty warm-up passes (the runs with five and ten, at `244fcb0`, flagged as not settled and not written); `/movie` 0.9 ms at p50 against the original's 28.3; idle 2 MiB above the `6d6c2d3` run, not separated from the machine; no route slower than the original's, at p50 or at the maximum |
 | 2026-12-15 | scaled | `244fcb0` | 1 | 560 MiB / 31.9 s/h | 59 MiB / 2.6 s/h | #10, section 4 (`radarr/movie-collection-routes`): Radarr's `/movie` and `/collection` kept ready, each movie's JSON built again when its rows are written, the collections whole; `/movie` 13.4 ms at p50 against the original's 229.0 (235.1 in the `6d6c2d3` run), the reads 3.0 s from 7.5; idle 3 MiB above the `6d6c2d3` run, before any read, nothing kept yet: not separated from the machine; 50 MiB of anonymous memory at the end of the tail, from 44, the answers kept (let go after five idle minutes since `8160e5e`, after the tail ends); Sonarr's `/queue` slower than the original's at the maximum, one request (above) |
 | 2026-12-12 | scaled, Sonarr alone | `8db86c9` (named `83f2275-dirty`, the same binary) | 1 | 247 MiB / 6.2 s/h | 34 MiB / 0.4 s/h | the same, ten warm-up passes; no route slower than the original's |
 | 2026-12-12 | real, Sonarr alone | `8db86c9` | 1 | 220 MiB / 7.0 s/h | 32 MiB / 0.4 s/h | #143 (`sonarr/interactive-search-speed`): the scene mappings indexed by `parse_term` and the blocklist by series, each title parsed once a batch; the first run with `--apps sonarr`, ten warm-up passes (a run with five flagged the original's warm-up and is not written); `/queue` 1.9 ms at the maximum against 1.3, one request; the searches, not in the reads, in the section "Sonarr's searches" |
