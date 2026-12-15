@@ -52,9 +52,16 @@ pub fn deprecated_folder_tokens(format: &str) -> Vec<String> {
 
 // `TitleRegex`. The original names both prefixes `prefix`, and reads the
 // last one captured, which is the second: the first is part of the tag.
+// Its custom format, `[ ,a-z0-9|+-]+(?<![- ])`, is written without the
+// lookbehind: a run of those characters whose last is not `-` nor a space
+// is a run of any of them ending in one of the others, and the two forms
+// try the same ends in the same order, so they capture the same. Without a
+// lookaround the engine matches it with an automaton instead of
+// backtracking, for the folder of every movie of `GET /collection`
+// (`unarr_core::naming`'s patterns, shared with Sonarr, are as they were).
 regex!(
     title_re,
-    r"(?i)(?<tag>\{(?<tagprefix>[-{ ._\[(]*)(?:imdb(?:id)?-|edition-))?\{(?<prefix>[-{ ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9|+-]+(?<![- ])))?(?<suffix>[-} ._)\]]*)\}"
+    r"(?i)(?<tag>\{(?<tagprefix>[-{ ._\[(]*)(?:imdb(?:id)?-|edition-))?\{(?<prefix>[-{ ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9|+-]*[,a-z0-9|+]))?(?<suffix>[-} ._)\]]*)\}"
 );
 regex!(cleanup_re, r"([- ._])(\1)+");
 regex!(trim_separators_re, r"[- ._]+$");
@@ -570,6 +577,49 @@ pub fn movie_folder(movie: &NamingMovie<'_>, config: &MovieNamingConfig) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The token pattern with the lookbehind the original writes.
+    const TITLE_REGEX_AS_WRITTEN: &str = r"(?i)(?<tag>\{(?<tagprefix>[-{ ._\[(]*)(?:imdb(?:id)?-|edition-))?\{(?<prefix>[-{ ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9|+-]+(?<![- ])))?(?<suffix>[-} ._)\]]*)\}";
+
+    #[test]
+    fn the_token_pattern_captures_what_the_originals_does() {
+        let written = Regex::new(TITLE_REGEX_AS_WRITTEN).unwrap();
+        let alphabet = [",", "a", "Z", "0", "-", " ", "|", "+", "}", "."];
+        let mut formats = vec![String::new()];
+        for _ in 0..4 {
+            let longer: Vec<String> = formats
+                .iter()
+                .flat_map(|f| alphabet.iter().map(move |c| format!("{f}{c}")))
+                .collect();
+            formats.extend(longer);
+        }
+        let mut texts = 0;
+        for format in &formats {
+            for tail in ["}", "-}", " }", ")}", "", "} {Release Year}"] {
+                for head in [
+                    "{Movie Title:",
+                    "{[Movie CleanTitle:",
+                    "{edition-{Edition Tags:",
+                    "x {imdb-{ImdbId:",
+                ] {
+                    let text = format!("{head}{format}{tail}");
+                    texts += 1;
+                    let spans = |re: &Regex| -> Vec<Vec<Option<(usize, usize)>>> {
+                        re.captures_iter(&text)
+                            .map(|c| {
+                                let c = c.unwrap();
+                                (0..c.len())
+                                    .map(|i| c.get(i).map(|m| (m.start(), m.end())))
+                                    .collect()
+                            })
+                            .collect()
+                    };
+                    assert_eq!(spans(title_re()), spans(&written), "{text:?}");
+                }
+            }
+        }
+        assert!(texts > 200_000, "{texts}");
+    }
     use crate::movies::model::MovieStatus;
 
     fn metadata(title: &str, year: i64, tmdb_id: i64) -> MovieMetadata {

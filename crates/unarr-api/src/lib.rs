@@ -16,6 +16,7 @@ pub mod fs;
 pub mod hosts;
 pub mod http;
 pub mod json;
+mod kept;
 pub mod logbuf;
 pub mod logfile;
 pub mod mediainfo;

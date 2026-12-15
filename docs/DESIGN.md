@@ -367,22 +367,24 @@ Self-set, to be measured in CI against a fixed fixture database:
 | Idle RSS, three personalities | 1,000 series + 2,000 movies | under 60 MB |
 | Container image, compressed | | under 20 MB (15 MB until 20 November 2026, section 21.11) |
 | `GET /api/v3/series`, p99 | the fixture (38 series) | under 10 ms |
-| `GET /api/v3/series`, p99 | 1,000 series | under 130 ms |
-| `GET /api/v3/movie`, p99 | the fixture (193 movies) | under 30 ms |
+| `GET /api/v3/series`, p99 | 1,000 series | under 160 ms (130 until 15 December 2026, section 21.12) |
+| `GET /api/v3/movie`, p99 | the fixture (193 movies) | under 35 ms (30 until 15 December 2026) |
 | `GET /api/v3/movie`, p99 | 2,000 movies | under 160 ms |
-| `GET /api/v3/collection`, p99 | the fixture | under 20 ms |
+| `GET /api/v3/collection`, p99 | the fixture | under 10 ms (20 until 15 December 2026) |
 | `GET /api/v3/collection`, p99 | 2,000 movies | under 45 ms |
 | A page of `GET /api/v3/history`, 20 rows with their movies, p99 | the fixture | under 25 ms |
-| A page of `GET /api/v3/history`, 20 rows with their movies, p99 | 2,000 movies | under 40 ms |
+| A page of `GET /api/v3/history`, 20 rows with their movies, p99 | 2,000 movies | under 25 ms (40 until 15 December 2026) |
 | Cold start to first response | both, the databases already imported | under 1 s |
 
 The fixture is `tests/fixtures`, the maintainer's library anonymised; 1,000
 series and 2,000 movies are measured on `.cache/scaled` (`make
 scale-fixture`: 950 series, 2,123 movies). The route targets are measured
 with `make route-percentiles` (200 calls a route, interleaved, after five
-warm-up passes, the originals beside Unarr); the movie routes' targets and
+warm-up passes, the originals beside Unarr; `REPEAT=3` since 15 December
+2026, the three runs' calls taken together); the movie routes' targets and
 the second one of `/series` were set on 20 November 2026, as section 21.12
-says.
+says, and four of them worked out again on 15 December 2026 by its rule
+for an original whose p99 moved by more than 20 %.
 
 **Make it run, then make it fast** (the maintainer's decision, November
 2026, at the end of phase 4c). The targets stay as written. Until Unarr
@@ -412,6 +414,7 @@ maintainer's daily driver.
 | Idle RSS under 60 MB, with the parsers' twins (`core/parser-twin-automata`) | `make compare-originals` at `88313e7`: 38 MiB idle on the real library (18 MiB anonymous), 46 on 950 series and 2,123 movies (25 anonymous); 7 MiB of it the schema catalogue parsed at every start since `6d110ee`, none of it the twins. Alternated with `main`, glibc and jemalloc: the same at rest, 3 to 30 MiB less at the reads' peak, 76 to 87 MiB a minute after 4 clients, from 83 to 95. The two parsers' patterns after a pass over 1,744 release names: 23.3 MB, from 55.9 (`docs/originals-comparison.md`) | #10, 20 November 2026 | Met idle; missed while working, by less |
 | Idle RSS under 60 MB, with the schema catalogue parsed kind by kind (`core/schema-catalogue-per-kind`) | `make compare-originals` at `49e41d3`: 30 MiB idle on the real library (11 MiB anonymous), 35 on 950 series and 2,123 movies (15 anonymous), as at `bcd11fb`. Alternated with `main` at `4600d61`: 7 MiB less at rest, at the reads' peak and after them, on both libraries; the reads as fast (`docs/originals-comparison.md`) | #10, 21 November 2026 | Met idle |
 | Idle RSS under 60 MB, decided on 1 December 2026 (section 21.14) | Idle: 31 MiB on the real library (`make compare-originals` at `ff4c366`, 24 November), 35 on 950 series and 2,123 movies (`49e41d3`, 21 November). Working, on the NAS: the process's RSS a daily median of 70 to 90 MiB and at most 128 MiB over the first eight days of the soak (23 November to 1 December, both personalities) | #10, 1 December 2026 | Met. The target is about rest; the working figure is recorded, not a target. Three personalities, with Prowlarr's read-only 5a on its fixture: Prowlarr adds 4 MiB at rest (63 MiB against 59 for Sonarr and Radarr, both three minutes after a start, not the fifteen after a second start the 31 MiB are; `docs/originals-comparison.md`, Prowlarr); measured again at work in 5e and with Lidarr (phase 6) |
+| The route targets after the soak (section 21.12), p99, on Radarr 7.0.3 | `make route-percentiles REPEAT=3` at `244fcb0`, 600 calls a route a side. The fixture: `/series` 7.2, `/movie` 3.0, `/collection` 3.2, a page of `/history` 20.4 ms (the originals 21.7, 78.4, 24.3, 47.5). 950 series and 2,123 movies: 86.3, 10.1, 3.5 and 22.8 ms (the originals 333.4, 375.1, 117.9, 55.2); at p50 `/collection` 1.4 ms against the original's 40.7, `/movie` 6.6 against 271.6. `/movie` and `/collection` answer what they keep ready, each movie's JSON built again when its rows are written and the collections whole (`routes::radarr::movie_index`, `collection_index`); both let go after five minutes unasked. `make compare-originals` on 950 series and 2,123 movies: 59 MiB idle before any read (56 on 7 December, at `6d6c2d3`), 50 MiB of anonymous memory at the end of the tail with the answers kept, from 44; on the real library, at `e0b3494`: 42 MiB idle, 40 MiB of anonymous memory at the end of the tail | #10, 15 December 2026 | Every route met, on both libraries, the four targets worked out again included: `/series` at 1,000 series 160 ms (from 130), `/movie` on the fixture 35 (from 30), `/collection` on the fixture 10 (from 20), the history page at 2,000 movies 25 (from 40). `/movie` at 2,000 movies under its 160 ms, kept |
 
 First measurement, skeleton only (one `system/status` route per personality):
 1.7 MiB binary, 4.3 MB idle RSS, unchanged after 500 requests.
@@ -2958,6 +2961,20 @@ with the rule for a new pin below.
   Fixed numbers would let "half the original" lapse unseen if the
   original got much faster; numbers worked out at every pin would move a
   target with no change on Unarr's side.
+- **The check after the soak** (15 December 2026, issue #10, section 4).
+  `make route-percentiles REPEAT=3` on Radarr 7.0.3 and Sonarr 4.0.20,
+  both libraries, the originals' p99 over the three runs' 600 calls
+  against the runs of 20 November. Moved by more than 20 %, and worked
+  out again: `/movie` on the fixture, 60.0 to 78.4 ms (+31 %), target 35
+  ms; `/collection` on the fixture, 40.3 to 24.3 (-40 %), target 10;
+  `/series` at 1,000 series, 274.7 to 333.4 (+21 %), target 160; the
+  history page at 2,000 movies, 87.0 to 55.2 (-37 %), target 25. Within
+  20 %, and kept: `/series` on the fixture (22.6 to 21.7), the history
+  page on the fixture (51.3 to 47.5), `/movie` at 2,000 movies (336.1 to
+  375.1, +12 %), `/collection` at 2,000 movies (99.5 to 117.9, +18 %).
+  One run of 20 November against three now: the originals' p99 moves
+  between runs (`/collection` at 2,000 movies 57.2, 52.3 and 125.4 in the
+  three), so part of a move is the runs, not the original.
 - **To revisit** when `/movie` is taken up.
 
 ### 21.13 The user agent towards indexers and clients is the original's

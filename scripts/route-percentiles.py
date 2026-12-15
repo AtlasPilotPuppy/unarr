@@ -3,15 +3,19 @@ for, on the original Sonarr and Radarr and on Unarr, one side at a time, on
 one library of `scripts/compare-originals.py` and in its network namespace
 (neither side reaches the network).
 
-Per side: a fresh copy of the library, started and left --settle seconds
+Per run and side: a fresh copy of the library, started and left --settle seconds
 for the overdue scheduled tasks (Unarr imports the originals' databases
 then); five warm-up passes over the routes; then --calls rounds, each
 asking every route once in turn, each call timed from the request to the
 answer's last byte. The originals run with the comparison's .NET heap limit
 (768 MiB). Printed: p50, p95, p99 and the maximum per route and side, in
-ms, as a Markdown table; every time goes to OUT/results.json.
+ms, as a Markdown table, over the calls of every run together, and the
+p99 of each run; every time goes to OUT/results.json. --repeat runs the
+originals and Unarr in turn that many times, each run a fresh start of
+both; --sides measures one side alone (to compare two builds of Unarr).
 
-usage: python3 -I scripts/route-percentiles.py [--library real|scaled] [--calls 200] [--unarrd PATH] [--out DIR]
+usage: python3 -I scripts/route-percentiles.py [--library real|scaled] [--calls 200] [--repeat 1]
+                                                 [--sides originals,unarr] [--unarrd PATH] [--out DIR]
 
     cargo build --release --bin unarrd
     python3 -I scripts/route-percentiles.py --library real
@@ -26,6 +30,8 @@ spec.loader.exec_module(co)
 ap = argparse.ArgumentParser()
 ap.add_argument("--library", choices=("real", "scaled"), default="real")
 ap.add_argument("--calls", type=int, default=200, help="rounds over the routes, each route once a round")
+ap.add_argument("--repeat", type=int, default=1, help="runs, each a fresh start of every side")
+ap.add_argument("--sides", default="originals,unarr", help="the sides measured, comma-separated")
 ap.add_argument("--settle", type=int, default=120, help="seconds after the start, before the warm-up")
 ap.add_argument("--unarrd", type=Path, default=co.REPO / "target/release/unarrd")
 ap.add_argument("--out", type=Path)
@@ -42,8 +48,11 @@ ROUTES = [
 ]
 out = (args.out or co.REPO / ".cache/route-percentiles" / args.library).resolve()
 out.mkdir(parents=True, exist_ok=True)
-sonarr, radarr = co.original_binaries()
-if not args.unarrd.exists():
+SIDES = [s for s in args.sides.split(",") if s]
+if not SIDES or set(SIDES) - {"originals", "unarr"}:
+    raise SystemExit(f"--sides: originals and/or unarr, not {args.sides!r}")
+sonarr, radarr = co.original_binaries() if "originals" in SIDES else (None, None)
+if "unarr" in SIDES and not args.unarrd.exists():
     raise SystemExit(f"{args.unarrd} missing: cargo build --release --bin unarrd")
 
 
@@ -82,8 +91,7 @@ def percentile(xs: list[float], q: float) -> float:
     return xs[max(0, math.ceil(q * len(xs)) - 1)]
 
 
-results = {}
-for make in (originals, unarr):
+def measure(make) -> dict[str, list[float]]:
     side = make()
     side.start()
     co.log(f"{side.name}: up, settling {args.settle} s")
@@ -96,17 +104,28 @@ for make in (originals, unarr):
         for _ in range(args.calls):
             for port, path in ROUTES:
                 lat[path].append(timed(port, path))
-        results[side.name] = lat
         co.log(side.name, "done")
+        return lat
     finally:
         side.stop()
 
+
+# results[side][run][path]: the times of one run.
+results = {name: [] for name in SIDES}
+for run in range(args.repeat):
+    co.log(f"run {run + 1} of {args.repeat}")
+    for name in SIDES:
+        results[name].append(measure({"originals": originals, "unarr": unarr}[name]))
+
 (out / "results.json").write_text(json.dumps(
-    {"library": args.library, "calls": args.calls, "settle": args.settle, "date": time.strftime("%Y-%m-%d"),
-     "results": results}, indent=1))
-print(f"| {args.library}, {args.calls} calls, ms | side | p50 | p95 | p99 | max |\n|---|---|--:|--:|--:|--:|")
+    {"library": args.library, "calls": args.calls, "repeat": args.repeat, "settle": args.settle,
+     "date": time.strftime("%Y-%m-%d"), "results": results}, indent=1))
+print(f"| {args.library}, {args.repeat} × {args.calls} calls, ms | side | p50 | p95 | p99 | max | p99 by run |\n"
+      "|---|---|--:|--:|--:|--:|---|")
 for _, path in ROUTES:
     for name in results:
-        xs = results[name][path]
+        runs = [r[path] for r in results[name]]
+        xs = [x for r in runs for x in r]
+        by_run = ", ".join(f"{percentile(r, .99):.1f}" for r in runs)
         print(f"| `{path.split('?')[0]}` | {name} | {percentile(xs, .5):.1f} | {percentile(xs, .95):.1f} "
-              f"| {percentile(xs, .99):.1f} | {max(xs):.1f} |")
+              f"| {percentile(xs, .99):.1f} | {max(xs):.1f} | {by_run} |")

@@ -7,11 +7,13 @@
 pub mod activity;
 pub mod catalog;
 pub mod catalog_writes;
+pub mod collection_index;
 pub mod config;
 pub mod config_writes;
 pub mod discover;
 pub mod feed;
 pub mod manualimport;
+pub mod movie_index;
 pub mod movie_writes;
 pub mod movies;
 pub mod providers;

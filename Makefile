@@ -231,9 +231,9 @@ memory-peak: ## Peak RSS of an RSS sync of ~1,100 releases and of interactive se
 	cargo build --release --target x86_64-unknown-linux-musl --bin unarrd
 	@python3 -I scripts/memory-peak.py --repeat $(or $(REPEAT),3)
 
-route-percentiles: ## p50, p95, p99 of the routes with a target in docs/DESIGN.md section 9, originals beside Unarr (LIBRARY=real|scaled; builds unarrd first; needs make ui, and make scale-fixture for scaled)
+route-percentiles: ## p50, p95, p99 of the routes with a target in docs/DESIGN.md section 9, originals beside Unarr (LIBRARY=real|scaled, REPEAT=n runs; builds unarrd first; needs make ui, and make scale-fixture for scaled)
 	cargo build --release --bin unarrd
-	@python3 -I scripts/route-percentiles.py --library $(or $(LIBRARY),real)
+	@python3 -I scripts/route-percentiles.py --library $(or $(LIBRARY),real) --repeat $(or $(REPEAT),1)
 
 upstream-sonarr: ## Fetch upstream Sonarr, triage its commits since upstream/sonarr.lock up to the target release (TARGET=X.Y.Z.BUILD, FORMAT=json, RELEASES=api|tags|file)
 	@python3 -I scripts/upstream-triage.py --app sonarr --fetch --releases $(or $(RELEASES),api) $(if $(TARGET),--target $(TARGET)) $(if $(FORMAT),--format $(FORMAT))
