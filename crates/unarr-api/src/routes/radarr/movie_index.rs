@@ -77,7 +77,7 @@ const ONE_BY_ONE: usize = 200;
 /// The cache, made on the first `GET /movie`.
 pub struct MovieIndex {
     watcher: Arc<Watcher>,
-    ready: Arc<tokio::sync::Mutex<Option<Ready>>>,
+    kept: crate::kept::Kept<Ready>,
 }
 
 /// One movie's place in the answer.
@@ -156,7 +156,7 @@ impl MovieIndex {
     pub fn new(state: &AppState) -> MovieIndex {
         MovieIndex {
             watcher: state.db().watch(TABLES),
-            ready: Arc::new(tokio::sync::Mutex::new(None)),
+            kept: crate::kept::Kept::new(),
         }
     }
 }
@@ -165,7 +165,8 @@ impl MovieIndex {
 /// bytes.
 pub async fn answer(state: &AppState) -> anyhow::Result<Bytes> {
     let index = state.movie_index();
-    let ready = index.ready.clone();
+    index.kept.used();
+    let ready = index.kept.ready.clone();
     let watcher = index.watcher.clone();
     let state = state.clone();
     // Not cancelled with the request: the changes taken from the watcher

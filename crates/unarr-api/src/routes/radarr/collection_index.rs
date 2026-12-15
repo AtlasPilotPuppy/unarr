@@ -30,14 +30,14 @@ pub const TABLES: &[&str] = &[
 /// The cache, made on the first `GET /collection`.
 pub struct CollectionIndex {
     watcher: Arc<Watcher>,
-    ready: Arc<tokio::sync::Mutex<Option<Bytes>>>,
+    kept: crate::kept::Kept<Bytes>,
 }
 
 impl CollectionIndex {
     pub fn new(state: &AppState) -> CollectionIndex {
         CollectionIndex {
             watcher: state.db().watch(TABLES),
-            ready: Arc::new(tokio::sync::Mutex::new(None)),
+            kept: crate::kept::Kept::new(),
         }
     }
 }
@@ -45,7 +45,8 @@ impl CollectionIndex {
 /// `GET /collection`, every collection: the answer's bytes.
 pub async fn answer(state: &AppState) -> anyhow::Result<Bytes> {
     let index = state.collection_index();
-    let (ready, watcher) = (index.ready.clone(), index.watcher.clone());
+    index.kept.used();
+    let (ready, watcher) = (index.kept.ready.clone(), index.watcher.clone());
     let state = state.clone();
     // Not cancelled with the request: the changes taken from the watcher
     // must reach the answer, or a later one would miss them.
