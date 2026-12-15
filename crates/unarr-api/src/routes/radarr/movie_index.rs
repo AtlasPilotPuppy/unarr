@@ -184,7 +184,11 @@ pub async fn answer(state: &AppState) -> anyhow::Result<Bytes> {
     .await?
 }
 
-async fn update(state: &AppState, watcher: &Arc<Watcher>, ready: &mut Option<Ready>) -> anyhow::Result<Bytes> {
+async fn update(
+    state: &AppState,
+    watcher: &Arc<Watcher>,
+    ready: &mut Option<Ready>,
+) -> anyhow::Result<Bytes> {
     let reader = ContextReader::of(state);
     let now = reader.now();
     let url_base = state.settings().url_base.clone();
@@ -209,9 +213,14 @@ async fn update(state: &AppState, watcher: &Arc<Watcher>, ready: &mut Option<Rea
             previous
         }
         (Read::Unchanged, None) => anyhow::bail!("the movie index has nothing to keep"),
-        (Read::Whole { ctx, library, settings }, _) => {
-            crate::blocking::run(move || whole(&ctx, &library, settings, url_base, now)).await?
-        }
+        (
+            Read::Whole {
+                ctx,
+                library,
+                settings,
+            },
+            _,
+        ) => crate::blocking::run(move || whole(&ctx, &library, settings, url_base, now)).await?,
         (Read::Part { ctx, library, ids }, Some(previous)) => {
             crate::blocking::run(move || part(previous, &ctx, &library, &ids, now)).await?
         }
@@ -339,7 +348,10 @@ fn whole(
 ) -> Ready {
     let built = build(ctx, library, now);
     let capacity = built.iter().map(|(json, _)| json.len() + 1).sum();
-    let (body, entries) = assemble(built.iter().map(|(json, e)| (json.as_slice(), e.clone())), capacity);
+    let (body, entries) = assemble(
+        built.iter().map(|(json, e)| (json.as_slice(), e.clone())),
+        capacity,
+    );
     Ready {
         body,
         entries: entries.into(),
@@ -351,7 +363,13 @@ fn whole(
 
 /// The answer before, with `ids` read again: built anew where still in the
 /// library, gone where not, the rest as it was.
-fn part(previous: Ready, ctx: &MovieContext, library: &Library, ids: &HashSet<i64>, now: DateTime<Utc>) -> Ready {
+fn part(
+    previous: Ready,
+    ctx: &MovieContext,
+    library: &Library,
+    ids: &HashSet<i64>,
+    now: DateTime<Utc>,
+) -> Ready {
     let built = build(ctx, library, now);
     let mut fresh = built.iter().peekable();
     let mut kept = previous

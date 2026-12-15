@@ -390,12 +390,14 @@ impl Watchers {
             total: std::cell::Cell::new(conn.total_changes()),
         };
         let (watchers, rows) = (self.clone(), hooked.rows.clone());
-        conn.update_hook(Some(move |_: rusqlite::hooks::Action, db: &str, table: &str, rowid: i64| {
-            rows.fetch_add(1, Ordering::Relaxed);
-            if db == "main" {
-                watchers.each(|w| w.note(table, rowid));
-            }
-        }))
+        conn.update_hook(Some(
+            move |_: rusqlite::hooks::Action, db: &str, table: &str, rowid: i64| {
+                rows.fetch_add(1, Ordering::Relaxed);
+                if db == "main" {
+                    watchers.each(|w| w.note(table, rowid));
+                }
+            },
+        ))
         .expect("the update hook of a connection of our own");
         hooked
     }
@@ -499,7 +501,10 @@ mod tests {
         let changes = watcher.take();
         assert!(!changes.all);
         assert_eq!(rows(&changes, "tags"), [3, 5]);
-        assert!(!changes.touches("root_folders"), "a table not watched is not told");
+        assert!(
+            !changes.touches("root_folders"),
+            "a table not watched is not told"
+        );
         // A write rolled back is told all the same: a cache rebuilds for
         // nothing, never misses one.
         db.call_blocking(|c| {
@@ -528,9 +533,11 @@ mod tests {
         watcher.take();
         // The truncate optimisation empties a table without telling the
         // hook, whatever the table: the count of changed rows does.
-        db.call_blocking(|c| Ok(c.execute("DELETE FROM root_folders", [])?)).unwrap();
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM root_folders", [])?))
+            .unwrap();
         assert!(watcher.take().all);
-        db.call_blocking(|c| Ok(c.execute("DELETE FROM tags", [])?)).unwrap();
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM tags", [])?))
+            .unwrap();
         assert!(watcher.take().all);
     }
 
@@ -549,7 +556,8 @@ mod tests {
         })
         .unwrap();
         watcher.take();
-        db.call_blocking(|c| Ok(c.execute("DELETE FROM parent WHERE id = 1", [])?)).unwrap();
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM parent WHERE id = 1", [])?))
+            .unwrap();
         let changes = watcher.take();
         assert!(!changes.all, "{changes:?}");
         assert_eq!(rows(&changes, "child"), [4, 6]);

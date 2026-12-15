@@ -20,8 +20,9 @@ fn fixture() -> std::path::PathBuf {
 }
 
 fn state_on(db: Db, covers: &Path) -> AppState {
-    let host = unarr_import::config_xml::read(&fixture().join("config.xml"), Personality::Radarr.default_port())
-        .expect("config.xml");
+    let host =
+        unarr_import::config_xml::read(&fixture().join("config.xml"), Personality::Radarr.default_port())
+            .expect("config.xml");
     let settings = Settings::from_host_config(host, Personality::Radarr);
     let mut runtime = RuntimeInfo::detect(fixture());
     runtime.media_cover_dir = covers.to_path_buf();
@@ -89,10 +90,16 @@ async fn the_kept_movie_index_is_what_a_fresh_one_builds() {
     let now: DateTime<Utc> = "2026-12-15T12:00:00Z".parse().unwrap();
     let first = index.same("the first answer", now).await;
     assert!(first.len() > 10_000, "the fixture's movies");
-    assert_eq!(index.same("nothing written", now).await, first, "nothing written, the same bytes");
+    assert_eq!(
+        index.same("nothing written", now).await,
+        first,
+        "nothing written, the same bytes"
+    );
 
     // A movie's own rows.
-    index.write("UPDATE movies SET monitored = 1 - monitored, tags = '[1]' WHERE id = (SELECT min(id) FROM movies)");
+    index.write(
+        "UPDATE movies SET monitored = 1 - monitored, tags = '[1]' WHERE id = (SELECT min(id) FROM movies)",
+    );
     index.same("a movie's row", now).await;
     index.write(
         "UPDATE movie_metadata SET ratings = '{\"tmdb\":{\"votes\":1,\"value\":9.5,\"type\":\"user\"}}',
