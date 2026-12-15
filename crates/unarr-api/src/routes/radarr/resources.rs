@@ -187,6 +187,16 @@ impl ContextReader {
         }
     }
 
+    /// The moment the answer is for.
+    pub fn now(&self) -> DateTime<Utc> {
+        self.now
+    }
+
+    /// As [`MovieContext::load`], on the caller's connection.
+    pub fn read_all(&self, conn: &rusqlite::Connection) -> anyhow::Result<MovieContext> {
+        self.read(conn, None)
+    }
+
     /// As [`MovieContext::load_for`], on the caller's connection.
     pub fn read_for<'a>(
         &self,

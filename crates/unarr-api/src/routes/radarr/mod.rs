@@ -13,6 +13,7 @@ pub mod discover;
 pub mod feed;
 pub mod manualimport;
 pub mod movie_writes;
+pub mod movie_index;
 pub mod movies;
 pub mod providers;
 pub mod queue;

@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 
 use axum::extract::{Path, State};
-use axum::http::{StatusCode, Uri};
+use axum::http::{header, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde_json::{json, Value};
@@ -79,7 +79,7 @@ pub(super) fn library_of(
     })
 }
 
-fn library_resources(ctx: &MovieContext, library: &Library, covers: Covers) -> Vec<Value> {
+pub(super) fn library_resources(ctx: &MovieContext, library: &Library, covers: Covers) -> Vec<Value> {
     library
         .movies
         .iter()
@@ -106,7 +106,7 @@ fn library_resources(ctx: &MovieContext, library: &Library, covers: Covers) -> V
 
 /// `GET /movie`: the library in id order; `tmdbId` narrows it to one movie,
 /// `excludeLocalCovers` leaves the covers as the metadata server names them.
-pub async fn list(State(state): State<AppState>, uri: Uri) -> ApiResult<Json<Vec<Value>>> {
+pub async fn list(State(state): State<AppState>, uri: Uri) -> ApiResult<Response> {
     let p = Params::from_uri(&uri);
     let covers = if p.bool("excludeLocalCovers", false) {
         Covers::Remote
@@ -114,12 +114,15 @@ pub async fn list(State(state): State<AppState>, uri: Uri) -> ApiResult<Json<Vec
         Covers::Local
     };
     let tmdb_id = p.i64("tmdbId").filter(|id| *id > 0);
+    if covers == Covers::Local && tmdb_id.is_none() {
+        // The page's own request: kept ready (`movie_index`).
+        let body = super::movie_index::answer(&state).await?;
+        return Ok(([(header::CONTENT_TYPE, "application/json")], body).into_response());
+    }
     let ctx = MovieContext::load(&state).await?;
     let library = load_library(&state, tmdb_id, None).await?;
     // A whole library is a megabyte of JSON: built off the async workers.
-    Ok(Json(
-        crate::blocking::run(move || library_resources(&ctx, &library, covers)).await?,
-    ))
+    Ok(Json(crate::blocking::run(move || library_resources(&ctx, &library, covers)).await?).into_response())
 }
 
 pub async fn get(State(state): State<AppState>, Path(id): Path<i64>) -> ApiResult<Json<Value>> {

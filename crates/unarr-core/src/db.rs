@@ -4,8 +4,10 @@
 //! The originals keep thousands of rows and a single user, so one serialised
 //! connection is plenty and keeps every query off the async runtime.
 
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
-use std::sync::mpsc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{mpsc, Arc, Mutex, Weak};
 use std::thread;
 
 use rusqlite::Connection;
@@ -112,6 +114,8 @@ const VACUUM_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 #[derive(Clone)]
 pub struct Db {
     tx: mpsc::Sender<Job>,
+    /// The caches told which rows the thread's calls write.
+    watchers: Watchers,
     /// The file, for the work done on a connection of its own (`VACUUM`
     /// off the thread); none for an in-memory database.
     path: Option<std::sync::Arc<std::path::PathBuf>>,
@@ -180,7 +184,10 @@ impl Db {
         conn.set_transaction_behavior(rusqlite::TransactionBehavior::Immediate);
         refuse_another_personality(&conn, personality)?;
         migrate(&mut conn, personality)?;
+        let watchers = Watchers::default();
+        let hooked = watchers.install(&mut conn);
         let (tx, rx) = mpsc::channel::<Job>();
+        let watching = watchers.clone();
         // The thread logs where its opener does: one process serves several
         // personalities, each with a `tracing` dispatcher of its own.
         let log = tracing::dispatcher::get_default(|d| d.clone());
@@ -197,6 +204,7 @@ impl Db {
                 // database until the process starts again.
                 let served = crate::panics::catch_sync(|| job(&mut conn));
                 let closed = crate::panics::catch_sync(|| roll_back_what_was_left_open(&conn));
+                watching.account(&conn, &hooked);
                 for panic in [served, closed].into_iter().filter_map(Result::err) {
                     // Not through `tracing`: a log layer that panicked is
                     // one of the ways here.
@@ -204,7 +212,17 @@ impl Db {
                 }
             }
         })?;
-        Ok(Db { tx, path: None })
+        Ok(Db {
+            tx,
+            watchers,
+            path: None,
+        })
+    }
+
+    /// A watcher of the rows written in `tables` from now on, for a cache
+    /// of what is built from them. It starts with everything changed.
+    pub fn watch(&self, tables: &'static [&'static str]) -> Arc<Watcher> {
+        self.watchers.add(tables)
     }
 
     /// Run `f` on the database thread and await its result.
@@ -267,6 +285,139 @@ fn answer<T>(
     })
 }
 
+/// The rows written since a cache last looked, as SQLite's update hook
+/// tells them: the table and the rowid of each row inserted, updated or
+/// deleted, a rolled-back write included (a cache then rebuilds for
+/// nothing). A change the hook does not see (a table emptied by the
+/// truncate optimisation, a table without rowid) counts as everything
+/// changed: after each call the connection's count of changed rows is
+/// checked against the rows the hook told.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Changes {
+    /// Anything may have changed: the cache starts again.
+    pub all: bool,
+    /// The rowids written, by table, among the watched tables.
+    pub rows: HashMap<&'static str, HashSet<i64>>,
+}
+
+impl Changes {
+    pub fn is_empty(&self) -> bool {
+        !self.all && self.rows.is_empty()
+    }
+
+    /// The rowids written in `table`.
+    pub fn of(&self, table: &str) -> impl Iterator<Item = i64> + '_ {
+        self.rows.get(table).into_iter().flatten().copied()
+    }
+
+    pub fn touches(&self, table: &str) -> bool {
+        self.all || self.rows.contains_key(table)
+    }
+}
+
+/// More rows than a cache would rebuild one by one: past this, everything.
+const WATCHED_ROWS: usize = 10_000;
+
+/// One cache's view of the writes: see [`Db::watch`].
+#[derive(Debug)]
+pub struct Watcher {
+    tables: &'static [&'static str],
+    changes: Mutex<Changes>,
+}
+
+impl Watcher {
+    /// The changes since the last take, and none from now on. Taken in a
+    /// call on the database thread, it holds every write of the calls
+    /// before it, and the call reads the rows as those writes left them.
+    pub fn take(&self) -> Changes {
+        std::mem::take(&mut *self.changes.lock().unwrap_or_else(|e| e.into_inner()))
+    }
+
+    fn note(&self, table: &str, rowid: i64) {
+        let Some(table) = self.tables.iter().find(|t| **t == table) else {
+            return;
+        };
+        let mut changes = self.changes.lock().unwrap_or_else(|e| e.into_inner());
+        if changes.all {
+            return;
+        }
+        let rows = changes.rows.entry(table).or_default();
+        rows.insert(rowid);
+        if rows.len() > WATCHED_ROWS {
+            changes.rows.clear();
+            changes.all = true;
+        }
+    }
+
+    fn everything(&self) {
+        let mut changes = self.changes.lock().unwrap_or_else(|e| e.into_inner());
+        changes.rows.clear();
+        changes.all = true;
+    }
+}
+
+/// The watchers of one database, kept as long as their caches are.
+#[derive(Clone, Default)]
+struct Watchers(Arc<Mutex<Vec<Weak<Watcher>>>>);
+
+impl Watchers {
+    fn add(&self, tables: &'static [&'static str]) -> Arc<Watcher> {
+        let watcher = Arc::new(Watcher {
+            tables,
+            changes: Mutex::new(Changes {
+                all: true,
+                rows: HashMap::new(),
+            }),
+        });
+        let mut all = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        all.retain(|w| w.strong_count() > 0);
+        all.push(Arc::downgrade(&watcher));
+        watcher
+    }
+
+    fn each(&self, f: impl Fn(&Watcher)) {
+        let all = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for watcher in all.iter().filter_map(Weak::upgrade) {
+            f(&watcher);
+        }
+    }
+
+    /// The update hook on the thread's connection; what it answers counts
+    /// the rows it was told of, for [`Watchers::account`].
+    fn install(&self, conn: &mut Connection) -> Hooked {
+        let hooked = Hooked {
+            rows: Arc::new(AtomicU64::new(0)),
+            total: std::cell::Cell::new(conn.total_changes()),
+        };
+        let (watchers, rows) = (self.clone(), hooked.rows.clone());
+        conn.update_hook(Some(move |_: rusqlite::hooks::Action, db: &str, table: &str, rowid: i64| {
+            rows.fetch_add(1, Ordering::Relaxed);
+            if db == "main" {
+                watchers.each(|w| w.note(table, rowid));
+            }
+        }))
+        .expect("the update hook of a connection of our own");
+        hooked
+    }
+
+    /// After a call: rows changed that the hook was not told of mean
+    /// everything changed.
+    fn account(&self, conn: &Connection, hooked: &Hooked) {
+        let total = conn.total_changes();
+        let changed = total.saturating_sub(hooked.total.replace(total));
+        let told = hooked.rows.swap(0, Ordering::Relaxed);
+        if changed > told {
+            self.each(Watcher::everything);
+        }
+    }
+}
+
+/// What the update hook counted, against the connection's own count.
+struct Hooked {
+    rows: Arc<AtomicU64>,
+    total: std::cell::Cell<u64>,
+}
+
 /// Before the migration sets were split, `--personalities radarr` gave
 /// `unarr-radarr.db` Sonarr's tables. Such a file holds nothing (nothing
 /// was imported into it and it served a clone of Sonarr) and its
@@ -323,6 +474,104 @@ pub fn migrate(conn: &mut Connection, personality: Personality) -> anyhow::Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn rows(changes: &Changes, table: &str) -> Vec<i64> {
+        let mut rows: Vec<i64> = changes.of(table).collect();
+        rows.sort_unstable();
+        rows
+    }
+
+    #[test]
+    fn a_watcher_is_told_the_rows_its_tables_are_written() {
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        let watcher = db.watch(&["tags", "config"]);
+        assert!(watcher.take().all, "a new watcher starts with everything changed");
+        assert!(watcher.take().is_empty(), "and nothing once taken");
+        db.call_blocking(|c| {
+            c.execute_batch(
+                "INSERT INTO tags (id, label) VALUES (3, 'a'), (5, 'b');
+                 UPDATE tags SET label = 'c' WHERE id = 5;
+                 INSERT INTO root_folders (id, path) VALUES (1, '/movies');",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        let changes = watcher.take();
+        assert!(!changes.all);
+        assert_eq!(rows(&changes, "tags"), [3, 5]);
+        assert!(!changes.touches("root_folders"), "a table not watched is not told");
+        // A write rolled back is told all the same: a cache rebuilds for
+        // nothing, never misses one.
+        db.call_blocking(|c| {
+            let tx = c.transaction()?;
+            tx.execute("DELETE FROM tags WHERE id = 3", [])?;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(rows(&watcher.take(), "tags"), [3]);
+        // A key that is not the rowid: the row's rowid all the same.
+        db.call_blocking(|c| Ok(c.execute("INSERT INTO config (key, value) VALUES ('k', 'v')", [])?))
+            .unwrap();
+        assert_eq!(rows(&watcher.take(), "config").len(), 1);
+    }
+
+    #[test]
+    fn a_change_the_hook_is_not_told_is_everything() {
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        let watcher = db.watch(&["tags"]);
+        watcher.take();
+        db.call_blocking(|c| {
+            c.execute_batch("INSERT INTO tags (id, label) VALUES (1, 'a'), (2, 'b'); INSERT INTO root_folders (id, path) VALUES (1, '/m');")?;
+            Ok(())
+        })
+        .unwrap();
+        watcher.take();
+        // The truncate optimisation empties a table without telling the
+        // hook, whatever the table: the count of changed rows does.
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM root_folders", [])?)).unwrap();
+        assert!(watcher.take().all);
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM tags", [])?)).unwrap();
+        assert!(watcher.take().all);
+    }
+
+    #[test]
+    fn rows_a_cascade_deletes_are_told() {
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        let watcher = db.watch(&["child"]);
+        db.call_blocking(|c| {
+            c.execute_batch(
+                "CREATE TABLE parent (id INTEGER PRIMARY KEY);
+                 CREATE TABLE child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES parent(id) ON DELETE CASCADE);
+                 INSERT INTO parent (id) VALUES (1);
+                 INSERT INTO child (id, parent_id) VALUES (4, 1), (6, 1);",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        watcher.take();
+        db.call_blocking(|c| Ok(c.execute("DELETE FROM parent WHERE id = 1", [])?)).unwrap();
+        let changes = watcher.take();
+        assert!(!changes.all, "{changes:?}");
+        assert_eq!(rows(&changes, "child"), [4, 6]);
+    }
+
+    #[test]
+    fn a_watcher_past_its_rows_is_told_everything() {
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        let watcher = db.watch(&["tags"]);
+        watcher.take();
+        db.call_blocking(|c| {
+            let tx = c.transaction()?;
+            for id in 0..=WATCHED_ROWS as i64 {
+                tx.execute("INSERT INTO tags (id, label) VALUES (?1, ?1)", [id])?;
+            }
+            tx.commit()?;
+            Ok(())
+        })
+        .unwrap();
+        let changes = watcher.take();
+        assert!(changes.all && changes.rows.is_empty());
+    }
 
     #[test]
     fn migrations_apply_once_and_are_idempotent() {
