@@ -8,7 +8,6 @@
 
 pub mod auth;
 mod blocking;
-mod kept;
 pub mod cleanse;
 pub mod compat;
 pub mod error;
@@ -17,6 +16,7 @@ pub mod fs;
 pub mod hosts;
 pub mod http;
 pub mod json;
+mod kept;
 pub mod logbuf;
 pub mod logfile;
 pub mod mediainfo;
