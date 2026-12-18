@@ -224,8 +224,8 @@ scale-fixture: ## Grow the fixtures to 950 series, 2,123 movies and twenty times
 compare-originals: ## Measure RAM, CPU and latency of the original Sonarr and Radarr, or Lidarr, beside Unarr (APPS=sonarr,radarr by default, APPS=lidarr for Lidarr alone; LIBRARY=real|scaled, REPEAT=n; about an hour a run; needs make ui, and make scale-fixture for scaled)
 	@python3 -I scripts/compare-originals.py --library $(or $(LIBRARY),real) --repeat $(or $(REPEAT),1) $(if $(APPS),--apps $(APPS))
 
-compare-prowlarr: ## Measure the original Prowlarr, Sonarr and Radarr beside Unarr's three: idle, a sync, a search fanned out to every indexer (needs make ui and a release build of unarrd)
-	@python3 -I scripts/compare-prowlarr.py
+compare-prowlarr: ## Measure the original Prowlarr, Sonarr and Radarr beside Unarr's three: idle, a sync, a search fanned out to every indexer (LIDARR=1 adds Lidarr idle on its fixture, four against four; needs make ui and a release build of unarrd)
+	@python3 -I scripts/compare-prowlarr.py $(if $(LIDARR),--lidarr)
 
 memory-peak: ## Peak RSS of an RSS sync of ~1,100 releases and of interactive searches of a Radarr movie and a Sonarr episode through Prowlarr, split Prowlarr / Sonarr or Radarr, and what the allocator keeps (mocks only; needs make ui; musl build with jemalloc, as the image; REPEAT=n; report in .cache/memory-peak)
 	cargo build --release --target x86_64-unknown-linux-musl --bin unarrd

@@ -532,13 +532,19 @@ mod tests {
         .unwrap();
         watcher.take();
         // The truncate optimisation empties a table without telling the
-        // hook, whatever the table: the count of changed rows does.
+        // hook, whatever the table: the count of changed rows does. The
+        // thread counts after it answers a call, so the watcher is taken in
+        // the next call, as `Watcher::take` says.
+        let take = |w: &Arc<Watcher>| {
+            let w = w.clone();
+            db.call_blocking(move |_| Ok(w.take())).unwrap()
+        };
         db.call_blocking(|c| Ok(c.execute("DELETE FROM root_folders", [])?))
             .unwrap();
-        assert!(watcher.take().all);
+        assert!(take(&watcher).all);
         db.call_blocking(|c| Ok(c.execute("DELETE FROM tags", [])?))
             .unwrap();
-        assert!(watcher.take().all);
+        assert!(take(&watcher).all);
     }
 
     #[test]
