@@ -1119,7 +1119,7 @@ What the second half delivered:
    `t=music` searches (above); `parse` and `history/failed`; the hub of
    `golden-acquisition`.
 5. **A static `fpcalc` for linux-arm64** (`make fpcalc-arm64`,
-   `scripts/fpcalc-arm64.sh`): chromaprint 1.6.0 and FFmpeg 8.0 (the one
+   `scripts/fpcalc.sh`): chromaprint 1.6.0 and FFmpeg 8.0 (the one
    chromaprint's release links, with the same audio-only configuration),
    cross-compiled with zig 0.13.0 against musl and linked statically,
    2.9 MB. `make fpcalc-arm64-check`: no dynamic section, no interpreter,

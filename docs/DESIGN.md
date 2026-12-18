@@ -4074,3 +4074,6 @@ could not settle it. What changed, and what was decided on the way:
   FFmpeg 8.0, configured as chromaprint's own release, with zig's musl;
   the pin keeps its SHA-256, which the `fpcalc` workflow checks on a
   fresh runner, so the recipe is shown to rebuild the same bytes.
+  `make fpcalc-armv7` is the same recipe for 32-bit ARM (ARMv7-A,
+  VFPv3-D16, no NEON), with FFmpeg's assembly disabled: zig does not
+  assemble it, and fpcalc's work is light.

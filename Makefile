@@ -9,7 +9,7 @@ TAG   ?= dev
 	upstream-assemble-sonarr upstream-assemble-radarr upstream-assemble-prowlarr upstream-assemble-lidarr upstream-pr-sonarr upstream-pr-radarr upstream-pr-prowlarr upstream-pr-lidarr \
 	upstream-apply-sonarr upstream-apply-radarr upstream-apply-prowlarr upstream-apply-lidarr upstream-prowlarr-definitions upstream-prowlarr-definitions-issue \
 	upstream-plan-prowlarr-definitions bump-prowlarr-definitions upstream-assemble-prowlarr-definitions \
-	upstream-apply-prowlarr-definitions upstream-pr-prowlarr-definitions metadata-check metadata-check-issue music-clips fpcalc-arm64 fpcalc-arm64-check armv7 armv7-smoke
+	upstream-apply-prowlarr-definitions upstream-pr-prowlarr-definitions metadata-check metadata-check-issue music-clips fpcalc-arm64 fpcalc-arm64-check fpcalc-armv7 fpcalc-armv7-check armv7 armv7-smoke
 UNARR_URL ?= http://127.0.0.1:8989
 RADARR_URL ?= http://127.0.0.1:7878
 PROWLARR_URL ?= http://127.0.0.1:9696
@@ -99,10 +99,16 @@ $(MUSIC_CLIPS_VENV)/.installed: scripts/music-clips-requirements.txt
 METADATA_CHECK_OUT ?= .cache/metadata-check
 
 fpcalc-arm64: ## Build a fully static fpcalc for linux-arm64 (chromaprint 1.6.0, FFmpeg 8.0, musl, zig 0.13.0 from PyPI) into .cache/fpcalc/out; its SHA-256 is upstream/fpcalc.pin's arm64.sha256
-	@scripts/fpcalc-arm64.sh build
+	@scripts/fpcalc.sh build arm64
 
 fpcalc-arm64-check: ## Check the built arm64 fpcalc: no dynamic section, no interpreter, and under qemu-aarch64 the same fingerprints as the pinned x86_64 release on the test clips
-	@scripts/fpcalc-arm64.sh check
+	@scripts/fpcalc.sh check arm64
+
+fpcalc-armv7: ## Build a fully static fpcalc for linux-armv7 (the same recipe for ARMv7-A hard float, FFmpeg without assembly) into .cache/fpcalc/out-armv7; its SHA-256 is upstream/fpcalc.pin's armv7.sha256
+	@scripts/fpcalc.sh build armv7
+
+fpcalc-armv7-check: ## Check the built armv7 fpcalc: no dynamic section, no interpreter, and under qemu-arm the same fingerprints as the pinned x86_64 release on the test clips
+	@scripts/fpcalc.sh check armv7
 
 metadata-check: ## Ask Skyhook, api.radarr.video and the Servarr services for the recorded answers and compare the shapes (network; report in .cache/metadata-check)
 	@python3 -I scripts/metadata-check.py ask --out $(METADATA_CHECK_OUT)

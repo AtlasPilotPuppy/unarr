@@ -1,13 +1,15 @@
-# The static fpcalc for linux-arm64 (docs/phase-6-lidarr.md, decision 2;
-# upstream/fpcalc.pin). Chromaprint's own arm64 release needs glibc, so the
-# binary Unarr's ARM64 users mount is built by `make fpcalc-arm64`:
+# The static fpcalc for linux-arm64 and linux-armv7 (docs/phase-6-lidarr.md,
+# decision 2; upstream/fpcalc.pin). Chromaprint's own arm64 release needs
+# glibc and it has none for armv7, so the binaries Unarr's ARM users mount
+# are built by `make fpcalc-arm64` and `make fpcalc-armv7`:
 #
 #   check    on a pull request that changes the recipe or the pin: builds
-#            it, checks it is static, compares its fingerprints with the
+#            each, checks it is static, compares its fingerprints with the
 #            x86_64 release's under qemu, and requires the pinned SHA-256
-#   publish  on request only (workflow_dispatch): the same, then the binary
-#            and its .sha256 as assets of the release `fpcalc-<version>`,
-#            created if missing; an asset already there is replaced
+#   publish  on request only (workflow_dispatch): the same, then each
+#            binary and its .sha256 as assets of the release
+#            `fpcalc-<version>`, created if missing (its title and notes
+#            set again if not); an asset already there is replaced
 #            (--clobber), and the pin check makes the new bytes the
 #            pinned ones
 #
@@ -19,7 +21,7 @@ name: fpcalc
 on:
   pull_request:
     paths:
-      - scripts/fpcalc-arm64.sh
+      - scripts/fpcalc.sh
       - upstream/fpcalc.pin
       - .github/workflows/fpcalc.yml
   workflow_dispatch:
@@ -35,22 +37,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions: { contents: read }
+    strategy:
+      matrix:
+        include:
+          - { arch: arm64, out: out }
+          - { arch: armv7, out: out-armv7 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: qemu for the fingerprint comparison
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-user-static
       - name: Build
-        run: make fpcalc-arm64
+        run: make fpcalc-${{ matrix.arch }}
       - name: Static, same fingerprints, pinned bytes
         env: { FPCALC_PIN_STRICT: "1" }
-        run: make fpcalc-arm64-check
+        run: make fpcalc-${{ matrix.arch }}-check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fpcalc-linux-arm64
+          name: fpcalc-linux-${{ matrix.arch }}
           path: |
-            .cache/fpcalc/out/fpcalc
-            .cache/fpcalc/out/fpcalc.sha256
+            .cache/fpcalc/${{ matrix.out }}/fpcalc
+            .cache/fpcalc/${{ matrix.out }}/fpcalc.sha256
           retention-days: 30
 
   publish:
@@ -63,18 +70,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: fpcalc-linux-arm64, path: out }
-      - name: The release asset
+        with: { pattern: fpcalc-linux-*, path: out }
+      - name: The release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' upstream/fpcalc.pin)"
           tag="fpcalc-$version"
-          asset="fpcalc-$version-linux-arm64"
-          cp out/fpcalc "$asset"
-          sed "s/  fpcalc\$/  $asset/" out/fpcalc.sha256 > "$asset.sha256"
-          sha256sum -c "$asset.sha256"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" \
-            --title "fpcalc $version (linux-arm64, static)" \
-            --notes "A fully static fpcalc (chromaprint $version) for linux-arm64, built by \`make fpcalc-arm64\` (upstream/fpcalc.pin). Not a release of Unarr: mount it into Unarr's container at /usr/local/bin/fpcalc, as the README says."
-          gh release upload "$tag" "$asset" "$asset.sha256" --clobber
+          title="fpcalc $version (linux-arm64 and linux-armv7, static)"
+          notes="Fully static fpcalc binaries (chromaprint $version) for linux-arm64 and linux-armv7, built by \`make fpcalc-arm64\` and \`make fpcalc-armv7\` (upstream/fpcalc.pin). Not a release of Unarr: mount the one for your architecture into Unarr's container at /usr/local/bin/fpcalc, as the README says."
+          assets=()
+          for arch in arm64 armv7; do
+            asset="fpcalc-$version-linux-$arch"
+            cp "out/fpcalc-linux-$arch/fpcalc" "$asset"
+            sed "s/  fpcalc\$/  $asset/" "out/fpcalc-linux-$arch/fpcalc.sha256" > "$asset.sha256"
+            sha256sum -c "$asset.sha256"
+            assets+=("$asset" "$asset.sha256")
+          done
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi
+          gh release upload "$tag" "${assets[@]}" --clobber
