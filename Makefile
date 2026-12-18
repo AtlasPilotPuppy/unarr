@@ -9,7 +9,7 @@ TAG   ?= dev
 	upstream-assemble-sonarr upstream-assemble-radarr upstream-assemble-prowlarr upstream-assemble-lidarr upstream-pr-sonarr upstream-pr-radarr upstream-pr-prowlarr upstream-pr-lidarr \
 	upstream-apply-sonarr upstream-apply-radarr upstream-apply-prowlarr upstream-apply-lidarr upstream-prowlarr-definitions upstream-prowlarr-definitions-issue \
 	upstream-plan-prowlarr-definitions bump-prowlarr-definitions upstream-assemble-prowlarr-definitions \
-	upstream-apply-prowlarr-definitions upstream-pr-prowlarr-definitions metadata-check metadata-check-issue music-clips fpcalc-arm64 fpcalc-arm64-check
+	upstream-apply-prowlarr-definitions upstream-pr-prowlarr-definitions metadata-check metadata-check-issue music-clips fpcalc-arm64 fpcalc-arm64-check armv7 armv7-smoke
 UNARR_URL ?= http://127.0.0.1:8989
 RADARR_URL ?= http://127.0.0.1:7878
 PROWLARR_URL ?= http://127.0.0.1:9696
@@ -26,6 +26,9 @@ AUDIT_REQUESTS = $(or $(REQUESTS),tests/fixtures/$(AUDIT_APP)/golden/requests.tx
 SMOKE_APP ?= sonarr,radarr,prowlarr,lidarr
 UI_SMOKE_VENV ?= $(or $(UNARR_CACHE),.cache)/ui-smoke-venv
 MUSIC_CLIPS_VENV ?= $(or $(UNARR_CACHE),.cache)/music-clips-venv
+# armv7: 32-bit ARM, static musl, cross-compiled with zig (scripts/zigbuild-requirements.txt).
+ARMV7 = armv7-unknown-linux-musleabihf
+ZIGBUILD_VENV ?= $(or $(UNARR_CACHE),.cache)/zigbuild-venv
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-14s %s\n", $$1, $$2}'
@@ -62,6 +65,18 @@ check: ## fmt check + lint + test + the scripts' tests, what CI runs
 	$(MAKE) lint
 	$(MAKE) test
 	$(MAKE) test-scripts
+
+armv7: $(ZIGBUILD_VENV)/.installed ## Cross-compile unarrd for 32-bit ARM (armv7, static musl, jemalloc) with zig: target/$(ARMV7)/debug/unarrd, no debug information
+	rustup target add $(ARMV7)
+	PATH="$(abspath $(ZIGBUILD_VENV))/bin:$$PATH" CARGO_PROFILE_DEV_DEBUG=0 cargo zigbuild -p unarrd --target $(ARMV7)
+
+armv7-smoke: armv7 ## Start the armv7 unarrd under qemu-arm with the four personalities on a copy of the fixtures and require /ping OK from each (apt-get install qemu-user)
+	scripts/armv7-smoke.sh target/$(ARMV7)/debug/unarrd
+
+$(ZIGBUILD_VENV)/.installed: scripts/zigbuild-requirements.txt
+	python3 -m venv $(ZIGBUILD_VENV)
+	$(ZIGBUILD_VENV)/bin/pip install -q -r $<
+	@touch $@
 
 ui-smoke: ui-present $(UI_SMOKE_VENV)/.installed ## Open every page of the embedded UIs in a headless browser over unarrd on a copy of the fixtures; fails on console errors, 4xx/5xx, pages left loading (SMOKE_APP=sonarr|radarr|prowlarr|lidarr, UI_SMOKE_CHANNEL=chrome; report in .cache/ui-smoke)
 	@$(UI_SMOKE_VENV)/bin/python -I scripts/ui-smoke.py --app $(SMOKE_APP)

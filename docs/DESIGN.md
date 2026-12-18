@@ -867,7 +867,7 @@ been 20 MB since 20 November 2026 (section 21.11).
 - Binary: **`unarrd`**, to avoid clashing with the `unarr` executable shipped
   by Debian and FreeBSD.
 - Container image: **`ghcr.io/unarr-hq/unarr`**, built by GitHub Actions for
-  amd64 and arm64. The top-level Docker Hub namespace `unarr` belongs to
+  amd64, arm64 and armv7. The top-level Docker Hub namespace `unarr` belongs to
   someone else.
 - Crate names `unarr`, `unarr-core` and friends are free on crates.io as of
   November 2026 and should be reserved early.

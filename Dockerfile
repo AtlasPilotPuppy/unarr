@@ -5,13 +5,40 @@
 # ui/radarr, ui/prowlarr and ui/lidarr, and Prowlarr's indexer definitions from
 # crates/unarr-core/definitions/prowlarr, which `make ui` fills in before the build
 # (CI does this); without them the image serves the API and a placeholder page.
-FROM rust:1-alpine AS build
+#
+# amd64 and arm64 build natively, each on a runner of its architecture.
+# linux/arm/v7 (32-bit ARM) is cross-compiled on the build platform, with
+# zig as the C compiler and linker (scripts/zigbuild-requirements.txt):
+# no runner runs AArch32, and the build under QEMU would take an hour.
+ARG TARGETARCH
+
+FROM rust:1-alpine AS build-native
 # make builds jemalloc, the allocator of the musl build (crates/unarrd/Cargo.toml).
 RUN apk add --no-cache musl-dev make
 WORKDIR /src
 COPY . .
 RUN cargo build --release --locked --bin unarrd \
  && mkdir -p /out/config && cp target/release/unarrd /out/
+
+# Debian, not Alpine: cargo-zigbuild has no wheel for musl hosts. The
+# binary is the same static musl build all the same.
+FROM --platform=$BUILDPLATFORM rust:1-slim AS build-cross-armv7
+RUN apt-get update && apt-get install -y --no-install-recommends make python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+COPY scripts/zigbuild-requirements.txt /tmp/
+RUN python3 -m venv /zig && /zig/bin/pip install --no-cache-dir -q -r /tmp/zigbuild-requirements.txt \
+ && rustup target add armv7-unknown-linux-musleabihf
+ENV PATH=/zig/bin:$PATH
+WORKDIR /src
+COPY . .
+RUN cargo zigbuild --release --locked --bin unarrd --target armv7-unknown-linux-musleabihf \
+ && mkdir -p /out/config && cp target/armv7-unknown-linux-musleabihf/release/unarrd /out/
+
+# The stage of the target's architecture; BuildKit builds no other.
+FROM build-native AS build-amd64
+FROM build-native AS build-arm64
+FROM build-cross-armv7 AS build-arm
+FROM build-${TARGETARCH} AS build
 
 FROM gcr.io/distroless/static-debian12:nonroot
 # What the image is, for registries and scanners. CI passes the tag (or the
