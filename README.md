@@ -20,9 +20,9 @@ machine ([docs/originals-comparison.md](docs/originals-comparison.md)):
 | | Originals | Unarr | Less | Measured on |
 |---|--:|--:|--:|---|
 | Sonarr and Radarr | 523 MiB | 42 MiB | 92 % | about 40 series and 200 movies, 2026-12-15 |
-| Sonarr, Radarr and Prowlarr | 914 MiB | 50 MiB | 95 % | 20 indexers, about 40 series and 200 movies, 2026-12-03 |
+| Sonarr, Radarr and Prowlarr | 693 MiB | 52 MiB | 92 % | 20 indexers, about 40 series and 200 movies, 2026-12-18 |
 | Lidarr | 252 MiB | 29 MiB | 88 % | about 10 artists and 3,200 tracks, 2026-12-12 |
-| Sonarr, Radarr, Prowlarr and Lidarr | 977 MiB | 56 MiB | 94 % | 20 indexers, about 40 series, 200 movies and 10 artists, 2026-12-18 |
+| Sonarr, Radarr, Prowlarr and Lidarr | 960 MiB | 57 MiB | 94 % | 20 indexers, about 40 series, 200 movies and 10 artists, 2026-12-18 |
 
 In daily use, with the three personalities and their searches, imports and
 syncs, Unarr's memory had a daily median of 113 to 133 MiB over a week
