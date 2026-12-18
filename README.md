@@ -146,8 +146,7 @@ database read-only and changes none of its data.
    attached to the GitHub release
    [`fpcalc-1.6.0`](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
    (`fpcalc-1.6.0-linux-arm64`, `fpcalc-1.6.0-linux-armv7`); either way
-   its SHA-256 is `arm64.sha256` or `armv7.sha256` in the pin. On armv7,
-   `ffprobe` is yours to supply: no static build of it is published. Without `fpcalc`, Lidarr's
+   its SHA-256 is `arm64.sha256` or `armv7.sha256` in the pin. Without `fpcalc`, Lidarr's
    health page says so and imports go on without fingerprints.
 
    Each personality takes the folder that holds its database. A folder
@@ -202,7 +201,9 @@ health check.
   rules (qualities, profiles, custom formats).
 - Download clients: SABnzbd, NZBGet, qBittorrent, Transmission.
 - Completed downloads imported and renamed, media info through `ffprobe`
-  (not in the image: mount a static build at `/usr/local/bin/ffprobe`).
+  (not in the image: mount a static build at `/usr/local/bin/ffprobe`,
+  such as the `ffprobe` of John Van Sickle's
+  [static FFmpeg builds](https://johnvansickle.com/ffmpeg/): `amd64`, `arm64`, or `armhf` for armv7).
 - Series, movies, artists and albums looked up, added and refreshed from
   the originals' metadata servers (`api.lidarr.audio` for Lidarr).
 - Notifications: Discord, webhook, Plex. Import lists: Simkl, and IMDb
