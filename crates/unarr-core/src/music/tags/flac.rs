@@ -54,13 +54,13 @@ pub fn read(src: &mut Source) -> TagResult<ReadFile> {
     loop {
         let chunk = src.read(pos, WINDOW + 3)?;
         if let Some(found) = chunk.windows(4).position(|w| w == b"fLaC") {
-            pos += found + 4;
+            pos += (found + 4) as u64;
             break;
         }
         if chunk.len() < WINDOW + 3 {
             return corrupt("FLAC stream not found at starting position.");
         }
-        pos += WINDOW;
+        pos += WINDOW as u64;
     }
     let mut stream_info: Option<Vec<u8>> = None;
     let mut first = true;
@@ -93,7 +93,7 @@ pub fn read(src: &mut Source) -> TagResult<ReadFile> {
             }
             _ => {}
         }
-        pos += 4 + len;
+        pos += 4 + len as u64;
         if last {
             break;
         }

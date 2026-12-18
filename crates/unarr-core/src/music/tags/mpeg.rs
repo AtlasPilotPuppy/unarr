@@ -37,8 +37,8 @@ impl OuterTag {
 #[derive(Debug, Clone, Default)]
 pub struct Outer {
     pub tags: Vec<OuterTag>,
-    pub start: usize,
-    pub end: usize,
+    pub start: u64,
+    pub end: u64,
     pub on_disk: TagTypes,
 }
 
@@ -63,13 +63,14 @@ impl Outer {
 /// begins with, the longest footer (or ID3v1) it ends with.
 const START_READ: usize = 32;
 const END_READ: usize = 128;
+const END_READ_U64: u64 = END_READ as u64;
 
 /// `StartTag.Read` then `EndTag.Read`.
 pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
     let len = src.len();
     let mut out = Outer::default();
     // Start: ID3v2 or APE tags, one after the other.
-    let mut start = 0usize;
+    let mut start = 0u64;
     loop {
         let block = src.read(start, START_READ)?;
         if block.starts_with(ape::IDENTIFIER) {
@@ -79,7 +80,7 @@ pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
                 break;
             };
             let size = footer.complete_size();
-            if size < ape::FOOTER_SIZE || size > len - start {
+            if size < ape::FOOTER_SIZE || size as u64 > len - start {
                 break;
             }
             let tag = src.read(start, size)?;
@@ -87,7 +88,7 @@ pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
                 &tag,
                 size - ape::FOOTER_SIZE,
             )?));
-            start += size;
+            start += size as u64;
             continue;
         }
         if block.starts_with(b"ID3") {
@@ -97,7 +98,7 @@ pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
             let size = header.complete_size();
             let tag = id3v2::Tag::parse(&src.read(start, size)?)?;
             out.tags.push(OuterTag::Id3v2(tag));
-            start = start.saturating_add(size);
+            start = start.saturating_add(size as u64);
             continue;
         }
         break;
@@ -113,23 +114,23 @@ pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
     // End: APE, ID3v2 with a footer, ID3v1, read backwards.
     let mut end = len;
     let mut end_tags = Vec::new();
-    while end >= END_READ && end > out.start {
-        let block = src.read(end - END_READ, END_READ)?;
+    while end >= END_READ_U64 && end > out.start {
+        let block = src.read(end - END_READ_U64, END_READ)?;
         let ape_at = END_READ - ape::FOOTER_SIZE;
         if &block[ape_at..ape_at + 8] == ape::IDENTIFIER {
             let Ok(footer) = ape::Footer::parse(&block[ape_at..]) else {
                 break;
             };
             let size = footer.complete_size();
-            if size < ape::FOOTER_SIZE || footer.is_header() || size > end {
+            if size < ape::FOOTER_SIZE || footer.is_header() || size as u64 > end {
                 break;
             }
-            let tag = src.read(end - size, size)?;
+            let tag = src.read(end - size as u64, size)?;
             match ape::Tag::parse_at_footer(&tag, size - ape::FOOTER_SIZE) {
                 Ok(t) => end_tags.insert(0, OuterTag::Ape(t)),
                 Err(_) => break,
             }
-            end -= size;
+            end -= size as u64;
             continue;
         }
         let id3_at = END_READ - 10;
@@ -141,19 +142,19 @@ pub fn read_outer(src: &mut Source) -> TagResult<Outer> {
                 break;
             };
             let size = h.complete_size();
-            if size > end {
+            if size as u64 > end {
                 break;
             }
-            match id3v2::Tag::parse(&src.read(end - size, size)?) {
+            match id3v2::Tag::parse(&src.read(end - size as u64, size)?) {
                 Ok(t) => end_tags.insert(0, OuterTag::Id3v2(t)),
                 Err(_) => break,
             }
-            end -= size;
+            end -= size as u64;
             continue;
         }
         if block.starts_with(b"TAG") {
             end_tags.insert(0, OuterTag::Id3v1(Box::new(id3v1::parse(&block))));
-            end -= id3v1::SIZE;
+            end -= id3v1::SIZE as u64;
             continue;
         }
         break;

@@ -46,10 +46,14 @@ impl Paging {
         }
     }
 
-    /// Slice an in-memory list to this page.
+    /// Slice an in-memory list to this page. No `as usize`: on a 32-bit
+    /// build a page size past 2^32 would wrap, and the end before the start.
     pub fn slice<T: Clone>(&self, items: &[T]) -> Vec<T> {
-        let start = (self.offset() as usize).min(items.len());
-        let end = (start + self.page_size as usize).min(items.len());
+        let start = usize::try_from(self.offset())
+            .unwrap_or(usize::MAX)
+            .min(items.len());
+        let size = usize::try_from(self.page_size).unwrap_or(usize::MAX);
+        let end = start.saturating_add(size).min(items.len());
         items[start..end].to_vec()
     }
 }
@@ -57,6 +61,24 @@ impl Paging {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Page sizes a `usize` of 32 bits does not hold, or holds with no room
+    /// for the offset: the whole list, and past its end nothing.
+    #[test]
+    fn slices_with_page_sizes_past_32_bits() {
+        let items = [1, 2, 3];
+        let page = |page, page_size| Paging {
+            page,
+            page_size,
+            sort_key: String::new(),
+            descending: false,
+        };
+        assert_eq!(page(1, (1 << 32) + 1).slice(&items), vec![1, 2, 3]);
+        assert_eq!(page(1, u32::MAX as i64).slice(&items), vec![1, 2, 3]);
+        assert_eq!(page(2, 2).slice(&items), vec![3]);
+        assert!(page(2, u32::MAX as i64).slice(&items).is_empty());
+        assert!(page(2, (1 << 32) + 1).slice(&items).is_empty());
+    }
 
     #[test]
     fn resolves_like_the_originals() {

@@ -268,7 +268,7 @@ pub fn read(src: &mut super::source::Source) -> TagResult<ReadFile> {
         return corrupt("File does not start with AsfHeaderObject.");
     }
     let size = u64::from_le_bytes(head[16..24].try_into().unwrap_or([0; 8]));
-    let size = usize::try_from(size).unwrap_or(usize::MAX).min(src.len());
+    let size = usize::try_from(size.min(src.len())).unwrap_or(usize::MAX);
     parse(&src.read(0, size)?)
 }
 
