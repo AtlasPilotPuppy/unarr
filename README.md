@@ -17,11 +17,12 @@ name reads as *un arr*, Italian for "one arr": one in place of four.
 It needs a fraction of the memory. At rest, each set measured on the same
 machine ([docs/originals-comparison.md](docs/originals-comparison.md)):
 
-| | Originals | Unarr | Measured on |
-|---|--:|--:|---|
-| Sonarr and Radarr | 523 MiB | 42 MiB | about 40 series and 200 movies, 2026-12-15 |
-| Sonarr, Radarr and Prowlarr | 914 MiB | 50 MiB | 20 indexers, about 40 series and 200 movies, 2026-12-03 |
-| Lidarr | 262 MiB | 29 MiB | about 10 artists and 3,200 tracks, 2026-12-10 |
+| | Originals | Unarr | Less | Measured on |
+|---|--:|--:|--:|---|
+| Sonarr and Radarr | 523 MiB | 42 MiB | 92 % | about 40 series and 200 movies, 2026-12-15 |
+| Sonarr, Radarr and Prowlarr | 914 MiB | 50 MiB | 95 % | 20 indexers, about 40 series and 200 movies, 2026-12-03 |
+| Lidarr | 252 MiB | 29 MiB | 88 % | about 10 artists and 3,200 tracks, 2026-12-12 |
+| Sonarr, Radarr, Prowlarr and Lidarr | 977 MiB | 56 MiB | 94 % | 20 indexers, about 40 series, 200 movies and 10 artists, 2026-12-18 |
 
 In daily use, with the three personalities and their searches, imports and
 syncs, Unarr's memory had a daily median of 113 to 133 MiB over a week
@@ -31,12 +32,12 @@ It answers faster, too. The slowest of a hundred calls to the lists of the
 web UI, each set measured on the same machine on 2026-12-15
 ([docs/DESIGN.md, section 9](docs/DESIGN.md#9-non-functional-targets)):
 
-| | Originals | Unarr | Measured on |
-|---|--:|--:|---|
-| Sonarr's series | 333 ms | 86 ms | about 1,000 series |
-| Radarr's movies | 375 ms | 10 ms | about 2,000 movies |
-| Radarr's collections | 118 ms | 3.5 ms | about 2,000 movies |
-| A page of Radarr's history | 55 ms | 23 ms | about 2,000 movies |
+| | Originals | Unarr | Less | Measured on |
+|---|--:|--:|--:|---|
+| Sonarr's series | 333 ms | 86 ms | 74 % | about 1,000 series |
+| Radarr's movies | 375 ms | 10 ms | 97 % | about 2,000 movies |
+| Radarr's collections | 118 ms | 3.5 ms | 97 % | about 2,000 movies |
+| A page of Radarr's history | 55 ms | 23 ms | 58 % | about 2,000 movies |
 
 > **Preview.** No version is released yet. The first, 0.1.0, will be a
 > preview until Unarr has run a few weeks in daily use

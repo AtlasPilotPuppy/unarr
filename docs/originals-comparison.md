@@ -530,7 +530,9 @@ the tables updates this list from them, as CLAUDE.md says):
 Prowlarr's forced sync into Sonarr and Radarr (milestone 5e, the section
 "Prowlarr, Sonarr and Radarr at work" below): 50.4 s against 44.0, the
 time of the applications' tests of the new indexers through Prowlarr,
-both sides paced by its rate limit. A single run, not repeated.
+both sides paced by its rate limit. A single run, not repeated. With
+Lidarr beside them (the section "The four personalities in one process"
+below), 50.7 s against 45.2, the same way.
 
 Lidarr's `/album` on the fixture (the section "Lidarr" below, the
 `4d97a76` run): 5.8 ms at p50 against 5.5, 6.4 at the maximum against
@@ -1335,6 +1337,41 @@ fixtures in the tree: `--personalities sonarr,radarr,prowlarr,lidarr`
 Not measured: a run repeated, and the clients' replay on the scaled
 library.
 
+### The four personalities in one process
+
+Measured on 2026-12-18 in the cloud session by `scripts/compare-prowlarr.py
+--lidarr` (`make compare-prowlarr LIDARR=1`), as in milestone 5e above,
+with Lidarr added on both sides: the original Prowlarr 3.1.0.5799, Sonarr
+4.0.20.3014, Radarr 7.0.3.10918 and Lidarr 3.1.6.5079, four processes
+(Lidarr from `scripts/lidarr-fixture.sh shell`, its own mock its only way
+out), against Unarr's release build at `4ff044b` (the script's changes
+only on top), glibc's allocator, `--personalities
+sonarr,radarr,prowlarr,lidarr` in one process. Prowlarr's fixture (20
+indexers), Sonarr's and Radarr's real libraries, Lidarr's fixture (9
+artists). Lidarr only idles beside the others: Prowlarr's sync still goes
+to the mock's `lidarr.test` on both sides. The two sides left the same
+indexers in the applications (Sonarr 21, Radarr 11) and returned the same
+17 releases. RSS and anonymous memory summed over the side's processes,
+from `/proc/<pid>/smaps_rollup`:
+
+| | The originals (four processes) | Unarr (one process) | Less |
+|---|--:|--:|--:|
+| Idle, after 180 s: RSS, MiB | 977 | 56 | 94 % |
+| Same, anonymous memory, MiB | 479 | 24 | 95 % |
+| Idle CPU, s/h | 113.0 | 3.2 | 97 % |
+| A forced sync (`ApplicationIndexerSync`), s | 45.19 | 50.70 | 12 % more |
+| CPU of the sync, s | 23.43 | 1.16 | 95 % |
+| After the sync: RSS / anonymous, MiB | 1255 / 709 | 85 / 50 | 93 % / 93 % |
+| A search fanned out to every indexer, second call, s | 1.97 | 2.00 | 2 % more |
+| Releases it returned | 17 | 17 | |
+| CPU of the two searches, s | 1.37 | 0.10 | 93 % |
+| After the searches: RSS / anonymous, MiB | 1279 / 731 | 86 / 51 | 93 % / 93 % |
+
+The sync and the search wait on the rate limit, as in 5e. The script has
+no warm-up passes, so it flags no run as not settled; its idle point is
+180 s after the start, before any request, on both sides. A single run,
+not repeated.
+
 ### Memory peaks of a sync and a search
 
 `make memory-peak` (#87): one `unarrd` with the three personalities
@@ -1594,6 +1631,7 @@ idle CPU of each side.
 
 | Date | Library | Unarr | Runs | Originals: idle RSS / CPU | Unarr: idle RSS / CPU | Note |
 |---|---|---|--:|--:|--:|---|
+| 2026-12-18 | Prowlarr fixture, real library, Lidarr fixture | `4ff044b` | 1 | 977 MiB / 113.0 s/h, the four originals | 56 MiB / 3.2 s/h, the four personalities | `scripts/compare-prowlarr.py --lidarr`: the four in one process against four processes, Lidarr idle beside the others; the sync 50.7 s against 45.2 (section "The four personalities in one process") |
 | 2026-12-15 | real | `e0b3494` | 1 | 523 MiB / 20.9 s/h | 42 MiB / 1.4 s/h | #10, section 4 (`radarr/movie-collection-routes`): Radarr's `/movie` and `/collection` kept ready, let go after five idle minutes; twenty warm-up passes (the runs with five and ten, at `244fcb0`, flagged as not settled and not written); `/movie` 0.9 ms at p50 against the original's 28.3; idle 2 MiB above the `6d6c2d3` run, not separated from the machine; no route slower than the original's, at p50 or at the maximum |
 | 2026-12-15 | scaled | `244fcb0` | 1 | 560 MiB / 31.9 s/h | 59 MiB / 2.6 s/h | #10, section 4 (`radarr/movie-collection-routes`): Radarr's `/movie` and `/collection` kept ready, each movie's JSON built again when its rows are written, the collections whole; `/movie` 13.4 ms at p50 against the original's 229.0 (235.1 in the `6d6c2d3` run), the reads 3.0 s from 7.5; idle 3 MiB above the `6d6c2d3` run, before any read, nothing kept yet: not separated from the machine; 50 MiB of anonymous memory at the end of the tail, from 44, the answers kept (let go after five idle minutes since `8160e5e`, after the tail ends); Sonarr's `/queue` slower than the original's at the maximum, one request (above) |
 | 2026-12-12 | scaled, Sonarr alone | `8db86c9` (named `83f2275-dirty`, the same binary) | 1 | 247 MiB / 6.2 s/h | 34 MiB / 0.4 s/h | the same, ten warm-up passes; no route slower than the original's |

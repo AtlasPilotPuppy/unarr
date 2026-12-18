@@ -28,10 +28,18 @@ side's processes) and CPU (`utime + stime`) at each point. Unarr is started
 once to import and stopped before it is measured; the originals start on
 fresh copies with their scheduled tasks marked as just run.
 
-    make ui && cargo build --release -p unarrd
-    python3 -I scripts/compare-prowlarr.py
+With ``--lidarr`` each side also runs Lidarr on its fixture (9 artists),
+idle beside the others: the original Lidarr from `scripts/lidarr-fixture.sh
+shell` (its own mock, on port 18990, its only way out), a fourth process,
+and Unarr's fourth personality in the same process, confined to the mock
+as the others. Prowlarr's sync still goes to the mock's `lidarr.test` on
+both sides.
 
-Writes `.cache/compare/prowlarr/report.md` and `results.json`.
+    make ui && cargo build --release -p unarrd
+    python3 -I scripts/compare-prowlarr.py [--lidarr]
+
+Writes `.cache/compare/prowlarr/report.md` and `results.json`
+(`.cache/compare/prowlarr-lidarr/` with ``--lidarr``).
 """
 
 from __future__ import annotations
@@ -53,9 +61,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 KEY = "0123456789abcdef0123456789abcdef"
-PORTS = {"sonarr": 8989, "radarr": 7878, "prowlarr": 9696}
-API = {"sonarr": "/api/v3", "radarr": "/api/v3", "prowlarr": "/api/v1"}
+PORTS = {"sonarr": 8989, "radarr": 7878, "prowlarr": 9696, "lidarr": 8686}
+API = {"sonarr": "/api/v3", "radarr": "/api/v3", "prowlarr": "/api/v1", "lidarr": "/api/v1"}
+# The applications measured: Lidarr joins them with --lidarr (main).
+APPS = ["sonarr", "radarr", "prowlarr"]
 MOCK_PORT = 18989
+LIDARR_MOCK_PORT = 18990
 TICK = os.sysconf("SC_CLK_TCK")
 MIB = 1 << 20
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -220,7 +231,7 @@ def measure(pids_fn, idle: int) -> dict:
         "after_sync": after_sync,
         "search": q,
         "after_search": after_search,
-        "versions": {a: call(a, "/system/status").get("version") for a in PORTS},
+        "versions": {a: call(a, "/system/status").get("version") for a in APPS},
     }
 
 
@@ -237,22 +248,30 @@ def mark_tasks_run(db: Path):
 def originals(idle: int, out: Path) -> dict:
     env = dict(os.environ, GOLDEN_APPS="1", GOLDEN_SETUP="tests/fixtures/prowlarr/sync/setup.sh")
     env.pop("SHELL_DIRECT", None)
+    procs = []
     with open(out / "originals.log", "w") as fixture_log:
-        proc = subprocess.Popen(
+        procs.append(subprocess.Popen(
             ["scripts/prowlarr-fixture.sh", "shell"], cwd=REPO, env=env, start_new_session=True,
             stdout=fixture_log, stderr=subprocess.STDOUT,
-        )
+        ))
+    if "lidarr" in APPS:
+        # Its own mock, on a port of its own: the metadata server's answers.
+        lidarr_env = dict(os.environ, MOCK_PORT=str(LIDARR_MOCK_PORT))
+        lidarr_env.pop("SHELL_DIRECT", None)
+        with open(out / "originals-lidarr.log", "w") as fixture_log:
+            procs.append(subprocess.Popen(
+                ["scripts/lidarr-fixture.sh", "shell"], cwd=REPO, env=lidarr_env, start_new_session=True,
+                stdout=fixture_log, stderr=subprocess.STDOUT,
+            ))
     try:
-        wait_up(PORTS, 300)
-        binaries = [
-            cached("sonarr") / "Sonarr/Sonarr",
-            cached("radarr") / "Radarr/Radarr",
-            cached("prowlarr") / "Prowlarr/Prowlarr",
-        ]
+        wait_up(APPS, 300)
+        binaries = [cached(app) / f"{app.capitalize()}/{app.capitalize()}" for app in APPS]
         return measure(lambda: pids_of(binaries), idle)
     finally:
-        os.killpg(proc.pid, signal.SIGTERM)
-        proc.wait(timeout=120)
+        for proc in procs:
+            os.killpg(proc.pid, signal.SIGTERM)
+        for proc in procs:
+            proc.wait(timeout=120)
 
 
 def mock(cert: Path, key: Path, out: Path, fixtures: Path = REPO / "tests/fixtures") -> subprocess.Popen:
@@ -271,7 +290,7 @@ def mock(cert: Path, key: Path, out: Path, fixtures: Path = REPO / "tests/fixtur
 
 def refuse_unconfined():
     """Stop unless each personality's proxy is the mock on this machine."""
-    for app in PORTS:
+    for app in APPS:
         problem = confinement().check(call(app, "/config/host"))
         if problem:
             raise SystemExit(f"Unarr's {app} is not confined to the mock: {problem}")
@@ -281,7 +300,7 @@ def unarr(unarrd: Path, idle: int, out: Path) -> dict:
     root = out / "unarr"
     shutil.rmtree(root, ignore_errors=True)
     src = root / "import"
-    for app in PORTS:
+    for app in APPS:
         (src / app).mkdir(parents=True)
         shutil.copy(REPO / f"tests/fixtures/{app}/{app}.db", src / app)
         shutil.copy(REPO / f"tests/fixtures/{app}/config.xml", src / app)
@@ -297,12 +316,12 @@ def unarr(unarrd: Path, idle: int, out: Path) -> dict:
     bin_copy.parent.mkdir(parents=True)
     shutil.copy(unarrd, bin_copy)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("UNARR_", "RUST_LOG")) and k.lower() not in ("https_proxy", "http_proxy", "all_proxy", "no_proxy")}
-    env["UNARR_PERSONALITIES"] = ",".join(PORTS)
+    env["UNARR_PERSONALITIES"] = ",".join(APPS)
     # The search cache off: each search reaches the mock, as the original's.
     env["UNARR_SEARCH_CACHE_MINUTES"] = "0"
     # The proxy is the copies' own settings (confine-to-mock.py, above):
     # unarrd's clients carry them, and ignore the environment's proxy.
-    cmd = [str(bin_copy), "--data", str(root / "data"), "--import-from", ",".join(str(src / a) for a in PORTS)]
+    cmd = [str(bin_copy), "--data", str(root / "data"), "--import-from", ",".join(str(src / a) for a in APPS)]
 
     def start():
         return subprocess.Popen(cmd, env=env, stdout=open(root / "unarrd.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
@@ -316,7 +335,7 @@ def unarr(unarrd: Path, idle: int, out: Path) -> dict:
         # run), and is not measured.
         first = start()
         try:
-            wait_up(PORTS)
+            wait_up(APPS)
             refuse_unconfined()
             time.sleep(30)
         finally:
@@ -324,7 +343,7 @@ def unarr(unarrd: Path, idle: int, out: Path) -> dict:
             first.wait(timeout=60)
         proc = start()
         try:
-            wait_up(PORTS)
+            wait_up(APPS)
             refuse_unconfined()
             return measure(lambda: [proc.pid], idle)
         finally:
@@ -341,8 +360,9 @@ def report(res: dict) -> str:
     def mem(s):
         return f"{s['rss']:.0f} / {s['anon']:.0f}"
 
+    count = {3: "three", 4: "four"}[len(APPS)]
     rows = [
-        "| | The originals (three processes) | Unarr (one process) |",
+        f"| | The originals ({count} processes) | Unarr (one process) |",
         "|---|--:|--:|",
         f"| Idle, after {res['idle']} s: RSS / anonymous, MiB | {mem(o['idle'])} | {mem(u['idle'])} |",
         f"| Idle CPU, s/h | {o['idle_cpu_per_hour']:.1f} | {u['idle_cpu_per_hour']:.1f} |",
@@ -356,7 +376,9 @@ def report(res: dict) -> str:
     ]
     v = o["versions"]
     head = (
-        f"Prowlarr {v['prowlarr']}, Sonarr {v['sonarr']}, Radarr {v['radarr']} against Unarr `{res['unarr_build']}`; "
+        f"Prowlarr {v['prowlarr']}, Sonarr {v['sonarr']}, Radarr {v['radarr']}"
+        + (f", Lidarr {v['lidarr']}" if "lidarr" in v else "")
+        + f" against Unarr `{res['unarr_build']}`; "
         f"applications' indexers after the sync: originals {o['sync']['after']}, Unarr {u['sync']['after']}.\n\n"
     )
     return head + "\n".join(rows) + "\n"
@@ -366,9 +388,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--unarrd", type=Path, default=REPO / "target/release/unarrd")
     ap.add_argument("--idle", type=int, default=180)
-    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--out", type=Path, help="default .cache/compare/prowlarr, .cache/compare/prowlarr-lidarr with --lidarr")
     ap.add_argument("--only", choices=("originals", "unarr"))
+    ap.add_argument("--lidarr", action="store_true", help="also Lidarr on its fixture, idle beside the others: four originals against four personalities")
     a = ap.parse_args()
+    if a.lidarr:
+        APPS.append("lidarr")
+    a.out = a.out or (OUT.with_name("prowlarr-lidarr") if a.lidarr else OUT)
     if os.environ.get("UNARR_NO_ORIGINAL") and a.only != "unarr":
         raise SystemExit("UNARR_NO_ORIGINAL is set: no original runs here (upstream/PORTING.md, fixed rule 3)")
     a.out.mkdir(parents=True, exist_ok=True)
