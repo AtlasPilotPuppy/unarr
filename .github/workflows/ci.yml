@@ -117,6 +117,16 @@ jobs:
           out=$(target/x86_64-unknown-linux-musl/debug/unarrd --version 2>&1)
           echo "$out"
           ! grep -q '<jemalloc>' <<<"$out"
+      # The armv7 (32-bit ARM) build, cross-compiled with zig as the image
+      # job builds it, started under qemu-arm with the four personalities
+      # on the fixtures, each answering /ping: the image jobs only run after
+      # a merge, so this is a pull request's proof that it runs. The musl
+      # build's target directory goes first, for the disk.
+      - name: The armv7 build, under qemu-arm
+        run: |
+          rm -rf target/x86_64-unknown-linux-musl
+          sudo apt-get install -y qemu-user
+          make armv7-smoke
 
   # Advisories, licences and sources of the dependencies (deny.toml): a
   # tag's images and release wait for it; an image of main does not, a new
@@ -128,15 +138,18 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with: { command: check }
 
-  # One native build per architecture: no QEMU, so each takes minutes, not an hour.
+  # One build per architecture, none under QEMU, so each takes minutes, not
+  # an hour: amd64 and arm64 natively, armv7 cross-compiled on amd64 with
+  # zig (Dockerfile), since no runner runs 32-bit ARM.
   image:
     needs: check
     if: github.event_name == 'push'
     strategy:
       matrix:
         include:
-          - { platform: linux/amd64, runner: ubuntu-latest }
-          - { platform: linux/arm64, runner: ubuntu-24.04-arm }
+          - { platform: linux/amd64, arch: amd64, runner: ubuntu-latest }
+          - { platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
+          - { platform: linux/arm/v7, arch: armv7, runner: ubuntu-latest }
     runs-on: ${{ matrix.runner }}
     permissions: { contents: read, packages: write }
     steps:
@@ -183,7 +196,7 @@ jobs:
         env: { DIGEST: "${{ steps.build.outputs.digest }}" }
       - uses: actions/upload-artifact@v4
         with:
-          name: digest-${{ matrix.platform == 'linux/amd64' && 'amd64' || 'arm64' }}
+          name: digest-${{ matrix.arch }}
           path: /tmp/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -237,15 +250,16 @@ jobs:
       - name: The binaries, out of the images
         run: |
           mkdir dist
-          for arch in amd64 arm64; do
-            id=$(docker create --platform "linux/$arch" "$IMAGE:${GITHUB_REF_NAME#v}")
-            docker cp "$id:/usr/local/bin/unarrd" "dist/unarrd-linux-$arch"
+          for p in amd64:amd64 arm64:arm64 arm/v7:armv7; do
+            id=$(docker create --platform "linux/${p%%:*}" "$IMAGE:${GITHUB_REF_NAME#v}")
+            docker cp "$id:/usr/local/bin/unarrd" "dist/unarrd-linux-${p##*:}"
             docker rm "$id"
           done
           # `docker create --platform` must not hand back the variant
           # already pulled: each binary is checked for its architecture.
           file dist/unarrd-linux-amd64 | grep -q 'x86-64'
           file dist/unarrd-linux-arm64 | grep -q 'aarch64'
+          file dist/unarrd-linux-armv7 | grep -q 'ELF 32-bit LSB .*ARM, EABI5'
           (cd dist && sha256sum unarrd-linux-* > SHA256SUMS && cat SHA256SUMS)
       - name: The release
         env: { GH_TOKEN: "${{ github.token }}" }

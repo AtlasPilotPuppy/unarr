@@ -1,0 +1,7 @@
+# The cross-compiler of the armv7 (32-bit ARM, musl) build: cargo-zigbuild
+# drives cargo with zig as the C compiler and linker, its bundled musl
+# headers included (jemalloc and SQLite are C). Used by `make armv7` and
+# `make armv7-smoke` (a virtual environment, <UNARR_CACHE or .cache>/zigbuild-venv)
+# and by the Dockerfile's armv7 stage: one pin for both.
+cargo-zigbuild==0.25.0
+ziglang==0.17.1

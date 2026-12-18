@@ -184,3 +184,47 @@ fn every_clip_cut_short_is_read_or_refused() {
         }
     }
 }
+
+/// Files past 4 GiB, sparse, with their tags beyond it: an MP3 with an
+/// ID3v1 tag at its end, an M4A whose `moov` follows a 64-bit `mdat`. A
+/// reader that kept offsets in a `usize` reads nothing on 32-bit (armv7).
+#[test]
+fn tags_past_4_gib_are_read() {
+    use std::io::{Seek, SeekFrom, Write};
+    const BIG: u64 = (5 << 30) + 7;
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/music");
+    let dir = std::env::temp_dir().join(format!("unarr-tags-4gib-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let mp3 = dir.join("big.mp3");
+    let mut f = std::fs::File::create(&mp3).unwrap();
+    f.write_all(&std::fs::read(fixtures.join("untagged/track01.mp3")).unwrap())
+        .unwrap();
+    let mut id3v1 = [0u8; 128];
+    id3v1[..3].copy_from_slice(b"TAG");
+    id3v1[3..12].copy_from_slice(b"Past4GiB!");
+    f.seek(SeekFrom::Start(BIG - 128)).unwrap();
+    f.write_all(&id3v1).unwrap();
+    drop(f);
+
+    // ftyp and free, then the mdat with a 64-bit size, then the moov.
+    let m4a = std::fs::read(fixtures.join("formats/01.m4a")).unwrap();
+    let (head, mdat, moov) = (&m4a[..36], &m4a[44..98942], &m4a[98942..]);
+    let big = dir.join("big.m4a");
+    let mut f = std::fs::File::create(&big).unwrap();
+    f.write_all(head).unwrap();
+    f.write_all(&[0, 0, 0, 1]).unwrap();
+    f.write_all(b"mdat").unwrap();
+    f.write_all(&(BIG - 36).to_be_bytes()).unwrap();
+    f.write_all(mdat).unwrap();
+    f.seek(SeekFrom::Start(BIG)).unwrap();
+    f.write_all(moov).unwrap();
+    drop(f);
+
+    let title = |p: &Path| read(p).title;
+    let (mp3_title, m4a_title) = (title(&mp3), title(&big));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(mp3_title.as_deref(), Some("Past4GiB!"));
+    assert_eq!(m4a_title, title(&fixtures.join("formats/01.m4a")));
+    assert!(m4a_title.is_some());
+}

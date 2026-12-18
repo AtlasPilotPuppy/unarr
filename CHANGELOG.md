@@ -179,5 +179,7 @@ compose file (`image: ghcr.io/unarr-hq/unarr:main`): the old
 `ghcr.io/bateman/unarr` no longer receives updates.
 
 **The image**: `ghcr.io/unarr-hq/unarr`, a static musl build on distroless,
-for amd64 and arm64, with jemalloc as its allocator (musl's own served a
-fifth of the requests under load: `docs/DESIGN.md`, section 21.6).
+for amd64, arm64 and armv7 (32-bit ARM, cross-compiled; issue #170), with
+jemalloc as its allocator (musl's own served a fifth of the requests under
+load: `docs/DESIGN.md`, section 21.6). On armv7, `ffprobe` and `fpcalc`
+are yours to supply: no static build of them is published for it.

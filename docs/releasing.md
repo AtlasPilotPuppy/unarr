@@ -34,15 +34,18 @@ The workflow is `.github/workflows/ci.yml`, the same as for `main`:
 
 1. `check`: first the tag itself, whose version must be the one in
    `Cargo.toml` and have an entry in `CHANGELOG.md`, or nothing is built and
-   nothing published; then `make check` and `make panic-test`. Beside it,
+   nothing published; then `make check`, `make panic-test` and
+   `make armv7-smoke` (the armv7 build under `qemu-arm`). Beside it,
    `deny`: `make deny`.
 2. `image`: the image for linux/amd64 and linux/arm64, each built natively,
-   with the OCI labels (source, licence, version, revision).
+   and linux/arm/v7, cross-compiled on amd64 with zig (no runner runs
+   32-bit ARM), with the OCI labels (source, licence, version, revision).
 3. `manifest`: one multi-architecture image under the tags below. For a
    tag it waits for `deny`: a version's tags and `latest` are not
    published over an advisory, a build of `main` is.
-4. `release`, for a tag only: the two static binaries are copied out of the
-   images just published (`unarrd-linux-amd64`, `unarrd-linux-arm64`, the
+4. `release`, for a tag only: the three static binaries are copied out of the
+   images just published (`unarrd-linux-amd64`, `unarrd-linux-arm64`,
+   `unarrd-linux-armv7`, the
    same bytes as in the image), with a `SHA256SUMS` file, and a GitHub
    Release named after the tag is created with them and the
    `CHANGELOG.md` entry as its notes. Each binary is checked to be of

@@ -291,17 +291,13 @@ fn esds_bitrate(esds: &[u8]) -> Option<u32> {
 /// whole: the media data is never read.
 fn read_moov(src: &mut super::source::Source) -> TagResult<Option<Vec<u8>>> {
     let len = src.len();
-    let mut p = 0usize;
+    let mut p = 0u64;
     while len - p >= 8 {
         let h = src.read(p, 16)?;
-        let size32 = u32::from_be_bytes([h[0], h[1], h[2], h[3]]) as usize;
+        let size32 = u32::from_be_bytes([h[0], h[1], h[2], h[3]]) as u64;
         let (header, size) = match size32 {
             0 => (8, len - p),
-            1 if h.len() >= 16 => (
-                16,
-                usize::try_from(u64::from_be_bytes(h[8..16].try_into().unwrap_or([0; 8])))
-                    .unwrap_or(usize::MAX),
-            ),
+            1 if h.len() >= 16 => (16, u64::from_be_bytes(h[8..16].try_into().unwrap_or([0; 8]))),
             1 => return Ok(None),
             n => (8, n),
         };
@@ -309,7 +305,11 @@ fn read_moov(src: &mut super::source::Source) -> TagResult<Option<Vec<u8>>> {
             return Ok(None);
         }
         if &h[4..8] == b"moov" {
-            return Ok(Some(src.read(p + header, size - header)?));
+            // Read whole into memory: a moov past what a usize holds is no tag.
+            let Ok(body) = usize::try_from(size - header) else {
+                return Ok(None);
+            };
+            return Ok(Some(src.read(p + header, body)?));
         }
         p += size;
     }

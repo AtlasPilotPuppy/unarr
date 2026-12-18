@@ -46,7 +46,8 @@ web UI, each set measured on the same machine on 2026-12-15
 
 ## Getting started
 
-The image is `ghcr.io/unarr-hq/unarr`, for amd64 and arm64.
+The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7
+(32-bit ARM: a Raspberry Pi 2, an older ARM NAS).
 
 | Tag | Follows |
 |---|---|
@@ -143,7 +144,8 @@ database read-only and changes none of its data.
    static build `make fpcalc-arm64` makes, or the same binary attached to
    the GitHub release
    [`fpcalc-1.6.0`](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0);
-   either way its SHA-256 is `arm64.sha256` in the pin. Without `fpcalc`, Lidarr's
+   either way its SHA-256 is `arm64.sha256` in the pin. On armv7 there is
+   no build of ours: supply a static `fpcalc` (and `ffprobe`) of your own. Without `fpcalc`, Lidarr's
    health page says so and imports go on without fingerprints.
 
    Each personality takes the folder that holds its database. A folder
