@@ -13,7 +13,7 @@
 #
 # arm64 (aarch64): chromaprint's own arm64 asset is linked against glibc 2.35
 # and cannot run without a C library, so it is built here instead, by
-# `make fpcalc-arm64` (scripts/fpcalc-arm64.sh): chromaprint 1.6.0 and FFmpeg
+# `make fpcalc-arm64` (scripts/fpcalc.sh): chromaprint 1.6.0 and FFmpeg
 # 8.0 (the FFmpeg its release links, configured with the same audio-only
 # flags), cross-compiled with zig 0.13.0 against musl, linked statically.
 # `make fpcalc-arm64-check` checks it has no dynamic section and no
@@ -23,8 +23,18 @@
 # release asset, or one built on the NAS).
 #   arm64.recipe   what builds it
 #   arm64.sha256   of the stripped `fpcalc` binary itself (no tarball)
+#
+# armv7 (32-bit ARM, hard float): chromaprint has no release for it. The same
+# recipe builds it, `make fpcalc-armv7`, for ARMv7-A with VFPv3-D16 and no
+# NEON (Rust's armv7-unknown-linux-musleabihf baseline) and with FFmpeg's
+# assembly disabled, which zig does not assemble; `make fpcalc-armv7-check`
+# makes the same checks under qemu-arm. Reproducible as arm64 is.
+#   armv7.recipe   what builds it
+#   armv7.sha256   of the stripped `fpcalc` binary itself (no tarball)
 version = 1.6.0
 x86_64.url = https://github.com/acoustid/chromaprint/releases/download/v1.6.0/chromaprint-fpcalc-1.6.0-linux-x86_64.tar.gz
 x86_64.sha256 = 946dc3eade645eb835c8d163c6bb354e092239988bff190b9c42589e8d5cf00a
-arm64.recipe = scripts/fpcalc-arm64.sh (chromaprint 1.6.0, FFmpeg 8.0, zig 0.13.0, aarch64-linux-musl)
+arm64.recipe = scripts/fpcalc.sh (chromaprint 1.6.0, FFmpeg 8.0, zig 0.13.0, aarch64-linux-musl)
 arm64.sha256 = ccf82fe104353009bf91068ad5ef7a7bc7f82a75c10d80682196aac0c2890e52
+armv7.recipe = scripts/fpcalc.sh (chromaprint 1.6.0, FFmpeg 8.0 without assembly, zig 0.13.0, arm-linux-musleabihf, ARMv7-A VFPv3-D16)
+armv7.sha256 = 12e171b8dcdc1e9ccc231c63500db532e3b99911fa861fdaf118bc308b7904df

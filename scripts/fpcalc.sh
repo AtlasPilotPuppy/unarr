@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Build a fully static fpcalc for linux-arm64 (aarch64, musl), for Unarr's
-# distroless/static image on an ARM64 host (docs/phase-6-lidarr.md,
-# decision 2: fpcalc stays external, mounted like ffprobe).
+# Build a fully static fpcalc for linux-arm64 (aarch64, musl) or
+# linux-armv7 (32-bit ARM, musl, hard float), for Unarr's distroless/static
+# image on an ARM host (docs/phase-6-lidarr.md, decision 2: fpcalc stays
+# external, mounted like ffprobe).
 #
-#   scripts/fpcalc-arm64.sh build    # .cache/fpcalc/out/fpcalc (aarch64)
-#   scripts/fpcalc-arm64.sh check    # static? same fingerprint as x86_64?
+#   scripts/fpcalc.sh build arm64   # .cache/fpcalc/out/fpcalc (aarch64)
+#   scripts/fpcalc.sh check arm64   # static? same fingerprint as x86_64?
+#   scripts/fpcalc.sh build armv7   # .cache/fpcalc/out-armv7/fpcalc
+#   scripts/fpcalc.sh check armv7
 #
 # Chromaprint publishes a static x86_64 fpcalc, but its arm64 release is
-# linked against glibc 2.35 and cannot run without a C library. This
-# recipe builds the same program the same way, for aarch64 with musl:
+# linked against glibc 2.35 and cannot run without a C library, and it has
+# no armv7 release. This recipe builds the same program the same way, with
+# musl:
 #
 # - chromaprint 1.6.0, the release tarball, pinned by SHA-256;
 # - FFmpeg 8.0, the version chromaprint 1.6.0's own release links
@@ -18,17 +22,23 @@
 # - zig 0.13.0 (from PyPI, pinned) as the C and C++ cross-compiler, with
 #   its bundled musl: no system cross-toolchain and no Docker needed.
 #
+# armv7 targets ARMv7-A, Thumb-2 and VFPv3-D16, without NEON, as Rust's
+# armv7-unknown-linux-musleabihf does, and builds FFmpeg without assembly:
+# zig's assembler does not take FFmpeg's ARM .S files, and fpcalc's work
+# (decode, resample, one FFT per frame) is light.
+#
 # `check` asserts the result has no dynamic section and no interpreter,
-# then, when qemu-aarch64(-static) is installed, fingerprints the test
-# clips with it and with chromaprint's x86_64 release (upstream/fpcalc.pin)
-# and requires the same output; FPCALC_PIN_STRICT=1 also requires the
-# binary's SHA-256 to be upstream/fpcalc.pin's arm64.sha256. Requirements: bash, curl, tar, xz, make,
-# cmake, python3 (venv), readelf; qemu-user-static for the comparison.
+# then, when qemu-aarch64 or qemu-arm (-static) is installed, fingerprints
+# the test clips with it and with chromaprint's x86_64 release
+# (upstream/fpcalc.pin) and requires the same output; FPCALC_PIN_STRICT=1
+# also requires the binary's SHA-256 to be upstream/fpcalc.pin's
+# <arch>.sha256. Requirements: bash, curl, tar, xz, make, cmake, python3
+# (venv), readelf; qemu-user-static for the comparison.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="${UNARR_CACHE:-$REPO/.cache}/fpcalc"
-OUT="$CACHE/out"
+ARCH="${2:-}"
 JOBS="${JOBS:-$(nproc)}"
 
 CHROMAPRINT_VERSION=1.6.0
@@ -41,7 +51,17 @@ ZIG_VERSION=0.13.0
 # PyPI's SHA-256 of its Linux wheels, x86_64 and aarch64: pip installs
 # no other bytes. A new ZIG_VERSION needs its own.
 ZIG_WHEELS="--hash=sha256:3ce0c9f16547e5d61b32e0d226926e9a2552ef4b91fccf7ab5ea1a623a77824b --hash=sha256:5714a4d46f9246ba6180a0930e23df2bc8bc26e62b5fe0dc798b4afca1903308"
-TARGET=aarch64-linux-musl
+case "$ARCH" in
+    # arm64 keeps the paths and flags its pinned bytes were built with.
+    arm64) TARGET=aarch64-linux-musl CPU_FLAGS="" OUT="$CACHE/out" WORK="$CACHE/work"
+        FF_ARCH=aarch64 FF_EXTRA="" CMAKE_CPU=aarch64 ELF_MACHINE=AArch64 QEMU=qemu-aarch64
+        FILE_RE="ELF 64-bit LSB .*ARM aarch64" ;;
+    armv7) TARGET=arm-linux-musleabihf CPU_FLAGS=" -mcpu=generic+v7a+vfp3d16+thumb2-neon-d32" OUT="$CACHE/out-armv7"
+        WORK="$CACHE/work-armv7" FF_ARCH=arm FF_EXTRA="--disable-asm" CMAKE_CPU=armv7
+        ELF_MACHINE=ARM QEMU=qemu-arm
+        FILE_RE="ELF 32-bit LSB .*ARM, EABI5" ;;
+    *) echo "usage: $0 build|check arm64|armv7" >&2; exit 2 ;;
+esac
 
 log() { printf '\e[1;34m[fpcalc]\e[0m %s\n' "$*" >&2; }
 die() { printf '\e[1;31m[fpcalc]\e[0m %s\n' "$*" >&2; exit 1; }
@@ -66,8 +86,8 @@ toolchain() {
     fi
     mkdir -p "$bin"
     local zig="\"$venv/bin/python3\" -m ziglang"
-    printf '#!/bin/sh\nexec %s cc -target %s "$@"\n' "$zig" "$TARGET" >"$bin/$TARGET-cc"
-    printf '#!/bin/sh\nexec %s c++ -target %s "$@"\n' "$zig" "$TARGET" >"$bin/$TARGET-c++"
+    printf '#!/bin/sh\nexec %s cc -target %s%s "$@"\n' "$zig" "$TARGET" "$CPU_FLAGS" >"$bin/$TARGET-cc"
+    printf '#!/bin/sh\nexec %s c++ -target %s%s "$@"\n' "$zig" "$TARGET" "$CPU_FLAGS" >"$bin/$TARGET-c++"
     printf '#!/bin/sh\nexec %s ar "$@"\n' "$zig" >"$bin/$TARGET-ar"
     printf '#!/bin/sh\nexec %s ranlib "$@"\n' "$zig" >"$bin/$TARGET-ranlib"
     chmod +x "$bin"/*
@@ -103,7 +123,7 @@ ffmpeg_flags() {
         echo "--enable-decoder=$f"
     done
     for f in aac aac_latm ac3 cook dca flac gsm mpegaudio tak vorbis; do echo "--enable-parser=$f"; done
-    echo --enable-cross-compile --arch=aarch64 --target-os=linux \
+    echo --enable-cross-compile --arch=$FF_ARCH --target-os=linux $FF_EXTRA \
         "--cc=$TARGET-cc" "--cxx=$TARGET-c++" "--ar=$TARGET-ar" "--ranlib=$TARGET-ranlib" \
         --pkg-config=false
 }
@@ -114,7 +134,7 @@ build() {
     fetch "$FFMPEG_URL" "$FFMPEG_SHA256" "$CACHE/src/ffmpeg-$FFMPEG_VERSION.tar.xz"
     toolchain
 
-    local work="$CACHE/work" prefix="$CACHE/work/ffmpeg-prefix"
+    local work="$WORK" prefix="$WORK/ffmpeg-prefix"
     rm -rf "$work"; mkdir -p "$work"
     tar -xJf "$CACHE/src/ffmpeg-$FFMPEG_VERSION.tar.xz" -C "$work"
     tar -xzf "$CACHE/src/chromaprint-$CHROMAPRINT_VERSION.tar.gz" -C "$work"
@@ -131,7 +151,7 @@ build() {
     log "building chromaprint $CHROMAPRINT_VERSION"
     cat >"$work/toolchain.cmake" <<EOF
 set(CMAKE_SYSTEM_NAME Linux)
-set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(CMAKE_SYSTEM_PROCESSOR $CMAKE_CPU)
 set(CMAKE_C_COMPILER $CACHE/bin/$TARGET-cc)
 set(CMAKE_CXX_COMPILER $CACHE/bin/$TARGET-c++)
 set(CMAKE_AR $CACHE/bin/$TARGET-ar)
@@ -171,21 +191,22 @@ x86_release() {
 check() {
     local bin="$OUT/fpcalc" qemu x86 clip n=0
     [ -x "$bin" ] || die "no $bin: run $0 build first"
-    readelf -h "$bin" | grep -q 'Machine:.*AArch64' || die "$bin is not an aarch64 ELF"
+    readelf -h "$bin" | grep -Eq "Machine:[[:space:]]+$ELF_MACHINE\$" || die "$bin is not an $ARCH ELF"
+    file "$bin" | grep -Eq "$FILE_RE" || die "file does not call $bin $FILE_RE: $(file -b "$bin")"
     readelf -d "$bin" 2>&1 | grep -q 'There is no dynamic section' || die "$bin has a dynamic section"
     if readelf -l "$bin" | grep -q INTERP; then die "$bin asks for an interpreter"; fi
     log "static: no dynamic section, no interpreter"
     local pinned
-    pinned="$(sed -n 's/^arm64\.sha256[[:space:]]*=[[:space:]]*//p' "$REPO/upstream/fpcalc.pin")"
+    pinned="$(sed -n "s/^$ARCH\\.sha256[[:space:]]*=[[:space:]]*//p" "$REPO/upstream/fpcalc.pin")"
     if [ "$pinned" != "$(cut -d' ' -f1 "$OUT/fpcalc.sha256")" ]; then
         # FPCALC_PIN_STRICT=1 (CI): the recipe must give the pinned bytes.
-        [ -z "${FPCALC_PIN_STRICT:-}" ] || die "the built binary's SHA-256 is not upstream/fpcalc.pin's arm64.sha256"
-        log "warning: the built binary's SHA-256 differs from upstream/fpcalc.pin's arm64.sha256"
+        [ -z "${FPCALC_PIN_STRICT:-}" ] || die "the built binary's SHA-256 is not upstream/fpcalc.pin's $ARCH.sha256"
+        log "warning: the built binary's SHA-256 differs from upstream/fpcalc.pin's $ARCH.sha256"
     else
         log "SHA-256 as pinned"
     fi
-    qemu="$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)"
-    [ -n "$qemu" ] || { log "no qemu-aarch64: the fingerprints are not compared"; return 0; }
+    qemu="$(command -v "$QEMU-static" || command -v "$QEMU" || true)"
+    [ -n "$qemu" ] || { log "no $QEMU: the fingerprints are not compared"; return 0; }
     x86="$(x86_release)"
     for clip in "$REPO"/tests/fixtures/music/formats/* "$REPO"/tests/fixtures/music/untagged/*; do
         [ -f "$clip" ] || continue
@@ -201,5 +222,5 @@ check() {
 case "${1:-}" in
     build) build ;;
     check) check ;;
-    *) echo "usage: $0 build|check" >&2; exit 2 ;;
+    *) echo "usage: $0 build|check arm64|armv7" >&2; exit 2 ;;
 esac

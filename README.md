@@ -140,12 +140,14 @@ database read-only and changes none of its data.
    the image does not carry, as it does not carry `ffprobe`: mount a
    static one at `/usr/local/bin/fpcalc`. On x86_64, chromaprint's own
    release (`upstream/fpcalc.pin`, `x86_64.url`). On ARM64, whose
-   chromaprint release needs a C library the image does not have, the
-   static build `make fpcalc-arm64` makes, or the same binary attached to
-   the GitHub release
-   [`fpcalc-1.6.0`](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0);
-   either way its SHA-256 is `arm64.sha256` in the pin. On armv7 there is
-   no build of ours: supply a static `fpcalc` (and `ffprobe`) of your own. Without `fpcalc`, Lidarr's
+   chromaprint release needs a C library the image does not have, and on
+   armv7, which chromaprint does not build for, the static build
+   `make fpcalc-arm64` or `make fpcalc-armv7` makes, or the same binary
+   attached to the GitHub release
+   [`fpcalc-1.6.0`](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
+   (`fpcalc-1.6.0-linux-arm64`, `fpcalc-1.6.0-linux-armv7`); either way
+   its SHA-256 is `arm64.sha256` or `armv7.sha256` in the pin. On armv7,
+   `ffprobe` is yours to supply: no static build of it is published. Without `fpcalc`, Lidarr's
    health page says so and imports go on without fingerprints.
 
    Each personality takes the folder that holds its database. A folder
