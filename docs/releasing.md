@@ -61,14 +61,10 @@ The workflow is `.github/workflows/ci.yml`, the same as for `main`:
 
 | Tag | Follows | For |
 |---|---|---|
-| `main` | every push to `main` | trying what is not released yet; the homelab runs it today |
-| `latest` | the newest release | whoever wants releases only |
+| `latest` | the newest release | the one to use |
+| `main` | every push to `main` | whoever wants every change before it is released |
 | `0.1.0` | that release, never moved | pinning one version; the way back after a bad upgrade |
 | `0.1` | the newest patch of 0.1 | fixes only |
-
-Before the first release, `latest` is the last build of `main` that set
-it, and is no longer updated by pushes to `main`: point a deployment that
-used it at `main`.
 
 ## Dependencies
 

@@ -22,8 +22,8 @@ December, Lidarr since 10 December, the four in one process and one
 container ([#10](https://github.com/unarr-hq/unarr/issues/10),
 [#12](https://github.com/unarr-hq/unarr/issues/12),
 [#13](https://github.com/unarr-hq/unarr/issues/13)). The soak of #10 is over:
-0.1.0 is the next version
-([#11](https://github.com/unarr-hq/unarr/issues/11)).
+0.1.0 was released on 20 December 2026
+([#11](https://github.com/unarr-hq/unarr/issues/11)); the next version is 0.2.0.
 
 | Phase | What | Status | Work order |
 |---|---|---|---|
