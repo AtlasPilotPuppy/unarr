@@ -24,9 +24,10 @@ machine ([docs/originals-comparison.md](docs/originals-comparison.md)):
 | Lidarr | 252 MiB | 29 MiB | 88 % | about 10 artists and 3,200 tracks, 2026-12-12 |
 | Sonarr, Radarr, Prowlarr and Lidarr | 960 MiB | 57 MiB | 94 % | 20 indexers, about 40 series, 200 movies and 10 artists, 2026-12-18 |
 
-In daily use, with the three personalities and their searches, imports and
-syncs, Unarr's memory had a daily median of 113 to 133 MiB over a week
-([#12](https://github.com/unarr-hq/unarr/issues/12)).
+In daily use, with the four personalities and their searches, imports and
+syncs, the process's RSS had a daily median of 85 to 175 MiB from 14 to 20
+December 2026, at most 241 MiB that week
+([#10](https://github.com/unarr-hq/unarr/issues/10)).
 
 It answers faster, too. The slowest of a hundred calls to the lists of the
 web UI, each set measured on the same machine on 2026-12-15
@@ -39,10 +40,9 @@ web UI, each set measured on the same machine on 2026-12-15
 | Radarr's collections | 118 ms | 3.5 ms | 97 % | about 2,000 movies |
 | A page of Radarr's history | 55 ms | 23 ms | 58 % | about 2,000 movies |
 
-> **Preview.** No version is released yet. The first, 0.1.0, will be a
-> preview until Unarr has run a few weeks in daily use
-> ([#10](https://github.com/unarr-hq/unarr/issues/10)). See
-> [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
+The first version, 0.1.0, comes after the four-week soak
+([#10](https://github.com/unarr-hq/unarr/issues/10)): see
+[CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Getting started
 

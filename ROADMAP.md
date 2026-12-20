@@ -21,8 +21,8 @@ the maintainer's home server since November 2026, Prowlarr since 4
 December, Lidarr since 10 December, the four in one process and one
 container ([#10](https://github.com/unarr-hq/unarr/issues/10),
 [#12](https://github.com/unarr-hq/unarr/issues/12),
-[#13](https://github.com/unarr-hq/unarr/issues/13)). No version is cut yet:
-the first will be a preview until the soak of #10 is over
+[#13](https://github.com/unarr-hq/unarr/issues/13)). The soak of #10 is over:
+0.1.0 is the next version
 ([#11](https://github.com/unarr-hq/unarr/issues/11)).
 
 | Phase | What | Status | Work order |

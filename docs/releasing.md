@@ -7,13 +7,19 @@ public, the documentation for a user).
 
 ## Versions
 
-Unarr's version follows semantic versioning, below 1.0 until the soak of
-issue #10 is done: `0.MINOR.PATCH`, a minor for what is new or changes the
+Unarr's version follows semantic versioning: `0.MINOR.PATCH`,
+a minor for what is new or changes the
 answers, a patch for fixes. It lives in one place, `[workspace.package]
 version` in `Cargo.toml`, which every crate inherits and `system/status`
 reports as `packageVersion`. The originals' versions, which `version`
 reports, move with their pins (`scripts/*-fixture.sh`, issue #9), not with
 Unarr's.
+
+0.x versions are released and meant for daily use. They stay below 1.0
+because Unarr's own API (its options, the `UNARR_*` variables) may still
+change between minors. 1.0 comes once issue #11 is closed and Lidarr has had
+its own four weeks in daily use: in the container since 10 December 2026, so
+not before 7 January 2027.
 
 ## Cutting a version
 
