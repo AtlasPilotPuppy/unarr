@@ -40,7 +40,8 @@ web UI, each set measured on the same machine on 2026-12-15
 | Radarr's collections | 118 ms | 3.5 ms | 97 % | about 2,000 movies |
 | A page of Radarr's history | 55 ms | 23 ms | 58 % | about 2,000 movies |
 
-The first version, 0.1.0, comes after the four-week soak
+The first version, [0.1.0](https://github.com/unarr-hq/unarr/releases/tag/v0.1.0),
+was released on 20 December 2026, after the four-week soak
 ([#10](https://github.com/unarr-hq/unarr/issues/10)): see
 [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
