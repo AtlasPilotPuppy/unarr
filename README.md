@@ -52,8 +52,8 @@ The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7
 
 | Tag | Follows |
 |---|---|
-| `main` | every push to `main`: use this one until the first release |
-| `latest` | the newest release, from 0.1.0 on. Do not use it before 0.1.0: until then it is an old build of `main` that no longer moves |
+| `latest` | the newest release: the one to use |
+| `main` | every push to `main`: for whoever wants every change before it is released |
 | `0.1.0` | that release, never moved: the way back after a bad upgrade |
 | `0.1` | the newest patch of 0.1 |
 
