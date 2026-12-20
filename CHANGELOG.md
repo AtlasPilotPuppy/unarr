@@ -11,8 +11,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
-The first version, to be cut as 0.1.0 after four weeks in daily use on the
-maintainer's home server (issue #10).
+## 0.1.0 — 2026-12-20
+
+The first version, cut after four weeks in daily use on the maintainer's
+home server (issue #10).
 
 **Answers as**
 
