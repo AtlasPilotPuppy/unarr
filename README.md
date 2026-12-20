@@ -69,7 +69,7 @@ mkdir unarr
 ```yaml
 services:
   unarr:
-    image: ghcr.io/unarr-hq/unarr:main
+    image: ghcr.io/unarr-hq/unarr:latest
     user: "1000:1000"            # owner of ./unarr
     environment:
       UNARR_PERSONALITIES: sonarr
@@ -104,7 +104,7 @@ database read-only and changes none of its data.
    ```yaml
    services:
      unarr:
-       image: ghcr.io/unarr-hq/unarr:main
+       image: ghcr.io/unarr-hq/unarr:latest
        user: "1000:1000"
        environment:
          UNARR_PERSONALITIES: sonarr,radarr,prowlarr,lidarr
@@ -131,18 +131,11 @@ database read-only and changes none of its data.
        external: true             # the network your other containers use
    ```
 
-   Lidarr fingerprints new downloads with chromaprint's `fpcalc`, which
-   the image does not carry, as it does not carry `ffprobe`: mount a
-   static one at `/usr/local/bin/fpcalc`. On x86_64, chromaprint's own
-   release (`upstream/fpcalc.pin`, `x86_64.url`). On ARM64, whose
-   chromaprint release needs a C library the image does not have, and on
-   armv7, which chromaprint does not build for, the static build
-   `make fpcalc-arm64` or `make fpcalc-armv7` makes, or the same binary
-   attached to the GitHub release
-   [`fpcalc-1.6.0`](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
-   (`fpcalc-1.6.0-linux-arm64`, `fpcalc-1.6.0-linux-armv7`); either way
-   its SHA-256 is `arm64.sha256` or `armv7.sha256` in the pin. Without `fpcalc`, Lidarr's
-   health page says so and imports go on without fingerprints.
+   Lidarr needs chromaprint's `fpcalc` to fingerprint downloads, and the
+   image does not include it. Mount a static one at `/usr/local/bin/fpcalc`:
+   [chromaprint's own](https://github.com/acoustid/chromaprint/releases/tag/v1.6.0)
+   on amd64, [ours](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
+   on arm64 and armv7. Without it, Lidarr imports without fingerprints.
 
    Each personality takes the folder that holds its database. A folder
    without one stops the start with a message, rather than starting blank.
@@ -153,19 +146,10 @@ database read-only and changes none of its data.
    no harm. Keep the originals' folders on the host: they are the way
    back.
 
-What keeps working unchanged: every client holding an original's API key
-and address. Prowlarr, Bazarr and Recyclarr were run against Unarr's
-Sonarr and Radarr and needed no change; Prowlarr, Unpackerr and
-Cleanuparr were run against Unarr's Lidarr on the maintainer's
-installation and passed. The tests replay Prowlarr's sync as recorded
-with the real Lidarr, and the requests of Unpackerr, its import hook and
-Cleanuparr, written from their sources, as the real Lidarr answered them.
-The aliases keep the host names
-(`sonarr`, `radarr`, `prowlarr`, `lidarr`) your other containers already use, on the
-network they share: a network declared in this file without
-`external: true` would be a new one of its own. The indexers Prowlarr
-synced into Sonarr, Radarr and Lidarr keep working at the Prowlarr address they
-were given.
+What keeps working unchanged: every client that has an original's API key
+and address, such as Prowlarr, Bazarr, Recyclarr, Unpackerr and Cleanuparr.
+The aliases keep the host names (`sonarr`, `radarr`, `prowlarr`, `lidarr`)
+your other containers already use, on the network they share.
 
 Clients that reach the originals by address rather than by name:
 
