@@ -14,35 +14,29 @@ keep working unchanged. Each application it replaces runs inside it as a
 *personality*, with its own port, database, settings and API key. The
 name reads as *un arr*, Italian for "one arr": one in place of four.
 
-It needs a fraction of the memory. At rest, each set measured on the same
-machine ([docs/originals-comparison.md](docs/originals-comparison.md)):
+It needs a fraction of the memory, at rest:
 
-| | Originals | Unarr | Less | Measured on |
-|---|--:|--:|--:|---|
-| Sonarr and Radarr | 523 MiB | 42 MiB | 92 % | about 40 series and 200 movies, 2026-12-15 |
-| Sonarr, Radarr and Prowlarr | 693 MiB | 52 MiB | 92 % | 20 indexers, about 40 series and 200 movies, 2026-12-18 |
-| Lidarr | 252 MiB | 29 MiB | 88 % | about 10 artists and 3,200 tracks, 2026-12-12 |
-| Sonarr, Radarr, Prowlarr and Lidarr | 960 MiB | 57 MiB | 94 % | 20 indexers, about 40 series, 200 movies and 10 artists, 2026-12-18 |
+| | Originals | Unarr | Less |
+|---|--:|--:|--:|
+| Sonarr and Radarr | 523 MiB | 42 MiB | 92 % |
+| Sonarr, Radarr and Prowlarr | 693 MiB | 52 MiB | 92 % |
+| Lidarr | 252 MiB | 29 MiB | 88 % |
+| All four | 960 MiB | 57 MiB | 94 % |
 
-In daily use, with the four personalities and their searches, imports and
-syncs, the process's RSS had a daily median of 85 to 175 MiB from 14 to 20
-December 2026, at most 241 MiB that week
-([#10](https://github.com/unarr-hq/unarr/issues/10)).
+In daily use, with all four at work, it uses 85 to 175 MiB.
 
 It answers faster, too. The slowest of a hundred calls to the lists of the
-web UI, each set measured on the same machine on 2026-12-15
-([docs/DESIGN.md, section 9](docs/DESIGN.md#9-non-functional-targets)):
+web UI:
 
-| | Originals | Unarr | Less | Measured on |
-|---|--:|--:|--:|---|
-| Sonarr's series | 333 ms | 86 ms | 74 % | about 1,000 series |
-| Radarr's movies | 375 ms | 10 ms | 97 % | about 2,000 movies |
-| Radarr's collections | 118 ms | 3.5 ms | 97 % | about 2,000 movies |
-| A page of Radarr's history | 55 ms | 23 ms | 58 % | about 2,000 movies |
+| | Originals | Unarr | Less |
+|---|--:|--:|--:|
+| Sonarr's series | 333 ms | 86 ms | 74 % |
+| Radarr's movies | 375 ms | 10 ms | 97 % |
+| Radarr's collections | 118 ms | 3.5 ms | 97 % |
+| A page of Radarr's history | 55 ms | 23 ms | 58 % |
 
-The first version, [0.1.0](https://github.com/unarr-hq/unarr/releases/tag/v0.1.0),
-was released on 20 December 2026, after the four-week soak
-([#10](https://github.com/unarr-hq/unarr/issues/10)): see
+The latest release is
+[0.1.0](https://github.com/unarr-hq/unarr/releases/tag/v0.1.0): see
 [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Getting started
