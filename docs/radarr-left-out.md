@@ -78,12 +78,13 @@ skipped without a health message. Import lists behave as described below.
   Pushsafer, SendGrid, Signal, Simplepush, Slack, Synology Indexer,
   Telegram, Trakt, Twitter, Kodi. Radarr 7's Ntfy headers are a surface
   only.
-- **Import lists**: IMDb lists (`IMDbListImport`) and Simkl's user
-  watchlist (`SimklUserImport`, since #56; §18) are fetched
-  (`crates/unarr-core/src/movies/importlists.rs`). Not fetched (18):
-  CouchPotato, Plex watchlist, Plex RSS, RSS, Radarr, Radarr list,
-  StevenLu (both), the six TMDb lists, the four Trakt lists (Radarr 7's
-  Smart List a surface only). These are saved, pass their test untested
+- **Import lists**: IMDb lists (`IMDbListImport`), Simkl's user
+  watchlist (`SimklUserImport`, since #56; §18) and the six TMDb lists
+  (Company, Keyword, List, Person, Popular, User, since #179) are fetched
+  (`crates/unarr-core/src/movies/importlists.rs`, `movies/tmdb.rs`). Not
+  fetched (12): CouchPotato, Plex watchlist, Plex RSS, RSS, Radarr,
+  Radarr list, StevenLu (both), the four Trakt lists (Radarr 7's Smart
+  List a surface only). These are saved, pass their test untested
   with a log warning, and are skipped at each sync with a warning. Since
   they are never fetched, they never fail, so `ImportListStatusCheck`
   (ported in #58) does not report them.
@@ -148,6 +149,10 @@ These were in the list of 2026-11-29 and are no longer left out:
   personalities (#58); `docs/audit/8-radarr.md` item 12.
 - **Simkl's user watchlist**: fetched for Radarr (#56);
   `docs/audit/8-radarr.md` item 13, §18.
+- **The six TMDb lists**: fetched (#179), with the original's requests to
+  `api.themoviedb.org`, its key and the user's sign-in at TMDb. Its test
+  asks for the page count once where the original, enumerating its
+  requests twice, asks twice.
 - **Accept negotiation of typed routes**: Unarr, as Radarr, negotiates
   only the answers the original gives through MVC, and answers JSON
   otherwise (#41, #61).

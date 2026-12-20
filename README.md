@@ -208,7 +208,7 @@ health check.
 - Series, movies, artists and albums looked up, added and refreshed from
   the originals' metadata servers (`api.lidarr.audio` for Lidarr).
 - Notifications: Discord, webhook, Plex. Import lists: Simkl, and IMDb
-  lists for Radarr.
+  and TMDb lists for Radarr.
 - Prowlarr: the Cardigann indexer definitions with their daily update, the
   native indexers, FlareSolverr and HTTP or SOCKS proxies, the sync into
   Sonarr, Radarr and Lidarr, inside Unarr or outside it.
@@ -228,8 +228,9 @@ health check.
 
 ### What it does not do
 
-- Other notifications, import lists, download clients or indexer kinds:
-  they keep their settings and do nothing.
+- Other notifications, import lists (Trakt, Plex, RSS and the like),
+  download clients or indexer kinds: they keep their settings and do
+  nothing.
 - Metadata files (Kodi, Emby and the like); import scripts.
 - HTTPS (put a reverse proxy in front); OIDC sign-in; a UI language other
   than English; PostgreSQL; its own updater (change the image tag).

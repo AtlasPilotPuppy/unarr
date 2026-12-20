@@ -2364,6 +2364,147 @@ async fn a_simkl_watchlist_is_tested_against_simkl() {
     }
 }
 
+/// A TMDb list as the UI sends it, from Radarr's schema, with `values`
+/// for its fields.
+async fn tmdb_list(app: &axum::Router, implementation: &str, values: Value) -> Value {
+    let (_, schema) = call(app, "GET", "/api/v3/importlist/schema", None).await;
+    let mut list = schema
+        .as_array()
+        .and_then(|s| s.iter().find(|l| l["implementation"] == implementation))
+        .cloned()
+        .expect("Radarr's schema has the TMDb lists");
+    list["name"] = serde_json::json!(implementation);
+    let (_, roots) = call(app, "GET", "/api/v3/rootfolder", None).await;
+    list["rootFolderPath"] = roots[0]["path"].clone();
+    let (_, profiles) = call(app, "GET", "/api/v3/qualityprofile", None).await;
+    list["qualityProfileId"] = profiles[0]["id"].clone();
+    for field in list["fields"].as_array_mut().into_iter().flatten() {
+        if let Some(v) = field["name"].as_str().and_then(|n| values.get(n)) {
+            field["value"] = v.clone();
+        }
+    }
+    list
+}
+
+/// The test the UI runs on the TMDb lists, against the hand-made answers:
+/// a list with movies passes; one with no page, or whose page names
+/// nothing, warns; one TMDb refuses fails with the original's message;
+/// settings that break the validators are refused before TMDb is asked.
+#[tokio::test]
+async fn the_tmdb_lists_are_tested_against_tmdb() {
+    let (_dirs, mock, _state, app) = live_app("tmdb_test").await;
+    let test = |list: Value| {
+        let app = app.clone();
+        async move { call(&app, "POST", "/api/v3/importlist/test", Some(list)).await }
+    };
+    for (implementation, values) in [
+        ("TMDbListImport", serde_json::json!({"listId": "8500"})),
+        (
+            "TMDbPersonImport",
+            serde_json::json!({"personId": "525", "personCastDirector": true}),
+        ),
+    ] {
+        let (status, answer) = test(tmdb_list(&app, implementation, values).await).await;
+        assert!(status.is_success(), "{implementation}: {status}: {answer}");
+    }
+    for (implementation, values, message) in [
+        (
+            "TMDbCompanyImport",
+            serde_json::json!({"companyId": "999999"}),
+            "No data could be retrieved from your import list, please check your settings.",
+        ),
+        (
+            "TMDbUserImport",
+            serde_json::json!({"accountId": "made-up-account", "accessToken": "a-made-up-access-token"}),
+            "No results were returned from your import list, please check your settings and the log for details.",
+        ),
+    ] {
+        let (status, answer) = test(tmdb_list(&app, implementation, values).await).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+        assert_eq!(answer[0]["isWarning"], true, "{answer}");
+        assert_eq!(answer[0]["errorMessage"], message);
+    }
+    let (status, answer) =
+        test(tmdb_list(&app, "TMDbKeywordImport", serde_json::json!({"keywordId": "401"})).await).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    assert_eq!(
+        answer[0]["errorMessage"],
+        "Unable to connect to import list: HTTP request failed: [401:Unauthorized] [GET] at \
+         [https://api.themoviedb.org/3/discover/movie?with_keywords=401]. Check the log surrounding this error for details."
+    );
+
+    let asked = mock.requests().len();
+    let (status, answer) =
+        test(tmdb_list(&app, "TMDbListImport", serde_json::json!({"listId": "ls1"})).await).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    assert_eq!(answer[0]["propertyName"], "ListId", "{answer}");
+    assert_eq!(
+        answer[0]["errorMessage"],
+        "'List Id' is not in the correct format."
+    );
+    assert_eq!(mock.requests().len(), asked);
+
+    // The user's list goes with the user's token, the others with Radarr's.
+    for r in mock
+        .requests()
+        .iter()
+        .filter(|r| r.path.starts_with("/api.themoviedb.org/"))
+    {
+        let token = &r.headers["authorization"];
+        if r.path.starts_with("/api.themoviedb.org/4/account/") {
+            assert_eq!(token, "Bearer a-made-up-access-token");
+        } else {
+            assert!(token.starts_with("Bearer eyJ0eXAiOiJKV1Qi"), "{token}");
+        }
+    }
+}
+
+/// TMDb's sign-in for the user's lists: a request token Radarr's key asks
+/// for, the address the browser goes to with it, then the token traded
+/// for the user's access token and account.
+#[tokio::test]
+async fn tmdbs_sign_in_goes_through_radarrs_key() {
+    let (_dirs, mock, _state, app) = live_app("tmdb_action").await;
+    let list = tmdb_list(&app, "TMDbUserImport", serde_json::json!({})).await;
+    let (status, answer) = call(
+        &app,
+        "POST",
+        "/api/v3/importlist/action/startOAuth?callbackUrl=http%3A%2F%2Flocalhost%3A7878%2Foauth.html",
+        Some(list.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(
+        answer,
+        serde_json::json!({
+            "oauthUrl": "https://www.themoviedb.org/auth/access?request_token=a-made-up-request-token",
+            "requestToken": "a-made-up-request-token",
+        })
+    );
+    let (status, answer) = call(
+        &app,
+        "POST",
+        "/api/v3/importlist/action/getOAuthToken?requestToken=a-made-up-request-token",
+        Some(list),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(
+        answer,
+        serde_json::json!({"accountId": "made-up-account", "accessToken": "a-made-up-access-token"})
+    );
+    let posted: Vec<_> = mock
+        .requests()
+        .into_iter()
+        .filter(|r| r.path.starts_with("/api.themoviedb.org/4/auth/"))
+        .collect();
+    assert_eq!(posted.len(), 2);
+    for r in posted {
+        assert_eq!(r.method, "POST");
+        assert!(r.headers["authorization"].starts_with("Bearer eyJ0eXAiOiJKV1Qi"));
+    }
+}
+
 /// The sign-in's two steps for Radarr: the address the browser goes to
 /// names Radarr's application and its relay, and the token it comes back
 /// with is answered with its expiry and the Simkl account it belongs to.

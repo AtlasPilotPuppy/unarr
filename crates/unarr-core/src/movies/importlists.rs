@@ -3,9 +3,10 @@
 //! (`ImportListSyncService`, `FetchAndParseImportListService`,
 //! `ImportListStatusService`).
 //!
-//! The IMDb lists (`IMDbListImport`) and Simkl's user watchlist
-//! (`SimklUserImport`) are fetched: the two the maintainer syncs. The
-//! other implementations keep their settings and are skipped by the sync.
+//! The IMDb lists (`IMDbListImport`), Simkl's user watchlist
+//! (`SimklUserImport`) and the six TMDb lists (`movies::tmdb`) are
+//! fetched. The other implementations keep their settings and are skipped
+//! by the sync.
 
 use crate::sync::Recover;
 use std::collections::HashSet;
@@ -25,6 +26,7 @@ use crate::movies::metadata::{
 use crate::movies::model::MovieStatus;
 use crate::movies::simkl::{self as movie_simkl, ListMovie};
 use crate::movies::store as movies;
+use crate::movies::tmdb;
 use crate::store;
 use crate::validation::ValidationFailure;
 
@@ -85,10 +87,12 @@ impl Definition {
 
     /// Whether this is a list the sync knows how to fetch.
     pub fn supported(&self) -> bool {
-        self.implementation == IMPLEMENTATION || self.implementation == simkl::IMPLEMENTATION
+        self.implementation == IMPLEMENTATION
+            || self.implementation == simkl::IMPLEMENTATION
+            || tmdb::is_tmdb(&self.implementation)
     }
 
-    /// `MinRefreshInterval`: twelve hours for IMDb, six for Simkl.
+    /// `MinRefreshInterval`: twelve hours for IMDb and TMDb, six for Simkl.
     fn min_refresh_interval(&self) -> Duration {
         if self.implementation == simkl::IMPLEMENTATION {
             simkl::MIN_REFRESH_INTERVAL
@@ -295,12 +299,14 @@ impl MovieImportLists {
             Settings::from_json(&provider.settings).validate()
         } else if provider.implementation == simkl::IMPLEMENTATION {
             simkl_settings(&provider.settings).validate()
+        } else if let Some(settings) = tmdb::Settings::new(&provider.implementation, &provider.settings) {
+            settings.validate()
         } else {
             Vec::new()
         }
     }
 
-    /// `RequestAction`: Simkl's sign-in; anything else is `{}`.
+    /// `RequestAction`: Simkl's and TMDb's sign-in; anything else is `{}`.
     pub async fn action(
         &self,
         provider: &Provider,
@@ -308,6 +314,9 @@ impl MovieImportLists {
         query: &[(String, String)],
         now: DateTime<Utc>,
     ) -> Result<Value, String> {
+        if provider.implementation == tmdb::USER {
+            return tmdb::action(&self.client, &self.upstreams, name, query).await;
+        }
         if provider.implementation != simkl::IMPLEMENTATION {
             return Ok(json!({}));
         }
@@ -324,27 +333,43 @@ impl MovieImportLists {
         provider: &dyn MovieMetadataProvider,
         ctx: &MapContext,
         definition: &Provider,
+        now: DateTime<Utc>,
     ) -> Vec<ValidationFailure> {
-        let fetched = if definition.implementation == IMPLEMENTATION {
-            let settings = Settings::from_json(&definition.settings);
-            fetch_items(provider, ctx, &settings).await.map(|ids| ids.len())
-        } else if definition.implementation == simkl::IMPLEMENTATION {
-            let settings = simkl_settings(&definition.settings);
-            movie_simkl::fetch_items(&self.client, &self.upstreams, &settings)
-                .await
-                .map(|movies| movies.len())
-                .map_err(|f| FetchFailure {
-                    message: f.message,
-                    connection: f.connection,
-                })
-        } else {
-            tracing::warn!(
-                "Import list {} ({}) is not supported and was not tested",
-                definition.name,
-                definition.implementation
-            );
-            return Vec::new();
-        };
+        let fetched =
+            if let Some(settings) = tmdb::Settings::new(&definition.implementation, &definition.settings) {
+                match tmdb::test(&self.client, &self.upstreams, &settings, now).await {
+                    Ok(Some(count)) => Ok(count),
+                    Ok(None) => {
+                        return vec![ValidationFailure::warning(
+                            "",
+                            "No data could be retrieved from your import list, please check your settings.",
+                        )]
+                    }
+                    Err(f) => Err(FetchFailure {
+                        message: f.message,
+                        connection: f.connection,
+                    }),
+                }
+            } else if definition.implementation == IMPLEMENTATION {
+                let settings = Settings::from_json(&definition.settings);
+                fetch_items(provider, ctx, &settings).await.map(|ids| ids.len())
+            } else if definition.implementation == simkl::IMPLEMENTATION {
+                let settings = simkl_settings(&definition.settings);
+                movie_simkl::fetch_items(&self.client, &self.upstreams, &settings)
+                    .await
+                    .map(|movies| movies.len())
+                    .map_err(|f| FetchFailure {
+                        message: f.message,
+                        connection: f.connection,
+                    })
+            } else {
+                tracing::warn!(
+                    "Import list {} ({}) is not supported and was not tested",
+                    definition.name,
+                    definition.implementation
+                );
+                return Vec::new();
+            };
         match fetched {
             Ok(0) => vec![ValidationFailure::warning(
                 "",
@@ -433,6 +458,18 @@ impl MovieImportLists {
             };
             return Ok(
                 match movie_simkl::fetch_items(&self.client, &self.upstreams, &settings).await {
+                    Ok(movies) => Fetched::Movies(movies),
+                    Err(f) => Fetched::Failed {
+                        message: f.message,
+                        minimum_back_off: f.minimum_back_off,
+                        connection: f.connection,
+                    },
+                },
+            );
+        }
+        if let Some(settings) = tmdb::Settings::new(&list.implementation, &list.settings) {
+            return Ok(
+                match tmdb::fetch_items(&self.client, &self.upstreams, &settings, now).await {
                     Ok(movies) => Fetched::Movies(movies),
                     Err(f) => Fetched::Failed {
                         message: f.message,
