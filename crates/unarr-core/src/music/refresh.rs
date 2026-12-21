@@ -20,15 +20,15 @@ use super::remote::{self, RemoteAlbum, RemoteMetadata, RemoteRelease, RemoteTrac
 use crate::Db;
 
 /// What a refresh changed, for the hub and the commands after it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum LibraryEvent {
     /// `ArtistUpdatedEvent`.
     ArtistUpdated(i64),
     /// `AlbumUpdatedEvent`.
     AlbumUpdated(i64),
-    /// `ArtistDeletedEvent`: the artist was gone from the server and had
-    /// no file.
-    ArtistDeleted(i64),
+    /// `ArtistsDeletedEvent` of `DeleteArtist(id, true)`: the artist, read
+    /// before its rows went, was gone from the server and had no file.
+    ArtistDeleted(Box<super::store::Artist>),
     /// `AlbumDeletedEvent`.
     AlbumDeleted(i64),
     /// `ArtistRefreshCompleteEvent`: the covers are fetched on it, from the
@@ -986,14 +986,19 @@ pub async fn refresh_artist(
         );
         if files == 0 {
             tracing::warn!("Artist {} not found in metadata and is being deleted", local.name);
-            env.db
+            let artist = env
+                .db
                 .call(move |conn| {
                     let tx = conn.unchecked_transaction()?;
+                    let artist = super::store::get_artist(&tx, artist_id)?;
                     delete_artist_rows(&tx, artist_id)?;
-                    Ok(tx.commit()?)
+                    tx.commit()?;
+                    Ok(artist)
                 })
                 .await?;
-            events.push(LibraryEvent::ArtistDeleted(artist_id));
+            if let Some(artist) = artist {
+                events.push(LibraryEvent::ArtistDeleted(Box::new(artist)));
+            }
         }
         return Ok(false);
     };

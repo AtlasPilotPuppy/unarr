@@ -45,7 +45,14 @@ impl Runtime {
                     MusicImportEvent::AlbumUpdated { album_id }
                 }
                 LibraryEvent::AlbumDeleted(album_id) => MusicImportEvent::AlbumDeleted { album_id },
-                LibraryEvent::ArtistDeleted(artist_id) => MusicImportEvent::ArtistDeleted { artist_id },
+                LibraryEvent::ArtistDeleted(artist) => {
+                    // `NotificationService.Handle(ArtistsDeletedEvent)`: the
+                    // refresh deletes with `deleteFiles: true`.
+                    if let Some(notifier) = &self.music_notifier {
+                        notifier.on_artist_delete(&artist, true, self.now()).await;
+                    }
+                    MusicImportEvent::ArtistDeleted { artist_id: artist.id }
+                }
                 LibraryEvent::AlbumsAdded(artist_id, added) => {
                     self.remember_added_albums(artist_id, added).await;
                     continue;
