@@ -172,7 +172,7 @@
     "title": "Dune Collection",
     "tmdbId": 726871
   },
-  "recordedAt": "2026-12-21T13:28:27Z",
+  "recordedAt": "2026-12-21T19:59:54Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/collection/41"

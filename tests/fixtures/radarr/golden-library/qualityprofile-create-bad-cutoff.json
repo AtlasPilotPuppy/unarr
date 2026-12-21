@@ -13,7 +13,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:27:48Z",
+  "recordedAt": "2026-12-21T19:59:15Z",
   "request": {
     "body": "bodies/qualityprofile-create-bad-cutoff.json",
     "method": "POST",

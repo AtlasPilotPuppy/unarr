@@ -7,7 +7,7 @@
       "monitor": "none",
       "searchForMovie": false
     },
-    "added": "2026-12-21T13:25:57Z",
+    "added": "2026-12-21T19:57:24Z",
     "alternateTitles": [],
     "certification": "R",
     "cleanTitle": "whiplash",
@@ -120,7 +120,7 @@
     "year": 2014,
     "youTubeTrailerId": "Q7kZy3T6vRM"
   },
-  "recordedAt": "2026-12-21T13:25:57Z",
+  "recordedAt": "2026-12-21T19:57:24Z",
   "request": {
     "body": "bodies/movie-add-path.json",
     "method": "POST",

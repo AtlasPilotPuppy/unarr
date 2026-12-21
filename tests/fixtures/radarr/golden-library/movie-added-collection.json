@@ -1,6 +1,6 @@
 {
   "body": {
-    "added": "2026-12-21T13:25:27Z",
+    "added": "2026-12-21T19:56:54Z",
     "alternateTitles": [
       {
         "id": 2823,
@@ -110,7 +110,7 @@
       "tech noir",
       "transhumanism"
     ],
-    "lastSearchTime": "2026-12-21T13:25:27Z",
+    "lastSearchTime": "2026-12-21T19:56:54Z",
     "minimumAvailability": "inCinemas",
     "monitored": true,
     "movieFileId": 0,
@@ -173,7 +173,7 @@
     "year": 2017,
     "youTubeTrailerId": "geFtxCSz8xI"
   },
-  "recordedAt": "2026-12-21T13:25:57Z",
+  "recordedAt": "2026-12-21T19:57:24Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/329"

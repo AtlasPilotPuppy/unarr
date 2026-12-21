@@ -6,7 +6,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:27:47Z",
+  "recordedAt": "2026-12-21T19:59:15Z",
   "request": {
     "body": "bodies/customformat-create-no-specs.json",
     "method": "POST",

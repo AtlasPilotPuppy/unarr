@@ -10,7 +10,7 @@
     "rssSyncInterval": 60,
     "whitelistedHardcodedSubs": "ita"
   },
-  "recordedAt": "2026-12-21T13:27:31Z",
+  "recordedAt": "2026-12-21T19:58:58Z",
   "request": {
     "body": "bodies/config-indexer-put.json",
     "method": "PUT",

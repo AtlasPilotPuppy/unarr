@@ -5,7 +5,7 @@
     "localPath": "/downloads/",
     "remotePath": "/remote/other/"
   },
-  "recordedAt": "2026-12-21T13:27:47Z",
+  "recordedAt": "2026-12-21T19:59:14Z",
   "request": {
     "body": "bodies/remotepathmapping-update.json",
     "method": "PUT",

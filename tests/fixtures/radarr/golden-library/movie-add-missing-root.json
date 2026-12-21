@@ -14,7 +14,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:25:07Z",
+  "recordedAt": "2026-12-21T19:56:34Z",
   "request": {
     "body": "bodies/movie-add-missing-root.json",
     "method": "POST",

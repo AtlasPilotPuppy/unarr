@@ -3,7 +3,7 @@
     "content": "Cannot delete global delay profile",
     "message": "MethodNotAllowed: Cannot delete global delay profile"
   },
-  "recordedAt": "2026-12-21T13:27:47Z",
+  "recordedAt": "2026-12-21T19:59:14Z",
   "request": {
     "method": "DELETE",
     "path": "/api/v3/delayprofile/1"

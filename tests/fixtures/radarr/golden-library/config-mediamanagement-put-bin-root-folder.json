@@ -14,7 +14,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:27:31Z",
+  "recordedAt": "2026-12-21T19:58:58Z",
   "request": {
     "body": "bodies/config-mediamanagement-put-bin-root-folder.json",
     "method": "PUT",

@@ -7,7 +7,7 @@
     "replaceIllegalCharacters": true,
     "standardMovieFormat": "{Movie CleanTitle} {(Release Year)} {tmdb-{TmdbId}} - {edition-{Edition Tags}} {[MediaInfo 3D]}{[Custom Formats]}{[Quality Full]}{[Mediainfo AudioCodec}{ Mediainfo AudioChannels]}{[MediaInfo VideoDynamicRangeType]}{[Mediainfo VideoCodec]}{-Release Group}"
   },
-  "recordedAt": "2026-12-21T13:27:31Z",
+  "recordedAt": "2026-12-21T19:58:58Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/naming"

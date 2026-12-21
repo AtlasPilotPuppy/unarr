@@ -244,11 +244,11 @@
             "message": "Scanning disk for The Holdovers",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:24:22Z",
+            "queued": "2026-12-21T19:55:49Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:24:22Z",
-            "stateChangeTime": "2026-12-21T13:24:22Z",
+            "started": "2026-12-21T19:55:49Z",
+            "stateChangeTime": "2026-12-21T19:55:49Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -283,17 +283,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.1361564",
-            "ended": "2026-12-21T13:24:22Z",
+            "duration": "00:00:00.1262547",
+            "ended": "2026-12-21T19:55:49Z",
             "id": 472955,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:24:22Z",
+            "queued": "2026-12-21T19:55:49Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:24:22Z",
-            "stateChangeTime": "2026-12-21T13:24:22Z",
+            "started": "2026-12-21T19:55:49Z",
+            "stateChangeTime": "2026-12-21T19:55:49Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -1443,20 +1443,182 @@
             },
             "commandName": "Refresh Movie",
             "id": 472956,
-            "message": "Updating info for The Odyssey",
+            "message": "Scanning disk for Air",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:24:42Z",
+            "queued": "2026-12-21T19:56:09Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:24:42Z",
-            "stateChangeTime": "2026-12-21T13:24:42Z",
+            "started": "2026-12-21T19:56:09Z",
+            "stateChangeTime": "2026-12-21T19:56:09Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
           }
         },
         "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "added": "2026-03-07T09:12:06Z",
+            "alternateTitles": [
+              {
+                "id": 12,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "Air Jordan"
+              },
+              {
+                "id": 13,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "Air: O Filme"
+              },
+              {
+                "id": 14,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "Air: Courting a Legend"
+              },
+              {
+                "id": 15,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "Air: A Story of Greatness"
+              },
+              {
+                "id": 16,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "如履青雲"
+              },
+              {
+                "id": 17,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "如履轻云"
+              },
+              {
+                "id": 18,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "AIR: Theo Đuổi Một Huyền Thoại"
+              },
+              {
+                "id": 19,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "集氣"
+              },
+              {
+                "id": 20,
+                "movieMetadataId": 5,
+                "sourceType": "tmdb",
+                "title": "Air: Κυνηγώντας Ένα Θρύλο"
+              }
+            ],
+            "certification": "R",
+            "cleanTitle": "air",
+            "digitalRelease": "2023-04-05T00:00:00Z",
+            "folderName": "/movies/Air (2023)",
+            "genres": [
+              "Drama",
+              "History"
+            ],
+            "hasFile": false,
+            "id": 5,
+            "images": [
+              {
+                "coverType": "poster",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/76AKQPdH3M8cvsFR9K8JsOzVlY5.jpg",
+                "url": "/MediaCover/5/poster.jpg?h=f9ba225753cba66238ae"
+              },
+              {
+                "coverType": "fanart",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/aT3sRVqgpkyCo23fp9myVfKPWbA.jpg",
+                "url": "/MediaCover/5/fanart.jpg?h=be659cd8937c908128ea"
+              }
+            ],
+            "imdbId": "tt16419074",
+            "inCinemas": "2023-04-05T00:00:00Z",
+            "isAvailable": true,
+            "keywords": [
+              "1980s",
+              "based on true story",
+              "basketball",
+              "duringcreditsstinger",
+              "national basketball association (nba)",
+              "shoe",
+              "sports"
+            ],
+            "minimumAvailability": "released",
+            "monitored": false,
+            "movieFileId": 0,
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
+            },
+            "originalTitle": "Air",
+            "overview": "Discover the game-changing partnership between a then undiscovered Michael Jordan and Nike's fledgling basketball division which revolutionized the world of sports and culture with the Air Jordan brand.",
+            "path": "/movies/Air (2023)",
+            "physicalRelease": "2023-09-12T00:00:00Z",
+            "popularity": 5.9408,
+            "qualityProfileId": 11,
+            "ratings": {
+              "imdb": {
+                "type": "user",
+                "value": 7.4,
+                "votes": 200699
+              },
+              "metacritic": {
+                "type": "user",
+                "value": 73,
+                "votes": 0
+              },
+              "rottenTomatoes": {
+                "type": "user",
+                "value": 93,
+                "votes": 0
+              },
+              "tmdb": {
+                "type": "user",
+                "value": 7.277,
+                "votes": 2527
+              },
+              "trakt": {
+                "type": "user",
+                "value": 7.63103,
+                "votes": 9654
+              }
+            },
+            "releaseDate": "2023-04-05T00:00:00Z",
+            "rootFolderPath": "/movies",
+            "runtime": 112,
+            "secondaryYearSourceId": 0,
+            "sizeOnDisk": 0,
+            "sortTitle": "air",
+            "statistics": {
+              "movieFileCount": 0,
+              "movieFileQualities": [],
+              "releaseGroups": [],
+              "sizeOnDisk": 0
+            },
+            "status": "released",
+            "studio": "Amazon Studios",
+            "tags": [
+              1
+            ],
+            "title": "Air",
+            "titleSlug": "964980",
+            "tmdbId": 964980,
+            "website": "https://www.amazon.com/salp/air?hhf",
+            "year": 2023,
+            "youTubeTrailerId": "Euy4Yu6B3nU"
+          }
+        },
+        "name": "movie"
       },
       {
         "body": {
@@ -1738,168 +1900,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-03-07T09:12:06Z",
-            "alternateTitles": [
-              {
-                "id": 12,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "Air Jordan"
-              },
-              {
-                "id": 13,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "Air: O Filme"
-              },
-              {
-                "id": 14,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "Air: Courting a Legend"
-              },
-              {
-                "id": 15,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "Air: A Story of Greatness"
-              },
-              {
-                "id": 16,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "如履青雲"
-              },
-              {
-                "id": 17,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "如履轻云"
-              },
-              {
-                "id": 18,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "AIR: Theo Đuổi Một Huyền Thoại"
-              },
-              {
-                "id": 19,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "集氣"
-              },
-              {
-                "id": 20,
-                "movieMetadataId": 5,
-                "sourceType": "tmdb",
-                "title": "Air: Κυνηγώντας Ένα Θρύλο"
-              }
-            ],
-            "certification": "R",
-            "cleanTitle": "air",
-            "digitalRelease": "2023-04-05T00:00:00Z",
-            "folderName": "/movies/Air (2023)",
-            "genres": [
-              "Drama",
-              "History"
-            ],
-            "hasFile": false,
-            "id": 5,
-            "images": [
-              {
-                "coverType": "poster",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/76AKQPdH3M8cvsFR9K8JsOzVlY5.jpg",
-                "url": "/MediaCover/5/poster.jpg?h=f9ba225753cba66238ae"
-              },
-              {
-                "coverType": "fanart",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/aT3sRVqgpkyCo23fp9myVfKPWbA.jpg",
-                "url": "/MediaCover/5/fanart.jpg?h=be659cd8937c908128ea"
-              }
-            ],
-            "imdbId": "tt16419074",
-            "inCinemas": "2023-04-05T00:00:00Z",
-            "isAvailable": true,
-            "keywords": [
-              "1980s",
-              "based on true story",
-              "basketball",
-              "duringcreditsstinger",
-              "national basketball association (nba)",
-              "shoe",
-              "sports"
-            ],
-            "minimumAvailability": "released",
-            "monitored": false,
-            "movieFileId": 0,
-            "originalLanguage": {
-              "id": 1,
-              "name": "English"
-            },
-            "originalTitle": "Air",
-            "overview": "Discover the game-changing partnership between a then undiscovered Michael Jordan and Nike's fledgling basketball division which revolutionized the world of sports and culture with the Air Jordan brand.",
-            "path": "/movies/Air (2023)",
-            "physicalRelease": "2023-09-12T00:00:00Z",
-            "popularity": 5.9408,
-            "qualityProfileId": 11,
-            "ratings": {
-              "imdb": {
-                "type": "user",
-                "value": 7.4,
-                "votes": 200699
-              },
-              "metacritic": {
-                "type": "user",
-                "value": 73,
-                "votes": 0
-              },
-              "rottenTomatoes": {
-                "type": "user",
-                "value": 93,
-                "votes": 0
-              },
-              "tmdb": {
-                "type": "user",
-                "value": 7.277,
-                "votes": 2527
-              },
-              "trakt": {
-                "type": "user",
-                "value": 7.63103,
-                "votes": 9654
-              }
-            },
-            "releaseDate": "2023-04-05T00:00:00Z",
-            "rootFolderPath": "/movies",
-            "runtime": 112,
-            "secondaryYearSourceId": 0,
-            "sizeOnDisk": 0,
-            "sortTitle": "air",
-            "statistics": {
-              "movieFileCount": 0,
-              "movieFileQualities": [],
-              "releaseGroups": [],
-              "sizeOnDisk": 0
-            },
-            "status": "released",
-            "studio": "Amazon Studios",
-            "tags": [
-              1
-            ],
-            "title": "Air",
-            "titleSlug": "964980",
-            "tmdbId": 964980,
-            "website": "https://www.amazon.com/salp/air?hhf",
-            "year": 2023,
-            "youTubeTrailerId": "Euy4Yu6B3nU"
-          }
-        },
-        "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-10-28T06:43:46Z",
             "alternateTitles": [],
             "cleanTitle": "thegentlemen",
@@ -1982,6 +1982,48 @@
           "action": "sync"
         },
         "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": false,
+              "isTypeExclusive": false,
+              "movieIds": [
+                5,
+                125,
+                186,
+                307
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.2211866",
+            "ended": "2026-12-21T19:56:09Z",
+            "id": 472956,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:09Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:09Z",
+            "stateChangeTime": "2026-12-21T19:56:09Z",
+            "status": "completed",
+            "trigger": "manual",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -2184,48 +2226,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                5,
-                125,
-                186,
-                307
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.1284980",
-            "ended": "2026-12-21T13:24:42Z",
-            "id": 472956,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:24:42Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:24:42Z",
-            "stateChangeTime": "2026-12-21T13:24:42Z",
-            "status": "completed",
-            "trigger": "manual",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-10-28T06:43:46Z",
             "alternateTitles": [],
             "cleanTitle": "thegentlemen",
@@ -2325,7 +2325,7 @@
               "monitor": "movieOnly",
               "searchForMovie": false
             },
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -2573,46 +2573,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                328
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0229265",
-            "ended": "2026-12-21T13:25:07Z",
-            "id": 472957,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:07Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:07Z",
-            "stateChangeTime": "2026-12-21T13:25:07Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -2852,6 +2813,45 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                328
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0266063",
+            "ended": "2026-12-21T19:56:34Z",
+            "id": 472957,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:34Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:34Z",
+            "stateChangeTime": "2026-12-21T19:56:34Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "health"
@@ -3016,7 +3016,7 @@
               "monitor": "movieAndCollection",
               "searchForMovie": true
             },
-            "added": "2026-12-21T13:25:27Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2823,
@@ -3485,9 +3485,15 @@
       },
       {
         "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
+      },
+      {
+        "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:27Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2823,
@@ -3664,9 +3670,152 @@
       },
       {
         "body": {
-          "action": "sync"
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                329
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0557168",
+            "ended": "2026-12-21T19:56:54Z",
+            "id": 472960,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
         },
-        "name": "system/task"
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "collectionIds": [
+                77
+              ],
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isTypeExclusive": false,
+              "name": "RefreshCollections",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Collections",
+            "duration": "00:00:00.0439798",
+            "ended": "2026-12-21T19:56:54Z",
+            "id": 472961,
+            "message": "Completed",
+            "name": "RefreshCollections",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "movieIds": [
+                329
+              ],
+              "name": "MoviesSearch",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": true
+            },
+            "commandName": "Movies Search",
+            "id": 472962,
+            "message": "Searching indexers for [Blade Runner 2049]. 12 active indexers",
+            "name": "MoviesSearch",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                330
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "id": 472963,
+            "message": "Updating info for Blade Runner",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -3679,7 +3828,7 @@
               "monitor": "movieOnly",
               "searchForMovie": true
             },
-            "added": "2026-12-21T13:25:27Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2833,
@@ -3939,155 +4088,6 @@
       },
       {
         "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0655506",
-            "ended": "2026-12-21T13:25:27Z",
-            "id": 472960,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "collectionIds": [
-                77
-              ],
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isTypeExclusive": false,
-              "name": "RefreshCollections",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Collections",
-            "duration": "00:00:00.0613551",
-            "ended": "2026-12-21T13:25:27Z",
-            "id": 472961,
-            "message": "Completed",
-            "name": "RefreshCollections",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "MoviesSearch",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": true
-            },
-            "commandName": "Movies Search",
-            "id": 472962,
-            "message": "Searching indexers for [Blade Runner 2049]. 12 active indexers",
-            "name": "MoviesSearch",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                330
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472963,
-            "message": "Scanning disk for Blade Runner",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -4096,7 +4096,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:27Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2833,
@@ -4356,15 +4356,42 @@
       },
       {
         "body": {
-          "action": "sync"
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                330
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0510091",
+            "ended": "2026-12-21T19:56:54Z",
+            "id": 472963,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
         },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
+        "name": "command"
       },
       {
         "body": {
@@ -4385,18 +4412,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.0923091",
-            "ended": "2026-12-21T13:25:27Z",
             "id": 472964,
-            "message": "Completed search for 1 movies. 0 reports downloaded.",
+            "message": "Searching indexers for [Blade Runner]. 11 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "successful",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "completed",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
           }
@@ -4405,42 +4430,15 @@
       },
       {
         "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                330
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0405932",
-            "ended": "2026-12-21T13:25:27Z",
-            "id": 472963,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
+          "action": "sync"
         },
-        "name": "command"
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
       },
       {
         "body": {
@@ -4461,17 +4459,54 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.1519353",
-            "ended": "2026-12-21T13:25:27Z",
+            "duration": "00:00:00.1861663",
+            "ended": "2026-12-21T19:56:55Z",
             "id": 472962,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-12-21T13:25:27Z",
+            "queued": "2026-12-21T19:56:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:27Z",
-            "stateChangeTime": "2026-12-21T13:25:27Z",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "movieIds": [
+                330
+              ],
+              "name": "MoviesSearch",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": true
+            },
+            "commandName": "Movies Search",
+            "duration": "00:00:00.1181982",
+            "ended": "2026-12-21T19:56:55Z",
+            "id": 472964,
+            "message": "Completed search for 1 movies. 0 reports downloaded.",
+            "name": "MoviesSearch",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -4501,7 +4536,7 @@
               "monitor": "none",
               "searchForMovie": false
             },
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -4682,7 +4717,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -4874,17 +4909,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.0157973",
-            "ended": "2026-12-21T13:25:57Z",
+            "duration": "00:00:00.0200347",
+            "ended": "2026-12-21T19:57:24Z",
             "id": 472965,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:25:57Z",
+            "queued": "2026-12-21T19:57:24Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:25:57Z",
-            "stateChangeTime": "2026-12-21T13:25:57Z",
+            "started": "2026-12-21T19:57:24Z",
+            "stateChangeTime": "2026-12-21T19:57:24Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -4907,7 +4942,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5150,7 +5185,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5415,11 +5450,11 @@
             "message": "Scanning disk for Dune",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:26:17Z",
+            "queued": "2026-12-21T19:57:44Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:26:17Z",
-            "stateChangeTime": "2026-12-21T13:26:17Z",
+            "started": "2026-12-21T19:57:44Z",
+            "stateChangeTime": "2026-12-21T19:57:44Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5438,7 +5473,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-12-21T13:26:18Z",
+            "dateAdded": "2026-12-21T19:57:45Z",
             "edition": "",
             "id": 405,
             "indexerFlags": 0,
@@ -5512,7 +5547,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5693,7 +5728,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -5839,7 +5874,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6020,7 +6055,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -6166,7 +6201,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6347,7 +6382,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -6512,17 +6547,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:00.4327045",
-            "ended": "2026-12-21T13:26:18Z",
+            "duration": "00:00:00.4404581",
+            "ended": "2026-12-21T19:57:45Z",
             "id": 472966,
             "message": "Scanning disk for Dune",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:26:17Z",
+            "queued": "2026-12-21T19:57:44Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:26:17Z",
-            "stateChangeTime": "2026-12-21T13:26:17Z",
+            "started": "2026-12-21T19:57:44Z",
+            "stateChangeTime": "2026-12-21T19:57:44Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6552,6 +6587,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -6559,12 +6600,6 @@
           "action": "sync"
         },
         "name": "queue/details"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
       },
       {
         "body": {
@@ -6602,7 +6637,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6776,7 +6811,7 @@
             "minimumAvailability": "inCinemas",
             "monitored": false,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -6923,7 +6958,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -7097,7 +7132,7 @@
             "minimumAvailability": "inCinemas",
             "monitored": false,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -7265,17 +7300,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Move Movie",
-            "duration": "00:00:00.0127002",
-            "ended": "2026-12-21T13:26:29Z",
+            "duration": "00:00:00.0161869",
+            "ended": "2026-12-21T19:57:56Z",
             "id": 472969,
             "message": "Dune moved successfully to /movies/Dune Moved",
             "name": "MoveMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:26:29Z",
+            "queued": "2026-12-21T19:57:56Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:26:29Z",
-            "stateChangeTime": "2026-12-21T13:26:29Z",
+            "started": "2026-12-21T19:57:56Z",
+            "stateChangeTime": "2026-12-21T19:57:56Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -7298,7 +7333,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -7473,7 +7508,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -7653,7 +7688,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -7827,7 +7862,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -7975,7 +8010,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -8157,7 +8192,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -8331,7 +8366,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -8477,7 +8512,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -8659,7 +8694,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -8833,7 +8868,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -8982,7 +9017,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:07Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -9156,7 +9191,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-21T13:26:18Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -9300,7 +9335,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -9506,17 +9541,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Bulk Move Movie",
-            "duration": "00:00:00.0115466",
-            "ended": "2026-12-21T13:26:39Z",
+            "duration": "00:00:00.0088294",
+            "ended": "2026-12-21T19:58:07Z",
             "id": 472970,
             "message": "Finished moving 2 movies to '/movies'",
             "name": "BulkMoveMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:26:39Z",
+            "queued": "2026-12-21T19:58:07Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:26:39Z",
-            "stateChangeTime": "2026-12-21T13:26:39Z",
+            "started": "2026-12-21T19:58:07Z",
+            "stateChangeTime": "2026-12-21T19:58:07Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -9539,7 +9574,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:25:57Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -9747,7 +9782,7 @@
     ]
   },
   {
-    "after": "movie-delete-plain",
+    "after": "movie-editor-delete",
     "messages": [
       {
         "body": {
@@ -9769,12 +9804,7 @@
           }
         },
         "name": "movie"
-      }
-    ]
-  },
-  {
-    "after": "movie-editor-delete",
-    "messages": [
+      },
       {
         "body": {
           "action": "deleted",
@@ -9834,76 +9864,76 @@
               "monitor": "none",
               "searchForMovie": false
             },
-            "added": "2026-12-21T13:27:06Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
-                "id": 2864,
+                "id": 2877,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravitatsioon"
               },
               {
-                "id": 2865,
+                "id": 2878,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Ko'akh Meshikha"
               },
               {
-                "id": 2866,
+                "id": 2879,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity: Misiune in spatiu"
               },
               {
-                "id": 2867,
+                "id": 2880,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Гравiтацiя"
               },
               {
-                "id": 2868,
+                "id": 2881,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "כוח משיכה"
               },
               {
-                "id": 2869,
+                "id": 2882,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "גרביטי"
               },
               {
-                "id": 2870,
+                "id": 2883,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "גראביטי"
               },
               {
-                "id": 2871,
+                "id": 2884,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity 3D"
               },
               {
-                "id": 2872,
+                "id": 2885,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "그래비티"
               },
               {
-                "id": 2873,
+                "id": 2886,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity 2013"
               },
               {
-                "id": 2874,
+                "id": 2887,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Cuộc Chiến Không Trọng Lực"
               },
               {
-                "id": 2875,
+                "id": 2888,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Yerçəkimi"
@@ -10012,6 +10042,218 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "addOptions": {
+              "addMethod": "manual",
+              "ignoreEpisodesWithFiles": false,
+              "ignoreEpisodesWithoutFiles": false,
+              "monitor": "movieOnly",
+              "searchForMovie": false
+            },
+            "added": "2026-12-21T19:58:33Z",
+            "alternateTitles": [
+              {
+                "id": 2864,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "致命魔术"
+              },
+              {
+                "id": 2865,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Престиж"
+              },
+              {
+                "id": 2866,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "El Truco Final (El Prestigio)"
+              },
+              {
+                "id": 2867,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Prestiż"
+              },
+              {
+                "id": 2868,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "El Truco Final"
+              },
+              {
+                "id": 2869,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "프레스티지"
+              },
+              {
+                "id": 2870,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "プレステージ"
+              },
+              {
+                "id": 2871,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "حیثیت"
+              },
+              {
+                "id": 2872,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "O Grande Truque"
+              },
+              {
+                "id": 2873,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "O Terceiro Passo"
+              },
+              {
+                "id": 2874,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Prestij"
+              },
+              {
+                "id": 2875,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "A tökéletes trükk"
+              },
+              {
+                "id": 2876,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Ảo Thuật Gia Đấu Trí"
+              }
+            ],
+            "certification": "PG-13",
+            "cleanTitle": "theprestige",
+            "digitalRelease": "2009-09-01T00:00:00Z",
+            "folderName": "/movies/The Prestige (2006)",
+            "genres": [
+              "Drama",
+              "Mystery",
+              "Science Fiction"
+            ],
+            "hasFile": false,
+            "id": 332,
+            "images": [
+              {
+                "coverType": "poster",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg",
+                "url": "/MediaCover/332/poster.jpg"
+              },
+              {
+                "coverType": "fanart",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/yaExZh6qE2cfyK3o4kAMEq0mkgy.jpg",
+                "url": "/MediaCover/332/fanart.jpg"
+              }
+            ],
+            "imdbId": "tt0482571",
+            "inCinemas": "2006-10-19T00:00:00Z",
+            "isAvailable": true,
+            "keywords": [
+              "19th century",
+              "based on novel or book",
+              "bittersweet",
+              "class",
+              "class society",
+              "competition",
+              "cruelty",
+              "diary",
+              "dying and death",
+              "hanging",
+              "hostility",
+              "illusion",
+              "jail cell",
+              "london, england",
+              "magic",
+              "magician",
+              "mind-blowing",
+              "nikola tesla",
+              "obsession",
+              "partner",
+              "rivalry",
+              "secret",
+              "steampunk",
+              "suicide",
+              "tesla coil",
+              "tricks",
+              "twist"
+            ],
+            "minimumAvailability": "released",
+            "monitored": true,
+            "movieFileId": 0,
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
+            },
+            "originalTitle": "The Prestige",
+            "overview": "A mysterious story of two magicians whose intense rivalry leads them on a life-long battle for supremacy -- full of obsession, deceit and jealousy with dangerous and deadly consequences.",
+            "path": "/movies/The Prestige (2006)",
+            "physicalRelease": "2007-06-06T00:00:00Z",
+            "popularity": 18.951,
+            "qualityProfileId": 4,
+            "ratings": {
+              "imdb": {
+                "type": "user",
+                "value": 8.5,
+                "votes": 1640237
+              },
+              "metacritic": {
+                "type": "user",
+                "value": 66,
+                "votes": 0
+              },
+              "rottenTomatoes": {
+                "type": "user",
+                "value": 77,
+                "votes": 0
+              },
+              "tmdb": {
+                "type": "user",
+                "value": 8.212,
+                "votes": 18448
+              },
+              "trakt": {
+                "type": "user",
+                "value": 8.46334,
+                "votes": 30755
+              }
+            },
+            "releaseDate": "2007-06-06T00:00:00Z",
+            "rootFolderPath": "/movies",
+            "runtime": 131,
+            "secondaryYearSourceId": 0,
+            "sizeOnDisk": 0,
+            "sortTitle": "prestige",
+            "statistics": {
+              "movieFileCount": 0,
+              "movieFileQualities": [],
+              "releaseGroups": [],
+              "sizeOnDisk": 0
+            },
+            "status": "released",
+            "studio": "Warner Bros. Pictures",
+            "tags": [],
+            "title": "The Prestige",
+            "titleSlug": "1124",
+            "tmdbId": 1124,
+            "website": "https://www.warnerbros.co.uk/movies/prestige",
+            "year": 2006,
+            "youTubeTrailerId": "ObGVA1WOqyE"
+          }
+        },
+        "name": "movie"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -10026,76 +10268,76 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-21T13:27:06Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
-                "id": 2864,
+                "id": 2877,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravitatsioon"
               },
               {
-                "id": 2865,
+                "id": 2878,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Ko'akh Meshikha"
               },
               {
-                "id": 2866,
+                "id": 2879,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity: Misiune in spatiu"
               },
               {
-                "id": 2867,
+                "id": 2880,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Гравiтацiя"
               },
               {
-                "id": 2868,
+                "id": 2881,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "כוח משיכה"
               },
               {
-                "id": 2869,
+                "id": 2882,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "גרביטי"
               },
               {
-                "id": 2870,
+                "id": 2883,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "גראביטי"
               },
               {
-                "id": 2871,
+                "id": 2884,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity 3D"
               },
               {
-                "id": 2872,
+                "id": 2885,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "그래비티"
               },
               {
-                "id": 2873,
+                "id": 2886,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Gravity 2013"
               },
               {
-                "id": 2874,
+                "id": 2887,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Cuộc Chiến Không Trọng Lực"
               },
               {
-                "id": 2875,
+                "id": 2888,
                 "movieMetadataId": 523,
                 "sourceType": "tmdb",
                 "title": "Yerçəkimi"
@@ -10206,40 +10448,206 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                333
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
+            "added": "2026-12-21T19:58:33Z",
+            "alternateTitles": [
+              {
+                "id": 2864,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "致命魔术"
+              },
+              {
+                "id": 2865,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Престиж"
+              },
+              {
+                "id": 2866,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "El Truco Final (El Prestigio)"
+              },
+              {
+                "id": 2867,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Prestiż"
+              },
+              {
+                "id": 2868,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "El Truco Final"
+              },
+              {
+                "id": 2869,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "프레스티지"
+              },
+              {
+                "id": 2870,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "プレステージ"
+              },
+              {
+                "id": 2871,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "حیثیت"
+              },
+              {
+                "id": 2872,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "O Grande Truque"
+              },
+              {
+                "id": 2873,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "O Terceiro Passo"
+              },
+              {
+                "id": 2874,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Prestij"
+              },
+              {
+                "id": 2875,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "A tökéletes trükk"
+              },
+              {
+                "id": 2876,
+                "movieMetadataId": 522,
+                "sourceType": "tmdb",
+                "title": "Ảo Thuật Gia Đấu Trí"
+              }
+            ],
+            "certification": "PG-13",
+            "cleanTitle": "theprestige",
+            "digitalRelease": "2009-09-01T00:00:00Z",
+            "folderName": "/movies/The Prestige (2006)",
+            "genres": [
+              "Drama",
+              "Mystery",
+              "Science Fiction"
+            ],
+            "hasFile": false,
+            "id": 332,
+            "images": [
+              {
+                "coverType": "poster",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg",
+                "url": "/MediaCover/332/poster.jpg?h=cb6c8ba0aeaf56c924d7"
+              },
+              {
+                "coverType": "fanart",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/yaExZh6qE2cfyK3o4kAMEq0mkgy.jpg",
+                "url": "/MediaCover/332/fanart.jpg?h=598403f8ae73bb3898bf"
+              }
+            ],
+            "imdbId": "tt0482571",
+            "inCinemas": "2006-10-19T00:00:00Z",
+            "isAvailable": true,
+            "keywords": [
+              "19th century",
+              "based on novel or book",
+              "bittersweet",
+              "class",
+              "class society",
+              "competition",
+              "cruelty",
+              "diary",
+              "dying and death",
+              "hanging",
+              "hostility",
+              "illusion",
+              "jail cell",
+              "london, england",
+              "magic",
+              "magician",
+              "mind-blowing",
+              "nikola tesla",
+              "obsession",
+              "partner",
+              "rivalry",
+              "secret",
+              "steampunk",
+              "suicide",
+              "tesla coil",
+              "tricks",
+              "twist"
+            ],
+            "minimumAvailability": "released",
+            "monitored": true,
+            "movieFileId": 0,
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
             },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0200709",
-            "ended": "2026-12-21T13:27:06Z",
-            "id": 472972,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-21T13:27:06Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:27:06Z",
-            "stateChangeTime": "2026-12-21T13:27:06Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
+            "originalTitle": "The Prestige",
+            "overview": "A mysterious story of two magicians whose intense rivalry leads them on a life-long battle for supremacy -- full of obsession, deceit and jealousy with dangerous and deadly consequences.",
+            "path": "/movies/The Prestige (2006)",
+            "physicalRelease": "2007-06-06T00:00:00Z",
+            "popularity": 18.951,
+            "qualityProfileId": 4,
+            "ratings": {
+              "imdb": {
+                "type": "user",
+                "value": 8.5,
+                "votes": 1640237
+              },
+              "metacritic": {
+                "type": "user",
+                "value": 66,
+                "votes": 0
+              },
+              "rottenTomatoes": {
+                "type": "user",
+                "value": 77,
+                "votes": 0
+              },
+              "tmdb": {
+                "type": "user",
+                "value": 8.212,
+                "votes": 18448
+              },
+              "trakt": {
+                "type": "user",
+                "value": 8.46334,
+                "votes": 30755
+              }
+            },
+            "releaseDate": "2007-06-06T00:00:00Z",
+            "rootFolderPath": "/movies",
+            "runtime": 131,
+            "secondaryYearSourceId": 0,
+            "sizeOnDisk": 0,
+            "sortTitle": "prestige",
+            "statistics": {
+              "movieFileCount": 0,
+              "movieFileQualities": [],
+              "releaseGroups": [],
+              "sizeOnDisk": 0
+            },
+            "status": "released",
+            "studio": "Warner Bros. Pictures",
+            "tags": [],
+            "title": "The Prestige",
+            "titleSlug": "1124",
+            "tmdbId": 1124,
+            "website": "https://www.warnerbros.co.uk/movies/prestige",
+            "year": 2006,
+            "youTubeTrailerId": "ObGVA1WOqyE"
           }
         },
-        "name": "command"
+        "name": "movie"
       },
       {
         "body": {
@@ -10262,19 +10670,57 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.0185290",
-            "ended": "2026-12-21T13:27:06Z",
-            "exception": "System.Net.Http.HttpRequestException: An error occurred while sending the request.\n ---> System.IO.IOException: Unable to read data from the transport connection: Connection reset by peer.\n ---> System.Net.Sockets.SocketException (104): Connection reset by peer\n   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.CreateException(SocketError error, Boolean forAsyncThrow)\n   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ReceiveAsync(Socket socket, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)\n   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)\n   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)\n   at System.Threading.Tasks.Sources.ManualResetValueTaskSourceCore`1.SignalCompletion()\n   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)\n   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)\n   at System.Net.Sockets.SocketAsyncEngine.System.Threading.IThreadPoolWorkItem.Execute()\n   at System.Threading.ThreadPoolWorkQueue.Dispatch()\n   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()\n   at System.Threading.Thread.StartCallback()\n--- End of stack trace from previous location ---\n\n   --- End of inner exception stack trace ---\n   at System.Net.Http.HttpConnection.RawConnectionStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)\n   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)\n   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)\n   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)\n   at System.Net.Security.SslStream.ReadAsyncInternal[TIOAdapter](Memory`1 buffer, CancellationToken cancellationToken)\n   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)\n   at System.Net.Http.HttpConnection.InitialFillAsync(Boolean async)\n   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   --- End of inner exception stack trace ---\n   at System.Net.Http.HttpConnection.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.AuthenticationHelper.SendWithNtAuthAsync(HttpRequestMessage request, Uri authUri, Boolean async, ICredentials credentials, TokenImpersonationLevel impersonationLevel, Boolean isProxyAuth, HttpConnection connection, HttpConnectionPool connectionPool, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)\n   at System.Net.Http.AuthenticationHelper.SendWithAuthAsync(HttpRequestMessage request, Uri authUri, Boolean async, ICredentials credentials, Boolean preAuthenticate, Boolean isProxyAuth, Boolean doRequestAuth, HttpConnectionPool pool, CancellationToken cancellationToken)\n   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)\n   at NzbDrone.Common.Http.Dispatchers.ManagedHttpDispatcher.GetResponseAsync(HttpRequest request, CookieContainer cookies) in ./NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs:line 106\n   at NzbDrone.Common.Http.HttpClient.ExecuteRequestAsync(HttpRequest request, CookieContainer cookieContainer) in ./NzbDrone.Common/Http/HttpClient.cs:line 156\n   at NzbDrone.Common.Http.HttpClient.ExecuteAsync(HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 69\n   at NzbDrone.Common.Http.HttpClient.GetAsync[T](HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 332\n   at NzbDrone.Common.Http.HttpClient.Get[T](HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 340\n   at NzbDrone.Core.MetadataSource.SkyHook.SkyHookProxy.GetMovieInfo(Int32 tmdbId) in ./NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs:line 112\n   at NzbDrone.Core.Movies.RefreshMovieService.RefreshMovieInfo(Int32 movieId) in ./NzbDrone.Core/Movies/RefreshMovieService.cs:line 83\n   at NzbDrone.Core.Movies.RefreshMovieService.Execute(RefreshMovieCommand message) in ./NzbDrone.Core/Movies/RefreshMovieService.cs:line 239\n   at NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand[TCommand](TCommand command, CommandModel commandModel) in ./NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:line 81",
+            "duration": "00:00:00.0249889",
+            "ended": "2026-12-21T19:58:33Z",
             "id": 472971,
-            "message": "Failed",
+            "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-21T13:27:06Z",
-            "result": "unknown",
+            "queued": "2026-12-21T19:58:33Z",
+            "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:27:06Z",
-            "stateChangeTime": "2026-12-21T13:27:06Z",
-            "status": "failed",
+            "started": "2026-12-21T19:58:33Z",
+            "stateChangeTime": "2026-12-21T19:58:33Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                333
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0170598",
+            "ended": "2026-12-21T19:58:33Z",
+            "id": 472972,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:58:33Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:58:33Z",
+            "stateChangeTime": "2026-12-21T19:58:33Z",
+            "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
           }
@@ -10352,7 +10798,7 @@
           "action": "created",
           "resource": {
             "accessible": true,
-            "freeSpace": 109519458304,
+            "freeSpace": 59703234560,
             "id": 2,
             "path": "/downloads/library",
             "unmappedFolders": [
@@ -10449,7 +10895,7 @@
     ]
   },
   {
-    "after": "qualityprofile-after-customformat",
+    "after": "qualityprofile-create-nothing-allowed",
     "messages": [
       {
         "body": {
@@ -10511,16 +10957,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Reset Quality Definitions",
-            "duration": "00:00:00.0061069",
-            "ended": "2026-12-21T13:27:54Z",
+            "duration": "00:00:00.0028775",
+            "ended": "2026-12-21T19:59:21Z",
             "id": 472975,
             "name": "ResetQualityDefinitions",
             "priority": "normal",
-            "queued": "2026-12-21T13:27:54Z",
+            "queued": "2026-12-21T19:59:21Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:27:54Z",
-            "stateChangeTime": "2026-12-21T13:27:54Z",
+            "started": "2026-12-21T19:59:21Z",
+            "stateChangeTime": "2026-12-21T19:59:21Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -11657,6 +12103,40 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "collectionIds": [],
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isTypeExclusive": false,
+              "name": "RefreshCollections",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": true
+            },
+            "commandName": "Refresh Collections",
+            "id": 472976,
+            "message": "Updating info for [REC] Collection",
+            "name": "RefreshCollections",
+            "priority": "normal",
+            "queued": "2026-12-21T19:59:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:59:54Z",
+            "stateChangeTime": "2026-12-21T19:59:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
           "action": "deleted",
           "resource": {
             "id": 75,
@@ -11807,17 +12287,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Collections",
-            "duration": "00:00:00.0896486",
-            "ended": "2026-12-21T13:28:27Z",
+            "duration": "00:00:00.1338836",
+            "ended": "2026-12-21T19:59:54Z",
             "id": 472976,
             "message": "Completed",
             "name": "RefreshCollections",
             "priority": "normal",
-            "queued": "2026-12-21T13:28:27Z",
+            "queued": "2026-12-21T19:59:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:28:27Z",
-            "stateChangeTime": "2026-12-21T13:28:27Z",
+            "started": "2026-12-21T19:59:54Z",
+            "stateChangeTime": "2026-12-21T19:59:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
