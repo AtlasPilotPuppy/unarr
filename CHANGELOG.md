@@ -11,6 +11,21 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+## 0.2.1 — 2026-12-21
+
+- Lidarr's Discord messages for Application Update, Health Issue and
+  Health Restored carry the instance name and Lidarr's logo, not
+  Sonarr's; its webhook's Health and Application Update payloads include
+  `applicationUrl`; its Discord, webhook and Plex tests answer with
+  Lidarr's texts (#185).
+- Lidarr: an artist that a metadata refresh removes is deleted as the
+  original deletes it, its history with it and its folder to the recycle
+  bin, and On Artist Delete is sent (#186).
+- Sonarr: Manual Interaction Required is sent when a finished download
+  cannot be imported, once per download, also to the connections without
+  tags when the download matches no series; Plex is refreshed when a
+  series is added; the Plex test's text for an unreachable server is the
+  original's (#186).
 - Prowlarr's Discord and webhook go out on Prowlarr's own HTTP client (its
   user agent, proxy and certificate settings), not Sonarr's; a failed grab
   notification is logged at Error, as the original (#186).
@@ -34,6 +49,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
   and Lidarr's logs are cleansed with their own URL rules and Lidarr's
   Notifiarr path, and a failed notification's error never names the
   credentials of its URL.
+- A restore of a backup that fails to open closes its database before the
+  previous one is put back and reopened, where the two could race.
 - **Differs from the originals**, by decision:
   - A Discord import of a file without media info, with the Codecs field
     chosen: the originals throw and send nothing; Unarr sends the embed
