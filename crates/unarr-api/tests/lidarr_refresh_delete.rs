@@ -44,6 +44,11 @@ async fn an_artist_the_refresh_deletes_sends_on_artist_delete() {
         .await
         .expect("a mock on a free port");
     let state = build_state(&root);
+    // A folder with no track file can still hold covers.
+    let folder = root.join("music/Franz Ferdinand");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("cover.jpg"), b"not an image").unwrap();
+    let folder_text = folder.to_string_lossy().into_owned();
     state.set_metadata_upstreams(unarr_core::metadata::Upstreams::mock(&mock.url()));
     let url = mock.url();
     state
@@ -55,6 +60,10 @@ async fn an_artist_the_refresh_deletes_sends_on_artist_delete() {
                 "UPDATE artist_metadata SET foreign_artist_id = '00000000-0000-0000-0000-000000000186'
                   WHERE id = (SELECT artist_metadata_id FROM artists WHERE id = ?1)",
                 [ARTIST],
+            )?;
+            conn.execute(
+                "UPDATE artists SET path = ?2 WHERE id = ?1",
+                rusqlite::params![ARTIST, folder_text],
             )?;
             conn.execute("DELETE FROM providers WHERE kind = 'notification'", [])?;
             unarr_core::store::providers::insert_provider(
@@ -93,18 +102,23 @@ async fn an_artist_the_refresh_deletes_sends_on_artist_delete() {
         .await
         .expect("commands finish within a minute");
 
-    let gone = state
+    let (artists, history) = state
         .db()
         .call(|conn| {
-            Ok(
-                conn.query_row("SELECT count(*) FROM artists WHERE id = ?1", [ARTIST], |r| {
-                    r.get::<_, i64>(0)
-                })?,
-            )
+            let count = |sql: &str| conn.query_row(sql, [ARTIST], |r| r.get::<_, i64>(0));
+            Ok((
+                count("SELECT count(*) FROM artists WHERE id = ?1")?,
+                count("SELECT count(*) FROM history WHERE artist_id = ?1")?,
+            ))
         })
         .await
         .unwrap();
-    assert_eq!(gone, 0, "the refresh deletes the artist");
+    assert_eq!(artists, 0, "the refresh deletes the artist");
+    // `EntityHistoryService.Handle(ArtistsDeletedEvent)`.
+    assert_eq!(history, 0, "the artist's history goes with it");
+    // `MediaFileDeletionService.HandleAsync(ArtistsDeletedEvent)`: no
+    // recycle bin set, the folder is deleted.
+    assert!(!folder.exists(), "the artist's folder is removed");
     let sent = mock.clients().notifications.clone();
     let hooks: Vec<_> = sent.iter().filter(|n| n["service"] == "webhook").collect();
     assert_eq!(hooks.len(), 1, "{sent:#?}");

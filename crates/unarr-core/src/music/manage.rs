@@ -294,7 +294,7 @@ pub fn set_album_monitored_status(
 
 /// What a deletion leaves for the caller: the artist's or album's files
 /// on disk to remove when asked.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct Deleted {
     pub artist_ids: Vec<i64>,
     pub album_ids: Vec<i64>,

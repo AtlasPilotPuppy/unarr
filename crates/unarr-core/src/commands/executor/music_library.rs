@@ -45,9 +45,20 @@ impl Runtime {
                     MusicImportEvent::AlbumUpdated { album_id }
                 }
                 LibraryEvent::AlbumDeleted(album_id) => MusicImportEvent::AlbumDeleted { album_id },
-                LibraryEvent::ArtistDeleted(artist) => {
-                    // `NotificationService.Handle(ArtistsDeletedEvent)`: the
-                    // refresh deletes with `deleteFiles: true`.
+                LibraryEvent::ArtistDeleted(artist, deleted) => {
+                    // The handlers of `ArtistsDeletedEvent`, `deleteFiles:
+                    // true`: the folder to the recycle bin, then the
+                    // connections told.
+                    if let Ok(config) = self
+                        .db
+                        .call(|c| crate::store::config::MediaManagementConfig::load(c))
+                        .await
+                    {
+                        let _ = tokio::task::spawn_blocking(move || {
+                            crate::music::manage::remove_deleted_files(&config, &deleted)
+                        })
+                        .await;
+                    }
                     if let Some(notifier) = &self.music_notifier {
                         notifier.on_artist_delete(&artist, true, self.now()).await;
                     }
