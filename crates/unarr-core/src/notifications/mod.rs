@@ -1371,6 +1371,81 @@ mod tests {
         );
     }
 
+    /// Lidarr 3.1.6.5079's `Discord` and `Webhook`: the instance's name
+    /// and Lidarr's logo in the embeds, the application URL in the health
+    /// and update payloads (not in the restored one).
+    #[test]
+    fn lidarr_tells_updates_and_health_as_the_original() {
+        let identity = Identity {
+            instance_name: "Lidarr".into(),
+            machine_name: "nas".into(),
+            app_name: "Lidarr".into(),
+            ..Identity::default()
+        };
+        let url = "http://music.local";
+        let now = chrono::TimeZone::with_ymd_and_hms(&Utc, 2026, 11, 21, 10, 0, 0).unwrap();
+        let settings =
+            discord::Settings::from_value(&serde_json::json!({"webHookUrl": "http://discord.test/hook"}));
+        let author = serde_json::json!({
+            "name": "Lidarr",
+            "icon_url": "https://raw.githubusercontent.com/lidarr/Lidarr/develop/Logo/256.png",
+        });
+        let update = ApplicationUpdateMessage::new("Lidarr", "3.1.5.1", "3.1.6.5079");
+        assert_eq!(
+            webhook::application_update_payload(&update, &identity, url),
+            serde_json::json!({
+                "eventType": "ApplicationUpdate",
+                "instanceName": "Lidarr",
+                "applicationUrl": url,
+                "message": "Lidarr updated from 3.1.5.1 to 3.1.6.5079",
+                "previousVersion": "3.1.5.1",
+                "newVersion": "3.1.6.5079",
+            })
+        );
+        let payload = discord::application_update_payload(&settings, &update, &identity, now);
+        assert_eq!(payload["embeds"][0]["author"], author);
+
+        let check = HealthCheck {
+            source: "IndexerRssCheck",
+            kind: HealthType::Warning,
+            message: "No indexers available".into(),
+            wiki_url: "https://wiki.servarr.com/lidarr/system#no-indexers".into(),
+        };
+        let issue = discord::health_payload(&settings, &check, &identity, now, false);
+        assert_eq!(
+            issue["embeds"][0],
+            serde_json::json!({
+                "author": author,
+                "timestamp": "2026-11-21T10:00:00.0000000Z",
+                "title": "IndexerRssCheck",
+                "description": "No indexers available",
+                "color": 16753920,
+            })
+        );
+        let restored = discord::health_payload(&settings, &check, &identity, now, true);
+        // `OnHealthRestored` spells the logo's path `Lidarr/Lidarr`.
+        assert_eq!(
+            restored["embeds"][0]["author"],
+            serde_json::json!({
+                "name": "Lidarr",
+                "icon_url": "https://raw.githubusercontent.com/Lidarr/Lidarr/develop/Logo/256.png",
+            })
+        );
+        // A set author wins over the instance's name.
+        let signed = discord::Settings::from_value(
+            &serde_json::json!({"webHookUrl": "http://discord.test/hook", "author": "Jukebox"}),
+        );
+        let issue = discord::health_payload(&signed, &check, &identity, now, false);
+        assert_eq!(issue["embeds"][0]["author"]["name"], "Jukebox");
+
+        let health = webhook::health_payload(&check, &identity, false, url);
+        assert_eq!(health["applicationUrl"], url);
+        assert_eq!(health["eventType"], "Health");
+        let health = webhook::health_payload(&check, &identity, true, url);
+        assert_eq!(health.get("applicationUrl"), None);
+        assert_eq!(health["eventType"], "HealthRestored");
+    }
+
     #[test]
     fn timestamps_carry_seven_digits() {
         let t = chrono::TimeZone::with_ymd_and_hms(&Utc, 2026, 11, 8, 20, 57, 28).unwrap()
