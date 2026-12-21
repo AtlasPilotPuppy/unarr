@@ -2239,7 +2239,7 @@ been 20 MB since 20 November 2026 (section 21.11).
 - `MediaCover` images are fetched by the refresh since 3b (112 MB for 950
   series). Nothing removes the covers of a folder whose series row went
   away outside the API.
-- Import lists other than Simkl (both) and the IMDb lists (Radarr), and
+- Import lists other than Simkl (both) and the IMDb and TMDb lists (Radarr), and
   the Kodi and Plex metadata file writers, keep their imported settings
   and are not driven.
 - The download clients were ported from the originals' proxies and verified

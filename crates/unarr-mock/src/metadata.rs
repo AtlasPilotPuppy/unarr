@@ -1,6 +1,6 @@
 //! The metadata upstreams: Skyhook, the Servarr services, XEM, TheTVDB's
 //! artwork host and Simkl for Sonarr, api.radarr.video, the Servarr
-//! services and TMDB's image host for Radarr, served from `tests/fixtures/metadata/` under
+//! services, TMDb's API and image host for Radarr, served from `tests/fixtures/metadata/` under
 //! `/<host><path>`, with the rules `scripts/mock-servarr.py` documents. The
 //! Python mock reaches the same handler through the HTTPS tunnels the
 //! recording Sonarr opens; Unarr's tests ask for `/<host><path>` directly.
@@ -18,6 +18,8 @@ pub const HOSTS: &[&str] = &[
     "thexem.info",
     "artworks.thetvdb.com",
     "api.simkl.com",
+    // TMDb itself, which Radarr's TMDb import lists ask.
+    "api.themoviedb.org",
     // Radarr's: its metadata server, the Servarr services, TMDB's images.
     "api.radarr.video",
     "radarr.servarr.com",

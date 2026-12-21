@@ -26,3 +26,4 @@ pub mod request;
 pub mod search;
 pub mod simkl;
 pub mod store;
+pub mod tmdb;

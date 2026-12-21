@@ -324,7 +324,9 @@ async fn test_provider(state: &AppState, p: &Provider) -> ApiResult<Vec<Validati
     if movies(state) {
         let lists = runtime.movie_import_lists();
         let ctx = unarr_core::movies::refresh::map_context(state.db(), state.now()).await?;
-        let failures = lists.test(runtime.movie_provider().as_ref(), &ctx, p).await;
+        let failures = lists
+            .test(runtime.movie_provider().as_ref(), &ctx, p, state.now())
+            .await;
         lists.record_test(p.id, failures.is_empty(), state.now()).await?;
         return Ok(failures);
     }

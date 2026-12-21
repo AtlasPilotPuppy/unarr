@@ -1,0 +1,38 @@
+{
+  "id": 525,
+  "cast": [
+    {
+      "id": 1124,
+      "title": "The Prestige",
+      "release_date": "2006-10-17",
+      "credit_id": "made-up",
+      "character": "Himself"
+    }
+  ],
+  "crew": [
+    {
+      "id": 157336,
+      "title": "Interstellar",
+      "release_date": "2014-11-05",
+      "credit_id": "made-up",
+      "department": "Directing",
+      "job": "Director"
+    },
+    {
+      "id": 1124,
+      "title": "The Prestige",
+      "release_date": "2006-10-17",
+      "credit_id": "made-up",
+      "department": "Writing",
+      "job": "Screenplay"
+    },
+    {
+      "id": 999999998,
+      "title": "An unreleased film",
+      "release_date": "",
+      "credit_id": "made-up",
+      "department": "Directing",
+      "job": "Director"
+    }
+  ]
+}

@@ -1091,3 +1091,96 @@ async fn a_simkl_watchlist_that_is_empty_or_fails_adds_nothing() {
         assert_eq!(listed(&db).await, kept, "list type {list_type}");
     }
 }
+
+/// `TMDbListImport` as Radarr drives it: the page count, then each page,
+/// with Radarr's own TMDb key; what is not a movie, or has no release
+/// date, is left out; the movies the library lacks are added, the one it
+/// has and the one excluded left alone. A list TMDb refuses is a failure.
+#[tokio::test]
+async fn a_tmdb_list_adds_the_movies_the_library_lacks() {
+    use unarr_core::metadata::Upstreams;
+
+    let mock = Mock::start(fixtures_dir(), 0).await.unwrap();
+    let db = simkl_db(&mock, 1).await;
+    db.call(|conn| {
+        let mut list = store::providers::get_provider(conn, ProviderKind::ImportList, 1)?.unwrap();
+        list.implementation = "TMDbListImport".into();
+        list.config_contract = "TMDbListSettings".into();
+        list.settings = json!({"listId": "8500"});
+        store::providers::update_provider(conn, &list)?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    let before = count(&db, "SELECT count(*) FROM movies WHERE ?1 = ?1", 0).await;
+    let (runtime, _) = runtime(&db).await;
+    runtime.set_upstreams(Upstreams::mock(&mock.url()));
+
+    let sync = run(
+        &runtime,
+        CommandBody::ImportListSync { definition_id: None },
+        CommandTrigger::Manual,
+    )
+    .await;
+    assert_eq!(sync.status, CommandStatus::Completed, "{:?}", sync.exception);
+    // Interstellar and Dune added; The Holdovers was there, Whiplash is
+    // excluded; the series and the film with no date are not read.
+    assert_eq!(movies_with_tmdb_id(&db, 157336).await, 1);
+    assert_eq!(movies_with_tmdb_id(&db, 438631).await, 1);
+    assert_eq!(movies_with_tmdb_id(&db, 244786).await, 0);
+    assert_eq!(
+        count(&db, "SELECT count(*) FROM movies WHERE ?1 = ?1", 0).await,
+        before + 2
+    );
+    assert_eq!(listed(&db).await, [157336, 244786, 438631, 840430]);
+    let asked: Vec<_> = mock
+        .requests()
+        .into_iter()
+        .filter(|r| r.path.starts_with("/api.themoviedb.org/"))
+        .collect();
+    let pages: Vec<(&str, Option<&str>)> = asked
+        .iter()
+        .map(|r| (r.path.as_str(), r.query.get("page").map(String::as_str)))
+        .collect();
+    assert_eq!(
+        pages,
+        [
+            ("/api.themoviedb.org/4/list/8500", None),
+            ("/api.themoviedb.org/4/list/8500", Some("1"))
+        ]
+    );
+    for r in &asked {
+        assert!(
+            r.headers["authorization"].starts_with("Bearer eyJ0eXAiOiJKV1Qi"),
+            "{:?}",
+            r.headers
+        );
+    }
+
+    // TMDb answers with an error: nothing is added, the failure is counted.
+    db.call(|conn| {
+        let mut list = store::providers::get_provider(conn, ProviderKind::ImportList, 1)?.unwrap();
+        list.implementation = "TMDbKeywordImport".into();
+        list.config_contract = "TMDbKeywordSettings".into();
+        list.settings = json!({"keywordId": "401"});
+        store::providers::update_provider(conn, &list)?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    let again = run(
+        &runtime,
+        CommandBody::ImportListSync {
+            definition_id: Some(1),
+        },
+        CommandTrigger::Manual,
+    )
+    .await;
+    assert_eq!(again.status, CommandStatus::Completed, "{:?}", again.exception);
+    let status = db
+        .call(|conn| store::provider_status::provider_status(conn, ProviderKind::ImportList, 1))
+        .await
+        .unwrap();
+    assert!(status.disabled_till.is_some());
+    assert_eq!(listed(&db).await.len(), 4);
+}
