@@ -41,16 +41,6 @@
       "taskName": "CleanUpRecycleBin"
     },
     {
-      "id": 12,
-      "interval": 5,
-      "lastDuration": "739970.13:23:11.9299202",
-      "lastExecution": "2026-12-21T13:23:11Z",
-      "lastStartTime": "0001-01-01T00:00:00Z",
-      "name": "Clear Expired Cache",
-      "nextExecution": "2026-12-21T13:28:11Z",
-      "taskName": "ClearExpiredCache"
-    },
-    {
       "id": 5,
       "interval": 1440,
       "lastDuration": "00:00:00.2471443",
