@@ -57,6 +57,16 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &["?", "&"],
             r#"(?im)(?<=\?|&)(apikey|token|passkey|auth|authkey|user|uid|api|[a-z_]*apikey|account|passwd)=(?<secret>[^&="]+?)(?=[ "&=]|$)"#,
         ),
+        // Radarr's own at the target: the names also after `: ` and after
+        // a JSON-escaped `&` (`\u0026`), and an `access_token`; Sonarr's
+        // original, at its pin, has the rule above alone.
+        Rule {
+            only: Some(Personality::Radarr),
+            ..rule(
+                &["?", "&", ": ", "\\u0026"],
+                r#"(?im)(?<=\?|&|: |\\u0026)(apikey|(?:access[-_]?)?token|passkey|auth|authkey|user|uid|api|[a-z_]*apikey|account|passwd)=(?<secret>[^&=]+?)(?=[ "&=]|\\u0026|$)"#,
+            )
+        },
         rule(
             &["username=", "password="],
             r"(?im)(?<=\?|&)[^=]*?(username|password)=(?<secret>[^&=]+?)(?= |&|$)",
@@ -494,6 +504,22 @@ mod tests {
 
     /// The Notifiarr case of each original's fixture: each removes the key
     /// from its own path (issue #38).
+    /// `CleanseLogMessageFixture.should_clean_message`, the case of a
+    /// JSON-escaped query (Radarr 7.1); Sonarr's original, at its pin,
+    /// keeps the key there.
+    #[test]
+    fn radarr_removes_a_key_from_a_json_escaped_query_and_sonarr_keeps_it() {
+        let message =
+            r#"{"value":"http://127.0.0.1:9696/1/api?t=caps\u0026apikey=mySecret\u0026extended=1"}"#;
+        let cleansed = cleanse_for(Some(Personality::Radarr), message);
+        assert!(!cleansed.contains("mySecret"), "{cleansed}");
+        assert!(
+            cleansed.contains("apikey=(removed)\\u0026extended=1"),
+            "{cleansed}"
+        );
+        assert_eq!(cleanse_for(Some(Personality::Sonarr), message), message);
+    }
+
     #[test]
     fn a_notifiarr_key_goes_from_each_personality_path() {
         for (personality, own, other) in [
