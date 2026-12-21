@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 3,
-      "ageHours": 81.93427489097222,
-      "ageMinutes": 4916.056494331667,
+      "age": 21,
+      "ageHours": 521.2140058863889,
+      "ageMinutes": 31272.84035373667,
       "categories": [
         {
           "id": 3000,
@@ -48,7 +48,7 @@
         }
       ],
       "commentUrl": "https://indexer.codeshy.com/details/hp0001#comments",
-      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=a2xXRmlmWksxTDAyc3kvS3ZTejFMWWw3eGtJQTNNbUNySHFBc2U2Ykt1dkxvYXEvUmRFOHoxY09IUGE1a0xvVFl5Q3U3ODhCd2hXRVdDT3NsS24xcFJWQjA1MXRPbVNxTmpKQjJiUS9GVHc9&file=Daft+Punk+-+Random+Access+Memories+(2013)+%5BFLAC%5D",
+      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=Um9MUU5SVEFaMVA0VFU1TmpaWHh4SHMySjRuOU1aZ1ZJYURrdytFaTErZVFqRTRzU2tsakt6ejFHMDZxNkNyaU5FdU5uTFNNa0ZmcVY3ZkRvWm5XbmExWndXUW01UmQrb2YvS3BwdHl4SE09&file=Daft+Punk+-+Random+Access+Memories+(2013)+%5BFLAC%5D",
       "fileName": "Daft Punk - Random Access Memories (2013) [FLAC].nzb",
       "files": 20,
       "grabs": 12,
@@ -68,9 +68,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 117.18427913147222,
-      "ageMinutes": 7031.056747898333,
+      "age": 23,
+      "ageHours": 556.4640078751944,
+      "ageMinutes": 33387.840472515,
       "categories": [
         {
           "id": 3000,
@@ -115,7 +115,7 @@
         }
       ],
       "commentUrl": "https://indexer.codeshy.com/details/hp0002#comments",
-      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=dWZyTzZGbHNHaGRJUEFoOUFpZ2lJUnhhR3Y4U0xvS1RZOHhyWnlxUGNZYzhQbWFtYnRVcS9ORkh4Y1VMRWxWN3hqYm0xc3EvbzRCNEZZdnNBK2NNM2IvYVRWM0dEVytYZkdJM2dQbzlMbjQ9&file=Radiohead+-+OK+Computer+(1997)+%5BMP3+320%5D",
+      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=dXFvVER5NzlGT1JTNndUSWViOXU5U1M4aitkWjdQUkUxNjkvcTJXQTFqLzRPRE1DUC8vT2VsK09hVUlraXJEUnFVeFQ4S3hOOXpOWVY0WTlzeEdoQ3ZDL3lvNjBvNVUrNFJ5TER3SndwZmc9&file=Radiohead+-+OK+Computer+(1997)+%5BMP3+320%5D",
       "fileName": "Radiohead - OK Computer (1997) [MP3 320].nzb",
       "files": 14,
       "grabs": 3,
@@ -135,12 +135,12 @@
       "tvdbId": 0
     },
     {
-      "age": 5,
-      "ageHours": 140.18427917502777,
-      "ageMinutes": 8411.056750505,
+      "age": 24,
+      "ageHours": 579.4640078917222,
+      "ageMinutes": 34767.840473505,
       "categories": [],
       "commentUrl": "https://indexer.codeshy.com/details/hp0003#comments",
-      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=U3cwWjJEUEZ6U2dZM1NrTGE1N1kvWGxaOTc0djlnNUhBOHlCemFsQWQvRWZML0VVdmp6MkNNWllSaGIxOCtFVDVPOFg1a3dMWWdRMjFtVUpUZkl4dXUyRkFwTHNlMCtRSFlpejh0SUc4RTg9&file=Some+Audiobook+(2026)+%5BM4B%5D",
+      "downloadUrl": "http://127.0.0.1:9696/641/download?apikey=0123456789abcdef0123456789abcdef&link=eEdGY0lMK2VYWFo3M2tBSXlwS3FHN2ZnU2pGV0V6TEhEUUVndU9DOFZPQ1poWEtJODgydWxGbnlqeEFRSVhmZWtCMzNoU3R4TGhSMFduTU5NbnA2aHVYaXIwek9aWm0veXhrYVpjSmVVMzA9&file=Some+Audiobook+(2026)+%5BM4B%5D",
       "fileName": "Some Audiobook (2026) [M4B].nzb",
       "files": 1,
       "grabs": 1,
@@ -160,7 +160,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:11:03Z",
+  "recordedAt": "2026-12-21T13:27:50Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Radiohead&type=search&indexerIds=641&limit=100&offset=0"

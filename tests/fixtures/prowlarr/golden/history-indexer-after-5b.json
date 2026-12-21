@@ -12,9 +12,9 @@
         "source": "Other",
         "url": "http://127.0.0.1:18989/torznab/download/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7.torrent"
       },
-      "date": "2026-12-02T19:23:13Z",
+      "date": "2026-12-21T13:16:56Z",
       "eventType": "releaseGrabbed",
-      "id": 379792,
+      "id": 379794,
       "indexerId": 23,
       "successful": true
     },
@@ -30,9 +30,9 @@
         "source": "Other",
         "url": "http://127.0.0.1:18989/torznab/download/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6.torrent"
       },
-      "date": "2026-12-02T19:23:11Z",
+      "date": "2026-12-21T13:16:54Z",
       "eventType": "releaseGrabbed",
-      "id": 379791,
+      "id": 379793,
       "indexerId": 23,
       "successful": true
     },
@@ -40,7 +40,7 @@
       "data": {
         "cached": "0",
         "categories": "",
-        "elapsedTime": "2",
+        "elapsedTime": "0",
         "episode": "1",
         "host": "localhost",
         "query": "",
@@ -51,9 +51,9 @@
         "tvdbId": "448176",
         "url": "https://therarbg.com/api/torznab/api?t=tvsearch&extended=1&tvdbid=448176&season=1&ep=1"
       },
-      "date": "2026-12-02T19:23:07Z",
+      "date": "2026-12-21T13:16:50Z",
       "eventType": "indexerQuery",
-      "id": 379778,
+      "id": 379780,
       "indexerId": 23,
       "successful": true
     },
@@ -61,7 +61,7 @@
       "data": {
         "cached": "0",
         "categories": "5000",
-        "elapsedTime": "1",
+        "elapsedTime": "0",
         "host": "localhost",
         "limit": "100",
         "offset": "0",
@@ -71,9 +71,9 @@
         "source": "Prowlarr",
         "url": "https://therarbg.com/api/torznab/api?t=search&extended=1&cat=5030,5040,5045,5070,5000,100001&q=The+Pitt&limit=100&offset=0"
       },
-      "date": "2026-12-02T19:23:05Z",
+      "date": "2026-12-21T13:16:48Z",
       "eventType": "indexerQuery",
-      "id": 379776,
+      "id": 379778,
       "indexerId": 23,
       "successful": true
     },
@@ -85,24 +85,24 @@
         "source": "Other",
         "url": "magnet:?xt=urn:btih:a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6a1f3c2d4&dn=The.Pitt"
       },
-      "date": "2026-12-02T19:23:02Z",
+      "date": "2026-12-21T13:16:46Z",
       "eventType": "releaseGrabbed",
-      "id": 379773,
+      "id": 379775,
       "indexerId": 23,
       "successful": true
     },
     {
       "data": {
-        "elapsedTime": "2",
+        "elapsedTime": "1",
         "grabMethod": "Proxy",
         "grabTitle": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
         "host": "localhost",
         "source": "Other",
         "url": "http://127.0.0.1:18989/torznab/download/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6.torrent"
       },
-      "date": "2026-12-02T19:23:02Z",
+      "date": "2026-12-21T13:16:46Z",
       "eventType": "releaseGrabbed",
-      "id": 379772,
+      "id": 379774,
       "indexerId": 23,
       "successful": true
     },
@@ -110,7 +110,7 @@
       "data": {
         "cached": "0",
         "categories": "5000",
-        "elapsedTime": "2",
+        "elapsedTime": "1",
         "episode": "1",
         "host": "localhost",
         "imdbId": "tt14849194",
@@ -123,7 +123,7 @@
         "source": "Other",
         "url": "https://therarbg.com/api/torznab/api?t=tvsearch&extended=1&cat=5030,5040,5045,5070,5000,100001&imdbid=14849194&season=1&ep=1&limit=100&offset=0"
       },
-      "date": "2026-12-02T19:22:54Z",
+      "date": "2026-12-21T13:16:38Z",
       "eventType": "indexerQuery",
       "id": 379763,
       "indexerId": 23,
@@ -146,7 +146,7 @@
         "tvdbId": "448176",
         "url": "https://therarbg.com/api/torznab/api?t=tvsearch&extended=1&cat=5030,5040&tvdbid=448176&season=1&ep=1&limit=100&offset=0"
       },
-      "date": "2026-12-02T19:22:52Z",
+      "date": "2026-12-21T13:16:36Z",
       "eventType": "indexerQuery",
       "id": 379762,
       "indexerId": 23,
@@ -156,7 +156,7 @@
       "data": {
         "cached": "0",
         "categories": "5030,5040",
-        "elapsedTime": "1",
+        "elapsedTime": "0",
         "host": "localhost",
         "limit": "100",
         "offset": "0",
@@ -166,7 +166,7 @@
         "source": "Other",
         "url": "https://therarbg.com/api/torznab/api?t=search&extended=1&cat=5030,5040&limit=100&offset=0"
       },
-      "date": "2026-12-02T19:22:50Z",
+      "date": "2026-12-21T13:16:34Z",
       "eventType": "indexerRss",
       "id": 379761,
       "indexerId": 23,
@@ -6923,7 +6923,7 @@
       "successful": true
     }
   ],
-  "recordedAt": "2026-12-02T19:23:13Z",
+  "recordedAt": "2026-12-21T13:16:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history/indexer?indexerId=23"

@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.16769707463889,
-      "ageMinutes": 3610.061825665,
+      "age": 20,
+      "ageHours": 499.65084645391664,
+      "ageMinutes": 29979.050787716667,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=azRBdk8wLzJsUXVHQ1AzQVoxazNmRE1hNWovVXlHbEdwcFpaY2VqTXQvTUtKSWFYZjMvL3A5TklmaEg1RVdHTEFsTGp1Q3gxcUVJcVpJWmVaeGVYYVlkek1lMEVuRzhLRDFZNE5jOHRWT0k9&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=OHJSM3FoWStBZmthVC80VnhoOHJ6Q1dZTGYrVmo3U256T0d1WGtZcVFOdEtMYWw2OVlmUjNyS2ttZEozZVIxSm5SQWVVdXp3b1lSUUdrQWJiMEEzcWgzMXhtL21zN2ZQTTRFdHVpTndEL1E9&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "files": 3,
       "grabs": 10,
@@ -37,9 +37,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.16769915655556,
-      "ageMinutes": 3970.061949398333,
+      "age": 21,
+      "ageHours": 505.6508484229722,
+      "ageMinutes": 30339.050905381668,
       "categories": [
         {
           "id": 2045,
@@ -51,7 +51,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=aS9idEZXeGU5TVFtbXo5T0NFQ2pnTndydUhlOVMzRHloRDNXOGU0aC96OTZ5OXdTcU96dXFzMDBydlpJR2Z3L0I0S0lFQzQzcUViSXErTStCVW1UVzZIOE9hMnZwalRUYnRza2dHTE1hNTg9&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
+      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=NS8wRkFFb3JNRG5HY3JiLzFBRkhiQ2t1UmFxNzBUNlRPQTBwZTFYWkFIZVhpTkxBVEZ3R3BwTFZuRnh6MmlLNWVtMWdHNGw1MytBU0YwRTVBWEkybGREbGpCcDZMeHZVMXZoVi94RHRMTG89&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS.torrent",
       "files": 3,
       "grabs": 10,
@@ -75,9 +75,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 90.16769916783333,
-      "ageMinutes": 5410.061950071667,
+      "age": 22,
+      "ageHours": 529.65084843425,
+      "ageMinutes": 31779.050906056666,
       "categories": [
         {
           "id": 3000,
@@ -120,7 +120,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=aUdVanRkdnk1a2Z5Y3M3UGxxU0RQSDhjdFJlZm9HREtCV09PTjROcC8wbndjQXNtMDlFelNLRDVNNGZXbTJNd213Nm1QMDd4d3VrSzN4K1ZGRWVlQ1lQZ2N6S0hoOWpyalJWTHVCOEV0cUk9&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
+      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=Z2dMK0E4ZFlWY01XSVVSZVhGZ2NVTW1CRE8xZVNseko5Y3NrKzFiT0p3MExiRUU1OERLamhMOC9kNzROdnFmNVhWdHN3WUt1UUhqYkcwd0VvWkE1VGVJRVpjWldQSmNYc1NKSGwyUzg0cGs9&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
       "fileName": "Daft.Punk-Random.Access.Memories-2013-FLAC.torrent",
       "files": 3,
       "grabs": 10,
@@ -144,9 +144,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 114.16769917480555,
-      "ageMinutes": 6850.06195049,
+      "age": 23,
+      "ageHours": 553.6508484408611,
+      "ageMinutes": 33219.05090645167,
       "categories": [
         {
           "id": 7000,
@@ -189,7 +189,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=RlM1b2RrLzFYZzVrVUNGU1Yxd01NQjJYR1FRWVlrQmxESWQ0NWF6OGV2czN2YlUvSUhlUlBkNi9vVHBoc255UE9kMXM3R2JnbVgwbGlwd2EwNklOL0xYQzZ2dy9Da2VGenZrVlZxM2t1d0U9&file=Some.Book.2026.EPUB",
+      "downloadUrl": "http://127.0.0.1:9696/611/download?apikey=0123456789abcdef0123456789abcdef&link=VW5lTldyNzZqMDZBUmZVRmpwWThJdGlpOVJhcFBtaW80RXZvdTdUbURUV3o2QzdLYldSZnkxekc1K3hLUm9TRFRZVU1OdEN1NGF6eENiVFhvUUx4VFpBKzNTT01lVnBBL0xJTkMrOGE1am89&file=Some.Book.2026.EPUB",
       "fileName": "Some.Book.2026.EPUB.torrent",
       "files": 3,
       "grabs": 10,
@@ -211,7 +211,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:10:03Z",
+  "recordedAt": "2026-12-21T13:39:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=611&limit=100&offset=0"

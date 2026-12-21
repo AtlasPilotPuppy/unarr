@@ -1,6 +1,6 @@
 {
   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<caps>\n  <server title=\"Prowlarr\" />\n  <limits default=\"50\" max=\"50\" />\n  <searching>\n    <search available=\"yes\" supportedParams=\"q\" />\n    <tv-search available=\"yes\" supportedParams=\"q,season,ep,imdbid,tvdbid,genre\" />\n    <movie-search available=\"yes\" supportedParams=\"q,imdbid,tmdbid,genre\" />\n    <music-search available=\"no\" supportedParams=\"q\" />\n    <audio-search available=\"no\" supportedParams=\"q\" />\n    <book-search available=\"no\" supportedParams=\"q\" />\n  </searching>\n  <categories>\n    <category id=\"2000\" name=\"Movies\">\n      <subcat id=\"2030\" name=\"Movies/SD\" />\n      <subcat id=\"2040\" name=\"Movies/HD\" />\n      <subcat id=\"2045\" name=\"Movies/UHD\" />\n    </category>\n    <category id=\"5000\" name=\"TV\">\n      <subcat id=\"5030\" name=\"TV/SD\" />\n      <subcat id=\"5040\" name=\"TV/HD\" />\n      <subcat id=\"5045\" name=\"TV/UHD\" />\n    </category>\n  </categories>\n  <tags />\n</caps>",
-  "recordedAt": "2026-12-03T06:09:33Z",
+  "recordedAt": "2026-12-21T13:21:04Z",
   "request": {
     "method": "GET",
     "path": "/301/api?t=caps&apikey=0123456789abcdef0123456789abcdef"

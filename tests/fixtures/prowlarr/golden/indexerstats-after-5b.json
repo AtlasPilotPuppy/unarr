@@ -14,7 +14,7 @@
       {
         "host": "localhost",
         "numberOfGrabs": 8,
-        "numberOfQueries": 30
+        "numberOfQueries": 32
       }
     ],
     "indexers": [
@@ -34,7 +34,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 7072,
+        "averageResponseTime": 6904,
         "indexerId": 11,
         "indexerName": "The Pirate Bay",
         "numberOfAuthQueries": 0,
@@ -43,12 +43,12 @@
         "numberOfFailedQueries": 0,
         "numberOfFailedRssQueries": 0,
         "numberOfGrabs": 0,
-        "numberOfQueries": 52,
-        "numberOfRssQueries": 30
+        "numberOfQueries": 53,
+        "numberOfRssQueries": 31
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 338,
+        "averageResponseTime": 340,
         "indexerId": 24,
         "indexerName": "altHUB",
         "numberOfAuthQueries": 0,
@@ -62,7 +62,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 910,
+        "averageResponseTime": 927,
         "indexerId": 1,
         "indexerName": "NZBgeek",
         "numberOfAuthQueries": 0,
@@ -215,8 +215,8 @@
         "numberOfRssQueries": 0
       },
       {
-        "averageGrabResponseTime": 2,
-        "averageResponseTime": 198,
+        "averageGrabResponseTime": 1,
+        "averageResponseTime": 209,
         "indexerId": 23,
         "indexerName": "TheRarBg",
         "numberOfAuthQueries": 0,
@@ -289,7 +289,7 @@
       },
       {
         "numberOfGrabs": 8,
-        "numberOfQueries": 15,
+        "numberOfQueries": 17,
         "userAgent": "Other"
       },
       {
@@ -299,7 +299,7 @@
       }
     ]
   },
-  "recordedAt": "2026-12-02T19:23:13Z",
+  "recordedAt": "2026-12-21T13:16:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexerstats?startDate=2026-12-01T00:00:00Z"

@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://indexer.codeshy.com/api?t=search&extended=1&apikey=964d601959918a578a670984bdee9357&q=Radiohead&limit=100&offset=0"
         },
-        "date": "2026-12-03T06:11:03Z",
+        "date": "2026-12-21T13:27:50Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 641,
@@ -31,7 +31,7 @@
           "source": "Other",
           "url": "https://indexer.codeshy.com/getnzb/hp0001.nzb&i=1&r=fixture"
         },
-        "date": "2026-12-03T06:11:01Z",
+        "date": "2026-12-21T13:27:48Z",
         "eventType": "releaseGrabbed",
         "id": 379758,
         "indexerId": 641,
@@ -51,7 +51,7 @@
           "source": "Other",
           "url": "https://indexer.codeshy.com/api?t=search&extended=1&apikey=964d601959918a578a670984bdee9357&q=Daft+Punk&limit=50&offset=0"
         },
-        "date": "2026-12-03T06:11:01Z",
+        "date": "2026-12-21T13:27:48Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 641,
@@ -61,7 +61,7 @@
         "data": {
           "cached": "0",
           "categories": "3000",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Daft Punk",
           "queryResults": "1",
@@ -69,7 +69,7 @@
           "source": "Other",
           "url": "https://indexer.codeshy.com/api?t=search&extended=1&cat=3000&apikey=964d601959918a578a670984bdee9357&q=Daft+Punk"
         },
-        "date": "2026-12-03T06:11:00Z",
+        "date": "2026-12-21T13:27:46Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 641,
@@ -79,7 +79,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "14",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -87,7 +87,7 @@
           "source": "Other",
           "url": "https://indexer.codeshy.com/api?t=search&extended=1&apikey=964d601959918a578a670984bdee9357&"
         },
-        "date": "2026-12-03T06:10:57Z",
+        "date": "2026-12-21T13:27:44Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 641,
@@ -4015,7 +4015,7 @@
     "sortKey": "date",
     "totalRecords": 21190
   },
-  "recordedAt": "2026-12-03T06:11:07Z",
+  "recordedAt": "2026-12-21T13:27:54Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

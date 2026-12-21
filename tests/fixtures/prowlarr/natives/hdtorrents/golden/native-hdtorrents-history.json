@@ -5,9 +5,9 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "7"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:52:10Z",
+        "date": "2026-12-21T13:27:36Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 832,
@@ -17,7 +17,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "11",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -27,7 +27,7 @@
           "source": "Prowlarr",
           "url": "https://hdts.ru/torrents.php?search=&active=0&options=0"
         },
-        "date": "2026-12-03T06:52:06Z",
+        "date": "2026-12-21T13:27:32Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 831,
@@ -35,14 +35,14 @@
       },
       {
         "data": {
-          "elapsedTime": "6",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://hdts.ru/download.php?id=aaa111&f=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent"
         },
-        "date": "2026-12-03T06:52:04Z",
+        "date": "2026-12-21T13:27:30Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 831,
@@ -61,7 +61,7 @@
           "source": "Other",
           "url": "https://hdts.ru/torrents.php?search=tt7740496+Nightmare+Alley&active=0&options=0"
         },
-        "date": "2026-12-03T06:52:02Z",
+        "date": "2026-12-21T13:27:28Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 831,
@@ -81,7 +81,7 @@
           "source": "Other",
           "url": "https://hdts.ru/torrents.php?category[]=72&category[]=59&category[]=73&category[]=60&category[]=30&category[]=38&category[]=65&search=The+Pitt+S01E02&active=0&options=0"
         },
-        "date": "2026-12-03T06:52:00Z",
+        "date": "2026-12-21T13:27:26Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 831,
@@ -91,7 +91,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -99,7 +99,7 @@
           "source": "Other",
           "url": "https://hdts.ru/torrents.php?search=&active=0&options=0"
         },
-        "date": "2026-12-03T06:51:58Z",
+        "date": "2026-12-21T13:27:24Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 831,
@@ -109,7 +109,7 @@
         "data": {
           "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:51:56Z",
+        "date": "2026-12-21T13:27:22Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 831,
@@ -3997,7 +3997,7 @@
     "sortKey": "date",
     "totalRecords": 21192
   },
-  "recordedAt": "2026-12-03T06:52:12Z",
+  "recordedAt": "2026-12-21T13:27:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

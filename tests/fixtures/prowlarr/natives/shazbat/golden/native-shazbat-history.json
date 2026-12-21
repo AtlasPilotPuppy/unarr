@@ -5,9 +5,9 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "10"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:56:26Z",
+        "date": "2026-12-21T13:36:31Z",
         "eventType": "indexerAuth",
         "id": 379760,
         "indexerId": 762,
@@ -15,14 +15,14 @@
       },
       {
         "data": {
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://www.shazbat.tube/load_torrent?id=9001&hash=fixture"
         },
-        "date": "2026-12-03T06:56:16Z",
+        "date": "2026-12-21T13:36:21Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 761,
@@ -32,7 +32,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -40,7 +40,7 @@
           "source": "Other",
           "url": "https://www.shazbat.tube/search?search=nomatch&portlet=true"
         },
-        "date": "2026-12-03T06:56:11Z",
+        "date": "2026-12-21T13:36:16Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 761,
@@ -50,7 +50,7 @@
         "data": {
           "cached": "0",
           "categories": "5000",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -60,7 +60,7 @@
           "source": "Other",
           "url": "https://www.shazbat.tube/search?search=the%20pitt&portlet=true"
         },
-        "date": "2026-12-03T06:56:06Z",
+        "date": "2026-12-21T13:36:11Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 761,
@@ -78,7 +78,7 @@
           "source": "Other",
           "url": "https://www.shazbat.tube/torrents"
         },
-        "date": "2026-12-03T06:55:50Z",
+        "date": "2026-12-21T13:35:56Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 761,
@@ -86,9 +86,9 @@
       },
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:55:45Z",
+        "date": "2026-12-21T13:35:50Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 761,
@@ -3996,7 +3996,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:56:28Z",
+  "recordedAt": "2026-12-21T13:36:33Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

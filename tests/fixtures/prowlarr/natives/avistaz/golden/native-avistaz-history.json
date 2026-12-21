@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://privatehd.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search=Godzilla"
         },
-        "date": "2026-12-03T06:11:54Z",
+        "date": "2026-12-21T13:23:24Z",
         "eventType": "indexerQuery",
         "id": 379778,
         "indexerId": 305,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://avistaz.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search=Godzilla"
         },
-        "date": "2026-12-03T06:11:48Z",
+        "date": "2026-12-21T13:23:18Z",
         "eventType": "indexerQuery",
         "id": 379777,
         "indexerId": 301,
@@ -45,14 +45,14 @@
       },
       {
         "data": {
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "Godzilla",
           "host": "localhost",
           "source": "Other",
           "url": "https://privatehd.to/rss/download/fixture-key/9001.torrent"
         },
-        "date": "2026-12-03T06:11:47Z",
+        "date": "2026-12-21T13:23:18Z",
         "eventType": "releaseGrabbed",
         "id": 379776,
         "indexerId": 305,
@@ -73,7 +73,7 @@
           "tvdbId": "448176",
           "url": "https://privatehd.to/api/v1/jackett/torrents?in=1&type=0&limit=50&tvdb=448176&search=S01E02"
         },
-        "date": "2026-12-03T06:11:41Z",
+        "date": "2026-12-21T13:23:12Z",
         "eventType": "indexerQuery",
         "id": 379775,
         "indexerId": 305,
@@ -83,7 +83,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "",
           "queryResults": "1",
@@ -92,7 +92,7 @@
           "tmdbId": "124905",
           "url": "https://privatehd.to/api/v1/jackett/torrents?in=1&type=0&limit=50&tmdb=124905"
         },
-        "date": "2026-12-03T06:11:35Z",
+        "date": "2026-12-21T13:23:06Z",
         "eventType": "indexerQuery",
         "id": 379774,
         "indexerId": 305,
@@ -102,7 +102,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -110,7 +110,7 @@
           "source": "Other",
           "url": "https://privatehd.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search="
         },
-        "date": "2026-12-03T06:11:29Z",
+        "date": "2026-12-21T13:23:00Z",
         "eventType": "indexerRss",
         "id": 379773,
         "indexerId": 305,
@@ -120,7 +120,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:11:23Z",
+        "date": "2026-12-21T13:22:54Z",
         "eventType": "indexerAuth",
         "id": 379772,
         "indexerId": 305,
@@ -135,7 +135,7 @@
           "source": "Other",
           "url": "https://exoticaz.to/rss/download/fixture-key/8001.torrent"
         },
-        "date": "2026-12-03T06:11:17Z",
+        "date": "2026-12-21T13:22:47Z",
         "eventType": "releaseGrabbed",
         "id": 379771,
         "indexerId": 304,
@@ -145,7 +145,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -153,7 +153,7 @@
           "source": "Other",
           "url": "https://exoticaz.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search="
         },
-        "date": "2026-12-03T06:11:11Z",
+        "date": "2026-12-21T13:22:41Z",
         "eventType": "indexerRss",
         "id": 379770,
         "indexerId": 304,
@@ -161,9 +161,9 @@
       },
       {
         "data": {
-          "elapsedTime": "2"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:11:05Z",
+        "date": "2026-12-21T13:22:35Z",
         "eventType": "indexerAuth",
         "id": 379769,
         "indexerId": 304,
@@ -178,7 +178,7 @@
           "source": "Other",
           "url": "https://cinemaz.to/rss/download/fixture-key/7002.torrent"
         },
-        "date": "2026-12-03T06:10:58Z",
+        "date": "2026-12-21T13:22:29Z",
         "eventType": "releaseGrabbed",
         "id": 379768,
         "indexerId": 303,
@@ -188,7 +188,7 @@
         "data": {
           "cached": "0",
           "categories": "2040",
-          "elapsedTime": "5",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Anatomy of a Fall",
           "queryResults": "2",
@@ -196,7 +196,7 @@
           "source": "Other",
           "url": "https://cinemaz.to/api/v1/jackett/torrents?in=1&type=1&limit=50&video_quality[]=2&video_quality[]=7&video_quality[]=3&search=Anatomy+of+a+Fall"
         },
-        "date": "2026-12-03T06:10:52Z",
+        "date": "2026-12-21T13:22:23Z",
         "eventType": "indexerQuery",
         "id": 379767,
         "indexerId": 303,
@@ -217,7 +217,7 @@
           "source": "Other",
           "url": "https://cinemaz.to/api/v1/jackett/torrents?in=1&type=2&limit=50&video_quality[]=2&video_quality[]=7&video_quality[]=3&imdb=tt4378376&search=S04E01"
         },
-        "date": "2026-12-03T06:10:46Z",
+        "date": "2026-12-21T13:22:17Z",
         "eventType": "indexerQuery",
         "id": 379766,
         "indexerId": 303,
@@ -235,7 +235,7 @@
           "source": "Other",
           "url": "https://cinemaz.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search="
         },
-        "date": "2026-12-03T06:10:40Z",
+        "date": "2026-12-21T13:22:11Z",
         "eventType": "indexerRss",
         "id": 379765,
         "indexerId": 303,
@@ -243,9 +243,9 @@
       },
       {
         "data": {
-          "elapsedTime": "3"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:10:34Z",
+        "date": "2026-12-21T13:22:05Z",
         "eventType": "indexerAuth",
         "id": 379764,
         "indexerId": 303,
@@ -260,7 +260,7 @@
           "source": "Other",
           "url": "https://animez.to/rss/download/fixture-key/6001.torrent"
         },
-        "date": "2026-12-03T06:10:28Z",
+        "date": "2026-12-21T13:21:59Z",
         "eventType": "releaseGrabbed",
         "id": 379763,
         "indexerId": 302,
@@ -270,7 +270,7 @@
         "data": {
           "cached": "0",
           "categories": "5070",
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "episode": "28",
           "host": "localhost",
           "query": "Frieren",
@@ -280,7 +280,7 @@
           "source": "Other",
           "url": "https://animez.to/api/v1/jackett/torrents?limit=50&format[]=TV&format[]=TV_SHORT&format[]=SPECIAL&format[]=OVA&format[]=ONA&format[]=MUSIC&search=Frieren+S01E28"
         },
-        "date": "2026-12-03T06:10:22Z",
+        "date": "2026-12-21T13:21:53Z",
         "eventType": "indexerQuery",
         "id": 379762,
         "indexerId": 302,
@@ -290,7 +290,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -298,7 +298,7 @@
           "source": "Other",
           "url": "https://animez.to/api/v1/jackett/torrents?limit=50&search="
         },
-        "date": "2026-12-03T06:10:16Z",
+        "date": "2026-12-21T13:21:46Z",
         "eventType": "indexerRss",
         "id": 379761,
         "indexerId": 302,
@@ -306,9 +306,9 @@
       },
       {
         "data": {
-          "elapsedTime": "2"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:10:09Z",
+        "date": "2026-12-21T13:21:40Z",
         "eventType": "indexerAuth",
         "id": 379760,
         "indexerId": 302,
@@ -323,7 +323,7 @@
           "source": "Other",
           "url": "https://avistaz.to/rss/download/fixture-key/5001.torrent"
         },
-        "date": "2026-12-03T06:10:03Z",
+        "date": "2026-12-21T13:21:34Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 301,
@@ -342,7 +342,7 @@
           "source": "Other",
           "url": "https://avistaz.to/api/v1/jackett/torrents?in=1&type=1&limit=50&imdb=tt6751668"
         },
-        "date": "2026-12-03T06:09:57Z",
+        "date": "2026-12-21T13:21:28Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 301,
@@ -352,7 +352,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "episode": "323",
           "host": "localhost",
           "query": "Running Man",
@@ -361,7 +361,7 @@
           "source": "Other",
           "url": "https://avistaz.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search=Running+Man+E323"
         },
-        "date": "2026-12-03T06:09:51Z",
+        "date": "2026-12-21T13:21:22Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 301,
@@ -371,7 +371,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -379,7 +379,7 @@
           "source": "Other",
           "url": "https://avistaz.to/api/v1/jackett/torrents?in=1&type=0&limit=50&search="
         },
-        "date": "2026-12-03T06:09:45Z",
+        "date": "2026-12-21T13:21:16Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 301,
@@ -387,9 +387,9 @@
       },
       {
         "data": {
-          "elapsedTime": "2"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:09:39Z",
+        "date": "2026-12-21T13:21:10Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 301,
@@ -3937,7 +3937,7 @@
     "sortKey": "date",
     "totalRecords": 21209
   },
-  "recordedAt": "2026-12-03T06:11:56Z",
+  "recordedAt": "2026-12-21T13:23:26Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

@@ -11,7 +11,7 @@
     "timeFormat": "HH:mm",
     "uiLanguage": "en"
   },
-  "recordedAt": "2026-12-03T11:13:47Z",
+  "recordedAt": "2026-12-21T13:40:46Z",
   "request": {
     "body": "bodies/config-ui-update.json",
     "method": "PUT",

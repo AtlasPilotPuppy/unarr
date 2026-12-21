@@ -14,8 +14,7 @@
       "fileName": "Prowlarr.master.3.1.0.5799.linux-core-x64.tar.gz",
       "hash": "e9c66fd3d2c5e94ca51e2495eb9e99ee16004dc396cac4e74905d1408fe31767",
       "installable": false,
-      "installed": true,
-      "installedOn": "2026-12-02T19:22:37Z",
+      "installed": false,
       "latest": true,
       "releaseDate": "2026-11-23T20:17:35Z",
       "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v3.1.0.5799/Prowlarr.master.3.1.0.5799.linux-core-x64.tar.gz",
@@ -127,7 +126,7 @@
       "version": "2.5.2.5491"
     }
   ],
-  "recordedAt": "2026-12-02T19:22:38Z",
+  "recordedAt": "2026-12-21T13:16:23Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/update"

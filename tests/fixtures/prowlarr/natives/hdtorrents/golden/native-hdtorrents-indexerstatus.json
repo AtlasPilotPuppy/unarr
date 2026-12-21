@@ -1,13 +1,13 @@
 {
   "body": [
     {
-      "disabledTill": "2026-12-03T06:53:10Z",
+      "disabledTill": "2026-12-21T13:28:36Z",
       "indexerId": 832,
-      "initialFailure": "2026-12-03T06:52:10Z",
-      "mostRecentFailure": "2026-12-03T06:52:10Z"
+      "initialFailure": "2026-12-21T13:27:36Z",
+      "mostRecentFailure": "2026-12-21T13:27:36Z"
     }
   ],
-  "recordedAt": "2026-12-03T06:52:12Z",
+  "recordedAt": "2026-12-21T13:27:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexerstatus"

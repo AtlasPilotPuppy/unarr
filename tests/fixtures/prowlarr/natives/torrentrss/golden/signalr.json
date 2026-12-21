@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "3.1.0.5799"
+          "version": "3.2.1.5871"
         },
         "name": "version"
       }
@@ -22,17 +22,6 @@
     ]
   },
   {
-    "after": "native-search-torrentrss",
-    "messages": [
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "health"
-      }
-    ]
-  },
-  {
     "after": "native-torrentrss-html",
     "messages": [
       {
@@ -40,6 +29,12 @@
           "action": "sync"
         },
         "name": "indexerstatus"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "health"
       }
     ]
   }

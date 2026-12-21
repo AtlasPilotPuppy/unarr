@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "broken",
           "queryResults": "0",
@@ -15,7 +15,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&q=broken"
         },
-        "date": "2026-12-03T06:09:39Z",
+        "date": "2026-12-21T13:33:26Z",
         "eventType": "indexerQuery",
         "id": 379770,
         "indexerId": 601,
@@ -25,7 +25,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "0",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -35,7 +35,7 @@
           "source": "Prowlarr",
           "url": "https://torrents-csv.com/service/search?size=100&q=Ubuntu"
         },
-        "date": "2026-12-03T06:09:37Z",
+        "date": "2026-12-21T13:33:24Z",
         "eventType": "indexerQuery",
         "id": 379768,
         "indexerId": 602,
@@ -45,7 +45,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "0",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -55,7 +55,7 @@
           "source": "Prowlarr",
           "url": "https://nzbindex.com/api/search?max=100&q=Ubuntu"
         },
-        "date": "2026-12-03T06:09:37Z",
+        "date": "2026-12-21T13:33:24Z",
         "eventType": "indexerQuery",
         "id": 379769,
         "indexerId": 601,
@@ -69,7 +69,7 @@
           "source": "Other",
           "url": "magnet:?xt=urn:btih:ABCDEF0123456789ABCDEF0123456789ABCDEF05&dn=jjk-s2-05-1080&xl=1395864371&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce"
         },
-        "date": "2026-12-03T06:09:37Z",
+        "date": "2026-12-21T13:33:24Z",
         "eventType": "releaseGrabbed",
         "id": 379767,
         "indexerId": 603,
@@ -87,7 +87,7 @@
           "source": "Other",
           "url": "https://subsplease.org/api/?tz=UTC&f=search&s=Some+Anime+Film"
         },
-        "date": "2026-12-03T06:09:37Z",
+        "date": "2026-12-21T13:33:24Z",
         "eventType": "indexerQuery",
         "id": 379766,
         "indexerId": 603,
@@ -107,7 +107,7 @@
           "source": "Other",
           "url": "https://subsplease.org/api/?tz=UTC&f=search&s=Jujutsu+Kaisen++S2+05"
         },
-        "date": "2026-12-03T06:09:35Z",
+        "date": "2026-12-21T13:33:22Z",
         "eventType": "indexerQuery",
         "id": 379765,
         "indexerId": 603,
@@ -117,7 +117,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -125,7 +125,7 @@
           "source": "Other",
           "url": "https://subsplease.org/api/?tz=UTC&f=latest"
         },
-        "date": "2026-12-03T06:09:33Z",
+        "date": "2026-12-21T13:33:20Z",
         "eventType": "indexerRss",
         "id": 379764,
         "indexerId": 603,
@@ -144,7 +144,7 @@
           "source": "Other",
           "url": "https://torrents-csv.com/service/search?size=100&q=Ubuntu+S01"
         },
-        "date": "2026-12-03T06:09:33Z",
+        "date": "2026-12-21T13:33:20Z",
         "eventType": "indexerQuery",
         "id": 379763,
         "indexerId": 602,
@@ -154,7 +154,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "Ubuntu",
           "queryResults": "2",
@@ -162,7 +162,7 @@
           "source": "Other",
           "url": "https://torrents-csv.com/service/search?size=100&q=Ubuntu"
         },
-        "date": "2026-12-03T06:09:31Z",
+        "date": "2026-12-21T13:33:18Z",
         "eventType": "indexerQuery",
         "id": 379762,
         "indexerId": 602,
@@ -176,7 +176,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/download/1a2b3c4d-0001-4000-8000-000000000001.nzb"
         },
-        "date": "2026-12-03T06:09:31Z",
+        "date": "2026-12-21T13:33:18Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 601,
@@ -186,7 +186,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "host": "localhost",
           "limit": "100",
           "offset": "100",
@@ -196,7 +196,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&p=1"
         },
-        "date": "2026-12-03T06:09:31Z",
+        "date": "2026-12-21T13:33:18Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 601,
@@ -206,7 +206,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Dune",
           "queryResults": "3",
@@ -214,7 +214,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&q=Dune"
         },
-        "date": "2026-12-03T06:09:29Z",
+        "date": "2026-12-21T13:33:16Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 601,
@@ -232,7 +232,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&q=Daft+Punk"
         },
-        "date": "2026-12-03T06:09:27Z",
+        "date": "2026-12-21T13:33:14Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 601,
@@ -250,7 +250,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&q=Nightmare+Alley"
         },
-        "date": "2026-12-03T06:09:25Z",
+        "date": "2026-12-21T13:33:12Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 601,
@@ -270,7 +270,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100&q=The+Pitt+S01E02"
         },
-        "date": "2026-12-03T06:09:23Z",
+        "date": "2026-12-21T13:33:10Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 601,
@@ -280,7 +280,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "14",
+          "elapsedTime": "7",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -288,7 +288,7 @@
           "source": "Other",
           "url": "https://nzbindex.com/api/search?max=100"
         },
-        "date": "2026-12-03T06:09:21Z",
+        "date": "2026-12-21T13:33:08Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 601,
@@ -3996,7 +3996,7 @@
     "sortKey": "date",
     "totalRecords": 21201
   },
-  "recordedAt": "2026-12-03T06:09:41Z",
+  "recordedAt": "2026-12-21T13:33:28Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

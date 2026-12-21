@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "1",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=anime&searchstr=Frieren&limit=50&hentai=0"
         },
-        "date": "2026-12-03T06:09:36Z",
+        "date": "2026-12-21T13:20:56Z",
         "eventType": "indexerQuery",
         "id": 379762,
         "indexerId": 501,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "9",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "0",
@@ -35,7 +35,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=wrongpasskeywrongpasskeywrongpas&sort=grouptime&way=desc&type=anime&searchstr=&limit=20"
         },
-        "date": "2026-12-03T06:09:32Z",
+        "date": "2026-12-21T13:20:52Z",
         "eventType": "indexerRss",
         "id": 379761,
         "indexerId": 502,
@@ -43,14 +43,14 @@
       },
       {
         "data": {
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "Frieren",
           "host": "localhost",
           "source": "Other",
           "url": "https://animebytes.tv/torrent/90001/download/fixturepasskeyfixturepasskeyfixt"
         },
-        "date": "2026-12-03T06:09:28Z",
+        "date": "2026-12-21T13:20:48Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 501,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -68,7 +68,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=anime&searchstr=nomatch&limit=50&hentai=0"
         },
-        "date": "2026-12-03T06:09:24Z",
+        "date": "2026-12-21T13:20:44Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 501,
@@ -80,7 +80,7 @@
           "artist": "Yoko Kanno",
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -88,7 +88,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=music&searchstr=&limit=20&artistnames=Yoko+Kanno&groupname=Cowboy+Bebop"
         },
-        "date": "2026-12-03T06:09:20Z",
+        "date": "2026-12-21T13:20:40Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 501,
@@ -106,7 +106,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=anime&searchstr=Cowboy+Bebop&limit=50&hentai=0"
         },
-        "date": "2026-12-03T06:09:16Z",
+        "date": "2026-12-21T13:20:36Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 501,
@@ -116,7 +116,7 @@
         "data": {
           "cached": "0",
           "categories": "5000,5070",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "episode": "5",
           "host": "localhost",
           "query": "Frieren",
@@ -126,7 +126,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=anime&searchstr=Frieren&limit=50&anime[tv_series]=1&anime[ona]=1&hentai=0"
         },
-        "date": "2026-12-03T06:09:12Z",
+        "date": "2026-12-21T13:20:32Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 501,
@@ -136,7 +136,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "9",
+          "elapsedTime": "8",
           "host": "localhost",
           "query": "",
           "queryResults": "17",
@@ -144,7 +144,7 @@
           "source": "Other",
           "url": "https://animebytes.tv/scrape.php?username=fixture&torrent_pass=fixturepasskeyfixturepasskeyfixt&sort=grouptime&way=desc&type=anime&searchstr=&limit=20&hentai=0"
         },
-        "date": "2026-12-03T06:09:08Z",
+        "date": "2026-12-21T13:20:28Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 501,
@@ -4012,7 +4012,7 @@
     "sortKey": "date",
     "totalRecords": 21193
   },
-  "recordedAt": "2026-12-03T06:09:38Z",
+  "recordedAt": "2026-12-21T13:20:58Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

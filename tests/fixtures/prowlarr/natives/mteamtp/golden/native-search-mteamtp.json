@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 64.74996024458333,
-      "ageMinutes": 3884.9976151783335,
+      "age": 21,
+      "ageHours": 504.00293599575,
+      "ageMinutes": 30240.176160193332,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=TGNscVA5TXNqZjRDbXJoUmJ0MWpabnA3L3RyLzhJWVBKWmlJZG00NEhsRVp6OHgrblpOelFoS0twVktPNHdDZGVBZVM3amhkVmY3UzVBR0h4QTQvcit6UFFyOWc3ZUlCek9uWm1KWGxHMmc9&file=The.Pitt.S01E02.2160p.WEB-DL.DDP5.1.H.265-MWeb",
+      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=cmtSUmVKaUM1bmZrOVA1NDdrL1NCSGR1QlZFc2ozT0tqVjl3d2ZaVURWREt6NnBVRFhFSS9Fd0xteFpOUndMeUNCeDhxMVBPTzROTWhQNG13Ri9lZEZ3c2NuZ05YdlJUMW5yU1VoY1NwSTQ9&file=The.Pitt.S01E02.2160p.WEB-DL.DDP5.1.H.265-MWeb",
       "fileName": "The.Pitt.S01E02.2160p.WEB-DL.DDP5.1.H.265-MWeb.torrent",
       "files": 3,
       "grabs": 21,
@@ -40,9 +40,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.24996272388888,
-      "ageMinutes": 3974.9977634583333,
+      "age": 21,
+      "ageHours": 505.50293794675,
+      "ageMinutes": 30330.176276826667,
       "categories": [
         {
           "id": 2040,
@@ -54,7 +54,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=cExROE1LWk1jS1Ezazl1UE00M1cvcU5GS3diKzIzNDBOR2JvSG5uaXBuREJwUFlsbkQyWEYrbTNPZHo4ZG14cFNxV0dRekw2a25jMlNwQUpYNVJnbWpxZmxmR0NDYnZ6TmpOSWxFSUJQNWs9&file=Nightmare+Alley+2021+1080p+BluRay+x264-WiKi",
+      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=aWtVQURHeWxyRHgrMG5GN2pudW5LaWNCRW03QjNrR0ZwREdWcG5UbEhydDhZZXFuTmFKYXlBUVV1b0dQOHYxL2cyOHVqb3I1NHRtZnNZWVc2TEpGbXF4TGxGS3dVVjdrejBFK0F3anJLMVU9&file=Nightmare+Alley+2021+1080p+BluRay+x264-WiKi",
       "fileName": "Nightmare Alley 2021 1080p BluRay x264-WiKi.torrent",
       "files": 3,
       "grabs": 21,
@@ -78,9 +78,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 102.24996274458333,
-      "ageMinutes": 6134.9977646766665,
+      "age": 22,
+      "ageHours": 541.5029379656111,
+      "ageMinutes": 32490.17627794,
       "categories": [
         {
           "id": 5080,
@@ -92,7 +92,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=ZWZRR05aMC84WmdHZFNkYlk4dEJ5RDQ1aGxVZmRGejg5NFBHbzhOMVEyQWJRY0ZoeHF4ZkJTZ243dktkYnU0Skt3cGVWV2Z6MkNUWGIxdzFIWGlzcksydkNnQyt4aXZoUm9FeHRLb0VUK1k9&file=Planet+Earth+III+2023+S01+1080p+BluRay+x264-WiKi",
+      "downloadUrl": "http://127.0.0.1:9696/531/download?apikey=0123456789abcdef0123456789abcdef&link=dVJLMHFyYkdtelo4MGxqVmxNQVp3dTJneE9mY0VxOThPV3VFYkpQcE50NU11YmYwOWZoVU1uempIVDFyOEh3Nm1UTEZrUnE1b0xZOTMvUXNSTnVacS8xZEt3TlNzcFY0WUVSR0YvdnQyWEU9&file=Planet+Earth+III+2023+S01+1080p+BluRay+x264-WiKi",
       "fileName": "Planet Earth III 2023 S01 1080p BluRay x264-WiKi.torrent",
       "files": 3,
       "grabs": 21,
@@ -116,7 +116,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:14:59Z",
+  "recordedAt": "2026-12-21T13:30:10Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Planet&type=search&indexerIds=531&limit=100&offset=0"

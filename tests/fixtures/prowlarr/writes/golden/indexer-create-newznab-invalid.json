@@ -25,7 +25,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-03T11:13:50Z",
+  "recordedAt": "2026-12-21T13:40:49Z",
   "request": {
     "body": "bodies/indexer-create-newznab-invalid.json",
     "method": "POST",

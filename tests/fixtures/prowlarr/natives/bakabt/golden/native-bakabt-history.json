@@ -5,9 +5,9 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "3"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:52:38Z",
+        "date": "2026-12-21T13:23:54Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 742,
@@ -15,9 +15,9 @@
       },
       {
         "data": {
-          "elapsedTime": "2"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:52:36Z",
+        "date": "2026-12-21T13:23:52Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 742,
@@ -25,14 +25,14 @@
       },
       {
         "data": {
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "grabMethod": "Proxy",
           "grabTitle": "Frieren",
           "host": "localhost",
           "source": "Other",
           "url": "https://bakabt.me/torrent/1001/x"
         },
-        "date": "2026-12-03T06:52:32Z",
+        "date": "2026-12-21T13:23:48Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 741,
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://bakabt.me/browse.php?only=0&incomplete=1&lossless=1&hd=1&multiaudio=1&bonus=1&reorder=1&q=Frieren+Original+Soundtrack"
         },
-        "date": "2026-12-03T06:52:30Z",
+        "date": "2026-12-21T13:23:46Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 741,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Frieren 28",
           "queryResults": "5",
@@ -68,7 +68,7 @@
           "source": "Other",
           "url": "https://bakabt.me/browse.php?only=0&incomplete=1&lossless=1&hd=1&multiaudio=1&bonus=1&reorder=1&q=Frieren"
         },
-        "date": "2026-12-03T06:52:28Z",
+        "date": "2026-12-21T13:23:44Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 741,
@@ -88,7 +88,7 @@
           "source": "Other",
           "url": "https://bakabt.me/browse.php?only=0&incomplete=1&lossless=1&hd=1&multiaudio=1&bonus=1&reorder=1&q=Frieren"
         },
-        "date": "2026-12-03T06:52:26Z",
+        "date": "2026-12-21T13:23:42Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 741,
@@ -98,7 +98,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "5",
@@ -106,7 +106,7 @@
           "source": "Other",
           "url": "https://bakabt.me/browse.php?only=0&incomplete=1&lossless=1&hd=1&multiaudio=1&bonus=1&reorder=1&q="
         },
-        "date": "2026-12-03T06:52:24Z",
+        "date": "2026-12-21T13:23:40Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 741,
@@ -114,9 +114,9 @@
       },
       {
         "data": {
-          "elapsedTime": "7"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:52:22Z",
+        "date": "2026-12-21T13:23:38Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 741,
@@ -124,9 +124,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "2"
         },
-        "date": "2026-12-03T06:52:18Z",
+        "date": "2026-12-21T13:23:34Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 741,
@@ -3974,7 +3974,7 @@
     "sortKey": "date",
     "totalRecords": 21194
   },
-  "recordedAt": "2026-12-03T06:52:40Z",
+  "recordedAt": "2026-12-21T13:23:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

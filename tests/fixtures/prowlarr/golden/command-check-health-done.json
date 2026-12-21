@@ -1,7 +1,7 @@
 {
   "body": {
     "body": {
-      "clientUserAgent": "Python-urllib/3.13",
+      "clientUserAgent": "Python-urllib/3.12",
       "isExclusive": false,
       "isTypeExclusive": false,
       "name": "CheckHealth",
@@ -11,22 +11,22 @@
       "trigger": "manual",
       "updateScheduledTask": true
     },
-    "clientUserAgent": "Python-urllib/3.13",
+    "clientUserAgent": "Python-urllib/3.12",
     "commandName": "Check Health",
-    "duration": "00:00:00.4876939",
-    "ended": "2026-12-02T19:23:26Z",
+    "duration": "00:00:00.2777827",
+    "ended": "2026-12-21T13:17:09Z",
     "id": 62330,
     "name": "CheckHealth",
     "priority": "normal",
-    "queued": "2026-12-02T19:23:25Z",
+    "queued": "2026-12-21T13:17:08Z",
     "sendUpdatesToClient": true,
-    "started": "2026-12-02T19:23:25Z",
-    "stateChangeTime": "2026-12-02T19:23:25Z",
+    "started": "2026-12-21T13:17:08Z",
+    "stateChangeTime": "2026-12-21T13:17:08Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-02T19:23:33Z",
+  "recordedAt": "2026-12-21T13:17:16Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/command/62330"

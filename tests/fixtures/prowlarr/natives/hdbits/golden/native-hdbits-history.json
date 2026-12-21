@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "0",
@@ -15,7 +15,7 @@
           "source": "Other",
           "url": "https://hdbits.org/api/torrents"
         },
-        "date": "2026-12-03T06:17:35Z",
+        "date": "2026-12-21T13:27:12Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 332,
@@ -23,14 +23,14 @@
       },
       {
         "data": {
-          "elapsedTime": "14",
+          "elapsedTime": "3",
           "grabMethod": "Proxy",
           "grabTitle": "Nightmare Alley",
           "host": "localhost",
           "source": "Other",
           "url": "https://hdbits.org/download.php?id=400002&passkey=fixture-passkey"
         },
-        "date": "2026-12-03T06:17:34Z",
+        "date": "2026-12-21T13:27:10Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 331,
@@ -40,7 +40,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "2",
@@ -48,7 +48,7 @@
           "source": "Other",
           "url": "https://hdbits.org/api/torrents"
         },
-        "date": "2026-12-03T06:17:31Z",
+        "date": "2026-12-21T13:27:08Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 331,
@@ -58,7 +58,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "episode": "2",
           "host": "localhost",
           "query": "",
@@ -69,7 +69,7 @@
           "tvdbId": "448176",
           "url": "https://hdbits.org/api/torrents"
         },
-        "date": "2026-12-03T06:17:29Z",
+        "date": "2026-12-21T13:27:06Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 331,
@@ -79,7 +79,7 @@
         "data": {
           "cached": "0",
           "categories": "2000",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "",
@@ -88,7 +88,7 @@
           "source": "Other",
           "url": "https://hdbits.org/api/torrents"
         },
-        "date": "2026-12-03T06:17:27Z",
+        "date": "2026-12-21T13:27:04Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 331,
@@ -98,7 +98,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "25",
+          "elapsedTime": "8",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -106,7 +106,7 @@
           "source": "Other",
           "url": "https://hdbits.org/api/torrents"
         },
-        "date": "2026-12-03T06:17:26Z",
+        "date": "2026-12-21T13:27:03Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 331,
@@ -4014,7 +4014,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:17:38Z",
+  "recordedAt": "2026-12-21T13:27:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

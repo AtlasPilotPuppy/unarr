@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.23257868961111,
-      "ageMinutes": 3613.954721883333,
+      "age": 20,
+      "ageHours": 499.66073190080556,
+      "ageMinutes": 29979.643914485,
       "categories": [
         {
           "id": 2040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=ZTJzRHJrZzIrSWJ6Q091eGQrNVdHbjdSbGdyR3Y3WXJSSWp3di9WNjErdE5QQy8xaEs4WmV2Zk5xdGJUc2MzZCtnTHYyZ1RjRjZ5cGxsdWlSOVFwdVkzcVV3OXV3dWVYKzB2MlAwcVFLK3l5NHFhdUdiNmx2V01pSitnTDFrSG8&file=Nightmare.Alley.2021.German.DL.1080p.BluRay.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=YmE0aENiQVh2SFhFSmFweUFGQkc1MEZoMU1RSVZJN0E1WHdnakd0bFA0SlVTdFBIcGFpaWsyMFFFY3h6ODE5b25JakowS0FsNmFJRTZsT091MWxQK0lsQjhsRWZwMVpjcERvZmxrejNaTjVRNUdQa290dmpaSnpVMnhzTE5ZWTk&file=Nightmare.Alley.2021.German.DL.1080p.BluRay.x264-GRP",
       "fileName": "Nightmare.Alley.2021.German.DL.1080p.BluRay.x264-GRP.torrent",
       "files": 4,
       "grabs": 17,
@@ -38,9 +38,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 61.23258264616667,
-      "ageMinutes": 3673.9549587766664,
+      "age": 20,
+      "ageHours": 500.66073385883334,
+      "ageMinutes": 30039.644031533335,
       "categories": [
         {
           "id": 5040,
@@ -52,7 +52,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=T3haZmROVXJ2QmJzb3BrQTI5YVVPNmFMZ1Z0R3hxU0h0djc5MCtXSUx6MzUwV0RrL0xWN1RyNURCUysrbFJHSG84N2R1WkZkTzRMVmY3WWdkVWVHZkhWV3k5T3laSnluUit4T0JXSFM4c3pISE1PTEJJZEt4ZDBJNWFxUGVrOSs&file=The.Pitt.S01E02.German.DL.1080p.WEB.h264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=K1B5d2lVU3JRZXJGNGhzZzV4Rzl6dkVuSk1kVmZmeFdoQ3N6QXM1UDJJclBlSlZkS2xZemJGS0IwTURNMDlsQkw5NHJDaGwvWlpUa1J2OGdSRStIckVBUDZRNEFVMFFzYlg4Rmdhb01xY25HeWVtUG9DQlpRdStPQUpXa2V2UUw&file=The.Pitt.S01E02.German.DL.1080p.WEB.h264-GRP",
       "fileName": "The.Pitt.S01E02.German.DL.1080p.WEB.h264-GRP.torrent",
       "files": 4,
       "grabs": 17,
@@ -74,9 +74,9 @@
       "tvdbId": 448176
     },
     {
-      "age": 2,
-      "ageHours": 63.45480489791667,
-      "ageMinutes": 3807.288293905,
+      "age": 20,
+      "ageHours": 502.8829560927222,
+      "ageMinutes": 30172.977365565,
       "categories": [
         {
           "id": 4000,
@@ -124,7 +124,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=dnZTcHA5Y2RTSHBPSkgrUVhHYmp1cUJHSGZmME5SVkRPcElCT3RDUkovNWtWcDFIQ0lMalE0U0trQ1NSQ2RnVkFubWJGeHVGS0xEMEZmLzVMZHJaeHFRM1lYZEoyOXVUZWNBL1EvM3BxeENpZ2VNcEtDdXV1cE4yNEhXc0JFV3U&file=Some.App.v1.0-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/441/download?apikey=0123456789abcdef0123456789abcdef&link=OUNSQnErcVBXbU41Y0tDMkJYUGhmeklMbXRJUUlOQzg2dy9iUDUzUng2K0J3YXFvU0RyVzV6dnBvWlVRc0pRQjAwNWQyN2grUkNRTEFuTk45dTVnV1BrTU42UElMdmp5dGoybVRKeXA1MnhyZzNNTExQSk9YcWdRZktlcGwvZjU&file=Some.App.v1.0-GRP",
       "fileName": "Some.App.v1.0-GRP.torrent",
       "files": 4,
       "grabs": 17,
@@ -146,7 +146,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:13:57Z",
+  "recordedAt": "2026-12-21T13:39:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=&type=search&indexerIds=441&limit=100&offset=0"

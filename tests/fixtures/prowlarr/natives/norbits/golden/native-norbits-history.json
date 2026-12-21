@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://norbits.net/browse.php?search=Alley&incldead=1&fullsearch=0&scenerelease=0"
         },
-        "date": "2026-12-03T06:54:25Z",
+        "date": "2026-12-21T13:31:29Z",
         "eventType": "indexerQuery",
         "id": 379765,
         "indexerId": 801,
@@ -27,7 +27,7 @@
         "data": {
           "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:54:23Z",
+        "date": "2026-12-21T13:31:27Z",
         "eventType": "indexerAuth",
         "id": 379764,
         "indexerId": 802,
@@ -35,9 +35,9 @@
       },
       {
         "data": {
-          "elapsedTime": "11"
+          "elapsedTime": "4"
         },
-        "date": "2026-12-03T06:54:21Z",
+        "date": "2026-12-21T13:31:25Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 802,
@@ -47,7 +47,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:54:19Z",
+        "date": "2026-12-21T13:31:23Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 802,
@@ -62,7 +62,7 @@
           "source": "Other",
           "url": "https://norbits.net/download.php?id=301&passkey=fixture"
         },
-        "date": "2026-12-03T06:54:15Z",
+        "date": "2026-12-21T13:31:19Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 801,
@@ -72,7 +72,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "1",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "Nightmare Alley",
@@ -81,7 +81,7 @@
           "source": "Other",
           "url": "https://norbits.net/browse.php?imdbsearch=tt7740496&incldead=1&fullsearch=0&scenerelease=0"
         },
-        "date": "2026-12-03T06:54:13Z",
+        "date": "2026-12-21T13:31:17Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 801,
@@ -101,7 +101,7 @@
           "source": "Other",
           "url": "https://norbits.net/browse.php?search=The+Pitt+S01E02&incldead=1&fullsearch=0&scenerelease=0&main_cat[]=2"
         },
-        "date": "2026-12-03T06:54:11Z",
+        "date": "2026-12-21T13:31:15Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 801,
@@ -111,7 +111,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -119,7 +119,7 @@
           "source": "Other",
           "url": "https://norbits.net/browse.php?search=&incldead=1&fullsearch=0&scenerelease=0"
         },
-        "date": "2026-12-03T06:54:10Z",
+        "date": "2026-12-21T13:31:13Z",
         "eventType": "indexerRss",
         "id": 379758,
         "indexerId": 801,
@@ -127,9 +127,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:54:07Z",
+        "date": "2026-12-21T13:31:11Z",
         "eventType": "indexerAuth",
         "id": 379757,
         "indexerId": 801,
@@ -137,9 +137,9 @@
       },
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "4"
         },
-        "date": "2026-12-03T06:54:03Z",
+        "date": "2026-12-21T13:31:07Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 801,
@@ -149,7 +149,7 @@
         "data": {
           "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:54:01Z",
+        "date": "2026-12-21T13:31:05Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 801,
@@ -3957,7 +3957,7 @@
     "sortKey": "date",
     "totalRecords": 21196
   },
-  "recordedAt": "2026-12-03T06:54:27Z",
+  "recordedAt": "2026-12-21T13:31:31Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

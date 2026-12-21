@@ -1,6 +1,6 @@
 {
   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<caps>\n  <server title=\"Prowlarr\" />\n  <limits default=\"100\" max=\"100\" />\n  <searching>\n    <search available=\"yes\" supportedParams=\"q\" />\n    <tv-search available=\"no\" supportedParams=\"q\" />\n    <movie-search available=\"no\" supportedParams=\"q\" />\n    <music-search available=\"yes\" supportedParams=\"q,album,artist,label,year\" />\n    <audio-search available=\"yes\" supportedParams=\"q,album,artist,label,year\" />\n    <book-search available=\"no\" supportedParams=\"q\" />\n  </searching>\n  <categories>\n    <category id=\"3000\" name=\"Audio\" />\n    <category id=\"4000\" name=\"PC\" />\n    <category id=\"100002\" name=\"Applications\" />\n    <category id=\"100001\" name=\"Music\" />\n  </categories>\n  <tags />\n</caps>",
-  "recordedAt": "2026-12-03T05:44:24Z",
+  "recordedAt": "2026-12-21T13:26:19Z",
   "request": {
     "method": "GET",
     "path": "/204/api?t=caps&apikey=0123456789abcdef0123456789abcdef"

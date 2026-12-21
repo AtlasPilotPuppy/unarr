@@ -11250,7 +11250,7 @@
       ]
     }
   ],
-  "recordedAt": "2026-12-02T19:23:17Z",
+  "recordedAt": "2026-12-21T13:17:00Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexer"
