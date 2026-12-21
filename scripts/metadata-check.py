@@ -70,7 +70,7 @@ PLATFORM = "ubuntu 24.04"
 # which the originals report to their update and notification services.
 # The services' answer does not depend on it for the mock, which serves one
 # recording for every version; a test checks it against a fetched tarball.
-RUNTIME = {"sonarr": "6.0.13", "radarr": "10.0.15", "lidarr": "8.0.27"}
+RUNTIME = {"sonarr": "6.0.13", "radarr": "10.0.16", "lidarr": "8.0.27"}
 # The update branch each original follows by default.
 BRANCH = {"sonarr": "main", "radarr": "master", "lidarr": "master"}
 # Lidarr's search terms whose slug lost a character (the fixture's name
