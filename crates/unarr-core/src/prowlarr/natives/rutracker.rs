@@ -19,14 +19,8 @@ use crate::prowlarr::search::{Criteria, Kind};
 static SPEC: Spec = Spec {
     privacy: "semiPrivate",
     encoding: encoding_rs::WINDOWS_1251,
-    ..Spec::torrent(
-        "RuTracker",
-        &[
-            "https://rutracker.org/",
-            "https://rutracker.net/",
-            "https://rutracker.nl/",
-        ],
-    )
+    legacy_urls: &["https://rutracker.nl/"],
+    ..Spec::torrent("RuTracker", &["https://rutracker.org/", "https://rutracker.net/"])
 };
 
 pub struct RuTracker {
@@ -2871,6 +2865,16 @@ const CATEGORIES: &[(&str, &str, &str)] = &[
 mod tests {
     use super::*;
     use crate::prowlarr::natives::std_cat;
+
+    /// `.nl` is a legacy link now: an indexer stored with it searches
+    /// `rutracker.org`, as the original's `GetDefaultBaseUrl` gives it.
+    #[test]
+    fn the_nl_domain_is_a_legacy_link() {
+        assert_eq!(SPEC.urls, ["https://rutracker.org/", "https://rutracker.net/"]);
+        let base = |url: &str| super::super::base_url_of(&SPEC, &serde_json::json!({ "baseUrl": url }));
+        assert_eq!(base("https://rutracker.nl/"), "https://rutracker.org/");
+        assert_eq!(base("https://rutracker.net/"), "https://rutracker.net/");
+    }
 
     #[test]
     fn balanced_tags_are_found_as_the_balancing_groups_find_them() {

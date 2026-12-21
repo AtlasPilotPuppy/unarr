@@ -25555,12 +25555,13 @@
   "implementationName": "RuTracker.org",
   "indexerUrls": [
    "https://rutracker.org/",
-   "https://rutracker.net/",
-   "https://rutracker.nl/"
+   "https://rutracker.net/"
   ],
   "infoLink": "https://wiki.servarr.com/prowlarr/supported-indexers#rutracker.org",
   "language": "ru-RU",
-  "legacyUrls": [],
+  "legacyUrls": [
+   "https://rutracker.nl/"
+  ],
   "name": "RuTracker.org",
   "presets": [],
   "priority": 25,
