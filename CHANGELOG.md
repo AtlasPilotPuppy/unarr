@@ -11,6 +11,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-21
+
 - Radarr's six TMDb import lists (Company, Keyword, List, Person,
   Popular, User) are fetched, tested and synced as the original does,
   TMDb's sign-in for the user's lists included (#179). They used to pass
