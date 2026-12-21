@@ -19,8 +19,11 @@ pub struct MusicSide {
     pub downloads: Arc<MusicDownloads>,
     pub search: MusicSearchService,
     pub indexers: IndexerService,
-    /// The application's own HTTP client, for its notifications.
+    /// The application's own HTTP client, for its lookups.
     pub http: Option<reqwest::Client>,
+    /// The same, following no redirect, for its notifications (see
+    /// [`crate::movies::commands::MovieSide::notification_http`]).
+    pub notification_http: Option<reqwest::Client>,
 }
 
 /// What a command did that its caller acts on.

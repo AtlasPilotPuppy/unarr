@@ -224,7 +224,7 @@ fn file_object(series: &Series, file: &EpisodeFile) -> Object {
     o.opt("releaseGroup", file.release_group.as_ref());
     o.opt("sceneName", file.scene_name.as_ref());
     o.set("size", json!(file.size));
-    o.set("dateAdded", json!(super::timestamp(file.date_added)));
+    o.set("dateAdded", json!(super::json_date(file.date_added)));
     o.set("languages", crate::commands::languages_json(&file.languages));
     o.opt("mediaInfo", media_info_json(file));
     o
@@ -295,7 +295,8 @@ pub(crate) async fn send(
     request = request
         .header(reqwest::header::ACCEPT, "application/json")
         .header(reqwest::header::CONTENT_TYPE, "application/json")
-        .body(payload.to_string());
+        // `ToJson`: Newtonsoft, indented.
+        .body(serde_json::to_string_pretty(payload).unwrap_or_default());
     if !settings.username.trim().is_empty() || !settings.password.trim().is_empty() {
         request = request.basic_auth(&settings.username, Some(&settings.password));
     }
@@ -609,10 +610,8 @@ pub async fn test(http: &reqwest::Client, def: &NotificationDefinition, ctx: &Co
     if crate::notifications::discord::prowlarr(ctx.identity) {
         return match send(http, &settings, &o.done()).await {
             Ok(()) => TestOutcome::Failures(Vec::new()),
-            Err(SendError::Status(_, m)) => TestOutcome::Failures(vec![ValidationFailure::error(
-                "Url",
-                &format!("Unable to post to webhook: {m}"),
-            )]),
+            // `send` already reads "Unable to post to webhook: …".
+            Err(SendError::Status(_, m)) => TestOutcome::Failures(vec![ValidationFailure::error("Url", &m)]),
             Err(SendError::Transport(m)) => TestOutcome::Error(m),
         };
     }

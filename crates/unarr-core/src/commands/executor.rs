@@ -277,6 +277,7 @@ impl Runtime {
             None,
             Some(side),
             None,
+            None,
             db,
             downloads,
             clock,
@@ -290,9 +291,12 @@ impl Runtime {
     /// alone. `http` is Prowlarr's own client (its user agent, proxy and
     /// certificate settings), which its notifications and the checks that
     /// go out use; `None` leaves them on the process-wide one.
+    /// `notification_http` is the same following no redirect, for the
+    /// notifications; `None` leaves them on `http`.
     pub async fn new_prowlarr(
         db: Db,
         http: Option<reqwest::Client>,
+        notification_http: Option<reqwest::Client>,
         clock: Clock,
         identity: Identity,
     ) -> anyhow::Result<Arc<Runtime>> {
@@ -305,6 +309,7 @@ impl Runtime {
             None,
             None,
             http,
+            notification_http,
             db,
             downloads,
             clock,
@@ -322,7 +327,18 @@ impl Runtime {
         clock: Clock,
         identity: Identity,
     ) -> anyhow::Result<Arc<Runtime>> {
-        Self::new_full(personality, movies, None, None, db, downloads, clock, identity).await
+        Self::new_full(
+            personality,
+            movies,
+            None,
+            None,
+            None,
+            db,
+            downloads,
+            clock,
+            identity,
+        )
+        .await
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -331,6 +347,7 @@ impl Runtime {
         movies: Option<MovieSide>,
         music: Option<crate::music::commands::MusicSide>,
         http: Option<reqwest::Client>,
+        notification_http: Option<reqwest::Client>,
         db: Db,
         downloads: Arc<Downloads>,
         clock: Clock,
@@ -354,7 +371,14 @@ impl Runtime {
         let own_http = http
             .or_else(|| movies.as_ref().and_then(|side| side.http.clone()))
             .or_else(|| music.as_ref().and_then(|side| side.http.clone()));
-        let notifier = Arc::new(match own_http.clone() {
+        // The same settings, following no redirect, for the notifications
+        // (the originals' `HttpRequestBuilder` leaves `AllowAutoRedirect`
+        // off); the client above when none is handed.
+        let notification_http = notification_http
+            .or_else(|| movies.as_ref().and_then(|side| side.notification_http.clone()))
+            .or_else(|| music.as_ref().and_then(|side| side.notification_http.clone()))
+            .or_else(|| own_http.clone());
+        let notifier = Arc::new(match notification_http {
             Some(http) => Notifier::with_client(db.clone(), http, identity, now),
             None => Notifier::new(db.clone(), identity, now),
         });

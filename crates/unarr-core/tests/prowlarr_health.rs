@@ -39,7 +39,7 @@ async fn a_failing_indexer_is_reported_with_prowlarrs_wiki() {
     .await
     .unwrap();
     let clock: Clock = Arc::new(move || now);
-    let runtime = Runtime::new_prowlarr(db.clone(), None, clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), None, None, clock, Default::default())
         .await
         .unwrap();
     let service = Service::new(db.clone(), reqwest::Client::new(), reqwest::Client::new());
@@ -118,7 +118,7 @@ async fn the_cache_clean_up_runs_every_five_minutes() {
     let at = now.clone();
     let clock: Clock = Arc::new(move || *at.lock().unwrap());
     let db = Db::open_in_memory_for(Personality::Prowlarr).unwrap();
-    let runtime = Runtime::new_prowlarr(db.clone(), None, clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), None, None, clock, Default::default())
         .await
         .unwrap();
     runtime.set_prowlarr_service(Service::shared(
@@ -323,7 +323,7 @@ async fn the_originals_other_checks_report_as_it_does() {
     .await
     .unwrap();
     let clock: Clock = Arc::new(move || now);
-    let runtime = Runtime::new_prowlarr(db.clone(), None, clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), None, None, clock, Default::default())
         .await
         .unwrap();
     runtime.set_upstreams(unarr_core::metadata::Upstreams::mock(&base));
@@ -442,7 +442,7 @@ async fn no_indexer_enabled_is_sent_as_a_health_issue_on_prowlarrs_client() {
     let at = now.clone();
     let clock: Clock = Arc::new(move || *at.lock().unwrap());
     let client = own_client();
-    let runtime = Runtime::new_prowlarr(db.clone(), Some(client), clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), Some(client), None, clock, Default::default())
         .await
         .unwrap();
     runtime.set_upstreams(unarr_core::metadata::Upstreams::mock(&base));
@@ -528,7 +528,7 @@ async fn a_failed_grab_notification_is_logged_as_an_error() {
     .unwrap();
     let clock: Clock = Arc::new(move || now);
     let client = own_client();
-    let runtime = Runtime::new_prowlarr(db.clone(), Some(client), clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), Some(client), None, clock, Default::default())
         .await
         .unwrap();
     let grab = GrabEvent {
@@ -558,6 +558,8 @@ async fn a_failed_grab_notification_is_logged_as_an_error() {
         .finish();
     {
         let _guard = tracing::subscriber::set_default(subscriber);
+        // A callsite whose interest another test cached meanwhile is asked again.
+        tracing::callsite::rebuild_interest_cache();
         runtime.notifier().on_prowlarr_grab(&grab, now).await;
     }
     let text = String::from_utf8(lines.0.lock().unwrap().clone()).unwrap();

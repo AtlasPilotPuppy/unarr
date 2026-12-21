@@ -17,7 +17,7 @@ use crate::movies::import::local::GrabbedMovieRelease;
 use crate::movies::model::{Movie, MovieFile};
 use crate::movies::quality::{indexer_flag_names, indexer_flags_text, MovieLanguage};
 use crate::notifications::webhook::{send, send_error_message, Object, Settings};
-use crate::notifications::{timestamp, ApplicationUpdateMessage, Context, Identity, SendError, TestOutcome};
+use crate::notifications::{ApplicationUpdateMessage, Context, Identity, SendError, TestOutcome};
 use crate::validation::ValidationFailure;
 
 fn base(event_type: &str, ctx: &Context<'_>) -> Object {
@@ -149,7 +149,10 @@ fn file_object(movie: &Movie, file: &MovieFile) -> Object {
     o.opt("sceneName", file.scene_name.as_ref());
     o.set("indexerFlags", json!(indexer_flags_text(file.indexer_flags)));
     o.set("size", json!(file.size));
-    o.set("dateAdded", json!(timestamp(file.date_added)));
+    o.set(
+        "dateAdded",
+        json!(crate::notifications::json_date(file.date_added)),
+    );
     o.set("languages", languages_json(&file.languages));
     o.opt("mediaInfo", media_info_json(file));
     o
