@@ -131,7 +131,9 @@ async fn root_folder_failures(
             "PathExistsValidator",
             format!("Path '{path}' does not exist"),
         ));
-    } else if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(&path) {
+    } else if let Some((relationship, system)) =
+        unarr_core::mediafiles::system_folder_of(unarr_core::Personality::Lidarr, &path)
+    {
         let mut f = with(
             "SystemFolderValidator",
             format!("Path '{path}' is {relationship} system folder {system}"),
