@@ -56,6 +56,10 @@ pub struct Downloads {
     /// The command queue, once the runtime is up, for the searches a
     /// failed download triggers.
     commands: OnceLock<Arc<CommandQueue>>,
+    /// What a refresh raised for whoever relays events
+    /// (`ManualInteractionRequiredEvent`, published by the completed
+    /// download check), until the runtime takes it.
+    raised: Mutex<Vec<crate::mediafiles::events::ImportEvent>>,
     /// The notifications, once the runtime is up, for the grabs.
     notifier: OnceLock<Arc<crate::notifications::Notifier>>,
     /// Who hears of a grab besides the notifications: the runtime, which
@@ -102,9 +106,15 @@ impl Downloads {
             last_refresh: Mutex::new(None),
             refresh_lock: tokio::sync::Mutex::new(()),
             commands: OnceLock::new(),
+            raised: Mutex::new(Vec::new()),
             notifier: OnceLock::new(),
             grab_listener: OnceLock::new(),
         }
+    }
+
+    /// The events the refreshes raised since they were last taken.
+    pub fn take_raised_events(&self) -> Vec<crate::mediafiles::events::ImportEvent> {
+        std::mem::take(&mut *self.raised.lock().recover())
     }
 
     /// Hand over the grab listener; the first call wins.

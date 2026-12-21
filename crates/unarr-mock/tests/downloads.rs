@@ -416,3 +416,60 @@ async fn tracked_downloads_follow_the_library() {
     assert!(downloads.series_added(tvdb_id, now()).await.unwrap());
     assert_eq!(downloads.queue()[0].series, None);
 }
+
+/// `CompletedDownloadService.Check`: a completed download the title no
+/// longer maps to a series, grabbed for one matched by ID, is blocked and
+/// `SetStateToImportBlocked` raises `ManualInteractionRequiredEvent` the
+/// first time only.
+#[tokio::test]
+async fn a_download_blocked_at_the_check_asks_for_manual_interaction_once() {
+    use unarr_core::mediafiles::events::ImportEvent;
+    let mock = Mock::start(fixtures_dir(), 0).await.unwrap();
+    let db = fixture_db(mock.port()).await;
+    let http = unarr_core::http::build(std::time::Duration::from_secs(10));
+    let downloads = Downloads::new(
+        db.clone(),
+        DownloadClientService::with_client(db.clone(), http, unarr_core::downloadclients::SONARR),
+    );
+    let pitt = decided(&db, IndexerKind::Newznab, &mock, "The.Pitt.S01E01.1080p.AMZN").await;
+    downloads.download_report(&pitt, Some(4), now()).await.unwrap();
+    downloads.refresh(now()).await.unwrap();
+    assert!(downloads.take_raised_events().is_empty());
+
+    // The series renamed away from the release's title; the grab matched
+    // it by ID.
+    db.call(|conn| {
+        conn.execute_batch(
+            "UPDATE series SET title = 'Elsewhere', clean_title = 'elsewhere', sort_title = 'elsewhere' WHERE id = 1;
+             UPDATE history SET data = json_set(data, '$.seriesMatchType', 'Id') WHERE download_id = 'SABnzbd_nzo_mock1';",
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    assert!(mock
+        .clients()
+        .advance("sabnzbd", "SABnzbd_nzo_mock1", ItemState::Completed));
+    downloads.refresh(now()).await.unwrap();
+    let item = &downloads.queue()[0];
+    assert_eq!(
+        item.tracked_download_state,
+        Some(TrackedDownloadState::ImportBlocked)
+    );
+    let raised = downloads.take_raised_events();
+    assert_eq!(raised.len(), 1, "{raised:?}");
+    let ImportEvent::ManualInteractionRequired(ev) = &raised[0] else {
+        panic!("{raised:?}");
+    };
+    assert_eq!(ev.tracked.download_id(), "SABnzbd_nzo_mock1");
+    assert!(ev
+        .tracked
+        .status_messages
+        .iter()
+        .any(|m| m.messages.iter().any(|t| t.contains("matched to series by ID"))));
+    assert!(ev.release.is_some());
+
+    // Still blocked at the next refresh: told once.
+    downloads.refresh(now()).await.unwrap();
+    assert!(downloads.take_raised_events().is_empty());
+}
