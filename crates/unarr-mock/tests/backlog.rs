@@ -211,6 +211,7 @@ async fn radarr_runtime(db: &Db, clock: &Clock) -> (Arc<Runtime>, Arc<MovieDownl
         search: MovieSearchService::new(db.clone(), service.clone()).with_queue(downloads.queue_source()),
         indexers: service,
         http: None,
+        notification_http: None,
     };
     let runtime = Runtime::new_radarr(db.clone(), side, clock.source(), Default::default())
         .await
@@ -739,6 +740,7 @@ async fn a_lidarr_run_searches_released_albums_and_leaves_the_unreleased_out_of_
         search: MusicSearchService::new(db.clone(), service.clone()).with_queue(downloads.queue_source()),
         indexers: service,
         http: None,
+        notification_http: None,
     };
     let runtime = Runtime::new_lidarr(db.clone(), side, clock.source(), Default::default())
         .await

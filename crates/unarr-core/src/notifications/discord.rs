@@ -6,9 +6,9 @@ use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
 
 use super::{
-    bytes_to_string, format_number, quality_name, send_json, timestamp, title, ApplicationUpdateMessage,
-    Context, DeleteMessage, DownloadMessage, GrabMessage, Identity, ImportCompleteMessage,
-    ManualInteractionMessage, NotificationDefinition, SendError, TestOutcome,
+    bytes_to_string, quality_name, send_json, timestamp, title, ApplicationUpdateMessage, Context,
+    DeleteMessage, DownloadMessage, GrabMessage, Identity, ImportCompleteMessage, ManualInteractionMessage,
+    NotificationDefinition, SendError, TestOutcome,
 };
 use crate::health::{HealthCheck, HealthType};
 use crate::mediafiles::format;
@@ -107,6 +107,20 @@ fn ints(v: &Value, key: &str) -> Vec<i64> {
         .unwrap_or_default()
 }
 
+/// What `DiscordSettings()` sets before the stored settings are read over
+/// it, per application: grab, import and manual interaction fields, every
+/// one but Radarr's custom formats on import. A list the stored settings
+/// lack keeps these.
+fn default_fields(personality: crate::Personality) -> [std::ops::Range<i64>; 3] {
+    use crate::Personality::*;
+    match personality {
+        Sonarr => [0..13, 0..13, 0..10],
+        Radarr => [0..14, 0..14, 0..11],
+        Lidarr => [0..13, 0..10, 0..0],
+        Prowlarr => [0..6, 0..0, 0..0],
+    }
+}
+
 impl Settings {
     pub fn from_value(v: &Value) -> Settings {
         Settings {
@@ -118,6 +132,28 @@ impl Settings {
             import_fields: ints(v, "importFields"),
             manual_interaction_fields: ints(v, "manualInteractionFields"),
         }
+    }
+
+    /// [`Settings::from_value`], a field list the stored settings lack
+    /// taking `personality`'s defaults, as the originals' settings class
+    /// does.
+    pub fn for_app(v: &Value, personality: crate::Personality) -> Settings {
+        let mut s = Settings::from_value(v);
+        let [grab, import, manual] = default_fields(personality);
+        for (key, list, default) in [
+            ("grabFields", &mut s.grab_fields, grab),
+            ("importFields", &mut s.import_fields, import),
+            (
+                "manualInteractionFields",
+                &mut s.manual_interaction_fields,
+                manual,
+            ),
+        ] {
+            if v.get(key).is_none() {
+                *list = default.collect();
+            }
+        }
+        s
     }
 
     /// `DiscordSettingsValidator`: the webhook URL must be valid.
@@ -235,8 +271,18 @@ fn links(series: &Series) -> String {
     links.join(" / ")
 }
 
+/// `Ratings.Value.ToString()`: a decimal keeps the scale it was parsed
+/// with, and Skyhook writes its ratings with one decimal ("8.0"); a series
+/// without one has the default 0.
 fn rating(series: &Series) -> String {
-    format_number(series.ratings.value)
+    let value = series.ratings.value;
+    if value == 0.0 {
+        "0".to_string()
+    } else if value.fract() == 0.0 {
+        format!("{value:.1}")
+    } else {
+        format!("{value}")
+    }
 }
 
 fn genres(series: &Series) -> String {
@@ -279,15 +325,15 @@ pub(crate) async fn send(
         .post(&settings.web_hook_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .header(reqwest::header::CONTENT_TYPE, "application/json")
-        .body(payload.to_string());
+        // `ToJson`: Newtonsoft, indented.
+        .body(serde_json::to_string_pretty(payload).unwrap_or_default());
     match send_json(http, request).await {
         Ok(_) => Ok(()),
+        // The HTTP error goes to the log alone, as the original's inner
+        // exception does; the message is the `DiscordException`'s.
         Err(SendError::Status(code, message)) => {
-            tracing::error!(status = code, "unable to post payload {payload}");
-            Err(SendError::Status(
-                code,
-                format!("Unable to post payload: {message}"),
-            ))
+            tracing::error!(status = code, "unable to post payload {payload}: {message}");
+            Err(SendError::Status(code, "Unable to post payload".into()))
         }
         Err(e) => Err(e),
     }
@@ -305,7 +351,7 @@ pub async fn on_grab(
     m: &GrabMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let series = m.series;
     let mut embed = Embed::new(&settings, ctx.identity, ctx.now);
     embed.series_url(series);
@@ -368,7 +414,7 @@ pub async fn on_download(
     m: &DownloadMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let series = m.series;
     let is_upgrade = !m.old_files.is_empty();
     let mut embed = Embed::new(&settings, ctx.identity, ctx.now);
@@ -421,17 +467,17 @@ pub async fn on_download(
                         format::str(raw, "audioProfile").unwrap_or(""),
                     )
                 });
-                let channels = media.map(format::audio_channels).unwrap_or(0.0);
-                embed.field(
-                    "Codecs",
-                    Some(format!(
+                // No media info: the original throws and sends nothing;
+                // Unarr sends the embed without the field (CHANGELOG).
+                let codecs = media.map(|raw| {
+                    format!(
                         "{} / {} {}",
                         video.unwrap_or_default(),
                         audio.unwrap_or_default(),
-                        format_number(channels)
-                    )),
-                    true,
-                )
+                        format::audio_channels_text(raw)
+                    )
+                });
+                embed.field("Codecs", codecs, true)
             }
             import_field::GROUP => embed.field("Group", m.file.release_group.clone(), false),
             import_field::SIZE => embed.field("Size", Some(bytes_to_string(m.file.size)), true),
@@ -480,7 +526,7 @@ pub async fn on_import_complete(
     m: &ImportCompleteMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let series = m.series;
     let mut embed = Embed::new(&settings, ctx.identity, ctx.now);
     embed.series_url(series);
@@ -568,7 +614,7 @@ pub async fn on_series_add(
     series: &Series,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let embed = series_embed(&settings, ctx.identity, series, "Series Added", COLOR_SUCCESS);
     let payload = payload(&settings, None, Some(vec![embed]));
     send(http, &settings, &payload).await.map_err(send_error_message)
@@ -581,7 +627,7 @@ pub async fn on_series_delete(
     deleted_files: bool,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let description = if deleted_files {
         "Series removed and all files were deleted"
     } else {
@@ -597,7 +643,7 @@ pub async fn on_rename(
     def: &NotificationDefinition,
     series: &Series,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let embed = json!({"title": series.title, "color": 0});
     let payload = payload(&settings, Some("Renamed"), Some(vec![embed]));
     send(http, &settings, &payload).await.map_err(send_error_message)
@@ -609,7 +655,7 @@ pub async fn on_episode_file_delete(
     m: &DeleteMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let series = m.series;
     let mut embed = Embed::new(&settings, ctx.identity, ctx.now);
     embed.series_url(series);
@@ -635,7 +681,7 @@ pub async fn on_manual_interaction_required(
     m: &ManualInteractionMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let series = m.series;
     let mut embed = Embed::new(&settings, ctx.identity, ctx.now);
     if let Some(s) = series.filter(|s| s.tvdb_id > 0) {
@@ -694,7 +740,7 @@ pub async fn on_application_update(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let payload = application_update_payload(&settings, update, identity, now);
     send(http, &settings, &payload).await.map_err(send_error_message)
 }
@@ -730,7 +776,7 @@ pub async fn on_health_issue(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let mut embed = Embed::new(&settings, identity, now);
     embed.set("title", json!(check.source));
     embed.set("description", json!(check.message));
@@ -753,7 +799,7 @@ pub async fn on_health_restored(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let mut embed = Embed::new(&settings, identity, now);
     embed.set(
         "title",
@@ -771,7 +817,7 @@ pub async fn on_health_restored(
     send(http, &settings, &payload).await.map_err(send_error_message)
 }
 
-/// `Discord.Test`: `Test message from Sonarr posted at {DateTime.Now}`,
+/// `Discord.Test`: `Test message from <the application> posted at {DateTime.Now}`,
 /// the local time in the invariant culture's `MM/dd/yyyy HH:mm:ss`.
 pub async fn test(
     http: &reqwest::Client,
@@ -779,15 +825,11 @@ pub async fn test(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> TestOutcome {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Sonarr);
     let local = now.with_timezone(&chrono::Local);
-    let name = if prowlarr(identity) {
-        "Prowlarr"
-    } else {
-        identity.instance_name.split(' ').next().unwrap_or("Sonarr")
-    };
     let message = format!(
-        "Test message from {name} posted at {}",
+        "Test message from {} posted at {}",
+        identity.app_name,
         local.format("%m/%d/%Y %H:%M:%S")
     );
     let payload = payload(&settings, Some(&message), None);
@@ -805,5 +847,21 @@ pub async fn test(
             &format!("Unable to send test message: {m}"),
         )]),
         Err(SendError::Transport(m)) => TestOutcome::Error(m),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_rating_keeps_skyhooks_decimal() {
+        let mut series = crate::decision::testing::series(1, "Show", 1);
+        series.ratings.value = 8.0;
+        assert_eq!(rating(&series), "8.0");
+        series.ratings.value = 8.4;
+        assert_eq!(rating(&series), "8.4");
+        series.ratings.value = 0.0;
+        assert_eq!(rating(&series), "0");
     }
 }

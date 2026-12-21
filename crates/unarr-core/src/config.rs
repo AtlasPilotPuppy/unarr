@@ -341,12 +341,19 @@ impl HostConfig {
         (!value.is_empty() && LogLevel::parse(value).is_none()).then_some(value)
     }
 
-    /// The instance name the original would report. Sonarr only honours a
-    /// custom name that starts or ends with the application name; anything
-    /// else falls back to the application name itself.
-    pub fn effective_instance_name(&self, app_name: &str) -> String {
+    /// The instance name the original would report
+    /// (`ConfigFileProvider.InstanceName`): Sonarr honours a custom name that
+    /// starts or ends with the application name; Radarr, Prowlarr and Lidarr
+    /// one that contains it, case ignored. Anything else falls back to the
+    /// application name itself.
+    pub fn effective_instance_name(&self, personality: crate::Personality) -> String {
+        let app_name = personality.app_name();
+        let keeps = |name: &str| match personality {
+            crate::Personality::Sonarr => name.starts_with(app_name) || name.ends_with(app_name),
+            _ => name.to_lowercase().contains(&app_name.to_lowercase()),
+        };
         match &self.instance_name {
-            Some(name) if name.starts_with(app_name) || name.ends_with(app_name) => name.clone(),
+            Some(name) if keeps(name) => name.clone(),
             _ => app_name.to_string(),
         }
     }
@@ -500,6 +507,34 @@ mod environment_tests {
         assert_eq!(h.instance_name.as_deref(), Some("Sonarr (4K)"));
         assert_eq!(h.log_level, "trace");
         assert!(!h.analytics_enabled);
+    }
+
+    #[test]
+    fn the_instance_name_follows_each_originals_rule() {
+        use crate::Personality::*;
+        let named = |name: &str| HostConfig {
+            instance_name: Some(name.into()),
+            ..host()
+        };
+        // Sonarr: starts or ends with the name, case kept.
+        assert_eq!(named("Sonarr 4K").effective_instance_name(Sonarr), "Sonarr 4K");
+        assert_eq!(named("My Sonarr").effective_instance_name(Sonarr), "My Sonarr");
+        assert_eq!(named("My Sonarr 4K").effective_instance_name(Sonarr), "Sonarr");
+        assert_eq!(named("sonarr 4K").effective_instance_name(Sonarr), "Sonarr");
+        // The others: contains the name, case ignored.
+        assert_eq!(
+            named("My Radarr 4K").effective_instance_name(Radarr),
+            "My Radarr 4K"
+        );
+        assert_eq!(
+            named("my prowlarr box").effective_instance_name(Prowlarr),
+            "my prowlarr box"
+        );
+        assert_eq!(
+            named("The LIDARR one").effective_instance_name(Lidarr),
+            "The LIDARR one"
+        );
+        assert_eq!(named("Movies").effective_instance_name(Radarr), "Radarr");
     }
 
     #[test]

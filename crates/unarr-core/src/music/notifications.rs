@@ -565,7 +565,7 @@ impl MusicNotifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let albums: Vec<&Album> = lib.albums.iter().collect();
                     let first = lib.albums.first();
                     let mut m = embed(
@@ -737,7 +737,7 @@ impl MusicNotifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let (description, color) = if is_upgrade {
                         ("Album Upgraded", COLOR_UPGRADE)
                     } else {
@@ -865,7 +865,7 @@ impl MusicNotifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let name = if settings.author.trim().is_empty() {
                         self.base.identity().instance_name
                     } else {
@@ -914,7 +914,7 @@ impl MusicNotifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let p = payload(
                         &settings,
                         Some("Renamed"),
@@ -989,7 +989,7 @@ impl MusicNotifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let name = if settings.author.trim().is_empty() {
                         self.base.identity().instance_name
                     } else {
@@ -1119,7 +1119,7 @@ impl MusicNotifier {
             let album = deleted.and_then(|(a, _)| a);
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = base_discord::Settings::from_value(&def.settings);
+                    let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
                     let title = album.map_or(lib.artist.metadata.name.as_str(), |a| a.title.as_str());
                     // `Embed.Color` is an int: 0 when not set.
                     let e = json!({"title": title, "description": message, "color": 0});

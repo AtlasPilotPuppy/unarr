@@ -330,8 +330,8 @@ impl Runtime {
         // and certificate settings, not through Sonarr's.
         let own_http = movies
             .as_ref()
-            .and_then(|side| side.http.clone())
-            .or_else(|| music.as_ref().and_then(|side| side.http.clone()));
+            .and_then(|side| side.notification_http.clone())
+            .or_else(|| music.as_ref().and_then(|side| side.notification_http.clone()));
         let notifier = Arc::new(match own_http.clone() {
             Some(http) => Notifier::with_client(db.clone(), http, identity, now),
             None => Notifier::new(db.clone(), identity, now),

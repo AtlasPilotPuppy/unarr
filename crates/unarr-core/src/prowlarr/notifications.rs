@@ -201,7 +201,7 @@ impl Notifier {
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
-                    let settings = discord::Settings::from_value(&def.settings);
+                    let settings = discord::Settings::for_app(&def.settings, crate::Personality::Prowlarr);
                     let payload = discord_payload(&settings, grab, &identity.instance_name, now);
                     discord::send(self.http(), &settings, &payload)
                         .await

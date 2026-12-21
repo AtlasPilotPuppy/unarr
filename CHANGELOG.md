@@ -11,6 +11,26 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- Discord and webhook connections behave as the originals' (#186): the
+  instance name follows each original's rule (Sonarr's starts or ends with
+  the application's name, the others' contains it, case ignored); a Discord
+  connection whose settings lack a field list sends the original's default
+  fields; the Discord test names the application and its failure reads
+  "Unable to post payload"; HTTP errors read
+  `HTTP request failed: [404:NotFound] [POST] at [url]` and Prowlarr's
+  webhook test wraps them once; ratings and audio channels keep their
+  decimal ("8.0", "AC3 5.0"); bodies are indented; `dateAdded` drops
+  trailing zeros; a redirect is not followed.
+- **Differs from the originals**, by decision:
+  - A Discord import of a file without media info, with the Codecs field
+    chosen: the originals throw and send nothing; Unarr sends the embed
+    without the Codecs field.
+  - Webhook and Discord bodies list their keys sorted, where the originals
+    write them in their classes' order. JSON gives the order no meaning,
+    and keeping it would mean either `serde_json`'s `preserve_order` for
+    the whole process, which changes the order of every API response, or
+    rebuilding every payload with ordered types.
+
 ## 0.2.0 — 2026-12-21
 
 - Radarr's six TMDb import lists (Company, Keyword, List, Person,

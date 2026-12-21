@@ -373,8 +373,11 @@ fn policy(started_at: DateTime<Utc>) -> status::Policy {
 }
 
 impl Notifier {
+    /// Over the process-wide client that follows no redirect: the
+    /// originals' notifications go out through `HttpRequestBuilder`, whose
+    /// `AllowAutoRedirect` is off, so a 3xx answer is the answer.
     pub fn new(db: Db, identity: Identity, started_at: DateTime<Utc>) -> Notifier {
-        Self::with_client(db, crate::http::shared().clone(), identity, started_at)
+        Self::with_client(db, crate::http::no_redirect().clone(), identity, started_at)
     }
 
     pub fn with_client(
@@ -1252,6 +1255,20 @@ pub fn timestamp(now: DateTime<Utc>) -> String {
     format!("{}.{:07}Z", now.format("%Y-%m-%dT%H:%M:%S"), fraction)
 }
 
+/// A `DateTime` property as the originals' `Json.ToJson` (Newtonsoft's ISO
+/// format, `.FFFFFFF`) writes it: up to seven fraction digits, trailing zeros
+/// dropped, none at all on a whole second.
+pub fn json_date(d: DateTime<Utc>) -> String {
+    let fraction = format!("{:07}", d.timestamp_subsec_nanos() / 100);
+    let fraction = fraction.trim_end_matches('0');
+    let base = d.format("%Y-%m-%dT%H:%M:%S");
+    if fraction.is_empty() {
+        format!("{base}Z")
+    } else {
+        format!("{base}.{fraction}Z")
+    }
+}
+
 /// The error a failed HTTP call reads as: the originals' `HttpException`
 /// message for an error status, the transport's for anything else.
 pub(crate) enum SendError {
@@ -1265,15 +1282,18 @@ pub(crate) async fn send_json(
     http: &reqwest::Client,
     request: reqwest::RequestBuilder,
 ) -> Result<reqwest::Response, SendError> {
-    let _ = http;
-    match request.send().await {
+    let request = request
+        .build()
+        .map_err(|e| SendError::Transport(transport_message(&e)))?;
+    let method = request.method().to_string();
+    let url = request.url().to_string();
+    match http.execute(request).await {
         Ok(response) => {
             let status = response.status();
             if status.is_client_error() || status.is_server_error() {
-                let reason = status.canonical_reason().unwrap_or("");
                 return Err(SendError::Status(
                     status.as_u16(),
-                    format!("HTTP request failed: [{}:{}]", status.as_u16(), reason),
+                    crate::downloadclients::http_error_message(status, &method, &url),
                 ));
             }
             Ok(response)
@@ -1314,6 +1334,9 @@ fn transport_message(e: &reqwest::Error) -> String {
         format!("{innermost} ({target})")
     }
 }
+
+#[cfg(test)]
+mod parity_tests;
 
 #[cfg(test)]
 mod tests {
@@ -1376,5 +1399,19 @@ mod tests {
         let t = chrono::TimeZone::with_ymd_and_hms(&Utc, 2026, 11, 8, 20, 57, 28).unwrap()
             + Duration::nanoseconds(539_056_100);
         assert_eq!(timestamp(t), "2026-11-08T20:57:28.5390561Z");
+    }
+
+    #[test]
+    fn json_dates_drop_trailing_zeros() {
+        let t = chrono::TimeZone::with_ymd_and_hms(&Utc, 2026, 11, 8, 20, 57, 28).unwrap();
+        assert_eq!(json_date(t), "2026-11-08T20:57:28Z");
+        assert_eq!(
+            json_date(t + Duration::milliseconds(530)),
+            "2026-11-08T20:57:28.53Z"
+        );
+        assert_eq!(
+            json_date(t + Duration::nanoseconds(539_056_100)),
+            "2026-11-08T20:57:28.5390561Z"
+        );
     }
 }
