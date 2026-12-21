@@ -1478,6 +1478,8 @@ async fn replay_list(list: &'static str, mode: fn(&str) -> Mode, excused_hub: &[
         use tracing_subscriber::layer::SubscriberExt;
         tracing::subscriber::set_default(tracing_subscriber::registry().with(state.logs().clone()))
     };
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     state.start_runtime().await.expect("the runtime");
     hold_scheduler(&state);
     // The checks of the start, which the original ran five seconds in,

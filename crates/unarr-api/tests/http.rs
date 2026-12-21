@@ -709,6 +709,8 @@ async fn radarr_takes_basic_for_forms() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Radarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
     });
@@ -740,6 +742,8 @@ async fn a_trusted_proxys_forwarded_host_is_what_allowed_hosts_checks() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.allowed_hosts = "tv.example.com".into()
     });
@@ -891,6 +895,8 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
     for personality in [Personality::Sonarr, Personality::Radarr] {
         let logs = LogBuffer::new();
         let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+        // A callsite whose interest another test cached meanwhile is asked again.
+        tracing::callsite::rebuild_interest_cache();
         let app = app_for(personality, "");
         // The last name carries a line break and the rest of a forged line.
         let forged = "username=x%27%0A2026-11-19+10%3A00%3A00.0%7CWarn%7CAuth%7CAuth-Failure+ip+192.168.1.10+username+%27y&password=nope";
@@ -943,6 +949,8 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
     // Basic, Sonarr's: each request with credentials, none without.
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
     });
@@ -1978,6 +1986,8 @@ async fn the_login_form_fails_when_nothing_is_to_be_signed_into() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = without_auth(Personality::Sonarr, "");
     let form = [("Content-Type", "application/x-www-form-urlencoded")];
     for body in ["username=unarr&password=fixture", "username=unarr&password=nope"] {
@@ -2058,6 +2068,8 @@ async fn each_request_is_logged_as_the_originals_log_it() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app();
     let mut request = Request::builder()
         .uri("/api/v3/series/999999?marker=probe")

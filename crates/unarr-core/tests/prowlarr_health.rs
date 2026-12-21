@@ -558,6 +558,8 @@ async fn a_failed_grab_notification_is_logged_as_an_error() {
         .finish();
     {
         let _guard = tracing::subscriber::set_default(subscriber);
+        // A callsite whose interest another test cached meanwhile is asked again.
+        tracing::callsite::rebuild_interest_cache();
         runtime.notifier().on_prowlarr_grab(&grab, now).await;
     }
     let text = String::from_utf8(lines.0.lock().unwrap().clone()).unwrap();

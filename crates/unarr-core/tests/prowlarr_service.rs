@@ -359,6 +359,8 @@ async fn requests_to_indexers_are_traced_without_their_keys() {
         .finish();
     {
         let _guard = tracing::subscriber::set_default(subscriber);
+        // A callsite whose interest another test cached meanwhile is asked again.
+        tracing::callsite::rebuild_interest_cache();
         service.fetch(&indexer, &criteria(), Utc::now()).await.unwrap();
     }
     let text = String::from_utf8(lines.0.lock().unwrap().clone()).unwrap();
