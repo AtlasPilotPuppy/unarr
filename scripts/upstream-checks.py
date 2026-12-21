@@ -386,6 +386,11 @@ def start_unarrd(unarrd: Path, data: Path, logfile: Path, apps: tuple[str, ...] 
         (data / app).mkdir(parents=True)
         for name in ("config.xml", f"{app}.db"):
             shutil.copyfile(WORK / "tests" / "fixtures" / app / name, data / app / name)
+        if app == "prowlarr":
+            # Its indexers are real hosts, and Unarr ignores the environment's
+            # proxy: the audit refuses a copy whose settings let them out.
+            confinement = load_script("confine_to_mock_for_checks", "confine-to-mock.py")
+            confinement.confine(data / app / f"{app}.db", app=app)
     p = Process([str(unarrd), "--data", str(data), "--personalities", ",".join(apps), "--bind", "127.0.0.1"],
                 logfile, dict(os.environ, RUST_LOG=os.environ.get("RUST_LOG", "info")))
     try:

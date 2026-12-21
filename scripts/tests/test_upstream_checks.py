@@ -4,10 +4,12 @@ own files: no network, no original run. Run with `make test-scripts` (part of
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -104,6 +106,22 @@ class Prowlarr(unittest.TestCase):
         self.assertEqual((checks.original_port("prowlarr"), checks.original_port("prowlarr", audit=True)),
                          (9696, 9697))
         self.assertEqual(checks.UNARR_PORTS["prowlarr"], 9696)
+
+    def test_its_copy_is_confined_to_the_mock_before_unarr_starts(self):
+        from unittest import mock
+        found = {}
+
+        def process(cmd, logfile, env=None, cwd=None):
+            # What unarrd would import, at the moment it starts.
+            with contextlib.closing(sqlite3.connect(data / "prowlarr" / "prowlarr.db")) as c:
+                found.update(c.execute("SELECT Key, Value FROM Config WHERE Key LIKE 'proxy%'"))
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "Process", process), \
+                mock.patch.object(checks, "wait_up"):
+            data = Path(tmp) / "data"
+            checks.start_unarrd(Path("unarrd"), data, Path(tmp) / "log", ("sonarr", "radarr", "prowlarr"))
+        self.assertEqual((found.get("proxyenabled"), found.get("proxyhostname"), found.get("proxyport")),
+                         ("True", "127.0.0.1", "18989"))
 
 
 class Lidarr(unittest.TestCase):
