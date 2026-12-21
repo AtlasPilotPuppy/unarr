@@ -107,22 +107,6 @@ class Prowlarr(unittest.TestCase):
                          (9696, 9697))
         self.assertEqual(checks.UNARR_PORTS["prowlarr"], 9696)
 
-    def test_its_copy_is_confined_to_the_mock_before_unarr_starts(self):
-        from unittest import mock
-        found = {}
-
-        def process(cmd, logfile, env=None, cwd=None):
-            # What unarrd would import, at the moment it starts.
-            with contextlib.closing(sqlite3.connect(data / "prowlarr" / "prowlarr.db")) as c:
-                found.update(c.execute("SELECT Key, Value FROM Config WHERE Key LIKE 'proxy%'"))
-
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "Process", process), \
-                mock.patch.object(checks, "wait_up"):
-            data = Path(tmp) / "data"
-            checks.start_unarrd(Path("unarrd"), data, Path(tmp) / "log", ("sonarr", "radarr", "prowlarr"))
-        self.assertEqual((found.get("proxyenabled"), found.get("proxyhostname"), found.get("proxyport")),
-                         ("True", "127.0.0.1", "18989"))
-
 
 class Lidarr(unittest.TestCase):
     def test_a_port_of_lidarr_is_a_port(self):
@@ -372,6 +356,26 @@ class MainIsProtected(unittest.TestCase):
         for what, (rules, rulesets) in cases.items():
             with self.subTest(what):
                 self.assertTrue(checks.protection_problems(rules, rulesets))
+
+
+class TheCopies(unittest.TestCase):
+    def test_every_copy_is_confined_to_the_mock_before_unarr_starts(self):
+        from unittest import mock
+        found = {}
+
+        def process(cmd, logfile, env=None, cwd=None):
+            # What unarrd would import, at the moment it starts.
+            for app in checks.APPS:
+                with contextlib.closing(sqlite3.connect(data / app / f"{app}.db")) as c:
+                    found[app] = dict(c.execute("SELECT Key, Value FROM Config WHERE Key LIKE 'proxy%'"))
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "Process", process), \
+                mock.patch.object(checks, "wait_up"):
+            data = Path(tmp) / "data"
+            checks.start_unarrd(Path("unarrd"), data, Path(tmp) / "log", checks.APPS)
+        for app in checks.APPS:
+            got = [found[app].get(k) for k in ("proxyenabled", "proxyhostname", "proxyport")]
+            self.assertEqual(got, ["True", "127.0.0.1", "18989"], app)
 
 
 class TheAudit(unittest.TestCase):
