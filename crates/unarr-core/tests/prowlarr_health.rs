@@ -194,14 +194,14 @@ async fn server(time: chrono::DateTime<Utc>) -> (String, Asked) {
     (base, asked)
 }
 
+/// The user agent that tells Prowlarr's own client from the others.
+const OWN_AGENT: &str = "Prowlarr-own-client-test";
+
 /// A client of Prowlarr's own, told by its user agent. The process-wide
 /// one is built first: it installs the TLS provider every client needs.
 fn own_client() -> reqwest::Client {
     let _ = unarr_core::http::shared();
-    reqwest::Client::builder()
-        .user_agent("Prowlarr/3.1.0.5799 (test)")
-        .build()
-        .unwrap()
+    reqwest::Client::builder().user_agent(OWN_AGENT).build().unwrap()
 }
 
 fn provider(
@@ -480,7 +480,7 @@ async fn no_indexer_enabled_is_sent_as_a_health_issue_on_prowlarrs_client() {
         .iter()
         .find(|(_, _, body)| body.contains("No indexers enabled"))
         .unwrap_or_else(|| panic!("no Health Issue in {sent:?}"));
-    assert_eq!(issue.1, "Prowlarr/3.1.0.5799 (test)");
+    assert_eq!(issue.1, OWN_AGENT);
     let body: serde_json::Value = serde_json::from_str(&issue.2).unwrap();
     assert_eq!(body["eventType"], "Health");
     assert_eq!(body["level"], "error");
@@ -569,7 +569,7 @@ async fn a_failed_grab_notification_is_logged_as_an_error() {
     assert!(line.contains("notification=Hook"), "{line}");
     let sent = asked.lock().unwrap().clone();
     assert_eq!(sent.len(), 1, "{sent:?}");
-    assert_eq!(sent[0].1, "Prowlarr/3.1.0.5799 (test)");
+    assert_eq!(sent[0].1, OWN_AGENT);
     let status = db
         .call(|c| store::provider_status::provider_status(c, ProviderKind::Notification, 1))
         .await
