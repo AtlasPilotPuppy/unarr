@@ -10,7 +10,7 @@
             "name": "DD"
           }
         ],
-        "date": "2026-11-23T17:45:57Z",
+        "date": "2026-12-21T13:17:51Z",
         "id": 120,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -140,7 +140,7 @@
             "name": "DD"
           }
         ],
-        "date": "2026-11-23T17:45:55Z",
+        "date": "2026-12-21T13:17:49Z",
         "id": 119,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -258,7 +258,7 @@
       },
       {
         "customFormats": [],
-        "date": "2026-11-23T17:44:51Z",
+        "date": "2026-12-21T13:16:45Z",
         "id": 116,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -400,7 +400,7 @@
     "sortKey": "date",
     "totalRecords": 89
   },
-  "recordedAt": "2026-11-23T17:49:59Z",
+  "recordedAt": "2026-12-21T13:21:52Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/blocklist?page=1&pageSize=3&sortKey=date&sortDirection=descending"

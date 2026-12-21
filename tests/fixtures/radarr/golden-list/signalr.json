@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
@@ -96,17 +96,23 @@
             "message": "Starting Import List Refresh for List IMDb Watchlist",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:10Z",
+            "queued": "2026-12-21T13:28:49Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:10Z",
-            "stateChangeTime": "2026-11-23T17:57:10Z",
+            "started": "2026-12-21T13:28:49Z",
+            "stateChangeTime": "2026-12-21T13:28:49Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": false
           }
         },
         "name": "command"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
       },
       {
         "body": {
@@ -125,61 +131,18 @@
               "updateScheduledTask": false
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:02.2756421",
-            "ended": "2026-11-23T17:57:13Z",
+            "duration": "00:00:01.9672228",
+            "ended": "2026-12-21T13:28:51Z",
             "id": 472955,
             "message": "Adding 2 movies from your auto enabled lists to library",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:10Z",
+            "queued": "2026-12-21T13:28:49Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:10Z",
-            "stateChangeTime": "2026-11-23T17:57:10Z",
+            "started": "2026-12-21T13:28:49Z",
+            "stateChangeTime": "2026-12-21T13:28:49Z",
             "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472957,
-            "message": "Updating info for Gravity",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
-            "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": false
           }
@@ -211,11 +174,48 @@
             "message": "Updating info for The Prestige",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                329
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "id": 472957,
+            "message": "Updating info for Gravity",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T13:28:51Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -234,7 +234,194 @@
               "monitor": "movieOnly",
               "searchForMovie": true
             },
-            "added": "2026-11-23T17:57:13Z",
+            "added": "2026-12-21T13:28:51Z",
+            "alternateTitles": [
+              {
+                "id": 2804,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Gravitatsioon"
+              },
+              {
+                "id": 2805,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Ko'akh Meshikha"
+              },
+              {
+                "id": 2806,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Gravity: Misiune in spatiu"
+              },
+              {
+                "id": 2807,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Гравiтацiя"
+              },
+              {
+                "id": 2808,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "כוח משיכה"
+              },
+              {
+                "id": 2809,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "גרביטי"
+              },
+              {
+                "id": 2810,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "גראביטי"
+              },
+              {
+                "id": 2811,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Gravity 3D"
+              },
+              {
+                "id": 2812,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "그래비티"
+              },
+              {
+                "id": 2813,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Gravity 2013"
+              },
+              {
+                "id": 2814,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Cuộc Chiến Không Trọng Lực"
+              },
+              {
+                "id": 2815,
+                "movieMetadataId": 521,
+                "sourceType": "tmdb",
+                "title": "Yerçəkimi"
+              }
+            ],
+            "certification": "PG-13",
+            "cleanTitle": "gravity",
+            "digitalRelease": "2018-03-04T00:00:00Z",
+            "folderName": "/movies/Gravity (2013) {tmdb-49047}",
+            "genres": [
+              "Science Fiction",
+              "Thriller",
+              "Drama"
+            ],
+            "hasFile": false,
+            "id": 329,
+            "images": [
+              {
+                "coverType": "poster",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/kZ2nZw8D681aphje8NJi8EfbL1U.jpg",
+                "url": "/MediaCover/329/poster.jpg"
+              },
+              {
+                "coverType": "fanart",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/a2n6bKD7qhCPCAEALgsAhWOAQcc.jpg",
+                "url": "/MediaCover/329/fanart.jpg"
+              }
+            ],
+            "imdbId": "tt1454468",
+            "inCinemas": "2013-10-03T00:00:00Z",
+            "isAvailable": true,
+            "keywords": [
+              "astronaut",
+              "loss",
+              "space",
+              "space mission",
+              "space station",
+              "trapped in space"
+            ],
+            "minimumAvailability": "released",
+            "monitored": true,
+            "movieFileId": 0,
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
+            },
+            "originalTitle": "Gravity",
+            "overview": "Dr Ryan Stone, an engineer on her first space mission, and Matt Kowalski, an astronaut on his final expedition, have to survive in space after they are hit by debris while spacewalking.",
+            "path": "/movies/Gravity (2013) {tmdb-49047}",
+            "physicalRelease": "2014-01-29T00:00:00Z",
+            "popularity": 9.6727,
+            "qualityProfileId": 11,
+            "ratings": {
+              "imdb": {
+                "type": "user",
+                "value": 7.7,
+                "votes": 909284
+              },
+              "metacritic": {
+                "type": "user",
+                "value": 96,
+                "votes": 0
+              },
+              "rottenTomatoes": {
+                "type": "user",
+                "value": 96,
+                "votes": 0
+              },
+              "tmdb": {
+                "type": "user",
+                "value": 7.172,
+                "votes": 16869
+              },
+              "trakt": {
+                "type": "user",
+                "value": 7.50158,
+                "votes": 25001
+              }
+            },
+            "releaseDate": "2014-01-29T00:00:00Z",
+            "rootFolderPath": "/movies",
+            "runtime": 91,
+            "secondaryYearSourceId": 0,
+            "sizeOnDisk": 0,
+            "sortTitle": "gravity",
+            "statistics": {
+              "movieFileCount": 0,
+              "movieFileQualities": [],
+              "releaseGroups": [],
+              "sizeOnDisk": 0
+            },
+            "status": "released",
+            "studio": "Esperanto Filmoj",
+            "tags": [
+              1
+            ],
+            "title": "Gravity",
+            "titleSlug": "49047",
+            "tmdbId": 49047,
+            "website": "http://gravitymovie.warnerbros.com",
+            "year": 2013,
+            "youTubeTrailerId": "OiTiKOy59o4"
+          }
+        },
+        "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "addOptions": {
+              "addMethod": "list",
+              "ignoreEpisodesWithFiles": false,
+              "ignoreEpisodesWithoutFiles": false,
+              "monitor": "movieOnly",
+              "searchForMovie": true
+            },
+            "added": "2026-12-21T13:28:51Z",
             "alternateTitles": [
               {
                 "id": 2816,
@@ -439,193 +626,6 @@
       },
       {
         "body": {
-          "action": "updated",
-          "resource": {
-            "addOptions": {
-              "addMethod": "list",
-              "ignoreEpisodesWithFiles": false,
-              "ignoreEpisodesWithoutFiles": false,
-              "monitor": "movieOnly",
-              "searchForMovie": true
-            },
-            "added": "2026-11-23T17:57:13Z",
-            "alternateTitles": [
-              {
-                "id": 2804,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Gravitatsioon"
-              },
-              {
-                "id": 2805,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Ko'akh Meshikha"
-              },
-              {
-                "id": 2806,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Gravity: Misiune in spatiu"
-              },
-              {
-                "id": 2807,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Гравiтацiя"
-              },
-              {
-                "id": 2808,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "כוח משיכה"
-              },
-              {
-                "id": 2809,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "גרביטי"
-              },
-              {
-                "id": 2810,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "גראביטי"
-              },
-              {
-                "id": 2811,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Gravity 3D"
-              },
-              {
-                "id": 2812,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "그래비티"
-              },
-              {
-                "id": 2813,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Gravity 2013"
-              },
-              {
-                "id": 2814,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Cuộc Chiến Không Trọng Lực"
-              },
-              {
-                "id": 2815,
-                "movieMetadataId": 521,
-                "sourceType": "tmdb",
-                "title": "Yerçəkimi"
-              }
-            ],
-            "certification": "PG-13",
-            "cleanTitle": "gravity",
-            "digitalRelease": "2018-03-04T00:00:00Z",
-            "folderName": "/movies/Gravity (2013) {tmdb-49047}",
-            "genres": [
-              "Science Fiction",
-              "Thriller",
-              "Drama"
-            ],
-            "hasFile": false,
-            "id": 329,
-            "images": [
-              {
-                "coverType": "poster",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/kZ2nZw8D681aphje8NJi8EfbL1U.jpg",
-                "url": "/MediaCover/329/poster.jpg"
-              },
-              {
-                "coverType": "fanart",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/a2n6bKD7qhCPCAEALgsAhWOAQcc.jpg",
-                "url": "/MediaCover/329/fanart.jpg"
-              }
-            ],
-            "imdbId": "tt1454468",
-            "inCinemas": "2013-10-03T00:00:00Z",
-            "isAvailable": true,
-            "keywords": [
-              "astronaut",
-              "loss",
-              "space",
-              "space mission",
-              "space station",
-              "trapped in space"
-            ],
-            "minimumAvailability": "released",
-            "monitored": true,
-            "movieFileId": 0,
-            "originalLanguage": {
-              "id": 1,
-              "name": "English"
-            },
-            "originalTitle": "Gravity",
-            "overview": "Dr Ryan Stone, an engineer on her first space mission, and Matt Kowalski, an astronaut on his final expedition, have to survive in space after they are hit by debris while spacewalking.",
-            "path": "/movies/Gravity (2013) {tmdb-49047}",
-            "physicalRelease": "2014-01-29T00:00:00Z",
-            "popularity": 9.6727,
-            "qualityProfileId": 11,
-            "ratings": {
-              "imdb": {
-                "type": "user",
-                "value": 7.7,
-                "votes": 909284
-              },
-              "metacritic": {
-                "type": "user",
-                "value": 96,
-                "votes": 0
-              },
-              "rottenTomatoes": {
-                "type": "user",
-                "value": 96,
-                "votes": 0
-              },
-              "tmdb": {
-                "type": "user",
-                "value": 7.172,
-                "votes": 16869
-              },
-              "trakt": {
-                "type": "user",
-                "value": 7.50158,
-                "votes": 25001
-              }
-            },
-            "releaseDate": "2014-01-29T00:00:00Z",
-            "rootFolderPath": "/movies",
-            "runtime": 91,
-            "secondaryYearSourceId": 0,
-            "sizeOnDisk": 0,
-            "sortTitle": "gravity",
-            "statistics": {
-              "movieFileCount": 0,
-              "movieFileQualities": [],
-              "releaseGroups": [],
-              "sizeOnDisk": 0
-            },
-            "status": "released",
-            "studio": "Esperanto Filmoj",
-            "tags": [
-              1
-            ],
-            "title": "Gravity",
-            "titleSlug": "49047",
-            "tmdbId": 49047,
-            "website": "http://gravitymovie.warnerbros.com",
-            "year": 2013,
-            "youTubeTrailerId": "OiTiKOy59o4"
-          }
-        },
-        "name": "movie"
-      },
-      {
-        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -647,7 +647,7 @@
               "isNewMovie": true,
               "isTypeExclusive": false,
               "movieIds": [
-                329
+                328
               ],
               "name": "RefreshMovie",
               "requiresDiskAccess": false,
@@ -657,17 +657,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.1801861",
-            "ended": "2026-11-23T17:57:13Z",
-            "id": 472957,
+            "duration": "00:00:00.1231429",
+            "ended": "2026-12-21T13:28:51Z",
+            "id": 472956,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -684,7 +684,7 @@
               "isLongRunning": false,
               "isTypeExclusive": false,
               "movieIds": [
-                329
+                328
               ],
               "name": "MoviesSearch",
               "requiresDiskAccess": false,
@@ -695,14 +695,14 @@
             },
             "commandName": "Movies Search",
             "id": 472958,
-            "message": "Searching indexers for [Gravity]. 12 active indexers",
+            "message": "Searching indexers for [The Prestige]. 12 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -721,7 +721,7 @@
               "isNewMovie": true,
               "isTypeExclusive": false,
               "movieIds": [
-                328
+                329
               ],
               "name": "RefreshMovie",
               "requiresDiskAccess": false,
@@ -731,17 +731,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.1803864",
-            "ended": "2026-11-23T17:57:13Z",
-            "id": 472956,
+            "duration": "00:00:00.1268836",
+            "ended": "2026-12-21T13:28:51Z",
+            "id": 472957,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -758,7 +758,7 @@
               "isLongRunning": false,
               "isTypeExclusive": false,
               "movieIds": [
-                328
+                329
               ],
               "name": "MoviesSearch",
               "requiresDiskAccess": false,
@@ -769,14 +769,14 @@
             },
             "commandName": "Movies Search",
             "id": 472959,
-            "message": "Searching indexers for [The Prestige]. 12 active indexers",
+            "message": "Searching indexers for [Gravity]. 12 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -800,7 +800,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-11-23T17:57:13Z",
+            "added": "2026-12-21T13:28:51Z",
             "alternateTitles": [
               {
                 "id": 2804,
@@ -909,7 +909,7 @@
               "space station",
               "trapped in space"
             ],
-            "lastSearchTime": "2026-11-23T17:57:13Z",
+            "lastSearchTime": "2026-12-21T13:28:52Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -981,7 +981,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-11-23T17:57:13Z",
+            "added": "2026-12-21T13:28:51Z",
             "alternateTitles": [
               {
                 "id": 2816,
@@ -1117,7 +1117,7 @@
               "tricks",
               "twist"
             ],
-            "lastSearchTime": "2026-11-23T17:57:13Z",
+            "lastSearchTime": "2026-12-21T13:28:52Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -1204,17 +1204,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.3322748",
-            "ended": "2026-11-23T17:57:13Z",
-            "id": 472959,
+            "duration": "00:00:00.1896113",
+            "ended": "2026-12-21T13:28:52Z",
+            "id": 472958,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -1241,17 +1241,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.3715143",
-            "ended": "2026-11-23T17:57:13Z",
-            "id": 472958,
+            "duration": "00:00:00.1603691",
+            "ended": "2026-12-21T13:28:52Z",
+            "id": 472959,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:13Z",
+            "queued": "2026-12-21T13:28:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:13Z",
-            "stateChangeTime": "2026-11-23T17:57:13Z",
+            "started": "2026-12-21T13:28:51Z",
+            "stateChangeTime": "2026-12-21T13:28:51Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -1325,11 +1325,11 @@
             "message": "Starting Import List Refresh for List IMDb Top 250",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:14Z",
+            "queued": "2026-12-21T13:28:53Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:14Z",
-            "stateChangeTime": "2026-11-23T17:57:14Z",
+            "started": "2026-12-21T13:28:53Z",
+            "stateChangeTime": "2026-12-21T13:28:53Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -1366,17 +1366,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:01.9932377",
-            "ended": "2026-11-23T17:57:16Z",
+            "duration": "00:00:01.9739774",
+            "ended": "2026-12-21T13:28:55Z",
             "id": 472960,
             "message": "Starting Import List Refresh for List IMDb Top 250",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:14Z",
+            "queued": "2026-12-21T13:28:53Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:14Z",
-            "stateChangeTime": "2026-11-23T17:57:14Z",
+            "started": "2026-12-21T13:28:53Z",
+            "stateChangeTime": "2026-12-21T13:28:53Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -1410,11 +1410,11 @@
             "message": "Starting Import List Refresh for List IMDb Watchlist",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:24Z",
+            "queued": "2026-12-21T13:29:03Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:24Z",
-            "stateChangeTime": "2026-11-23T17:57:24Z",
+            "started": "2026-12-21T13:29:03Z",
+            "stateChangeTime": "2026-12-21T13:29:03Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -1451,17 +1451,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:01.9814275",
-            "ended": "2026-11-23T17:57:26Z",
+            "duration": "00:00:01.9876614",
+            "ended": "2026-12-21T13:29:05Z",
             "id": 472961,
             "message": "Starting Import List Refresh for List IMDb Watchlist",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:24Z",
+            "queued": "2026-12-21T13:29:03Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:24Z",
-            "stateChangeTime": "2026-11-23T17:57:24Z",
+            "started": "2026-12-21T13:29:03Z",
+            "stateChangeTime": "2026-12-21T13:29:03Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -1522,16 +1522,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:00.0103577",
-            "ended": "2026-11-23T17:57:46Z",
+            "duration": "00:00:00.0049693",
+            "ended": "2026-12-21T13:29:24Z",
             "id": 472962,
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:57:46Z",
+            "queued": "2026-12-21T13:29:24Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:57:46Z",
-            "stateChangeTime": "2026-11-23T17:57:46Z",
+            "started": "2026-12-21T13:29:24Z",
+            "stateChangeTime": "2026-12-21T13:29:24Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1609,18 +1609,18 @@
               "updateScheduledTask": false
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:00.0020638",
-            "ended": "2026-11-23T17:58:06Z",
+            "duration": "00:00:00.0011521",
+            "ended": "2026-12-21T13:29:44Z",
             "exception": "NzbDrone.Core.Datastore.ModelNotFoundException: ImportListDefinition with ID 999 does not exist\n   at NzbDrone.Core.Datastore.BasicRepository`1.Get(Int32 id) in ./NzbDrone.Core/Datastore/BasicRepository.cs:line 121\n   at NzbDrone.Core.ThingiProvider.ProviderFactory`2.Get(Int32 id) in ./NzbDrone.Core/ThingiProvider/ProviderFactory.cs:line 101\n   at NzbDrone.Core.ImportLists.ImportListSyncService.Execute(ImportListSyncCommand message) in ./NzbDrone.Core/ImportLists/ImportListSyncService.cs:line 175\n   at NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand[TCommand](TCommand command, CommandModel commandModel) in ./NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:line 81",
             "id": 472965,
             "message": "Failed",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:58:06Z",
+            "queued": "2026-12-21T13:29:44Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:58:06Z",
-            "stateChangeTime": "2026-11-23T17:58:06Z",
+            "started": "2026-12-21T13:29:44Z",
+            "stateChangeTime": "2026-12-21T13:29:44Z",
             "status": "failed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -1743,7 +1743,7 @@
     ]
   },
   {
-    "after": "importlist-movie-after",
+    "after": "importlist-after",
     "messages": [
       {
         "body": {
@@ -1773,17 +1773,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:00.0070338",
-            "ended": "2026-11-23T17:58:12Z",
+            "duration": "00:00:00.0022720",
+            "ended": "2026-12-21T13:29:50Z",
             "id": 472966,
             "message": "Starting Import List Refresh for List IMDb Watchlist",
             "name": "ImportListSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:58:12Z",
+            "queued": "2026-12-21T13:29:50Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:58:12Z",
-            "stateChangeTime": "2026-11-23T17:58:12Z",
+            "started": "2026-12-21T13:29:50Z",
+            "stateChangeTime": "2026-12-21T13:29:50Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false

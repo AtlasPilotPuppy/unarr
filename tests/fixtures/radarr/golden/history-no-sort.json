@@ -315,7 +315,7 @@
     "sortKey": "date",
     "totalRecords": 669
   },
-  "recordedAt": "2026-11-23T17:44:15Z",
+  "recordedAt": "2026-12-21T13:16:10Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=5"

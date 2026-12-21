@@ -246,7 +246,7 @@
     "removeFailedDownloads": true,
     "tags": []
   },
-  "recordedAt": "2026-11-23T17:44:27Z",
+  "recordedAt": "2026-12-21T13:16:20Z",
   "request": {
     "body": "bodies/downloadclient-create-qbittorrent.json",
     "method": "POST",

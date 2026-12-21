@@ -4,7 +4,7 @@
     "files": [
       {
         "extension": ".mkv",
-        "lastModified": "2026-12-02T19:11:46Z",
+        "lastModified": "2026-12-21T13:26:17Z",
         "name": "Dune.2021.1080p.BluRay.x264-GRP.mkv",
         "path": "/movies/Dune Moved/Dune.2021.1080p.BluRay.x264-GRP.mkv",
         "size": 1106640,
@@ -13,7 +13,7 @@
     ],
     "parent": "/movies/"
   },
-  "recordedAt": "2026-12-02T19:12:08Z",
+  "recordedAt": "2026-12-21T13:26:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/filesystem?path=/movies/Dune%20Moved/&includeFiles=true"

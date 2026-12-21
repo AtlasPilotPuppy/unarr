@@ -7,7 +7,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-11-23T17:44:25Z",
+  "recordedAt": "2026-12-21T13:16:18Z",
   "request": {
     "body": "bodies/indexer-create-empty.json",
     "method": "POST",

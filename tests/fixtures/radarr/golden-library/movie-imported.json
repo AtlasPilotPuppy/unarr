@@ -1,87 +1,8 @@
 {
   "body": [
     {
-      "added": "2026-12-02T19:12:34Z",
-      "alternateTitles": [
-        {
-          "id": 2864,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "致命魔术"
-        },
-        {
-          "id": 2865,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "Престиж"
-        },
-        {
-          "id": 2866,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "El Truco Final (El Prestigio)"
-        },
-        {
-          "id": 2867,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "Prestiż"
-        },
-        {
-          "id": 2868,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "El Truco Final"
-        },
-        {
-          "id": 2869,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "프레스티지"
-        },
-        {
-          "id": 2870,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "プレステージ"
-        },
-        {
-          "id": 2871,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "حیثیت"
-        },
-        {
-          "id": 2872,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "O Grande Truque"
-        },
-        {
-          "id": 2873,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "O Terceiro Passo"
-        },
-        {
-          "id": 2874,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "Prestij"
-        },
-        {
-          "id": 2875,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "A tökéletes trükk"
-        },
-        {
-          "id": 2876,
-          "movieMetadataId": 522,
-          "sourceType": "tmdb",
-          "title": "Ảo Thuật Gia Đấu Trí"
-        }
-      ],
+      "added": "2026-12-21T13:27:06Z",
+      "alternateTitles": [],
       "certification": "PG-13",
       "cleanTitle": "theprestige",
       "digitalRelease": "2009-09-01T00:00:00Z",
@@ -97,12 +18,12 @@
         {
           "coverType": "poster",
           "remoteUrl": "https://image.tmdb.org/t/p/original/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg",
-          "url": "/MediaCover/332/poster.jpg?h=cb6c8ba0aeaf56c924d7"
+          "url": "/MediaCover/332/poster.jpg"
         },
         {
           "coverType": "fanart",
           "remoteUrl": "https://image.tmdb.org/t/p/original/yaExZh6qE2cfyK3o4kAMEq0mkgy.jpg",
-          "url": "/MediaCover/332/fanart.jpg?h=598403f8ae73bb3898bf"
+          "url": "/MediaCover/332/fanart.jpg"
         }
       ],
       "imdbId": "tt0482571",
@@ -200,7 +121,7 @@
       "youTubeTrailerId": "ObGVA1WOqyE"
     }
   ],
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T13:27:31Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie?tmdbId=1124"

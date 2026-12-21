@@ -23,7 +23,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-11-23T17:45:31Z",
+  "recordedAt": "2026-12-21T13:17:25Z",
   "request": {
     "body": "bodies/command-missing-name.json",
     "method": "POST",

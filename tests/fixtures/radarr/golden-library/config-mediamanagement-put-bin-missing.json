@@ -3,13 +3,13 @@
     {
       "attemptedValue": "/nowhere/bin",
       "errorCode": "FolderWritableValidator",
-      "errorMessage": "Folder '/nowhere/bin' is not writable by user 'root'",
+      "errorMessage": "Folder '/nowhere/bin' is not writable by user 'unarr-recorder'",
       "formattedMessageArguments": [],
       "formattedMessagePlaceholderValues": {
         "path": "/nowhere/bin",
         "propertyName": "Recycle Bin",
         "propertyValue": "/nowhere/bin",
-        "user": "root"
+        "user": "unarr-recorder"
       },
       "propertyName": "RecycleBin",
       "severity": "error"
@@ -28,7 +28,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T13:27:31Z",
   "request": {
     "body": "bodies/config-mediamanagement-put-bin-missing.json",
     "method": "PUT",

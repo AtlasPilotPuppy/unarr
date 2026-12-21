@@ -1,13 +1,13 @@
 {
   "body": [
     {
-      "errorMessage": "Unknown exception: Connection refused (127.0.0.1:1)",
+      "errorMessage": "Unknown exception: One or more errors occurred. (Connection refused) (127.0.0.1:1)",
       "isWarning": false,
       "propertyName": "",
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-11-23T17:44:27Z",
+  "recordedAt": "2026-12-21T13:16:21Z",
   "request": {
     "body": "bodies/downloadclient-unreachable-transmission.json",
     "method": "POST",

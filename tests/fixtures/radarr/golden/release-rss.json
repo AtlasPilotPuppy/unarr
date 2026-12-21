@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 13,
-      "ageHours": 332.5097772363611,
-      "ageMinutes": 19950.586634203333,
+      "age": 41,
+      "ageHours": 1000.0413426240278,
+      "ageMinutes": 60002.48055745333,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/fd04f3b8c14e7d33d5e992475f5fef5b#comments",
       "customFormatScore": 0,
@@ -61,9 +61,9 @@
       "tmdbId": 840430
     },
     {
-      "age": 13,
-      "ageHours": 332.24311058325,
-      "ageMinutes": 19934.586634996667,
+      "age": 41,
+      "ageHours": 999.7746759676111,
+      "ageMinutes": 59986.48055805667,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/d94f74e9588477404bd8d34ffc605870#comments",
       "customFormatScore": 0,
@@ -125,9 +125,9 @@
       "tmdbId": 0
     },
     {
-      "age": 13,
-      "ageHours": 333.7097772525,
-      "ageMinutes": 20022.58663515,
+      "age": 41,
+      "ageHours": 1001.2413426356111,
+      "ageMinutes": 60074.48055813667,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/2579a03771a684b4e0186c4874aa07a5#comments",
       "customFormatScore": -10000,
@@ -200,9 +200,9 @@
       "tmdbId": 840430
     },
     {
-      "age": 13,
-      "ageHours": 334.6597772547222,
-      "ageMinutes": 20079.586635283333,
+      "age": 41,
+      "ageHours": 1002.1913426371111,
+      "ageMinutes": 60131.48055822666,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/c8949b89db6f20a1e049aa8170a7a05c#comments",
       "customFormatScore": 0,
@@ -266,9 +266,9 @@
       "tmdbId": 0
     },
     {
-      "age": 13,
-      "ageHours": 334.9597772559722,
-      "ageMinutes": 20097.586635358333,
+      "age": 41,
+      "ageHours": 1002.4913426379723,
+      "ageMinutes": 60149.48055827833,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/8b519b988db3b735f5a5493125198c99#comments",
       "customFormatScore": 0,
@@ -331,9 +331,9 @@
       "tmdbId": 576845
     },
     {
-      "age": 15,
-      "ageHours": 365.1764439239444,
-      "ageMinutes": 21910.586635438332,
+      "age": 43,
+      "ageHours": 1032.70800930525,
+      "ageMinutes": 61962.480558315,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/bc295ecb0fb56b9e5df74be19469cef4#comments",
       "customFormatScore": 0,
@@ -400,9 +400,9 @@
       "tmdbId": 0
     },
     {
-      "age": 14,
-      "ageHours": 336.2431105923056,
-      "ageMinutes": 20174.58663554,
+      "age": 41,
+      "ageHours": 1003.7746759727778,
+      "ageMinutes": 60226.480558368334,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/1e31c567dbdcd043801cfdc268b38ae3#comments",
       "customFormatScore": 2000,
@@ -475,9 +475,9 @@
       "tmdbId": 597208
     },
     {
-      "age": 14,
-      "ageHours": 337.6597772605,
-      "ageMinutes": 20259.58663563,
+      "age": 41,
+      "ageHours": 1005.1913426408333,
+      "ageMinutes": 60311.480558451665,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/8c317d9d0d7ce2640d7244956502be76#comments",
       "customFormatScore": -10000,
@@ -544,9 +544,9 @@
       "tmdbId": 1170608
     },
     {
-      "age": 14,
-      "ageHours": 354.57644392819446,
-      "ageMinutes": 21274.586635691667,
+      "age": 42,
+      "ageHours": 1022.1080093083056,
+      "ageMinutes": 61326.48055849833,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/a9aeb356f82c4a5371c7e815e0e46e10#comments",
       "customFormatScore": 0,
@@ -606,9 +606,9 @@
       "tmdbId": 272
     },
     {
-      "age": 14,
-      "ageHours": 358.40977726255556,
-      "ageMinutes": 21504.586635753334,
+      "age": 42,
+      "ageHours": 1025.9413426423612,
+      "ageMinutes": 61556.48055854167,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/6b608267b9e7d8c60dd555d16d9ad769#comments",
       "customFormatScore": 0,
@@ -666,9 +666,9 @@
       "tmdbId": 788929
     },
     {
-      "age": 14,
-      "ageHours": 338.4931105974722,
-      "ageMinutes": 20309.586635848333,
+      "age": 41,
+      "ageHours": 1006.0246759774167,
+      "ageMinutes": 60361.480558645,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/529fd365c22707b562df3f8ad9a04a58#comments",
       "customFormatScore": 0,
@@ -734,9 +734,9 @@
       "tmdbId": 0
     },
     {
-      "age": 14,
-      "ageHours": 358.30977726519444,
-      "ageMinutes": 21498.586635911666,
+      "age": 42,
+      "ageHours": 1025.841342645,
+      "ageMinutes": 61550.4805587,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/a30d607c095f132509372ab72a6e6738#comments",
       "customFormatScore": 0,
@@ -793,9 +793,9 @@
       "tmdbId": 788929
     },
     {
-      "age": 14,
-      "ageHours": 355.0597772668889,
-      "ageMinutes": 21303.586636013333,
+      "age": 42,
+      "ageHours": 1022.5913426459722,
+      "ageMinutes": 61355.48055876,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/a21dcc90a30f28c9f1321274f0a62f4c#comments",
       "customFormatScore": 0,
@@ -850,9 +850,9 @@
       "tmdbId": 0
     },
     {
-      "age": 14,
-      "ageHours": 357.74311060180554,
-      "ageMinutes": 21464.58663610833,
+      "age": 42,
+      "ageHours": 1025.274675980361,
+      "ageMinutes": 61516.48055882167,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/cb8be0ee70dc347e643fcbc2153b0cf7#comments",
       "customFormatScore": 0,
@@ -911,7 +911,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-11-23T17:44:35Z",
+  "recordedAt": "2026-12-21T13:16:28Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/release"

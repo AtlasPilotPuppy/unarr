@@ -7,7 +7,7 @@
     "replaceIllegalCharacters": false,
     "standardMovieFormat": "{Movie Title} ({Release Year}) {Quality Full}"
   },
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T13:27:31Z",
   "request": {
     "body": "bodies/config-naming-put.json",
     "method": "PUT",

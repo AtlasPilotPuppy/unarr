@@ -47,7 +47,7 @@
     "urlBase": "",
     "username": "unarr"
   },
-  "recordedAt": "2026-12-02T19:09:41Z",
+  "recordedAt": "2026-12-21T13:24:13Z",
   "request": {
     "body": "bodies/config-host-proxy.json",
     "method": "PUT",

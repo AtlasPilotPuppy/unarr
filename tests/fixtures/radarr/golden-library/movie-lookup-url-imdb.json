@@ -213,7 +213,7 @@
       "youTubeTrailerId": "w0HgHet0sxg"
     }
   ],
-  "recordedAt": "2026-12-02T19:09:50Z",
+  "recordedAt": "2026-12-21T13:24:22Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/lookup?term=https://www.imdb.com/title/tt1160419/"

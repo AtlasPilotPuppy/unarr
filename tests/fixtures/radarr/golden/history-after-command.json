@@ -7,9 +7,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "332.51823643613886",
-          "ageMinutes": "19951.094186331666",
+          "age": "41",
+          "ageHours": "1000.0498281309167",
+          "ageMinutes": "60002.989687895",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -28,7 +28,7 @@
           "size": "7945689497",
           "tmdbId": "840430"
         },
-        "date": "2026-11-23T17:45:05Z",
+        "date": "2026-12-21T13:16:59Z",
         "downloadId": "SABnzbd_nzo_mock3",
         "eventType": "grabbed",
         "id": 1014,
@@ -64,9 +64,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "334.66489657513887",
-          "ageMinutes": "20079.893794656666",
+          "age": "41",
+          "ageHours": "1002.1964878080834",
+          "ageMinutes": "60131.78926852666",
           "customFormatScore": "0",
           "downloadClient": "qBittorrent",
           "downloadClientName": "Mock qBittorrent",
@@ -86,7 +86,7 @@
           "tmdbId": "0",
           "torrentInfoHash": "d0c1309e36cdb92c5d7b4abfd794f9bdff969920"
         },
-        "date": "2026-11-23T17:44:53Z",
+        "date": "2026-12-21T13:16:47Z",
         "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
         "eventType": "grabbed",
         "id": 1013,
@@ -127,9 +127,9 @@
           }
         ],
         "data": {
-          "age": "15",
-          "ageHours": "365.17758516630556",
-          "ageMinutes": "21910.655110098334",
+          "age": "43",
+          "ageHours": "1032.70916312075",
+          "ageMinutes": "61962.549787363336",
           "customFormatScore": "0",
           "downloadClient": "Transmission",
           "downloadClientName": "Mock Transmission",
@@ -149,7 +149,7 @@
           "tmdbId": "0",
           "torrentInfoHash": "2076338e94f6fc307b43e478146e941fbd6ef7ba"
         },
-        "date": "2026-11-23T17:44:39Z",
+        "date": "2026-12-21T13:16:32Z",
         "downloadId": "5AE419C220561D2F40DDBB4026B5D0121DCC040E",
         "eventType": "grabbed",
         "id": 1011,
@@ -186,7 +186,7 @@
     "sortKey": "date",
     "totalRecords": 275
   },
-  "recordedAt": "2026-11-23T17:45:31Z",
+  "recordedAt": "2026-12-21T13:17:25Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=3&sortKey=date&sortDirection=descending&eventType=1"

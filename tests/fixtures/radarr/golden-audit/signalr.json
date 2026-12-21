@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
@@ -936,43 +936,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                328
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472955,
-            "message": "Updating info for Interstellar",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:50:15Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:15Z",
-            "stateChangeTime": "2026-11-23T17:50:15Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "addOptions": {
               "addMethod": "manual",
               "ignoreEpisodesWithFiles": false,
@@ -980,7 +943,7 @@
               "monitor": "movieOnly",
               "searchForMovie": false
             },
-            "added": "2026-11-23T17:50:15Z",
+            "added": "2026-12-21T13:22:07Z",
             "alternateTitles": [
               {
                 "id": 2804,
@@ -1359,6 +1322,43 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                328
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "id": 472955,
+            "message": "Scanning disk for Interstellar",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T13:22:07Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T13:22:07Z",
+            "stateChangeTime": "2026-12-21T13:22:07Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -1384,17 +1384,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.1904521",
-            "ended": "2026-11-23T17:50:16Z",
+            "duration": "00:00:00.1163458",
+            "ended": "2026-12-21T13:22:07Z",
             "id": 472955,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:15Z",
+            "queued": "2026-12-21T13:22:07Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:15Z",
-            "stateChangeTime": "2026-11-23T17:50:15Z",
+            "started": "2026-12-21T13:22:07Z",
+            "stateChangeTime": "2026-12-21T13:22:07Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -1406,7 +1406,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-11-23T17:50:15Z",
+            "added": "2026-12-21T13:22:07Z",
             "alternateTitles": [
               {
                 "id": 2804,
@@ -1803,14 +1803,19 @@
     ]
   },
   {
-    "after": "command-clear-blocklist",
+    "after": "command-delete-update-log-files",
     "messages": [
       {
         "body": {
           "action": "sync"
         },
         "name": "system/task"
-      },
+      }
+    ]
+  },
+  {
+    "after": "command-clear-blocklist",
+    "messages": [
       {
         "body": {
           "action": "sync"
@@ -1861,16 +1866,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Clear Log",
-            "duration": "00:00:00.0075325",
-            "ended": "2026-11-23T17:50:27Z",
+            "duration": "00:00:00.0036666",
+            "ended": "2026-12-21T13:22:18Z",
             "id": 472956,
             "name": "ClearLog",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:27Z",
+            "queued": "2026-12-21T13:22:18Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:27Z",
-            "stateChangeTime": "2026-11-23T17:50:27Z",
+            "started": "2026-12-21T13:22:18Z",
+            "stateChangeTime": "2026-12-21T13:22:18Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1894,16 +1899,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Delete Log Files",
-            "duration": "00:00:00.0064849",
-            "ended": "2026-11-23T17:50:27Z",
+            "duration": "00:00:00.0025450",
+            "ended": "2026-12-21T13:22:18Z",
             "id": 472957,
             "name": "DeleteLogFiles",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:27Z",
+            "queued": "2026-12-21T13:22:18Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:27Z",
-            "stateChangeTime": "2026-11-23T17:50:27Z",
+            "started": "2026-12-21T13:22:18Z",
+            "stateChangeTime": "2026-12-21T13:22:18Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1927,18 +1932,18 @@
               "updateScheduledTask": true
             },
             "commandName": "Delete Update Log Files",
-            "duration": "00:00:00.0048560",
-            "ended": "2026-11-23T17:50:27Z",
+            "duration": "00:00:00.0019895",
+            "ended": "2026-12-21T13:22:18Z",
             "exception": "System.IO.DirectoryNotFoundException: Could not find a part of the path '/config/UpdateLogs'.\n   at System.IO.Enumeration.FileSystemEnumerator`1.CreateDirectoryHandle(String path, Boolean ignoreNotFound)\n   at System.IO.Enumeration.FileSystemEnumerator`1.Init()\n   at System.IO.Enumeration.FileSystemEnumerable`1..ctor(String directory, FindTransform transform, EnumerationOptions options, Boolean isNormalized, String expression)\n   at System.IO.Enumeration.FileSystemEnumerableFactory.UserFiles(String directory, String expression, EnumerationOptions options)\n   at System.IO.Directory.InternalEnumeratePaths(String path, String searchPattern, SearchTarget searchTarget, EnumerationOptions enumerationOptions)\n   at NzbDrone.Common.Disk.DiskProviderBase.GetFiles(String path, Boolean recursive) in ./NzbDrone.Common/Disk/DiskProviderBase.cs:line 168\n   at NzbDrone.Common.Disk.DiskProviderBase.EmptyFolder(String path) in ./NzbDrone.Common/Disk/DiskProviderBase.cs:line 454\n   at NzbDrone.Core.Instrumentation.DeleteLogFilesService.Execute(DeleteUpdateLogFilesCommand message) in ./NzbDrone.Core/Instrumentation/DeleteLogFilesService.cs:line 36\n   at NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand[TCommand](TCommand command, CommandModel commandModel) in ./NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:line 81",
             "id": 472958,
             "message": "Failed",
             "name": "DeleteUpdateLogFiles",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:27Z",
+            "queued": "2026-12-21T13:22:18Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:27Z",
-            "stateChangeTime": "2026-11-23T17:50:27Z",
+            "started": "2026-12-21T13:22:18Z",
+            "stateChangeTime": "2026-12-21T13:22:18Z",
             "status": "failed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1962,16 +1967,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Clear Blocklist",
-            "duration": "00:00:00.0043836",
-            "ended": "2026-11-23T17:50:27Z",
+            "duration": "00:00:00.0019849",
+            "ended": "2026-12-21T13:22:18Z",
             "id": 472959,
             "name": "ClearBlocklist",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:27Z",
+            "queued": "2026-12-21T13:22:18Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:27Z",
-            "stateChangeTime": "2026-11-23T17:50:27Z",
+            "started": "2026-12-21T13:22:18Z",
+            "stateChangeTime": "2026-12-21T13:22:18Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1996,17 +2001,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Application Check Update",
-            "duration": "00:00:00.0159628",
-            "ended": "2026-11-23T17:50:27Z",
+            "duration": "00:00:00.0074880",
+            "ended": "2026-12-21T13:22:18Z",
             "id": 472960,
             "message": "No update available",
             "name": "ApplicationCheckUpdate",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:27Z",
+            "queued": "2026-12-21T13:22:18Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:27Z",
-            "stateChangeTime": "2026-11-23T17:50:27Z",
+            "started": "2026-12-21T13:22:18Z",
+            "stateChangeTime": "2026-12-21T13:22:18Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true

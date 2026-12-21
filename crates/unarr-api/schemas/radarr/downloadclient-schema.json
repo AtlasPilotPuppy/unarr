@@ -509,7 +509,7 @@
    },
    {
     "advanced": true,
-    "helpText": "Appends tags after a download is imported.",
+    "helpText": "Appends tags after a download is imported. Torrents with all these tags will be filtered from the queue and will not removed automatically.",
     "isFloat": false,
     "label": "Post-Import Tags",
     "name": "postImportTags",

@@ -31,7 +31,7 @@
         ],
         "imdbId": "tt34890576",
         "inCinemas": "2026-10-21T00:00:00Z",
-        "isAvailable": false,
+        "isAvailable": true,
         "keywords": [
           "aspiring actor",
           "based on comic",
@@ -2017,7 +2017,7 @@
     "sortKey": "movieMetadata.digitalRelease",
     "totalRecords": 91
   },
-  "recordedAt": "2026-11-23T17:44:18Z",
+  "recordedAt": "2026-12-21T13:16:12Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/wanted/missing?page=1&pageSize=20&sortKey=movieMetadata.digitalRelease&sortDirection=descending"

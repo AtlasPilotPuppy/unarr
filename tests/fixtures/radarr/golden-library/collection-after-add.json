@@ -8139,7 +8139,7 @@
       "tmdbId": 422837
     }
   ],
-  "recordedAt": "2026-12-02T19:11:26Z",
+  "recordedAt": "2026-12-21T13:25:57Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/collection"

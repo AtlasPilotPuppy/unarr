@@ -11,7 +11,7 @@
 # build_time  its `buildTime`, also the `Last-Modified` of what clients keep
 # migration   its migration level, reported when nothing was imported
 # sha256      of Radarr.master.<version>.linux-core-x64.tar.gz, the tarball pinned
-version = 7.0.3.10918
-build_time = 2026-11-15T19:19:14Z
+version = 7.1.2.11103
+build_time = 2026-12-20T15:07:02Z
 migration = 243
-sha256 = 1737e72150ea991c8f224fcf529c419b7e6c567ba672cbf27a61f11c9a51fe8e
+sha256 = 098be55e1fa51a23fb5aa3f8450df6c7e182b9369b02efdf214553349d429677

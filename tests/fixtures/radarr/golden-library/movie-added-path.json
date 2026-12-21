@@ -1,6 +1,6 @@
 {
   "body": {
-    "added": "2026-12-02T19:11:26Z",
+    "added": "2026-12-21T13:25:57Z",
     "alternateTitles": [
       {
         "id": 2855,
@@ -168,7 +168,7 @@
     "year": 2014,
     "youTubeTrailerId": "Q7kZy3T6vRM"
   },
-  "recordedAt": "2026-12-02T19:11:46Z",
+  "recordedAt": "2026-12-21T13:26:17Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/331"

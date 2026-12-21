@@ -7,9 +7,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "332.5098168257222",
-          "ageMinutes": "19950.589009685",
+          "age": "41",
+          "ageHours": "1000.0413688625277",
+          "ageMinutes": "60002.48213187333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -28,7 +28,7 @@
           "size": "7945689497",
           "tmdbId": "840430"
         },
-        "date": "2026-11-23T17:44:35Z",
+        "date": "2026-12-21T13:16:28Z",
         "downloadId": "SABnzbd_nzo_mock1",
         "eventType": "grabbed",
         "id": 1009,
@@ -65,7 +65,7 @@
     "sortKey": "date",
     "totalRecords": 1
   },
-  "recordedAt": "2026-11-23T17:44:51Z",
+  "recordedAt": "2026-12-21T13:16:45Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=5&sortKey=date&sortDirection=descending&downloadId=SABnzbd_nzo_mock1"

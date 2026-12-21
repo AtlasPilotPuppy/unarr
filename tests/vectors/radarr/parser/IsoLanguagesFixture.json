@@ -236,6 +236,28 @@
      "ga-IE"
     ]
    ]
+  },
+  "should_return_romanian": {
+   "params": [
+    "isoCode"
+   ],
+   "cases": [
+    [
+     "ro"
+    ],
+    [
+     "rum"
+    ],
+    [
+     "ro-RO"
+    ],
+    [
+     "mo"
+    ],
+    [
+     "mol"
+    ]
+   ]
   }
  }
 }

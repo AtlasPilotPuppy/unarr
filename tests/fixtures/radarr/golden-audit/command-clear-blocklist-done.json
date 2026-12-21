@@ -12,21 +12,21 @@
       "updateScheduledTask": true
     },
     "commandName": "Clear Blocklist",
-    "duration": "00:00:00.0043836",
-    "ended": "2026-11-23T17:50:27Z",
+    "duration": "00:00:00.0019849",
+    "ended": "2026-12-21T13:22:18Z",
     "id": 472959,
     "name": "ClearBlocklist",
     "priority": "normal",
-    "queued": "2026-11-23T17:50:27Z",
+    "queued": "2026-12-21T13:22:18Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-11-23T17:50:27Z",
-    "stateChangeTime": "2026-11-23T17:50:27Z",
+    "started": "2026-12-21T13:22:18Z",
+    "stateChangeTime": "2026-12-21T13:22:18Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:50:37Z",
+  "recordedAt": "2026-12-21T13:22:28Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472959"

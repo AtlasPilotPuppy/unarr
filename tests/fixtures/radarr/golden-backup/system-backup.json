@@ -1,15 +1,15 @@
 {
   "body": [
     {
-      "id": 169613786,
-      "name": "radarr_backup_v7.0.3.10918_2026.11.23_17.50.45.zip",
-      "path": "/backup/manual/radarr_backup_v7.0.3.10918_2026.11.23_17.50.45.zip",
-      "size": 3401433,
-      "time": "2026-11-23T17:50:47Z",
+      "id": 824811050,
+      "name": "radarr_backup_v7.1.2.11103_2026.12.21_13.22.34.zip",
+      "path": "/backup/manual/radarr_backup_v7.1.2.11103_2026.12.21_13.22.34.zip",
+      "size": 3401570,
+      "time": "2026-12-21T13:22:36Z",
       "type": "manual"
     }
   ],
-  "recordedAt": "2026-11-23T17:50:55Z",
+  "recordedAt": "2026-12-21T13:22:44Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/system/backup"

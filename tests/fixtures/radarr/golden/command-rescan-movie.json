@@ -16,14 +16,14 @@
     "id": 472994,
     "name": "RescanMovie",
     "priority": "normal",
-    "queued": "2026-11-23T17:47:22Z",
+    "queued": "2026-12-21T13:19:15Z",
     "result": "unknown",
     "sendUpdatesToClient": true,
     "status": "queued",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:47:22Z",
+  "recordedAt": "2026-12-21T13:19:15Z",
   "request": {
     "body": "bodies/command-rescan-movie.json",
     "method": "POST",

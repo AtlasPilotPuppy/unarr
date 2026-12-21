@@ -1231,6 +1231,27 @@
               "name": "ga",
               "order": 81,
               "value": 37
+            },
+            {
+              "dividerAfter": false,
+              "hint": "Norwegian Bokmål",
+              "name": "nb",
+              "order": 83,
+              "value": 38
+            },
+            {
+              "dividerAfter": false,
+              "hint": "Norwegian Nynorsk",
+              "name": "nn",
+              "order": 85,
+              "value": 39
+            },
+            {
+              "dividerAfter": false,
+              "hint": "Moldovan",
+              "name": "mo",
+              "order": 87,
+              "value": 40
             }
           ],
           "type": "select"
@@ -1907,7 +1928,7 @@
       "tags": []
     }
   ],
-  "recordedAt": "2026-11-23T17:57:10Z",
+  "recordedAt": "2026-12-21T13:28:49Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/importlist/schema"

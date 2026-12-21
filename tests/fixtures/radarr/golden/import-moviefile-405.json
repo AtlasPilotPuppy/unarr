@@ -7,7 +7,7 @@
         "name": "Language not Italian"
       }
     ],
-    "dateAdded": "2026-11-23T17:46:10Z",
+    "dateAdded": "2026-12-21T13:18:03Z",
     "edition": "",
     "id": 405,
     "indexerFlags": 0,
@@ -75,7 +75,7 @@
     "sceneName": "Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM",
     "size": 119980
   },
-  "recordedAt": "2026-11-23T17:46:58Z",
+  "recordedAt": "2026-12-21T13:18:51Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/moviefile/405"

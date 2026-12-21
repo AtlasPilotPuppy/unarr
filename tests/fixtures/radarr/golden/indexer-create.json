@@ -486,7 +486,7 @@
     "supportsSearch": true,
     "tags": []
   },
-  "recordedAt": "2026-11-23T17:44:19Z",
+  "recordedAt": "2026-12-21T13:16:12Z",
   "request": {
     "body": "bodies/indexer-create.json",
     "method": "POST",

@@ -2,7 +2,7 @@
   "body": {
     "directories": [
       {
-        "lastModified": "2026-12-02T19:11:46Z",
+        "lastModified": "2026-12-21T13:26:17Z",
         "name": "Dune (2021) {tmdb-438631}",
         "path": "/movies/Dune (2021) {tmdb-438631}/",
         "size": 0,
@@ -12,7 +12,7 @@
     "files": [],
     "parent": "/"
   },
-  "recordedAt": "2026-12-02T19:12:18Z",
+  "recordedAt": "2026-12-21T13:26:49Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/filesystem?path=/movies/"

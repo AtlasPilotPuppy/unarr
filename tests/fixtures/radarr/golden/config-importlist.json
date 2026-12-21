@@ -3,7 +3,7 @@
     "id": 1,
     "listSyncLevel": "disabled"
   },
-  "recordedAt": "2026-11-23T17:44:14Z",
+  "recordedAt": "2026-12-21T13:16:10Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/importlist"

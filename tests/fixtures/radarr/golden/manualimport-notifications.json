@@ -78,7 +78,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/n1ZRmjlk1BJTY7aASqACfPAaLn2.jpg"
             },
-            "timestamp": "2026-11-23T17:49:23.0629903Z",
+            "timestamp": "2026-12-21T13:21:16.3136873Z",
             "title": "Last Night in Soho (2021)",
             "url": "https://www.themoviedb.org/movie/576845"
           }
@@ -146,7 +146,7 @@
           "year": 2021
         },
         "movieFile": {
-          "dateAdded": "2026-11-23T17:49:23.0287403Z",
+          "dateAdded": "2026-12-21T13:21:16.3023699Z",
           "id": 411,
           "indexerFlags": "G_Freeleech",
           "languages": [
@@ -220,7 +220,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -236,13 +236,13 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918",
+        "X-Plex-Version": "7.1.2.11103",
         "path": "/movies/Last Night in Soho (2021)"
       },
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-11-23T17:49:35Z",
+  "recordedAt": "2026-12-21T13:21:28Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

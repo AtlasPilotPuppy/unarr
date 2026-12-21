@@ -47,7 +47,7 @@
     "urlBase": "",
     "username": "unarr"
   },
-  "recordedAt": "2026-11-23T17:51:12Z",
+  "recordedAt": "2026-12-21T13:23:00Z",
   "request": {
     "body": "bodies/config-host-put-console.json",
     "method": "PUT",

@@ -38,7 +38,7 @@
     "sortKey": "tmdbId",
     "totalRecords": 23
   },
-  "recordedAt": "2026-12-02T19:13:30Z",
+  "recordedAt": "2026-12-21T13:28:02Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/exclusions/paged?page=1&pageSize=5&sortKey=tmdbId&sortDirection=descending"

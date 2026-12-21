@@ -27,7 +27,7 @@
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-02T19:10:35Z",
+  "recordedAt": "2026-12-21T13:25:07Z",
   "request": {
     "body": "bodies/movie-add-relative-path.json",
     "method": "POST",

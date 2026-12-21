@@ -61,7 +61,7 @@
         },
         "renamedMovieFiles": [
           {
-            "dateAdded": "2026-11-23T17:47:22.5360011Z",
+            "dateAdded": "2026-12-21T13:19:15.9267563Z",
             "id": 408,
             "indexerFlags": "0",
             "languages": [
@@ -118,7 +118,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -134,13 +134,13 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918",
+        "X-Plex-Version": "7.1.2.11103",
         "path": "/movies/Backcountry (2015)"
       },
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-11-23T17:49:22Z",
+  "recordedAt": "2026-12-21T13:21:16Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

@@ -94,7 +94,7 @@
     "minimumAvailability": "released",
     "monitored": true,
     "movieFile": {
-      "dateAdded": "2026-11-23T17:47:10Z",
+      "dateAdded": "2026-12-21T13:19:03Z",
       "edition": "",
       "id": 407,
       "indexerFlags": 0,
@@ -232,7 +232,7 @@
     "year": 1992,
     "youTubeTrailerId": "CeLZMhkFTuU"
   },
-  "recordedAt": "2026-11-23T17:47:22Z",
+  "recordedAt": "2026-12-21T13:19:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/20"

@@ -3,7 +3,7 @@
     "certificationCountry": "it",
     "id": 1
   },
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T13:27:31Z",
   "request": {
     "body": "bodies/config-metadata-put.json",
     "method": "PUT",
