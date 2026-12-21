@@ -372,7 +372,11 @@ impl Runtime {
         // Radarr's covers and metadata go out through its own client,
         // that is through its own proxy and certificate settings, from
         // the start: `set_upstreams` is only called to redirect them.
-        let metadata_client = own_http.unwrap_or_else(|| crate::http::shared().clone());
+        let metadata_client = movies
+            .as_ref()
+            .and_then(|side| side.http.clone())
+            .or_else(|| music.as_ref().and_then(|side| side.http.clone()))
+            .unwrap_or_else(|| crate::http::shared().clone());
         let root_folder_watching = music
             .as_ref()
             .map(|_| crate::music::watch::RootFolderWatcher::new(db.clone(), queue.clone(), clock.clone()));
