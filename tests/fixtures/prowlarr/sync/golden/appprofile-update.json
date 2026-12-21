@@ -7,7 +7,7 @@
     "minimumSeeders": 2,
     "name": "Search only"
   },
-  "recordedAt": "2026-12-03T10:42:23Z",
+  "recordedAt": "2026-12-21T20:50:15Z",
   "request": {
     "body": "bodies/appprofile-update.json",
     "method": "PUT",

@@ -6117,7 +6117,7 @@
       "tags": []
     }
   ],
-  "recordedAt": "2026-12-03T10:42:53Z",
+  "recordedAt": "2026-12-21T20:50:45Z",
   "request": {
     "method": "GET",
     "path": "/mock/app/radarr.test/api/v3/indexer",

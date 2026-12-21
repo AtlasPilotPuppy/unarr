@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "3.1.0.5799"
+          "version": "3.2.1.5871"
         },
         "name": "version"
       }
@@ -35,10 +35,10 @@
             "id": 62330,
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:35:56Z",
+            "queued": "2026-12-21T20:43:50Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:35:56Z",
-            "stateChangeTime": "2026-12-03T10:35:56Z",
+            "started": "2026-12-21T20:43:50Z",
+            "stateChangeTime": "2026-12-21T20:43:50Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -101,16 +101,16 @@
             },
             "clientUserAgent": "Python-urllib/3.13",
             "commandName": "Application Indexer Sync",
-            "duration": "00:00:44.8659880",
-            "ended": "2026-12-03T10:36:41Z",
+            "duration": "00:00:44.5762732",
+            "ended": "2026-12-21T20:44:34Z",
             "id": 62330,
             "message": "Completed",
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:35:56Z",
+            "queued": "2026-12-21T20:43:50Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:35:56Z",
-            "stateChangeTime": "2026-12-03T10:35:56Z",
+            "started": "2026-12-21T20:43:50Z",
+            "stateChangeTime": "2026-12-21T20:43:50Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -145,10 +145,10 @@
             "id": 62331,
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:36:42Z",
+            "queued": "2026-12-21T20:44:35Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:36:42Z",
-            "stateChangeTime": "2026-12-03T10:36:42Z",
+            "started": "2026-12-21T20:44:35Z",
+            "stateChangeTime": "2026-12-21T20:44:35Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -199,16 +199,16 @@
             },
             "clientUserAgent": "Python-urllib/3.13",
             "commandName": "Application Indexer Sync",
-            "duration": "00:00:26.3721401",
-            "ended": "2026-12-03T10:37:08Z",
+            "duration": "00:00:26.3592234",
+            "ended": "2026-12-21T20:45:01Z",
             "id": 62331,
             "message": "Completed",
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:36:42Z",
+            "queued": "2026-12-21T20:44:35Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:36:42Z",
-            "stateChangeTime": "2026-12-03T10:36:42Z",
+            "started": "2026-12-21T20:44:35Z",
+            "stateChangeTime": "2026-12-21T20:44:35Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -243,10 +243,10 @@
             "id": 62332,
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:37:08Z",
+            "queued": "2026-12-21T20:45:01Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:37:08Z",
-            "stateChangeTime": "2026-12-03T10:37:08Z",
+            "started": "2026-12-21T20:45:01Z",
+            "stateChangeTime": "2026-12-21T20:45:01Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -283,7 +283,12 @@
           "action": "sync"
         },
         "name": "system/task"
-      },
+      }
+    ]
+  },
+  {
+    "after": "app-test-bad-key",
+    "messages": [
       {
         "body": {
           "action": "updated",
@@ -303,16 +308,16 @@
             },
             "clientUserAgent": "Python-urllib/3.13",
             "commandName": "Application Indexer Sync",
-            "duration": "00:00:26.4018760",
-            "ended": "2026-12-03T10:37:35Z",
+            "duration": "00:00:26.5935235",
+            "ended": "2026-12-21T20:45:28Z",
             "id": 62332,
             "message": "Completed",
             "name": "ApplicationIndexerSync",
             "priority": "normal",
-            "queued": "2026-12-03T10:37:08Z",
+            "queued": "2026-12-21T20:45:01Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-03T10:37:08Z",
-            "stateChangeTime": "2026-12-03T10:37:08Z",
+            "started": "2026-12-21T20:45:01Z",
+            "stateChangeTime": "2026-12-21T20:45:01Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -329,7 +334,7 @@
         "body": {
           "action": "created",
           "resource": {
-            "added": "2026-12-03T10:37:37Z",
+            "added": "2026-12-21T20:45:30Z",
             "appProfileId": 1,
             "capabilities": {
               "bookSearchParams": [],
