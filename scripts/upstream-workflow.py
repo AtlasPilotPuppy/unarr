@@ -17,7 +17,8 @@ GitHub::
     - ``disabled``: a scheduled run, and the personality is not among those
       the weekly run follows (``--scheduled``, ``UPSTREAM_SCHEDULED`` in the
       Makefile). A manual start always goes on.
-    - ``none``: no stable release newer than the cursor (the triage's rule,
+    - ``none``: no stable release newer than the cursor that the original's
+      update server lists; the message names the one waiting (the triage's rule,
       ``scripts/upstream-triage.py``, or the target given by hand).
     - ``open``: a port of this personality is already open, a pull request
       from a ``<app>/upstream-*`` branch of this repository: never a second
@@ -173,7 +174,7 @@ def decide(app: str, event: str, report: dict | None, pulls: list, branches: lis
     })
     if report.get("target") is None:
         plan["action"] = "none"
-        plan["message"] = f"no stable release of {APPS[app]} newer than {report['cursor_release']}: nothing to do"
+        plan["message"] = f"{triage.nothing_new(report)}: nothing to do"
         return plan
     target = report["target"]
     branch = branch_name(app, target)
