@@ -1298,7 +1298,12 @@ pub(crate) async fn send_json(
         .build()
         .map_err(|e| SendError::Transport(transport_message(&e)))?;
     let method = request.method().to_string();
-    let url = request.url().to_string();
+    // No credentials of the URL in a message that is logged: the originals'
+    // `HttpUri` does not take a URL that holds them at all.
+    let mut url = request.url().clone();
+    let _ = url.set_password(None);
+    let _ = url.set_username("");
+    let url = url.to_string();
     match http.execute(request).await {
         Ok(response) => {
             let status = response.status();

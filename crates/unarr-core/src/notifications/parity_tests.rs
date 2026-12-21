@@ -216,3 +216,19 @@ fn discord_field_lists_the_settings_lack_take_the_originals_defaults() {
     assert_eq!(s.import_fields, [3]);
     assert_eq!(s.manual_interaction_fields.len(), 10);
 }
+
+#[tokio::test]
+async fn an_error_message_names_no_credentials_of_the_url() {
+    let (url, _seen) = server("404 Not Found", "").await;
+    let with_credentials = url.replace("http://", "http://me:mySecret@");
+    let settings =
+        webhook::Settings::from_value(&json!({"url": format!("{with_credentials}/hook"), "method": 1}));
+    let Err(SendError::Status(404, message)) = webhook::send(&client(), &settings, &json!({})).await else {
+        panic!("a 404 is an error");
+    };
+    assert!(
+        !message.contains("mySecret") && !message.contains("me@"),
+        "{message}"
+    );
+    assert!(message.ends_with(&format!("at [{url}/hook]")), "{message}");
+}
