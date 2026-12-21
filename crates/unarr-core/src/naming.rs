@@ -404,6 +404,7 @@ fn two_letter_language(code: &str) -> Option<&'static str> {
         "swe" => "SV",
         "nor" => "NO",
         "nob" => "NB",
+        "nno" => "NN",
         "dan" => "DA",
         "fin" => "FI",
         "pol" => "PL",
@@ -1537,6 +1538,8 @@ mod tests {
             ("cze", "[CS]"),
             ("ice", "[IS]"),
             ("dut", "[NL]"),
+            // .NET's culture of `nno`, at Sonarr's pin as at Radarr's.
+            ("nno", "[NN]"),
         ] {
             assert_eq!(
                 languages_token(&[code.to_string()], None, false, true),

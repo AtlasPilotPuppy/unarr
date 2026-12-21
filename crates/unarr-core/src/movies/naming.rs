@@ -121,6 +121,7 @@ const ISO_LANGUAGES: &[(&str, &str, &str, i64)] = &[
     ("sv", "", "swe", 14),
     ("no", "", "nor", 15),
     ("nb", "", "nob", 15),
+    ("nn", "", "nno", 15),
     ("fi", "", "fin", 16),
     ("tr", "", "tur", 17),
     ("pt", "pt", "por", 18),
@@ -775,6 +776,14 @@ mod tests {
         assert_eq!(language_by_iso_code("xx"), None);
     }
 
+    /// `IsoLanguages` of Radarr 7.1: Nynorsk is Norwegian, as Bokmål is.
+    #[test]
+    fn nynorsk_is_norwegian() {
+        assert_eq!(language_by_iso_code("nn"), Some(15));
+        assert_eq!(language_by_iso_code("nno"), Some(15));
+        assert_eq!(language_by_iso_code("nb"), Some(15));
+    }
+
     #[test]
     fn quality_and_release_group_go_when_they_have_nothing_to_say() {
         let proper = NamingMovieFile {
@@ -879,6 +888,7 @@ mod tests {
             ("khk", "MN"),
             ("mvf", "MN"),
             ("kat", "KA"),
+            ("nno", "NN"),
         ] {
             let media_info = NamingMediaInfo {
                 video_codec: "H264".into(),
