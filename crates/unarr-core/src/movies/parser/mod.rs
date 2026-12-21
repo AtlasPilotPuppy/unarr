@@ -147,7 +147,7 @@ static NORMALIZE_RE: Lazy = net_regex!(
 static REPORT_IMDB_ID_RE: Lazy = net_regex!(r"(?<imdbid>tt\d{7,8})");
 static REPORT_TMDB_ID_RE: Lazy = net_regex!(r"tmdb(id)?-(?<tmdbid>\d+)");
 static SIMPLE_TITLE_RE: Lazy = net_regex!(
-    r"(?:(480|540|576|720|1080|2160)[ip]|[xh][\W_]?26[45]|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(8|10)b(it)?|10-bit)\s*?(?![a-b0-9])"
+    r"(?:(480|540|576|720|1080|2160)[ip]|[xh][\W_]?26[456]|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(8|10)b(it)?|10-bit)\s*?(?![a-b0-9])"
 );
 static SIMPLE_RELEASE_TITLE_RE: Lazy = net_regex!(r"\s*(?:[<>?*|])");
 static CLEAN_QUALITY_BRACKETS_RE: Lazy = net_regex!(r"\[[a-z0-9 ._-]+\]$");
