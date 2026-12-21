@@ -428,7 +428,7 @@ pub async fn disk_space(State(state): State<AppState>) -> ApiResult<Json<Vec<Val
         .await?;
     let disks = crate::blocking::run(move || {
         // The mounts holding series, then every other disk, by path.
-        let mounts = fs::disk_mounts();
+        let mounts = fs::disk_mounts(personality);
         let mut candidates: Vec<String> = paths
             .iter()
             .map(|p| best_root_folder_path(p, &roots))
