@@ -709,6 +709,8 @@ async fn radarr_takes_basic_for_forms() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Radarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
     });
@@ -740,6 +742,8 @@ async fn a_trusted_proxys_forwarded_host_is_what_allowed_hosts_checks() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.allowed_hosts = "tv.example.com".into()
     });
@@ -891,6 +895,8 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
     for personality in [Personality::Sonarr, Personality::Radarr] {
         let logs = LogBuffer::new();
         let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+        // A callsite whose interest another test cached meanwhile is asked again.
+        tracing::callsite::rebuild_interest_cache();
         let app = app_for(personality, "");
         // The last name carries a line break and the rest of a forged line.
         let forged = "username=x%27%0A2026-11-19+10%3A00%3A00.0%7CWarn%7CAuth%7CAuth-Failure+ip+192.168.1.10+username+%27y&password=nope";
@@ -943,6 +949,8 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
     // Basic, Sonarr's: each request with credentials, none without.
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
     });
@@ -1978,6 +1986,8 @@ async fn the_login_form_fails_when_nothing_is_to_be_signed_into() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = without_auth(Personality::Sonarr, "");
     let form = [("Content-Type", "application/x-www-form-urlencoded")];
     for body in ["username=unarr&password=fixture", "username=unarr&password=nope"] {
@@ -2058,6 +2068,8 @@ async fn each_request_is_logged_as_the_originals_log_it() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+    // A callsite whose interest another test cached meanwhile is asked again.
+    tracing::callsite::rebuild_interest_cache();
     let app = app();
     let mut request = Request::builder()
         .uri("/api/v3/series/999999?marker=probe")
@@ -2437,7 +2449,17 @@ async fn put_host(
     app: &axum::Router,
     edit: impl FnOnce(&mut serde_json::Value),
 ) -> (StatusCode, serde_json::Value) {
-    let (_, _, current) = ask(app, "GET", "/api/v3/config/host", &[("X-Api-Key", KEY)], "").await;
+    put_host_at(app, "/api/v3", edit).await
+}
+
+/// [`put_host`] under the API prefix `prefix`.
+async fn put_host_at(
+    app: &axum::Router,
+    prefix: &str,
+    edit: impl FnOnce(&mut serde_json::Value),
+) -> (StatusCode, serde_json::Value) {
+    let path: &'static str = Box::leak(format!("{prefix}/config/host").into_boxed_str());
+    let (_, _, current) = ask(app, "GET", path, &[("X-Api-Key", KEY)], "").await;
     let mut body: serde_json::Value = serde_json::from_slice(&current).unwrap();
     // The fixture's file asks for no credentials and names no host, which
     // a save refuses: the page as one that asks for them.
@@ -2446,13 +2468,80 @@ async fn put_host(
     edit(&mut body);
     let body: &'static str = Box::leak(body.to_string().into_boxed_str());
     let json = [("X-Api-Key", KEY), ("Content-Type", "application/json")];
-    let (status, _, answer) = ask(app, "PUT", "/api/v3/config/host/1", &json, body).await;
+    let put: &'static str = Box::leak(format!("{prefix}/config/host/1").into_boxed_str());
+    let (status, _, answer) = ask(app, "PUT", put, &json, body).await;
     let answer = serde_json::from_slice(&answer).unwrap_or(serde_json::Value::Null);
     assert!(
         status != StatusCode::BAD_REQUEST || answer[0]["propertyName"] != "AllowedHosts",
         "{answer}"
     );
     (status, answer)
+}
+
+/// A saved instance name follows the rule each original reads it back
+/// with (`HostConfigController`): refused with the original's message, not
+/// saved and then silently replaced.
+#[tokio::test]
+async fn a_saved_instance_name_follows_each_originals_rule() {
+    let cases = [
+        (
+            Personality::Sonarr,
+            "My Sonarr 4K",
+            Some("Must start or end with Sonarr"),
+        ),
+        (
+            Personality::Sonarr,
+            "sonarr 4K",
+            Some("Must start or end with Sonarr"),
+        ),
+        (Personality::Radarr, "Movies", Some("Must contain Radarr")),
+        (Personality::Radarr, "My RADARR 4K", None),
+    ];
+    for (personality, name, refused) in cases {
+        let (app, _) = app_with_config_file(personality, "", |_| {}, None);
+        let (status, answer) = put_host_at(&app, personality.api_prefix(), |b| {
+            b["instanceName"] = serde_json::json!(name)
+        })
+        .await;
+        match refused {
+            Some(message) => {
+                assert_eq!(
+                    status,
+                    StatusCode::BAD_REQUEST,
+                    "{personality:?} {name}: {answer}"
+                );
+                let failure = answer
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|f| f["propertyName"] == "InstanceName")
+                    .unwrap_or_else(|| panic!("{answer}"));
+                assert_eq!(failure["errorMessage"], message);
+            }
+            None => assert_eq!(status, StatusCode::ACCEPTED, "{personality:?} {name}: {answer}"),
+        }
+    }
+    // Sonarr's name is required; the others' blank name is the default.
+    let (app, _) = app_with_config_file(Personality::Sonarr, "", |_| {}, None);
+    let (status, answer) = put_host(&app, |b| b["instanceName"] = serde_json::json!("")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let messages: Vec<_> = answer
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["propertyName"] == "InstanceName")
+        .map(|f| f["errorMessage"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            "'Instance Name' must not be empty.",
+            "Must start or end with Sonarr"
+        ]
+    );
+    let (app, _) = app_with_config_file(Personality::Radarr, "", |_| {}, None);
+    let (status, answer) = put_host(&app, |b| b["instanceName"] = serde_json::json!("")).await;
+    assert_eq!(status, StatusCode::ACCEPTED, "{answer}");
 }
 
 /// A saved `config/host` goes into Unarr's own `config.xml`, as the
@@ -2497,7 +2586,7 @@ async fn a_saved_host_setting_is_written_into_unarrs_own_config_only() {
 
     // A text XML cannot hold fails the save, as in the originals, and the
     // file is left as it was.
-    let (status, _) = put_host(&app, |b| b["instanceName"] = serde_json::json!("A\u{1}")).await;
+    let (status, _) = put_host(&app, |b| b["instanceName"] = serde_json::json!("Radarr\u{1}")).await;
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(std::fs::read_to_string(&own).unwrap(), written);
 

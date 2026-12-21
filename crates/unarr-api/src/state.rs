@@ -73,7 +73,7 @@ impl Settings {
             tracing::info!(?allowed_hosts, "accepting requests for the configured hosts only");
         }
         Settings {
-            instance_name: host.effective_instance_name(personality.app_name()),
+            instance_name: host.effective_instance_name(personality),
             url_base: host.normalized_url_base(),
             allowed_hosts,
             trusted_networks: crate::forwarded::TrustedNetworks::parse(&host.trusted_networks),
@@ -390,6 +390,7 @@ impl AppState {
                     search: self.movie_search(),
                     indexers: self.indexer_service(),
                     http: Some(self.http().client.clone()),
+                    notification_http: Some(self.http().no_redirect.clone()),
                 };
                 Runtime::new_radarr(self.db().clone(), side, clock, identity).await?
             }
@@ -401,6 +402,7 @@ impl AppState {
                     search: self.music_search(),
                     indexers: self.indexer_service(),
                     http: Some(self.http().client.clone()),
+                    notification_http: Some(self.http().no_redirect.clone()),
                 };
                 Runtime::new_lidarr(self.db().clone(), side, clock, identity).await?
             }
@@ -409,6 +411,7 @@ impl AppState {
                 Runtime::new_prowlarr(
                     self.db().clone(),
                     Some(self.http().client.clone()),
+                    Some(self.http().no_redirect.clone()),
                     clock,
                     identity,
                 )

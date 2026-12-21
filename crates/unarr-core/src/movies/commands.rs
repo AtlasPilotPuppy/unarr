@@ -23,9 +23,13 @@ pub struct MovieSide {
     pub search: MovieSearchService,
     pub indexers: IndexerService,
     /// The application's own HTTP client, built from its proxy and
-    /// certificate settings, for its notifications; the process-wide one
+    /// certificate settings, for its metadata lookups; the process-wide one
     /// (Sonarr's) when `None`.
     pub http: Option<reqwest::Client>,
+    /// The same, following no redirect, for its notifications: the
+    /// originals' `HttpRequestBuilder` leaves `AllowAutoRedirect` off. The
+    /// process-wide [`crate::http::no_redirect`] when `None`.
+    pub notification_http: Option<reqwest::Client>,
 }
 
 /// What a command did that its caller acts on: the queue to refresh after

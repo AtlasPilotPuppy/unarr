@@ -61,6 +61,30 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &["username=", "password="],
             r"(?im)(?<=\?|&)[^=]*?(username|password)=(?<secret>[^&=]+?)(?= |&|$)",
         ),
+        // Radarr's and Lidarr's own URL rules, wider than the shared ones
+        // above: more names, and a value after `: ` (Radarr) or a space or
+        // `;` (Lidarr).
+        Rule {
+            only: Some(Personality::Radarr),
+            ..rule(
+                &["="],
+                r#"(?im)(?:(?<=\?)|(?<=&)|(?<=: ))(apikey|(?:access[-_]?)?token|passkey|auth|authkey|user|uid|api|[a-z_]*apikey|account|passwd)=(?<secret>[^&=]+?)(?=[ "&=]|$)"#,
+            )
+        },
+        Rule {
+            only: Some(Personality::Lidarr),
+            ..rule(
+                &["="],
+                r#"(?im)(?<=[?&: ;])((?:api|auth|pass)?key|(?:access[-_]?|refresh_)?token|auth|user|u?id|api|[a-z_]*apikey|account|passwd|pwd)=(?<secret>[^&="]+?)(?=[ "&=]|$)"#,
+            )
+        },
+        Rule {
+            only: Some(Personality::Lidarr),
+            ..rule(
+                &["username=", "password=", "passwrd="],
+                r"(?im)(?<=[?& ])[^=]*?(username|passwo?rd)=(?<secret>[^&=]+?)(?= |&|$)",
+            )
+        },
         rule(
             &["torrentleech"],
             r"(?i)rss(24h)?\.torrentleech\.org/(?!rss)(?<secret>[0-9a-z]+)",
@@ -162,6 +186,13 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             ..rule(
                 &["/notification/radarr/"],
                 r"(?i)api/v[0-9]/notification/radarr/(?<secret>[\w-]+)",
+            )
+        },
+        Rule {
+            only: Some(Personality::Lidarr),
+            ..rule(
+                &["/notification/lidarr/"],
+                r"(?i)api/v[0-9]/notification/lidarr/(?<secret>[\w-]+)",
             )
         },
         // Prowlarr's own (`CleanseLogMessage` at its pin): the URL rule
@@ -514,6 +545,50 @@ mod tests {
         }
     }
 
+    /// What a failed notification logs: the HTTP error with its URL, the
+    /// webhook's token and the URL's keys removed as each original does.
+    #[test]
+    fn a_notifications_http_error_keeps_no_secret() {
+        let discord = "Unable to post payload: HTTP request failed: [404:NotFound] [POST] at \
+                       [https://discord.com/api/webhooks/0123456789/mySecret-token_x]";
+        for p in [
+            Personality::Sonarr,
+            Personality::Radarr,
+            Personality::Lidarr,
+            Personality::Prowlarr,
+        ] {
+            let out = cleanse_for(Some(p), discord);
+            assert!(
+                !out.contains("mySecret") && !out.contains("0123456789"),
+                "{p:?}: {out}"
+            );
+        }
+        // Each one's own URL rule, on a webhook's query.
+        for (p, url) in [
+            (
+                Personality::Sonarr,
+                "https://hook.test/x?apikey=mySecret&token=mySecret",
+            ),
+            (
+                Personality::Radarr,
+                "https://hook.test/x?access_token=mySecret&apikey=mySecret",
+            ),
+            (
+                Personality::Lidarr,
+                "https://hook.test/x?key=mySecret&refresh_token=mySecret&pwd=mySecret",
+            ),
+            (Personality::Lidarr, "https://hook.test/x?user_password=mySecret"),
+            (
+                Personality::Prowlarr,
+                "https://hook.test/x?api_key=mySecret&pass=mySecret",
+            ),
+        ] {
+            let line = format!("HTTP request failed: [404:NotFound] [POST] at [{url}]");
+            let out = cleanse_for(Some(p), &line);
+            assert!(!out.contains("mySecret"), "{p:?}: {out}");
+        }
+    }
+
     /// The Notifiarr case of each original's fixture: each removes the key
     /// from its own path (issue #38).
     #[test]
@@ -521,6 +596,7 @@ mod tests {
         for (personality, own, other) in [
             (Personality::Sonarr, "sonarr", "radarr"),
             (Personality::Radarr, "radarr", "sonarr"),
+            (Personality::Lidarr, "lidarr", "sonarr"),
         ] {
             let case =
                 format!("https://xxx.yyy/api/v1/notification/{own}/9pr04sg6-0123-3210-imav-eql2tyu8xyui");

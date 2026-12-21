@@ -134,10 +134,15 @@ pub(crate) fn trace_response(
     data: &[u8],
     elapsed_ms: i64,
 ) {
-    if tracing::enabled!(target: "HttpClient", tracing::Level::TRACE) {
-        let line = response_line(method, url, status, version, content_type, data);
-        tracing::trace!(target: "HttpClient", "{line} ({elapsed_ms} ms)");
-    }
+    // The line is built only when the event is kept: `trace!` evaluates its
+    // arguments after its own check. A separate `enabled!` would be another
+    // callsite, whose cached interest can differ from this one's while a
+    // scoped subscriber is being set (it lost the line in a parallel test).
+    tracing::trace!(
+        target: "HttpClient",
+        "{} ({elapsed_ms} ms)",
+        response_line(method, url, status, version, content_type, data)
+    );
 }
 
 impl Service {

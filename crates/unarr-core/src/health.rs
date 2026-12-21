@@ -2209,6 +2209,7 @@ mod tests {
             search: MusicSearchService::new(db.clone(), IndexerService::new(db.clone())),
             indexers: IndexerService::new(db.clone()),
             http: None,
+            notification_http: None,
         };
         let clock: crate::commands::executor::Clock = Arc::new(chrono::Utc::now);
         let runtime = crate::commands::Runtime::new_lidarr(db, side, clock, Default::default())
@@ -2262,6 +2263,7 @@ mod tests {
             search: MovieSearchService::new(db.clone(), IndexerService::new(db.clone())),
             indexers: IndexerService::new(db.clone()),
             http: None,
+            notification_http: None,
         };
         let clock: crate::commands::executor::Clock = Arc::new(chrono::Utc::now);
         let runtime = crate::commands::Runtime::new_radarr(db.clone(), side, clock, Default::default())
