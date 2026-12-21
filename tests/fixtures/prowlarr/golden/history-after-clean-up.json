@@ -6,109 +6,109 @@
       {
         "data": {
           "cached": "0",
-          "categories": "5000,5050,5040,5045",
-          "elapsedTime": "673",
-          "host": "unarr",
+          "categories": "3000,3030,3040,3050",
+          "elapsedTime": "272",
+          "host": "lidarr",
           "limit": "100",
           "offset": "0",
           "query": "",
           "queryResults": "50",
-          "queryType": "tvsearch",
-          "source": "Unarr",
+          "queryType": "music",
+          "source": "Lidarr",
           "url": "https://apibay.org/precompiled/data_top100_recent.json"
         },
-        "date": "2026-11-21T13:18:57Z",
+        "date": "2026-11-21T21:00:56Z",
         "eventType": "indexerRss",
-        "id": 369347,
+        "id": 369598,
         "indexerId": 11,
         "successful": true
       },
       {
         "data": {
           "cached": "0",
-          "categories": "5000,5050,5070",
-          "elapsedTime": "709",
-          "host": "unarr",
+          "categories": "3000,3030,3040,3010",
+          "elapsedTime": "317",
+          "host": "lidarr",
           "limit": "100",
           "offset": "0",
           "query": "",
-          "queryResults": "67",
-          "queryType": "tvsearch",
-          "source": "Unarr",
+          "queryResults": "69",
+          "queryType": "music",
+          "source": "Lidarr",
           "url": "https://www.torrentdownload.info/"
         },
-        "date": "2026-11-21T13:18:57Z",
+        "date": "2026-11-21T21:00:56Z",
         "eventType": "indexerRss",
-        "id": 369348,
+        "id": 369599,
         "indexerId": 9,
         "successful": true
       },
       {
         "data": {
           "cached": "0",
-          "categories": "5000",
-          "elapsedTime": "203",
-          "host": "unarr",
-          "limit": "100",
-          "offset": "0",
-          "query": "",
-          "queryResults": "50",
-          "queryType": "tvsearch",
-          "source": "Unarr",
-          "url": "https://kickasstorrents.id/new/"
-        },
-        "date": "2026-11-21T13:18:57Z",
-        "eventType": "indexerRss",
-        "id": 369353,
-        "indexerId": 17,
-        "successful": true
-      },
-      {
-        "data": {
-          "cached": "0",
-          "categories": "5000,5020,5030,5040,5045,5050,5070",
-          "elapsedTime": "1033",
-          "host": "unarr",
+          "categories": "3000,3030,3040,3010,3050",
+          "elapsedTime": "287",
+          "host": "lidarr",
           "limit": "100",
           "offset": "0",
           "query": "",
           "queryResults": "100",
           "queryType": "search",
-          "source": "Unarr",
-          "url": "https://api.nzbgeek.info/api"
+          "source": "Lidarr",
+          "url": "https://api.althub.co.za/api"
         },
-        "date": "2026-11-21T13:18:57Z",
+        "date": "2026-11-21T21:00:56Z",
         "eventType": "indexerRss",
-        "id": 369349,
-        "indexerId": 1,
+        "id": 369600,
+        "indexerId": 24,
         "successful": true
       },
       {
         "data": {
           "cached": "0",
-          "categories": "5000,5070",
-          "elapsedTime": "1181",
-          "host": "unarr",
+          "categories": "3000,3010,3040,3030,3050",
+          "elapsedTime": "517",
+          "host": "lidarr",
+          "limit": "100",
+          "offset": "0",
+          "query": "",
+          "queryResults": "94",
+          "queryType": "music",
+          "source": "Lidarr",
+          "url": "https://api.knaben.org/v1"
+        },
+        "date": "2026-11-21T21:00:57Z",
+        "eventType": "indexerRss",
+        "id": 369601,
+        "indexerId": 13,
+        "successful": true
+      },
+      {
+        "data": {
+          "cached": "0",
+          "categories": "3000,3030,3040,3010,3050",
+          "elapsedTime": "573",
+          "host": "lidarr",
           "limit": "100",
           "offset": "0",
           "query": "",
           "queryResults": "100",
-          "queryType": "tvsearch",
-          "source": "Unarr",
-          "url": "https://uindex.org/search.php"
+          "queryType": "search",
+          "source": "Lidarr",
+          "url": "https://api.nzbplanet.net/api"
         },
-        "date": "2026-11-21T13:18:58Z",
+        "date": "2026-11-21T21:00:57Z",
         "eventType": "indexerRss",
-        "id": 369351,
-        "indexerId": 18,
+        "id": 369602,
+        "indexerId": 3,
         "successful": true
       }
     ],
     "sortDirection": "ascending",
     "sortKey": "date",
-    "totalRecords": 9190
+    "totalRecords": 8993
   },
-  "recordedAt": "2026-12-21T13:17:16Z",
+  "recordedAt": "2026-12-21T20:52:44Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=5&sortKey=date&sortDirection=ascending"

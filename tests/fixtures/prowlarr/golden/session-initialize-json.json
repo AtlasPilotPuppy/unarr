@@ -9,10 +9,10 @@
     "release": "3.2.1.5871-master",
     "theme": "auto",
     "urlBase": "",
-    "userHash": "b816b86c",
+    "userHash": "53984e57",
     "version": "3.2.1.5871"
   },
-  "recordedAt": "2026-12-21T13:16:23Z",
+  "recordedAt": "2026-12-21T20:51:47Z",
   "request": {
     "method": "GET",
     "path": "/initialize.json"

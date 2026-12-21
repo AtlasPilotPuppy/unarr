@@ -5,10 +5,10 @@
       "downloadUrl": "/logfile/prowlarr.txt",
       "filename": "prowlarr.txt",
       "id": 1,
-      "lastWriteTime": "2026-12-21T13:16:23Z"
+      "lastWriteTime": "2026-12-21T20:51:47Z"
     }
   ],
-  "recordedAt": "2026-12-21T13:16:23Z",
+  "recordedAt": "2026-12-21T20:51:47Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/log/file"

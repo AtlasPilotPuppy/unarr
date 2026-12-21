@@ -7,10 +7,10 @@
     },
     "status": 400,
     "title": "One or more validation errors occurred.",
-    "traceId": "00-665e2c5483d58a88caa7e665826d0c84-d8e97e1739e205ed-00",
+    "traceId": "00-8ca05d692a53540e58ba43b72f1c4123-9c732a92a4ae2256-00",
     "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
   },
-  "recordedAt": "2026-12-21T13:16:28Z",
+  "recordedAt": "2026-12-21T20:51:55Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=10&successful=yes"

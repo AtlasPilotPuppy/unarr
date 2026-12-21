@@ -7,7 +7,7 @@
       "wikiUrl": "https://wiki.servarr.com/prowlarr/system#indexer-vip-expiring"
     }
   ],
-  "recordedAt": "2026-12-21T13:17:08Z",
+  "recordedAt": "2026-12-21T20:52:36Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/health"

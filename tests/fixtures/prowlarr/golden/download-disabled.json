@@ -1,6 +1,6 @@
 {
   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<error code=\"410\" description=\"Indexer is disabled\" />",
-  "recordedAt": "2026-12-21T13:17:00Z",
+  "recordedAt": "2026-12-21T20:52:28Z",
   "request": {
     "method": "GET",
     "path": "/28/download?apikey=0123456789abcdef0123456789abcdef&link=QUFFQ0F3UUZCZ2NJQ1FvTERBME9EMG9jZXg5eTRRaC9qOXRVNjNwaTcwL0JwYWc1bDlRV3pFUGRYbnZUc0ZhdUlodUwxQkhjRzM3LzRiSjZuNTF0NzkyUDhjR0kyUGdXRTlrOHQvRnVYdHZwZERSelN0ZGxaOW9EYVNIeWNyQkk&file=x"

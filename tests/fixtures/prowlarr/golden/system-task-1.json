@@ -2,14 +2,14 @@
   "body": {
     "id": 1,
     "interval": 5,
-    "lastDuration": "19.17:50:33.2035818",
-    "lastExecution": "2026-12-21T13:16:21Z",
+    "lastDuration": "20.01:25:56.2035818",
+    "lastExecution": "2026-12-21T20:51:44Z",
     "lastStartTime": "2026-12-01T19:25:47Z",
     "name": "Messaging Cleanup",
-    "nextExecution": "2026-12-21T13:21:21Z",
+    "nextExecution": "2026-12-21T20:56:44Z",
     "taskName": "MessagingCleanup"
   },
-  "recordedAt": "2026-12-21T13:16:23Z",
+  "recordedAt": "2026-12-21T20:51:47Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/system/task/1"

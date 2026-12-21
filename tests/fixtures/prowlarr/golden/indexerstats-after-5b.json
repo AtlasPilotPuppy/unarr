@@ -48,7 +48,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 340,
+        "averageResponseTime": 338,
         "indexerId": 24,
         "indexerName": "altHUB",
         "numberOfAuthQueries": 0,
@@ -62,7 +62,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 927,
+        "averageResponseTime": 909,
         "indexerId": 1,
         "indexerName": "NZBgeek",
         "numberOfAuthQueries": 0,
@@ -76,7 +76,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 357,
+        "averageResponseTime": 354,
         "indexerId": 3,
         "indexerName": "NzbPlanet",
         "numberOfAuthQueries": 0,
@@ -90,7 +90,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 599,
+        "averageResponseTime": 586,
         "indexerId": 25,
         "indexerName": "Miatrix",
         "numberOfAuthQueries": 0,
@@ -216,7 +216,7 @@
       },
       {
         "averageGrabResponseTime": 1,
-        "averageResponseTime": 209,
+        "averageResponseTime": 198,
         "indexerId": 23,
         "indexerName": "TheRarBg",
         "numberOfAuthQueries": 0,
@@ -299,7 +299,7 @@
       }
     ]
   },
-  "recordedAt": "2026-12-21T13:16:56Z",
+  "recordedAt": "2026-12-21T20:52:24Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexerstats?startDate=2026-12-01T00:00:00Z"

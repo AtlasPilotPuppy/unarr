@@ -11,7 +11,7 @@
     ]
   },
   {
-    "after": "indexer-schema",
+    "after": "api-root",
     "messages": [
       {
         "body": {
@@ -22,7 +22,7 @@
     ]
   },
   {
-    "after": "served-sonarr-tvdbid",
+    "after": "indexer",
     "messages": [
       {
         "body": {
@@ -39,7 +39,7 @@
         "body": {
           "action": "created",
           "resource": {
-            "added": "2026-12-21T13:16:58Z",
+            "added": "2026-12-21T20:52:26Z",
             "appProfileId": 1,
             "capabilities": {
               "bookSearchParams": [],
@@ -770,7 +770,7 @@
     ]
   },
   {
-    "after": "indexer-delete-404",
+    "after": "indexer-delete",
     "messages": [
       {
         "body": {
@@ -792,7 +792,12 @@
           }
         },
         "name": "indexer"
-      },
+      }
+    ]
+  },
+  {
+    "after": "indexer-delete-404",
+    "messages": [
       {
         "body": {
           "action": "deleted",
@@ -856,10 +861,10 @@
             "id": 62330,
             "name": "CheckHealth",
             "priority": "normal",
-            "queued": "2026-12-21T13:17:08Z",
+            "queued": "2026-12-21T20:52:36Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:17:08Z",
-            "stateChangeTime": "2026-12-21T13:17:08Z",
+            "started": "2026-12-21T20:52:36Z",
+            "stateChangeTime": "2026-12-21T20:52:36Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -884,15 +889,15 @@
             },
             "clientUserAgent": "Python-urllib/3.12",
             "commandName": "Clean Up History",
-            "duration": "00:00:00.0217251",
-            "ended": "2026-12-21T13:17:08Z",
+            "duration": "00:00:00.0200194",
+            "ended": "2026-12-21T20:52:36Z",
             "id": 62331,
             "name": "CleanUpHistory",
             "priority": "normal",
-            "queued": "2026-12-21T13:17:08Z",
+            "queued": "2026-12-21T20:52:36Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:17:08Z",
-            "stateChangeTime": "2026-12-21T13:17:08Z",
+            "started": "2026-12-21T20:52:36Z",
+            "stateChangeTime": "2026-12-21T20:52:36Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -935,15 +940,15 @@
             },
             "clientUserAgent": "Python-urllib/3.12",
             "commandName": "Check Health",
-            "duration": "00:00:00.2777827",
-            "ended": "2026-12-21T13:17:09Z",
+            "duration": "00:00:00.3982974",
+            "ended": "2026-12-21T20:52:37Z",
             "id": 62330,
             "name": "CheckHealth",
             "priority": "normal",
-            "queued": "2026-12-21T13:17:08Z",
+            "queued": "2026-12-21T20:52:36Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:17:08Z",
-            "stateChangeTime": "2026-12-21T13:17:08Z",
+            "started": "2026-12-21T20:52:36Z",
+            "stateChangeTime": "2026-12-21T20:52:36Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -968,15 +973,15 @@
             },
             "clientUserAgent": "Python-urllib/3.12",
             "commandName": "Housekeeping",
-            "duration": "00:00:00.0400602",
-            "ended": "2026-12-21T13:17:09Z",
+            "duration": "00:00:00.0484469",
+            "ended": "2026-12-21T20:52:37Z",
             "id": 62332,
             "name": "Housekeeping",
             "priority": "normal",
-            "queued": "2026-12-21T13:17:08Z",
+            "queued": "2026-12-21T20:52:36Z",
             "sendUpdatesToClient": true,
-            "started": "2026-12-21T13:17:09Z",
-            "stateChangeTime": "2026-12-21T13:17:09Z",
+            "started": "2026-12-21T20:52:37Z",
+            "stateChangeTime": "2026-12-21T20:52:37Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
