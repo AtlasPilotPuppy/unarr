@@ -618,6 +618,24 @@ fn open_database(
     legacy: Option<&Path>,
 ) -> anyhow::Result<(Db, HostConfig)> {
     let db = Db::open(&own_dir.join(personality.db_file()), personality)?;
+    match prepare_database(personality, own_dir, legacy, &db) {
+        Ok(host) => Ok((db, host)),
+        Err(e) => {
+            // Closed before the caller moves the files (`abandon_restore`)
+            // and opens them again.
+            db.close();
+            Err(e)
+        }
+    }
+}
+
+/// What `open_database` does once the database is open.
+fn prepare_database(
+    personality: Personality,
+    own_dir: &Path,
+    legacy: Option<&Path>,
+    db: &Db,
+) -> anyhow::Result<HostConfig> {
     let imported = db
         .call_blocking(|conn| unarr_core::store::config::meta(conn, "source.app"))?
         .is_some();
@@ -628,7 +646,7 @@ fn open_database(
             let source = src.join(personality.legacy_db_file());
             match personality {
                 Personality::Sonarr => {
-                    let report = unarr_import::sonarr::import(&source, &db)?;
+                    let report = unarr_import::sonarr::import(&source, db)?;
                     tracing::info!(
                         from = %src.display(),
                         migration = report.migration_version,
@@ -638,7 +656,7 @@ fn open_database(
                     );
                 }
                 Personality::Radarr => {
-                    let report = unarr_import::radarr::import(&source, &db)?;
+                    let report = unarr_import::radarr::import(&source, db)?;
                     tracing::info!(
                         from = %src.display(),
                         migration = report.migration_version,
@@ -648,7 +666,7 @@ fn open_database(
                     );
                 }
                 Personality::Prowlarr => {
-                    let report = unarr_import::prowlarr::import(&source, &db)?;
+                    let report = unarr_import::prowlarr::import(&source, db)?;
                     // A data directory imported in place holds the
                     // definitions the original fetched; a backup none.
                     let definitions = unarr_import::prowlarr::copy_definitions(src, own_dir)?;
@@ -662,7 +680,7 @@ fn open_database(
                     );
                 }
                 Personality::Lidarr => {
-                    let report = unarr_import::lidarr::import(&source, &db)?;
+                    let report = unarr_import::lidarr::import(&source, db)?;
                     tracing::info!(
                         from = %src.display(),
                         migration = report.migration_version,
@@ -714,7 +732,7 @@ fn open_database(
             tracing::info!("the user named in config.xml (Username, Password) is now the user");
         }
     }
-    Ok((db, host))
+    Ok(host)
 }
 
 /// `open_database`, after taking up a restore staged before this start. A
@@ -1531,7 +1549,7 @@ mod tests {
             text.replace("<LogLevel>debug</LogLevel>", "<LogLevel>trace</LogLevel>"),
         )
         .unwrap();
-        drop(db);
+        db.close();
         let (db, mut host) = open_database(p, &own_dir, None).unwrap();
         take_saved_host_settings(&db, &mut host, own_config_file(&own_dir, None).as_deref()).unwrap();
         assert_eq!(host.log_level, "trace");
@@ -1638,7 +1656,7 @@ mod tests {
                 })
                 .unwrap();
             assert_eq!(count, rows, "{app}");
-            drop(db);
+            db.close();
             // A second start imports nothing again and finds the same rows.
             let (db, _) = open_database(p, &own_dir, Some(&legacy)).unwrap();
             let again: i64 = db
@@ -1706,7 +1724,7 @@ mod tests {
             // An installation with no user yet.
             db.call_blocking(|conn| Ok(conn.execute("DELETE FROM users", [])?))
                 .unwrap();
-            drop(db);
+            db.close();
             let _ = std::fs::remove_file(own_dir.join("config.xml"));
             let (db, _) = open_database(p, &own_dir, Some(&legacy)).unwrap();
             let after = users(&db);
@@ -1719,12 +1737,12 @@ mod tests {
             assert!(!std::fs::read_to_string(own_dir.join("config.xml"))
                 .unwrap()
                 .contains("Username"));
-            drop(db);
+            db.close();
             // A later start, the original's file read in place, finds a user.
             std::fs::copy(legacy.join("config.xml"), own_dir.join("config.xml")).unwrap();
             let (db, _) = open_database(p, &own_dir, Some(&legacy)).unwrap();
             assert_eq!(users(&db), after);
-            drop(db);
+            db.close();
             let _ = std::fs::remove_dir_all(&dir);
         }
     }
@@ -1755,6 +1773,7 @@ mod tests {
                     .map_err(Into::into)
             })
             .unwrap();
+            db.close();
         }
         for suffix in ["-wal", "-shm"] {
             let _ = std::fs::remove_file(with_suffix(&staged.join(p.db_file()), suffix));
@@ -1763,7 +1782,7 @@ mod tests {
         let (db, before) = open_database(p, &own_dir, None).unwrap();
         db.call_blocking(|conn| unarr_core::store::config::set_meta(conn, "test.state", "current"))
             .unwrap();
-        drop(db);
+        db.close();
         std::fs::copy(own_dir.join("config.xml"), staged.join("config.xml")).unwrap();
         // The settings changed since the backup was taken.
         let _ = std::fs::remove_file(own_dir.join("config.xml"));
@@ -1774,10 +1793,10 @@ mod tests {
         assert_eq!(meta(&db, "test.state").as_deref(), Some("backup"));
         assert_eq!(host.api_key, before.api_key);
         assert!(!staged.exists());
-        drop(db);
+        db.close();
         let kept = Db::open(&before_restore(&own_dir.join(p.db_file())), p).unwrap();
         assert_eq!(meta(&kept, "test.state").as_deref(), Some("current"));
-        drop(kept);
+        kept.close();
 
         // Nothing staged any more: the next start changes nothing.
         let (db, _) = open_restoring(p, &own_dir, None).unwrap();
@@ -1835,7 +1854,7 @@ mod tests {
         let (db, generated) = open_database(p, &own_dir, None).unwrap();
         db.call_blocking(|conn| unarr_core::store::config::set_meta(conn, "test.state", "current"))
             .unwrap();
-        drop(db);
+        db.close();
 
         // A broken backup first: not a database at all.
         std::fs::write(staged.join(p.legacy_db_file()), b"not a database").unwrap();
@@ -1846,7 +1865,7 @@ mod tests {
         assert_eq!(host.api_key, generated.api_key);
         assert!(!staged.exists());
         assert!(own_dir.join("restore.failed").is_dir());
-        drop(db);
+        db.close();
 
         // Then Sonarr's own files, as its backup zip holds them.
         std::fs::create_dir_all(&staged).unwrap();
