@@ -352,13 +352,18 @@ impl Settings {
                 )
             }
             Kind::User => {
-                let list = match self.user_list_type() {
+                let list_type = self.user_list_type();
+                let list = match list_type {
                     1 => "/movie/watchlist",
                     2 => "/movie/recommendations",
                     3 => "/movie/rated",
                     4 => "/movie/favorites",
                     _ => "",
                 };
+                // Newest added first, but for the recommendations.
+                if matches!(list_type, 1 | 3 | 4) {
+                    add("sort_by", "created_at.desc".to_string());
+                }
                 (
                     format!("4/account/{}{list}", id("accountId")),
                     true,
@@ -753,7 +758,23 @@ mod tests {
                 json!({"accountId": "abc", "listType": 3}),
                 Some(1)
             ),
-            "https://api.themoviedb.org/4/account/abc/movie/rated?page=1"
+            "https://api.themoviedb.org/4/account/abc/movie/rated?sort_by=created_at.desc&page=1"
+        );
+        for (list_type, path) in [(1, "watchlist"), (4, "favorites")] {
+            assert_eq!(
+                address(
+                    "TMDbUserImport",
+                    json!({"accountId": "abc", "listType": list_type}),
+                    Some(2)
+                ),
+                format!(
+                    "https://api.themoviedb.org/4/account/abc/movie/{path}?sort_by=created_at.desc&page=2"
+                )
+            );
+        }
+        assert_eq!(
+            address("TMDbUserImport", json!({"accountId": "abc", "listType": 2}), None),
+            "https://api.themoviedb.org/4/account/abc/movie/recommendations"
         );
         let popular = json!({
             "tMDbListType": 1,
