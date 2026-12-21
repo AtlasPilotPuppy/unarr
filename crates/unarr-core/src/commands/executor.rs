@@ -2192,6 +2192,9 @@ impl Runtime {
     /// processing of what completed or failed queued as its own command.
     async fn refresh_monitored_downloads(&self) -> anyhow::Result<()> {
         self.downloads.refresh(self.now()).await?;
+        // `ManualInteractionRequiredEvent`, which the completed download
+        // check publishes while the clients are read.
+        self.emit_import_events(self.downloads.take_raised_events()).await;
         // `TrackedDownloadRefreshedEvent` goes out whether or not the
         // queue changed, and `QueueService` tells the UI to read it again.
         self.emit(Event::QueueUpdated);
@@ -2208,7 +2211,9 @@ impl Runtime {
 
     /// `DownloadProcessingService.Execute(ProcessMonitoredDownloadsCommand)`.
     async fn process_monitored_downloads(&self) -> anyhow::Result<()> {
-        let events = completed::process_monitored_downloads(&self.downloads, self.now()).await?;
+        // What a refresh outside a command raised goes first.
+        let mut events = self.downloads.take_raised_events();
+        events.extend(completed::process_monitored_downloads(&self.downloads, self.now()).await?);
         self.emit_import_events(events).await;
         // `DownloadsProcessedEvent` -> `TrackedDownloadRefreshedEvent` -> the
         // queue, and the notifications flush what they queued.
