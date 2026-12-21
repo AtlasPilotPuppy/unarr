@@ -1048,7 +1048,7 @@ async fn indexer_no_definition(ctx: &Context<'_>) -> anyhow::Result<HealthCheck>
 /// The native indexers the original marks `[Obsolete]` at the pin
 /// (`IndexerBase.IsObsolete`): an imported one is reported. The original
 /// still runs those it keeps the class of; Unarr runs those it has a
-/// native for (HD-Torrents), the others never.
+/// native for (HD-Torrents, Secret Cinema), the others never.
 pub const OBSOLETE_INDEXERS: &[&str] = &[
     "Animedia",
     "BinSearch",
@@ -1059,6 +1059,7 @@ pub const OBSOLETE_INDEXERS: &[&str] = &[
     "PornoLab",
     "Rarbg",
     "SceneTime",
+    "SecretCinema",
     "Shizaproject",
     "Xthor",
     "ZonaQ",

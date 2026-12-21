@@ -157,7 +157,7 @@ pub fn normalize_title(title: &str) -> String {
 
 /// The classes the original marks obsolete: it cannot add them, but they
 /// are still its types, so an indexer of one stays.
-const OBSOLETE_CLASSES: [&str; 12] = [
+const OBSOLETE_CLASSES: [&str; 13] = [
     "Animedia",
     "BinSearch",
     "CGPeers",
@@ -167,6 +167,7 @@ const OBSOLETE_CLASSES: [&str; 12] = [
     "PornoLab",
     "Rarbg",
     "SceneTime",
+    "SecretCinema",
     "Shizaproject",
     "Xthor",
     "ZonaQ",
@@ -651,6 +652,17 @@ mod tests {
             .any(|e| str_of(e, "implementation") == "HDTorrents"));
         assert!(is_known_implementation("HDTorrents"));
         assert!(crate::health::OBSOLETE_INDEXERS.contains(&"HDTorrents"));
+    }
+
+    /// Secret Cinema moved to a Torznab definition: obsolete, as
+    /// HD-Torrents.
+    #[test]
+    fn secret_cinema_is_obsolete() {
+        assert!(!native_entries()
+            .iter()
+            .any(|e| str_of(e, "implementation") == "SecretCinema"));
+        assert!(is_known_implementation("SecretCinema"));
+        assert!(crate::health::OBSOLETE_INDEXERS.contains(&"SecretCinema"));
     }
 
     #[test]
