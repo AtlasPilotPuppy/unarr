@@ -14,7 +14,7 @@
         "releaseGroup": "MIRCrew",
         "size": "119980"
       },
-      "date": "2026-12-21T13:21:16Z",
+      "date": "2026-12-21T20:09:27Z",
       "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
       "eventType": "downloadFolderImported",
       "id": 1130,
@@ -50,9 +50,9 @@
       "customFormatScore": 0,
       "customFormats": [],
       "data": {
-        "age": "41",
-        "ageHours": "1002.1964878080834",
-        "ageMinutes": "60131.78926852666",
+        "age": "42",
+        "ageHours": "1008.9995606798333",
+        "ageMinutes": "60539.973640883334",
         "customFormatScore": "0",
         "downloadClient": "qBittorrent",
         "downloadClientName": "Mock qBittorrent",
@@ -72,7 +72,7 @@
         "tmdbId": "0",
         "torrentInfoHash": "d0c1309e36cdb92c5d7b4abfd794f9bdff969920"
       },
-      "date": "2026-12-21T13:16:47Z",
+      "date": "2026-12-21T20:04:58Z",
       "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
       "eventType": "grabbed",
       "id": 1013,
@@ -115,7 +115,7 @@
         "releaseGroup": "MIRCrew",
         "size": "768000"
       },
-      "date": "2026-12-21T13:16:45Z",
+      "date": "2026-12-21T20:04:56Z",
       "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
       "eventType": "downloadFailed",
       "id": 1012,
@@ -151,9 +151,9 @@
       "customFormatScore": 0,
       "customFormats": [],
       "data": {
-        "age": "41",
-        "ageHours": "1002.1919241863889",
-        "ageMinutes": "60131.51545125333",
+        "age": "42",
+        "ageHours": "1008.9950621141944",
+        "ageMinutes": "60539.70372698666",
         "customFormatScore": "0",
         "downloadClient": "qBittorrent",
         "downloadClientName": "Mock qBittorrent",
@@ -173,7 +173,7 @@
         "tmdbId": "0",
         "torrentInfoHash": "d0c1309e36cdb92c5d7b4abfd794f9bdff969920"
       },
-      "date": "2026-12-21T13:16:30Z",
+      "date": "2026-12-21T20:04:42Z",
       "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
       "eventType": "grabbed",
       "id": 1010,
@@ -514,7 +514,7 @@
       "sourceTitle": "Looking.in.the.Mirror.2021.1080p.PCOK.WEB-DL.AAC.2.0.H.264-OnlyWeb"
     }
   ],
-  "recordedAt": "2026-12-21T13:21:28Z",
+  "recordedAt": "2026-12-21T20:09:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history/movie?movieId=62"

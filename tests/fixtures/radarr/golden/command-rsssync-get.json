@@ -12,22 +12,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Rss Sync",
-    "duration": "00:00:02.0237438",
-    "ended": "2026-12-21T13:16:47Z",
+    "duration": "00:00:02.0314319",
+    "ended": "2026-12-21T20:04:58Z",
     "id": 472957,
     "message": "RSS Sync Completed. Reports found: 14, Reports grabbed: 1",
     "name": "RssSync",
     "priority": "normal",
-    "queued": "2026-12-21T13:16:45Z",
+    "queued": "2026-12-21T20:04:56Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:16:45Z",
-    "stateChangeTime": "2026-12-21T13:16:45Z",
+    "started": "2026-12-21T20:04:56Z",
+    "stateChangeTime": "2026-12-21T20:04:56Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:16:57Z",
+  "recordedAt": "2026-12-21T20:05:08Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472957"

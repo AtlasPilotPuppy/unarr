@@ -4,76 +4,67 @@
     "pageSize": 10,
     "records": [
       {
-        "exception": "System.Net.Http.HttpRequestException: Resource temporarily unavailable (nzbget.invalid:6789)\n ---> System.Net.Sockets.SocketException (00000001, 11): Resource temporarily unavailable\n   at System.Net.Dns.GetHostEntryOrAddressesCore(String hostName, Boolean justAddresses, AddressFamily addressFamily, Nullable`1 activityOrDefault)\n   at System.Net.Dns.<>c.<GetHostEntryOrAddressesCoreAsync>b__34_0(Object s, NameResolutionActivity activity)\n   at System.Net.Dns.<>c__DisplayClass40_0`1.<RunAsync>b__0(Task <p0>, Object <p1>)\n   at System.Threading.Tasks.ContinuationResultTaskFromTask`1.InnerInvoke()\n   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)\n--- End of stack trace from previous location ---\n   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)\n   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)\n--- End of stack trace from previous location ---\n   at NzbDrone.Common.Http.HappyEyeballs.HttpHappyEyeballs.OnConnect(SocketsHttpConnectionContext context, CancellationToken cancellationToken) in ./NzbDrone.Common/Http/HappyEyeballs/HttpHappyEyeballs.cs:line 27\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)\n   --- End of inner exception stack trace ---\n   at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)\n   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)\n   at System.Net.Http.AuthenticationHelper.SendWithAuthAsync(HttpRequestMessage request, Uri authUri, Boolean async, ICredentials credentials, Boolean preAuthenticate, Boolean isProxyAuth, Boolean doRequestAuth, HttpConnectionPool pool, CancellationToken cancellationToken)\n   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)\n   at NzbDrone.Common.Http.Dispatchers.ManagedHttpDispatcher.GetResponseAsync(HttpRequest request, CookieContainer cookies) in ./NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs:line 106\n   at NzbDrone.Common.Http.HttpClient.ExecuteRequestAsync(HttpRequest request, CookieContainer cookieContainer) in ./NzbDrone.Common/Http/HttpClient.cs:line 156\n   at NzbDrone.Common.Http.HttpClient.ExecuteAsync(HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 69\n   at NzbDrone.Common.Http.HttpClient.Execute(HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 127\n   at NzbDrone.Core.Download.Clients.Nzbget.NzbgetProxy.ProcessRequest[T](NzbgetSettings settings, String method, Object[] parameters) in ./NzbDrone.Core/Download/Clients/Nzbget/NzbgetProxy.cs:line 238\n   at NzbDrone.Core.Download.Clients.Nzbget.NzbgetProxy.GetConfig(NzbgetSettings settings) in ./NzbDrone.Core/Download/Clients/Nzbget/NzbgetProxy.cs:line 159\n   at NzbDrone.Core.Download.Clients.Nzbget.Nzbget.GetStatus() in ./NzbDrone.Core/Download/Clients/Nzbget/Nzbget.cs:line 216\n   at NzbDrone.Core.HealthCheck.Checks.DownloadClientRemovesCompletedDownloadsCheck.Check() in ./NzbDrone.Core/HealthCheck/Checks/DownloadClientRemovesCompletedDownloadsCheck.cs:line 42",
-        "exceptionType": "System.Net.Http.HttpRequestException",
-        "id": 9,
-        "level": "error",
-        "logger": "DownloadClientRemovesCompletedDownloadsCheck",
-        "message": "Unknown error occurred in DownloadClientHistoryRetentionCheck HealthCheck: Resource temporarily unavailable (nzbget.invalid:6789)",
-        "time": "2026-12-21T13:16:08Z"
-      },
-      {
         "id": 8,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
-        "message": "Content root path: /srv/unarr",
-        "time": "2026-12-21T13:16:07Z"
+        "message": "Content root path: /home/(removed)/unarr",
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 7,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Hosting environment: Production",
-        "time": "2026-12-21T13:16:07Z"
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 6,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Application started. Press Ctrl+C to shut down.",
-        "time": "2026-12-21T13:16:07Z"
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 5,
         "level": "warn",
         "logger": "MetadataFactory",
         "message": "Removing KometaMetadata 5",
-        "time": "2026-12-21T13:16:07Z"
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 4,
         "level": "info",
         "logger": "CommandExecutor",
         "message": "Starting 2 threads for tasks.",
-        "time": "2026-12-21T13:16:07Z"
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 3,
         "level": "info",
         "logger": "UpdaterConfigProvider",
         "message": "Update mechanism Docker not supported in the current configuration, changing to BuiltIn.",
-        "time": "2026-12-21T13:16:07Z"
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 2,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
-        "message": "Now listening on: http://[::]:7878",
-        "time": "2026-12-21T13:16:07Z"
+        "message": "Now listening on: http://0.0.0.0:7878",
+        "time": "2026-12-21T20:04:16Z"
       },
       {
         "id": 1,
         "level": "info",
         "logger": "ConfigureHostFilteringOptions",
-        "message": "Accepting requests for hosts: *, localhost, 127.0.0.1, [::1], runnervmdxvd2",
-        "time": "2026-12-21T13:16:07Z"
+        "message": "Accepting requests for hosts: *, localhost, 127.0.0.1, [::1], vm",
+        "time": "2026-12-21T20:04:16Z"
       }
     ],
     "sortDirection": "descending",
     "sortKey": "time",
-    "totalRecords": 9
+    "totalRecords": 8
   },
-  "recordedAt": "2026-12-21T13:16:08Z",
+  "recordedAt": "2026-12-21T20:04:17Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/log?page=1&pageSize=10&sortKey=time&sortDirection=descending"

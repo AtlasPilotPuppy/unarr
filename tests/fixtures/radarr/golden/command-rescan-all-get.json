@@ -12,22 +12,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Rescan Movie",
-    "duration": "00:00:02.2964759",
-    "ended": "2026-12-21T13:19:46Z",
+    "duration": "00:00:02.7535572",
+    "ended": "2026-12-21T20:07:58Z",
     "id": 472999,
     "message": "Scanning disk for Predestination",
     "name": "RescanMovie",
     "priority": "normal",
-    "queued": "2026-12-21T13:19:43Z",
+    "queued": "2026-12-21T20:07:55Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:19:43Z",
-    "stateChangeTime": "2026-12-21T13:19:43Z",
+    "started": "2026-12-21T20:07:55Z",
+    "stateChangeTime": "2026-12-21T20:07:55Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:20:03Z",
+  "recordedAt": "2026-12-21T20:08:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472999"

@@ -22,7 +22,7 @@
                 "value": "```/movies/Nightmare Alley (2021)/Nightmare Alley (2021) {tmdb-597208} - [Bluray-1080p][AAC 1.0][x264]-MIRCrew.mkv```"
               }
             ],
-            "timestamp": "2026-12-21T13:21:40.3858919Z",
+            "timestamp": "2026-12-21T20:09:51.7047899Z",
             "title": "Nightmare Alley (2021)",
             "url": "https://www.themoviedb.org/movie/597208"
           }
@@ -76,7 +76,7 @@
           "year": 2021
         },
         "movieFile": {
-          "dateAdded": "2026-12-21T13:20:04.0034882Z",
+          "dateAdded": "2026-12-21T20:08:15.350508Z",
           "id": 409,
           "indexerFlags": "0",
           "languages": [
@@ -153,7 +153,7 @@
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-12-21T13:21:52Z",
+  "recordedAt": "2026-12-21T20:10:03Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

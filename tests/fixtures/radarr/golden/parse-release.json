@@ -61,7 +61,7 @@
       "minimumAvailability": "released",
       "monitored": true,
       "movieFile": {
-        "dateAdded": "2026-12-21T13:19:03Z",
+        "dateAdded": "2026-12-21T20:07:15Z",
         "edition": "",
         "id": 407,
         "indexerFlags": 0,
@@ -223,7 +223,7 @@
     },
     "title": "Candyman.1992.iTA.ENG.1080p.BluRay.x264-MIRCrew"
   },
-  "recordedAt": "2026-12-21T13:21:52Z",
+  "recordedAt": "2026-12-21T20:10:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/parse?title=Candyman.1992.iTA.ENG.1080p.BluRay.x264-MIRCrew"

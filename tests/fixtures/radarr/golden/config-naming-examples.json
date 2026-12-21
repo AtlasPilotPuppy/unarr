@@ -3,7 +3,7 @@
     "movieExample": "The Movie Title (2010) {tmdb-345691} - {edition-Ultimate Extended Edition} [3D][Surround Sound x264][Bluray-1080p Proper][DTS 5.1][AVC]-EVOLVE",
     "movieFolderExample": "The Movie Title (2010) {tmdb-345691}"
   },
-  "recordedAt": "2026-12-21T13:16:10Z",
+  "recordedAt": "2026-12-21T20:04:19Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/naming/examples"

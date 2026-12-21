@@ -73,7 +73,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/vfn1feL0V9HNSXuLLpaxAW8O6LO.jpg"
             },
-            "timestamp": "2026-12-21T13:20:04.0202349Z",
+            "timestamp": "2026-12-21T20:08:15.3692383Z",
             "title": "Nightmare Alley (2021)",
             "url": "https://www.themoviedb.org/movie/597208"
           }
@@ -140,7 +140,7 @@
           "year": 2021
         },
         "movieFile": {
-          "dateAdded": "2026-12-21T13:20:04.0034882Z",
+          "dateAdded": "2026-12-21T20:08:15.350508Z",
           "id": 409,
           "indexerFlags": "0",
           "languages": [
@@ -2022,7 +2022,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/VHSzNBTwxV8vh7wylo7O9CLdac.jpg"
             },
-            "timestamp": "2026-12-21T13:20:20.0379216Z",
+            "timestamp": "2026-12-21T20:08:31.3927499Z",
             "title": "The Holdovers (2023)",
             "url": "https://www.themoviedb.org/movie/840430"
           }
@@ -2089,7 +2089,7 @@
           "year": 2023
         },
         "movieFile": {
-          "dateAdded": "2026-12-21T13:20:20.0233354Z",
+          "dateAdded": "2026-12-21T20:08:31.3733418Z",
           "id": 410,
           "indexerFlags": "0",
           "languages": [
@@ -2185,7 +2185,7 @@
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-12-21T13:20:32Z",
+  "recordedAt": "2026-12-21T20:08:43Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

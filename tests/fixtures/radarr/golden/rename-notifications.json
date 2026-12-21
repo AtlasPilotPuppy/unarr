@@ -61,7 +61,7 @@
         },
         "renamedMovieFiles": [
           {
-            "dateAdded": "2026-12-21T13:19:15.9267563Z",
+            "dateAdded": "2026-12-21T20:07:27.2569476Z",
             "id": 408,
             "indexerFlags": "0",
             "languages": [
@@ -140,7 +140,7 @@
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-12-21T13:21:16Z",
+  "recordedAt": "2026-12-21T20:09:27Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

@@ -15,22 +15,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Movies Search",
-    "duration": "00:00:02.0336802",
-    "ended": "2026-12-21T13:16:59Z",
+    "duration": "00:00:02.0394757",
+    "ended": "2026-12-21T20:05:10Z",
     "id": 472960,
     "message": "Completed search for 1 movies. 1 reports downloaded.",
     "name": "MoviesSearch",
     "priority": "normal",
-    "queued": "2026-12-21T13:16:57Z",
+    "queued": "2026-12-21T20:05:08Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:16:57Z",
-    "stateChangeTime": "2026-12-21T13:16:57Z",
+    "started": "2026-12-21T20:05:08Z",
+    "stateChangeTime": "2026-12-21T20:05:08Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:17:09Z",
+  "recordedAt": "2026-12-21T20:05:20Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472960"

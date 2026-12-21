@@ -12,21 +12,21 @@
       "updateScheduledTask": true
     },
     "commandName": "Clean Up Recycle Bin",
-    "duration": "00:00:00.0020279",
-    "ended": "2026-12-21T13:20:40Z",
+    "duration": "00:00:00.0031915",
+    "ended": "2026-12-21T20:08:51Z",
     "id": 473008,
     "name": "CleanUpRecycleBin",
     "priority": "normal",
-    "queued": "2026-12-21T13:20:40Z",
+    "queued": "2026-12-21T20:08:51Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:20:40Z",
-    "stateChangeTime": "2026-12-21T13:20:40Z",
+    "started": "2026-12-21T20:08:51Z",
+    "stateChangeTime": "2026-12-21T20:08:51Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:20:44Z",
+  "recordedAt": "2026-12-21T20:08:55Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473008"

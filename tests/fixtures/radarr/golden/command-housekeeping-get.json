@@ -12,21 +12,21 @@
       "updateScheduledTask": true
     },
     "commandName": "Housekeeping",
-    "duration": "00:00:00.2073798",
-    "ended": "2026-12-21T13:20:32Z",
+    "duration": "00:00:00.0866835",
+    "ended": "2026-12-21T20:08:43Z",
     "id": 473007,
     "name": "Housekeeping",
     "priority": "normal",
-    "queued": "2026-12-21T13:20:32Z",
+    "queued": "2026-12-21T20:08:43Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:20:32Z",
-    "stateChangeTime": "2026-12-21T13:20:32Z",
+    "started": "2026-12-21T20:08:43Z",
+    "stateChangeTime": "2026-12-21T20:08:43Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:20:40Z",
+  "recordedAt": "2026-12-21T20:08:51Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473007"

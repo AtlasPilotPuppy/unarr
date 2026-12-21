@@ -18,14 +18,14 @@
     "id": 473000,
     "name": "DownloadedMoviesScan",
     "priority": "normal",
-    "queued": "2026-12-21T13:20:03Z",
+    "queued": "2026-12-21T20:08:15Z",
     "result": "unknown",
     "sendUpdatesToClient": false,
     "status": "queued",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-21T13:20:03Z",
+  "recordedAt": "2026-12-21T20:08:15Z",
   "request": {
     "body": "bodies/command-scan-path.json",
     "method": "POST",

@@ -4,7 +4,7 @@
     "pageSize": 20,
     "records": [
       {
-        "added": "2026-12-21T13:17:49Z",
+        "added": "2026-12-21T20:06:00Z",
         "customFormatScore": 0,
         "customFormats": [
           {
@@ -15,7 +15,7 @@
         "downloadClient": "Mock SABnzbd",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "SABnzbd_nzo_mock6",
-        "estimatedCompletionTime": "2026-12-21T13:28:08Z",
+        "estimatedCompletionTime": "2026-12-21T20:16:20Z",
         "id": 304550030,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -150,7 +150,7 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-12-21T13:17:47Z",
+        "added": "2026-12-21T20:05:58Z",
         "customFormatScore": -10000,
         "customFormats": [
           {
@@ -169,7 +169,7 @@
         "downloadClient": "Mock SABnzbd",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "SABnzbd_nzo_mock5",
-        "estimatedCompletionTime": "2026-12-21T13:28:08Z",
+        "estimatedCompletionTime": "2026-12-21T20:16:20Z",
         "id": 2039898284,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -367,13 +367,13 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-12-21T13:17:27Z",
+        "added": "2026-12-21T20:05:38Z",
         "customFormatScore": 0,
         "customFormats": [],
         "downloadClient": "Mock Transmission",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "B133034E90669E52E3BA3460A651D3545769CB85",
-        "estimatedCompletionTime": "2026-12-21T13:28:08Z",
+        "estimatedCompletionTime": "2026-12-21T20:16:20Z",
         "id": 1613248858,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -502,7 +502,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-12-21T13:17:25Z",
+          "lastSearchTime": "2026-12-21T20:05:36Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -586,7 +586,7 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-12-21T13:16:32Z",
+        "added": "2026-12-21T20:04:44Z",
         "customFormatScore": 0,
         "customFormats": [
           {
@@ -597,7 +597,7 @@
         "downloadClient": "Mock Transmission",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "5AE419C220561D2F40DDBB4026B5D0121DCC040E",
-        "estimatedCompletionTime": "2026-12-21T13:28:08Z",
+        "estimatedCompletionTime": "2026-12-21T20:16:20Z",
         "id": 936833475,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -715,7 +715,7 @@
             "tarot cards",
             "violence"
           ],
-          "lastSearchTime": "2026-12-21T13:17:11Z",
+          "lastSearchTime": "2026-12-21T20:05:22Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -797,13 +797,13 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-12-21T13:16:47Z",
+        "added": "2026-12-21T20:04:58Z",
         "customFormatScore": 0,
         "customFormats": [],
         "downloadClient": "Mock qBittorrent",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
-        "estimatedCompletionTime": "2026-12-21T13:28:08Z",
+        "estimatedCompletionTime": "2026-12-21T20:16:20Z",
         "id": 1132538262,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -1030,7 +1030,7 @@
     "sortKey": "timeleft",
     "totalRecords": 5
   },
-  "recordedAt": "2026-12-21T13:18:15Z",
+  "recordedAt": "2026-12-21T20:06:27Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/queue?page=1&pageSize=20&sortKey=timeleft&sortDirection=ascending&includeUnknownMovieItems=true&includeMovie=true"

@@ -44,7 +44,7 @@
       "type": "movieIndex"
     }
   ],
-  "recordedAt": "2026-12-21T13:16:10Z",
+  "recordedAt": "2026-12-21T20:04:19Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/customfilter"

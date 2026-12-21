@@ -2,8 +2,8 @@
   "body": [
     {
       "age": 41,
-      "ageHours": 986.2970964069167,
-      "ageMinutes": 59177.825784421664,
+      "ageHours": 993.1002025187222,
+      "ageMinutes": 59586.01215113833,
       "approved": false,
       "customFormatScore": 0,
       "customFormats": [
@@ -66,7 +66,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-12-21T13:17:49Z",
+  "recordedAt": "2026-12-21T20:06:00Z",
   "request": {
     "body": "bodies/release-push-delayed-fourth.json",
     "method": "POST",

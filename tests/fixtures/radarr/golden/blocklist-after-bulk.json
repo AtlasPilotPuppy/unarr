@@ -10,7 +10,7 @@
             "name": "DD"
           }
         ],
-        "date": "2026-12-21T13:17:51Z",
+        "date": "2026-12-21T20:06:02Z",
         "id": 120,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -140,7 +140,7 @@
             "name": "DD"
           }
         ],
-        "date": "2026-12-21T13:17:49Z",
+        "date": "2026-12-21T20:06:00Z",
         "id": 119,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -263,7 +263,7 @@
             "name": "DTS"
           }
         ],
-        "date": "2026-12-21T13:17:37Z",
+        "date": "2026-12-21T20:05:48Z",
         "id": 118,
         "indexer": "Indexer",
         "languages": [
@@ -325,7 +325,7 @@
             "time paradox",
             "time travel"
           ],
-          "lastSearchTime": "2026-12-21T13:17:39Z",
+          "lastSearchTime": "2026-12-21T20:05:50Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 404,
@@ -402,7 +402,7 @@
       },
       {
         "customFormats": [],
-        "date": "2026-12-21T13:17:25Z",
+        "date": "2026-12-21T20:05:36Z",
         "id": 117,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -465,7 +465,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-12-21T13:17:25Z",
+          "lastSearchTime": "2026-12-21T20:05:36Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -545,7 +545,7 @@
     "sortKey": "date",
     "totalRecords": 91
   },
-  "recordedAt": "2026-12-21T13:18:03Z",
+  "recordedAt": "2026-12-21T20:06:14Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/blocklist?page=1&pageSize=4&sortKey=date&sortDirection=descending"

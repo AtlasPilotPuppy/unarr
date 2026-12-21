@@ -2097,7 +2097,7 @@
       "YouCanAlsoSearch": "You can also search using TMDb ID or IMDb ID of a movie. e.g. `tmdb:71663`"
     }
   },
-  "recordedAt": "2026-12-21T13:16:08Z",
+  "recordedAt": "2026-12-21T20:04:17Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/localization"

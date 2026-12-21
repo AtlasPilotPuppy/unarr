@@ -13,8 +13,8 @@
         ],
         "data": {
           "age": "41",
-          "ageHours": "987.2976440633056",
-          "ageMinutes": "59237.85864384",
+          "ageHours": "994.1007429188334",
+          "ageMinutes": "59646.04457526333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -33,7 +33,7 @@
           "size": "6979321856",
           "tmdbId": "0"
         },
-        "date": "2026-12-21T13:17:51Z",
+        "date": "2026-12-21T20:06:02Z",
         "downloadId": "SABnzbd_nzo_mock7",
         "eventType": "grabbed",
         "id": 1020,
@@ -75,8 +75,8 @@
         ],
         "data": {
           "age": "41",
-          "ageHours": "989.2970884457222",
-          "ageMinutes": "59357.825306796665",
+          "ageHours": "996.1001849480556",
+          "ageMinutes": "59766.011096986666",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -95,7 +95,7 @@
           "size": "7516192768",
           "tmdbId": "0"
         },
-        "date": "2026-12-21T13:17:49Z",
+        "date": "2026-12-21T20:06:00Z",
         "downloadId": "SABnzbd_nzo_mock6",
         "eventType": "grabbed",
         "id": 1019,
@@ -145,8 +145,8 @@
         ],
         "data": {
           "age": "42",
-          "ageHours": "1022.6131994823888",
-          "ageMinutes": "61356.791968995",
+          "ageHours": "1029.4162986291112",
+          "ageMinutes": "61764.97791789333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -165,7 +165,7 @@
           "size": "5153960755",
           "tmdbId": "0"
         },
-        "date": "2026-12-21T13:17:47Z",
+        "date": "2026-12-21T20:05:58Z",
         "downloadId": "SABnzbd_nzo_mock5",
         "eventType": "grabbed",
         "id": 1018,
@@ -198,8 +198,8 @@
         "customFormats": [],
         "data": {
           "age": "41",
-          "ageHours": "999.7909731741667",
-          "ageMinutes": "59987.458390515",
+          "ageHours": "1006.5940655554444",
+          "ageMinutes": "60395.643933445",
           "customFormatScore": "0",
           "downloadClient": "Transmission",
           "downloadClientName": "Mock Transmission",
@@ -219,7 +219,7 @@
           "tmdbId": "0",
           "torrentInfoHash": "7e59b884110362736e39ead456edcbdac5ef0fe6"
         },
-        "date": "2026-12-21T13:17:27Z",
+        "date": "2026-12-21T20:05:38Z",
         "downloadId": "B133034E90669E52E3BA3460A651D3545769CB85",
         "eventType": "grabbed",
         "id": 1016,
@@ -256,7 +256,7 @@
     "sortKey": "date",
     "totalRecords": 279
   },
-  "recordedAt": "2026-12-21T13:18:03Z",
+  "recordedAt": "2026-12-21T20:06:14Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=4&sortKey=date&sortDirection=descending&eventType=1"

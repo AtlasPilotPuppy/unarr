@@ -73,7 +73,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/jQtgkgDZE7egMq532sOt83DnT83.jpg"
             },
-            "timestamp": "2026-12-21T13:18:03.9537828Z",
+            "timestamp": "2026-12-21T20:06:15.2859195Z",
             "title": "Candyman (1992)",
             "url": "https://www.themoviedb.org/movie/9529"
           }
@@ -139,7 +139,7 @@
           "year": 1992
         },
         "movieFile": {
-          "dateAdded": "2026-12-21T13:18:03.8988543Z",
+          "dateAdded": "2026-12-21T20:06:15.214327Z",
           "id": 405,
           "indexerFlags": "0",
           "languages": [
@@ -317,7 +317,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/8jxqAvSDoneSKRczaK8v9X5gqBp.jpg"
             },
-            "timestamp": "2026-12-21T13:18:16.0013234Z",
+            "timestamp": "2026-12-21T20:06:27.1412087Z",
             "title": "BlacKkKlansman (2018)",
             "url": "https://www.themoviedb.org/movie/487558"
           }
@@ -378,7 +378,7 @@
           "year": 2018
         },
         "movieFile": {
-          "dateAdded": "2026-12-21T13:18:15.9835131Z",
+          "dateAdded": "2026-12-21T20:06:27.1147791Z",
           "id": 406,
           "indexerFlags": "0",
           "languages": [
@@ -536,7 +536,7 @@
             "thumbnail": {
               "url": "https://image.tmdb.org/t/p/original/n1ZRmjlk1BJTY7aASqACfPAaLn2.jpg"
             },
-            "timestamp": "2026-12-21T13:18:27.8088752Z",
+            "timestamp": "2026-12-21T20:06:39.0814099Z",
             "title": "Last Night in Soho (2021)",
             "url": "https://www.themoviedb.org/movie/576845"
           }
@@ -632,7 +632,7 @@
       "service": "webhook"
     }
   ],
-  "recordedAt": "2026-12-21T13:18:51Z",
+  "recordedAt": "2026-12-21T20:07:03Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

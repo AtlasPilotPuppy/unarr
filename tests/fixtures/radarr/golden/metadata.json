@@ -536,7 +536,7 @@
       "tags": []
     }
   ],
-  "recordedAt": "2026-12-21T13:16:12Z",
+  "recordedAt": "2026-12-21T20:04:23Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/metadata"

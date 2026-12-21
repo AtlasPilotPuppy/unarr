@@ -1,13 +1,13 @@
 {
   "body": [
     {
-      "errorMessage": "Unable to connect to indexer, please check your DNS settings and ensure IPv6 is working or disabled. One or more errors occurred. (Connection refused) (127.0.0.1:18999)",
+      "errorMessage": "Unable to connect to indexer, please check your DNS settings and ensure IPv6 is working or disabled. Connection refused (127.0.0.1:18999)",
       "isWarning": false,
       "propertyName": "",
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:16:14Z",
+  "recordedAt": "2026-12-21T20:04:26Z",
   "request": {
     "body": "bodies/indexer-unreachable.json",
     "method": "POST",

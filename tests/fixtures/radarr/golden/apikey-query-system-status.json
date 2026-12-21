@@ -25,12 +25,12 @@
     "packageUpdateMechanism": "builtIn",
     "runtimeName": "netcore",
     "runtimeVersion": "10.0.16",
-    "startTime": "2026-12-21T13:16:06Z",
-    "startupPath": "/srv/unarr/.cache/bump/radarr/original/Radarr",
+    "startTime": "2026-12-21T20:04:14Z",
+    "startupPath": "/home/user/unarr/.cache/radarr/Radarr",
     "urlBase": "",
     "version": "7.1.2.11103"
   },
-  "recordedAt": "2026-12-21T13:16:08Z",
+  "recordedAt": "2026-12-21T20:04:16Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/system/status?apikey=0123456789abcdef0123456789abcdef"

@@ -13,22 +13,22 @@
       "updateScheduledTask": false
     },
     "commandName": "Backup",
-    "duration": "00:00:01.0044761",
-    "ended": "2026-12-21T13:20:45Z",
+    "duration": "00:00:00.9330615",
+    "ended": "2026-12-21T20:08:56Z",
     "id": 473009,
     "message": "Backup zip created",
     "name": "Backup",
     "priority": "normal",
-    "queued": "2026-12-21T13:20:44Z",
+    "queued": "2026-12-21T20:08:55Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-21T13:20:44Z",
-    "stateChangeTime": "2026-12-21T13:20:44Z",
+    "started": "2026-12-21T20:08:55Z",
+    "stateChangeTime": "2026-12-21T20:08:55Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": false
   },
-  "recordedAt": "2026-12-21T13:20:52Z",
+  "recordedAt": "2026-12-21T20:09:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473009"

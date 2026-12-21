@@ -1,14 +1,14 @@
 {
   "body": [
     {
-      "detailedDescription": "One or more errors occurred. (Connection refused) (127.0.0.1:1)",
+      "detailedDescription": "Connection refused (127.0.0.1:1)",
       "errorMessage": "Unable to connect to qBittorrent",
       "isWarning": false,
       "propertyName": "Host",
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-21T13:16:21Z",
+  "recordedAt": "2026-12-21T20:04:32Z",
   "request": {
     "body": "bodies/downloadclient-unreachable-qbittorrent.json",
     "method": "POST",

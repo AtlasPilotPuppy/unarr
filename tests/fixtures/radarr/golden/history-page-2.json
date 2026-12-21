@@ -599,7 +599,7 @@
     "sortKey": "date",
     "totalRecords": 669
   },
-  "recordedAt": "2026-12-21T13:16:10Z",
+  "recordedAt": "2026-12-21T20:04:21Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=2&pageSize=10&sortKey=date&sortDirection=descending"

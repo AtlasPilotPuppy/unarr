@@ -38,7 +38,7 @@
       "size": 119980
     }
   ],
-  "recordedAt": "2026-12-21T13:21:16Z",
+  "recordedAt": "2026-12-21T20:09:27Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/manualimport?folder=/downloads/movies/c8949b89db6f20a1e049aa8170a7a05c&filterExistingFiles=true"

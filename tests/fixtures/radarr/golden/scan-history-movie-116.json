@@ -14,7 +14,7 @@
         "releaseGroup": "MIRCrew",
         "size": "177860"
       },
-      "date": "2026-12-21T13:20:20Z",
+      "date": "2026-12-21T20:08:31Z",
       "downloadId": "B133034E90669E52E3BA3460A651D3545769CB85",
       "eventType": "downloadFolderImported",
       "id": 1128,
@@ -51,8 +51,8 @@
       "customFormats": [],
       "data": {
         "age": "41",
-        "ageHours": "999.7909731741667",
-        "ageMinutes": "59987.458390515",
+        "ageHours": "1006.5940655554444",
+        "ageMinutes": "60395.643933445",
         "customFormatScore": "0",
         "downloadClient": "Transmission",
         "downloadClientName": "Mock Transmission",
@@ -72,7 +72,7 @@
         "tmdbId": "0",
         "torrentInfoHash": "7e59b884110362736e39ead456edcbdac5ef0fe6"
       },
-      "date": "2026-12-21T13:17:27Z",
+      "date": "2026-12-21T20:05:38Z",
       "downloadId": "B133034E90669E52E3BA3460A651D3545769CB85",
       "eventType": "grabbed",
       "id": 1016,
@@ -115,7 +115,7 @@
         "releaseGroup": "MIRCrew",
         "size": "768000"
       },
-      "date": "2026-12-21T13:17:25Z",
+      "date": "2026-12-21T20:05:36Z",
       "downloadId": "SABnzbd_nzo_mock3",
       "eventType": "downloadFailed",
       "id": 1015,
@@ -152,8 +152,8 @@
       "customFormats": [],
       "data": {
         "age": "41",
-        "ageHours": "1000.0498281309167",
-        "ageMinutes": "60002.989687895",
+        "ageHours": "1006.8529017276667",
+        "ageMinutes": "60411.174103808335",
         "customFormatScore": "0",
         "downloadClient": "SABnzbd",
         "downloadClientName": "Mock SABnzbd",
@@ -172,7 +172,7 @@
         "size": "7945689497",
         "tmdbId": "840430"
       },
-      "date": "2026-12-21T13:16:59Z",
+      "date": "2026-12-21T20:05:10Z",
       "downloadId": "SABnzbd_nzo_mock3",
       "eventType": "grabbed",
       "id": 1014,
@@ -209,8 +209,8 @@
       "customFormats": [],
       "data": {
         "age": "41",
-        "ageHours": "1000.0413688625277",
-        "ageMinutes": "60002.48213187333",
+        "ageHours": "1006.8445099484723",
+        "ageMinutes": "60410.67059708167",
         "customFormatScore": "0",
         "downloadClient": "SABnzbd",
         "downloadClientName": "Mock SABnzbd",
@@ -229,7 +229,7 @@
         "size": "7945689497",
         "tmdbId": "840430"
       },
-      "date": "2026-12-21T13:16:28Z",
+      "date": "2026-12-21T20:04:40Z",
       "downloadId": "SABnzbd_nzo_mock1",
       "eventType": "grabbed",
       "id": 1009,
@@ -473,7 +473,7 @@
       "sourceTitle": "The.Holdovers.2023.PROPER.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-FraMeSToR"
     }
   ],
-  "recordedAt": "2026-12-21T13:20:32Z",
+  "recordedAt": "2026-12-21T20:08:43Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history/movie?movieId=116"

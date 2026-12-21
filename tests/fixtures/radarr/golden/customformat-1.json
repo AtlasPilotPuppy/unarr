@@ -699,7 +699,7 @@
       }
     ]
   },
-  "recordedAt": "2026-12-21T13:16:09Z",
+  "recordedAt": "2026-12-21T20:04:19Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/customformat/1"
