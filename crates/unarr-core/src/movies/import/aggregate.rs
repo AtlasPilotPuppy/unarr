@@ -165,10 +165,33 @@ fn aggregate_movie(conn: &Connection, local: &mut LocalMovie) {
 // --- languages
 
 /// `AugmentLanguageFromMediaInfo`: the languages the audio tracks name,
-/// `None` when no track names one the table knows.
+/// but for a commentary track (its title says so), `None` when no track
+/// names one the table knows.
 pub(crate) fn languages_from_media_info(info: &MediaInfo) -> Option<Vec<i64>> {
+    let languages = match crate::mediafiles::format::audio_streams(&info.model) {
+        Some(streams) => streams
+            .iter()
+            .filter(|s| {
+                let title = s.get("title").and_then(serde_json::Value::as_str).unwrap_or("");
+                let commentary = title.to_lowercase().contains("commentary");
+                if commentary {
+                    tracing::trace!(
+                        "Ignoring audio language {:?} with commentary: '{title}'",
+                        s.get("language")
+                    );
+                }
+                !commentary
+            })
+            .filter_map(|s| {
+                s.get("language")
+                    .and_then(serde_json::Value::as_str)
+                    .map(String::from)
+            })
+            .collect(),
+        None => info.audio_languages(),
+    };
     let mut codes: Vec<String> = Vec::new();
-    for code in info.audio_languages() {
+    for code in languages {
         if !codes.contains(&code) {
             codes.push(code);
         }
@@ -840,6 +863,23 @@ mod tests {
         assert_eq!(
             languages_from_media_info(&audio(&["eng", "pirate"])),
             Some(vec![lang::ENGLISH])
+        );
+    }
+
+    #[test]
+    fn should_return_known_languages_without_commentary() {
+        let info = MediaInfo {
+            model: json!({"audioStreams": [
+                {"language": "eng", "title": "Main Feature"},
+                {"language": "ger", "title": "German Dub"},
+                {"language": "rum", "title": "Commentary with Director"},
+                {"language": "fra", "title": "Commentary by Film Critic"},
+            ]}),
+            title: None,
+        };
+        assert_eq!(
+            languages_from_media_info(&info),
+            Some(vec![lang::ENGLISH, lang::GERMAN])
         );
     }
 
