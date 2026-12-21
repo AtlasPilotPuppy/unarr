@@ -773,7 +773,11 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_series_add(&self.http, &def, series, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_series_add(&self.http, &def, series, &ctx).await,
-                _ => Ok(()),
+                Some(Kind::PlexServer) => {
+                    self.plex_update_if_enabled(&def, series).await;
+                    Ok(())
+                }
+                None => Ok(()),
             };
             self.deliver(&def, "OnSeriesAdd", now, result).await;
         }
@@ -950,21 +954,29 @@ impl Notifier {
             if !def.on_manual_interaction_required {
                 continue;
             }
-            // `ShouldHandleSeries(definition, message.Episode.Series)`: the
-            // originals dereference the remote episode here and throw
-            // without one, which the handler's catch turns into a failure.
-            let Some(series) = message.series else {
-                self.deliver(
-                    &def,
-                    "OnManualInteractionRequired",
-                    now,
-                    Err("Object reference not set to an instance of an object.".into()),
-                )
-                .await;
-                continue;
+            // `ShouldHandleSeries(definition, message.Episode.Series)`: a
+            // definition without tags takes any series, none included; the
+            // originals dereference the remote episode, and the series when
+            // the definition has tags, and throw without them, which the
+            // handler's catch turns into a failure.
+            let handles = match (message.remote, message.series) {
+                (_, Some(series)) => Some(def.handles(series)),
+                (Some(_), None) if def.tags.is_empty() => Some(true),
+                _ => None,
             };
-            if !def.handles(series) {
-                continue;
+            match handles {
+                Some(true) => {}
+                Some(false) => continue,
+                None => {
+                    self.deliver(
+                        &def,
+                        "OnManualInteractionRequired",
+                        now,
+                        Err("Object reference not set to an instance of an object.".into()),
+                    )
+                    .await;
+                    continue;
+                }
             }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
@@ -1284,7 +1296,7 @@ pub(crate) async fn send_json(
 
 /// The message .NET gives a connection failure, as far as it can be told
 /// from the Rust side: `Connection refused (host:port)` and the like.
-fn transport_message(e: &reqwest::Error) -> String {
+pub(crate) fn transport_message(e: &reqwest::Error) -> String {
     let mut source: Option<&(dyn std::error::Error + 'static)> = Some(e);
     let mut innermost = e.to_string();
     while let Some(s) = source {
