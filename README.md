@@ -47,7 +47,7 @@ The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7
 | Tag | Version |
 |---|---|
 | `latest` | Latest stable release (recommended) |
-| `X.Y.Z` | A specific release, e.g. `0.2.1` |
+| `x.y.z` | A specific release, e.g. `0.2.1` |
 | `main` | Development build |
 
 Each personality listens on the port of the application it replaces, read
