@@ -608,17 +608,18 @@ async fn get(
         .header(reqwest::header::ACCEPT, "application/json")
         .send()
         .await
-        // Without its URL: the query carries the token, and this text goes
-        // to the log and to the answer of a connection test.
-        // The cause at the end of the error's chain says what went wrong
-        // (refused, a name that does not resolve) and names no URL.
+        // `ManagedHttpDispatcher` turns a timeout into a `WebException`,
+        // which `PlexServerProxy` makes a `PlexException`; a connection
+        // that fails is an `HttpRequestException` it lets through, which
+        // a test reports as "Unable to connect to Plex Media Server" with
+        // the .NET message as detail. Neither names the URL, whose query
+        // carries the token.
         .map_err(|e| {
-            let e = e.without_url();
-            let mut cause: &dyn std::error::Error = &e;
-            while let Some(next) = cause.source() {
-                cause = next;
+            if e.is_timeout() {
+                PlexError::Plex("Unable to connect to Plex Media Server, Http request timed out".into())
+            } else {
+                PlexError::Other(super::transport_message(&e))
             }
-            PlexError::Plex(format!("Unable to connect to Plex Media Server, {cause}"))
         })?;
     let status = response.status();
     if status == reqwest::StatusCode::UNAUTHORIZED {

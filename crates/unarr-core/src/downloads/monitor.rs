@@ -13,6 +13,7 @@ use crate::decision::lookup::{Catalog, Lookup, StoreLookup};
 use crate::decision::mapping;
 use crate::decision::{ReleaseSource, SeriesMatchType};
 use crate::downloadclients::{Client, DownloadClientDefinition, DownloadClientItem, DownloadItemStatus};
+use crate::mediafiles::events::{ImportEvent, ManualInteractionRequired};
 use crate::model::HistoryEvent;
 use crate::store;
 
@@ -53,12 +54,13 @@ pub async fn refresh(downloads: &Downloads, now: DateTime<Utc>) -> anyhow::Resul
         .db()
         .call(|conn| crate::decision::lookup::EngineConfig::load(conn))
         .await?;
-    let tracked_now: Vec<TrackedDownload> = downloads
+    let (tracked_now, raised): (Vec<TrackedDownload>, Vec<ImportEvent>) = downloads
         .db()
         .call(move |conn| {
             let catalog = Catalog::load(conn, now)?;
             let lookup = StoreLookup::new(conn);
             let mut out = Vec::new();
+            let mut raised = Vec::new();
             for (definition, item, import_item) in fetched {
                 let previous = existing
                     .iter()
@@ -75,14 +77,14 @@ pub async fn refresh(downloads: &Downloads, now: DateTime<Utc>) -> anyhow::Resul
                             TrackedDownloadState::Downloading | TrackedDownloadState::ImportBlocked
                         ) {
                             failed::check(conn, &mut t)?;
-                            completed_check(conn, &lookup, &mut t)?;
+                            completed_check(conn, &lookup, &mut t, &mut raised)?;
                         }
                         out.push(t);
                     }
                     Err(e) => tracing::error!(title, error = %e, "couldn't process tracked download"),
                 }
             }
-            Ok(out)
+            Ok((out, raised))
         })
         .await?;
     // `DownloadProcessingService`: failures past their check are recorded.
@@ -125,15 +127,38 @@ pub async fn refresh(downloads: &Downloads, now: DateTime<Utc>) -> anyhow::Resul
     }
     downloads.rebuild_queue(now);
     *downloads.last_refresh.lock().recover() = Some(now);
+    downloads.raised.lock().recover().extend(raised);
     Ok(downloads.queue() != before)
 }
 
+/// `SetStateToImportBlocked`: blocked, and `ManualInteractionRequiredEvent`
+/// raised the first time, with what the grabs of the download say.
+fn set_import_blocked(
+    t: &mut TrackedDownload,
+    grabbed: &[crate::model::HistoryEntry],
+    raised: &mut Vec<ImportEvent>,
+) {
+    t.state = TrackedDownloadState::ImportBlocked;
+    if t.has_notified_manual_interaction_required {
+        return;
+    }
+    t.has_notified_manual_interaction_required = true;
+    let release = (!grabbed.is_empty()).then(|| crate::mediafiles::aggregate::grabbed_release(grabbed));
+    raised.push(ImportEvent::ManualInteractionRequired(Box::new(
+        ManualInteractionRequired {
+            tracked: t.clone(),
+            release,
+        },
+    )));
+}
+
 /// `CompletedDownloadService.Check` up to the point an import would start:
-/// the download is left `ImportPending` for the importer of a later phase.
+/// the download is left `ImportPending` for the importer.
 fn completed_check(
     conn: &rusqlite::Connection,
     lookup: &StoreLookup<'_>,
     t: &mut TrackedDownload,
+    raised: &mut Vec<ImportEvent>,
 ) -> anyhow::Result<()> {
     if t.item.status != DownloadItemStatus::Completed {
         return Ok(());
@@ -180,12 +205,12 @@ fn completed_check(
         }
         let Some(h) = history_item else {
             t.warn("Series title mismatch; automatic import is not possible. Check the download troubleshooting entry on the wiki for common causes.");
-            t.state = TrackedDownloadState::ImportBlocked;
+            set_import_blocked(t, &grabbed, raised);
             return Ok(());
         };
         if series.is_none() {
             t.warn("Series title mismatch; automatic import is not possible. Check the download troubleshooting entry on the wiki for common causes.");
-            t.state = TrackedDownloadState::ImportBlocked;
+            set_import_blocked(t, &grabbed, raised);
             return Ok(());
         }
         let match_type = h.data["seriesMatchType"].as_str().unwrap_or("");
@@ -194,7 +219,7 @@ fn completed_check(
             && !source.eq_ignore_ascii_case(ReleaseSource::InteractiveSearch.as_str())
         {
             t.warn("Found matching series via grab history, but release was matched to series by ID. Automatic import is not possible. See the FAQ for details.");
-            t.state = TrackedDownloadState::ImportBlocked;
+            set_import_blocked(t, &grabbed, raised);
             return Ok(());
         }
     }
