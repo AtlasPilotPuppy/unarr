@@ -27,6 +27,17 @@ pub(crate) fn prowlarr(identity: &Identity) -> bool {
     identity.app_name == "Prowlarr"
 }
 
+/// Lidarr's logo, as most of its embeds spell it; `OnHealthRestored`
+/// writes `Lidarr/Lidarr`.
+const LIDARR_ICON_URL: &str = "https://raw.githubusercontent.com/lidarr/Lidarr/develop/Logo/256.png";
+const LIDARR_RESTORED_ICON_URL: &str = "https://raw.githubusercontent.com/Lidarr/Lidarr/develop/Logo/256.png";
+
+/// Whether the notifications are Lidarr's, whose embeds, like Prowlarr's,
+/// name the instance and whose failed test reads as Prowlarr's.
+pub(crate) fn lidarr(identity: &Identity) -> bool {
+    identity.app_name == "Lidarr"
+}
+
 /// `DiscordColors`.
 pub(crate) const COLOR_DANGER: i64 = 15749200;
 pub(crate) const COLOR_SUCCESS: i64 = 2605644;
@@ -138,13 +149,15 @@ impl Embed {
     fn new(settings: &Settings, identity: &Identity, now: DateTime<Utc>) -> Embed {
         let author = if !settings.author.trim().is_empty() {
             settings.author.clone()
-        } else if prowlarr(identity) {
+        } else if prowlarr(identity) || lidarr(identity) {
             identity.instance_name.clone()
         } else {
             identity.machine_name.clone()
         };
         let icon = if prowlarr(identity) {
             PROWLARR_ICON_URL
+        } else if lidarr(identity) {
+            LIDARR_ICON_URL
         } else {
             ICON_URL
         };
@@ -731,18 +744,7 @@ pub async fn on_health_issue(
     now: DateTime<Utc>,
 ) -> Result<(), String> {
     let settings = Settings::from_value(&def.settings);
-    let mut embed = Embed::new(&settings, identity, now);
-    embed.set("title", json!(check.source));
-    embed.set("description", json!(check.message));
-    embed.set(
-        "color",
-        json!(if check.kind == HealthType::Warning {
-            COLOR_WARNING
-        } else {
-            COLOR_DANGER
-        }),
-    );
-    let payload = payload(&settings, None, Some(vec![embed.finish(false)]));
+    let payload = health_payload(&settings, check, identity, now, false);
     send(http, &settings, &payload).await.map_err(send_error_message)
 }
 
@@ -754,21 +756,42 @@ pub async fn on_health_restored(
     now: DateTime<Utc>,
 ) -> Result<(), String> {
     let settings = Settings::from_value(&def.settings);
-    let mut embed = Embed::new(&settings, identity, now);
-    embed.set(
-        "title",
-        json!(format!("Health Issue Resolved: {}", previous.source)),
-    );
-    embed.set(
-        "description",
-        json!(format!(
-            "The following issue is now resolved: {}",
-            previous.message
-        )),
-    );
-    embed.set("color", json!(COLOR_SUCCESS));
-    let payload = payload(&settings, None, Some(vec![embed.finish(false)]));
+    let payload = health_payload(&settings, previous, identity, now, true);
     send(http, &settings, &payload).await.map_err(send_error_message)
+}
+
+/// `OnHealthIssue`, or `OnHealthRestored` for the check now resolved.
+pub(crate) fn health_payload(
+    settings: &Settings,
+    check: &HealthCheck,
+    identity: &Identity,
+    now: DateTime<Utc>,
+    restored: bool,
+) -> Value {
+    let mut embed = Embed::new(settings, identity, now);
+    if restored {
+        embed.set("title", json!(format!("Health Issue Resolved: {}", check.source)));
+        embed.set(
+            "description",
+            json!(format!("The following issue is now resolved: {}", check.message)),
+        );
+        embed.set("color", json!(COLOR_SUCCESS));
+        if lidarr(identity) {
+            embed.map["author"]["icon_url"] = json!(LIDARR_RESTORED_ICON_URL);
+        }
+    } else {
+        embed.set("title", json!(check.source));
+        embed.set("description", json!(check.message));
+        embed.set(
+            "color",
+            json!(if check.kind == HealthType::Warning {
+                COLOR_WARNING
+            } else {
+                COLOR_DANGER
+            }),
+        );
+    }
+    payload(settings, None, Some(vec![embed.finish(false)]))
 }
 
 /// `Discord.Test`: `Test message from Sonarr posted at {DateTime.Now}`,
@@ -783,6 +806,8 @@ pub async fn test(
     let local = now.with_timezone(&chrono::Local);
     let name = if prowlarr(identity) {
         "Prowlarr"
+    } else if lidarr(identity) {
+        "Lidarr"
     } else {
         identity.instance_name.split(' ').next().unwrap_or("Sonarr")
     };
@@ -793,8 +818,8 @@ pub async fn test(
     let payload = payload(&settings, Some(&message), None);
     match send(http, &settings, &payload).await {
         Ok(()) => TestOutcome::Failures(Vec::new()),
-        // Prowlarr's `DiscordException` comes back as it is.
-        Err(SendError::Status(..)) if prowlarr(identity) => {
+        // Prowlarr's and Lidarr's `DiscordException` comes back as it is.
+        Err(SendError::Status(..)) if prowlarr(identity) || lidarr(identity) => {
             TestOutcome::Failures(vec![ValidationFailure::error(
                 "Unable to post",
                 "Unable to post payload",

@@ -1219,11 +1219,9 @@ impl MusicNotifier {
                 o.set("albums", json!([{"id": 123, "title": "Test title"}]));
                 match base_webhook::send(self.base.http(), &settings, &o.done()).await {
                     Ok(()) => TestOutcome::Failures(Vec::new()),
+                    // `WebhookException`'s message, "Unable to post to webhook: …".
                     Err(crate::notifications::SendError::Status(_, m)) => {
-                        TestOutcome::Failures(vec![ValidationFailure::error(
-                            "Url",
-                            &format!("Unable to send test message: {m}"),
-                        )])
+                        TestOutcome::Failures(vec![ValidationFailure::error("Url", &m)])
                     }
                     Err(crate::notifications::SendError::Transport(m)) => TestOutcome::Error(m),
                 }
@@ -1295,4 +1293,105 @@ async fn update_library(
 /// The quality name a grab message carries.
 pub fn quality_name(q: &QualityModel) -> &'static str {
     crate::music::quality::by_id(q.quality_id).name
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::Db;
+    use crate::model::ProviderKind;
+    use crate::notifications::Identity;
+
+    /// A local server answering every request with `status`.
+    async fn answering(status: u16) -> (String, u16) {
+        let app = axum::Router::new()
+            .fallback(move || async move { axum::http::StatusCode::from_u16(status).unwrap() });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        (format!("http://127.0.0.1:{port}"), port)
+    }
+
+    fn definition(id: i64, implementation: &str, settings: Value) -> MusicNotificationDefinition {
+        MusicNotificationDefinition::from_provider(&Provider {
+            kind: ProviderKind::Notification,
+            id,
+            name: implementation.into(),
+            implementation: implementation.into(),
+            config_contract: format!("{implementation}Settings"),
+            settings,
+            tags: Vec::new(),
+            attributes: json!({}),
+        })
+    }
+
+    fn failures(outcome: TestOutcome) -> Vec<(String, String)> {
+        match outcome {
+            TestOutcome::Failures(f) => f
+                .into_iter()
+                .map(|f| (f.property_name, f.error_message))
+                .collect(),
+            TestOutcome::Error(e) => panic!("an error, not failures: {e}"),
+        }
+    }
+
+    /// Lidarr 3.1.6.5079's `Test` of each connection, when the far end
+    /// refuses: `Discord.TestMessage`, `Webhook.SendWebhookTest` and
+    /// `PlexServerService.Test` word their failures as here.
+    #[tokio::test]
+    async fn failed_tests_read_as_lidarr_words_them() {
+        let now = chrono::TimeZone::with_ymd_and_hms(&Utc, 2026, 12, 21, 10, 0, 0).unwrap();
+        let identity = Identity {
+            instance_name: "Jukebox".into(),
+            app_name: "Lidarr".into(),
+            ..Identity::default()
+        };
+        let db = Db::open_in_memory_for(crate::Personality::Lidarr).unwrap();
+        let base = Notifier::new(db, identity, now);
+        base.set_upstreams(crate::metadata::Upstreams::mock("http://127.0.0.1:9"));
+        let n = MusicNotifier::new(Arc::new(base));
+        let (refusing, refusing_port) = answering(500).await;
+        let (_, unauthorized_port) = answering(401).await;
+
+        let discord = definition(1, "Discord", json!({"webHookUrl": format!("{refusing}/hook")}));
+        assert_eq!(
+            failures(n.test(&discord, now).await),
+            [("Unable to post".to_string(), "Unable to post payload".to_string())]
+        );
+        let webhook = definition(
+            2,
+            "Webhook",
+            json!({"url": format!("{refusing}/hook"), "method": 1}),
+        );
+        let got = failures(n.test(&webhook, now).await);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].0, "Url");
+        assert!(
+            got[0].1.starts_with("Unable to post to webhook: "),
+            "{}",
+            got[0].1
+        );
+
+        let plex = |id, port: u16| {
+            definition(
+                id,
+                "PlexServer",
+                json!({"host": "127.0.0.1", "port": port, "authToken": ""}),
+            )
+        };
+        assert_eq!(
+            failures(n.test(&plex(3, unauthorized_port), now).await),
+            [(
+                "AuthToken".to_string(),
+                "Invalid authentication token".to_string()
+            )]
+        );
+        assert_eq!(
+            failures(n.test(&plex(4, refusing_port), now).await),
+            [(
+                "Host".to_string(),
+                "Unable to connect to Plex Media Server. Status Code: InternalServerError".to_string()
+            )]
+        );
+    }
 }

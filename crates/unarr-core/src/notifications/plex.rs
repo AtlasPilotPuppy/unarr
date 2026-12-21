@@ -937,6 +937,7 @@ pub(crate) async fn test_for(
     // `PlexServer.Test` pings plex.tv first, the same daily ping.
     ping_plex_tv(notifier, &settings.auth_token).await;
     notifier.plex_versions().lock().recover().remove(&settings.host);
+    let lidarr = crate::notifications::discord::lidarr(&notifier.identity());
     match sections_of(notifier, settings, section_type).await {
         Ok(sections) if sections.is_empty() => {
             TestOutcome::Failures(vec![ValidationFailure::error("Host", no_library)])
@@ -944,10 +945,17 @@ pub(crate) async fn test_for(
         Ok(_) => TestOutcome::Failures(Vec::new()),
         Err(PlexError::Authentication) => {
             tracing::error!("unable to connect to Plex Media Server: the auth token is invalid");
-            TestOutcome::Failures(vec![ValidationFailure::error(
-                "AuthToken",
-                "Authentication Token is invalid",
-            )])
+            // Lidarr 3.1.6.5079 words it otherwise.
+            let message = if lidarr {
+                "Invalid authentication token"
+            } else {
+                "Authentication Token is invalid"
+            };
+            TestOutcome::Failures(vec![ValidationFailure::error("AuthToken", message)])
+        }
+        // Lidarr's `PlexException` comes back as it is.
+        Err(PlexError::Plex(m)) if lidarr => {
+            TestOutcome::Failures(vec![ValidationFailure::error("Host", &m)])
         }
         Err(PlexError::Plex(m)) => TestOutcome::Failures(vec![ValidationFailure::error(
             "Host",

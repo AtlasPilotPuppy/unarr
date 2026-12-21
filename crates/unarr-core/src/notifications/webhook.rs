@@ -532,21 +532,38 @@ pub async fn on_health(
     application_url: &str,
 ) -> Result<(), String> {
     let settings = Settings::from_value(&def.settings);
+    let payload = health_payload(check, identity, restored, application_url);
+    send(http, &settings, &payload).await.map_err(send_error_message)
+}
+
+pub(crate) fn health_payload(
+    check: &HealthCheck,
+    identity: &Identity,
+    restored: bool,
+    application_url: &str,
+) -> Value {
     let mut o = Object::new();
     o.set(
         "eventType",
         json!(if restored { "HealthRestored" } else { "Health" }),
     );
     o.set("instanceName", json!(identity.instance_name));
-    // Prowlarr's health payload names the application's URL.
-    if crate::notifications::discord::prowlarr(identity) && !restored {
+    // Prowlarr's and Lidarr's health payload names the application's URL.
+    if names_application_url(identity) && !restored {
         o.set("applicationUrl", json!(application_url));
     }
     o.set("level", json!(check.kind.as_str()));
     o.set("message", json!(check.message));
     o.set("type", json!(check.source));
     o.set("wikiUrl", json!(check.wiki_url));
-    send(http, &settings, &o.done()).await.map_err(send_error_message)
+    o.done()
+}
+
+/// Whether the health and update payloads carry `applicationUrl`, as
+/// Prowlarr's and Lidarr's do (Sonarr's do not).
+fn names_application_url(identity: &Identity) -> bool {
+    use crate::notifications::discord::{lidarr, prowlarr};
+    prowlarr(identity) || lidarr(identity)
 }
 
 /// `BuildApplicationUpdatePayload`: Sonarr's carries no application URL.
@@ -558,7 +575,7 @@ pub(crate) fn application_update_payload(
     let mut o = Object::new();
     o.set("eventType", json!("ApplicationUpdate"));
     o.set("instanceName", json!(identity.instance_name));
-    if crate::notifications::discord::prowlarr(identity) {
+    if names_application_url(identity) {
         o.set("applicationUrl", json!(application_url));
     }
     o.set("message", json!(update.message));
