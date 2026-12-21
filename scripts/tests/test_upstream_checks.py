@@ -378,6 +378,21 @@ class TheCopies(unittest.TestCase):
             self.assertEqual(got, ["True", "127.0.0.1", "18989"], app)
 
 
+class TheReplays(unittest.TestCase):
+    def test_every_target_they_call_is_a_replay_of_the_makefile(self):
+        from unittest import mock
+        makefile = (REPO / "Makefile").read_text()
+        for app, suffix in (("sonarr", ""), ("radarr", "-radarr")):
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "start_unarrd"), \
+                    mock.patch.object(checks, "run_logged", return_value=0) as run:
+                checks.replays(app, Path("unarrd"), Path(tmp), Path(tmp), None)
+            targets = [c.args[0][-1] for c in run.call_args_list]
+            self.assertEqual(targets, [f"{t}{suffix}" for t in ("bazarr", "prowlarr-sync", "recyclarr")])
+            for target in targets:
+                # A replay, not a fixture script, which starts an original.
+                self.assertRegex(makefile, rf"(?m)^{target}:.*\n\t@python3 -I scripts/\w+-replay\.py ")
+
+
 class TheAudit(unittest.TestCase):
     def test_how_it_ended_is_read_from_its_summary(self):
         diff = "x: GET /x\n    status 500 -> 200\n324 requests, 2 with a difference (original -> Unarr), 2 more\n" \

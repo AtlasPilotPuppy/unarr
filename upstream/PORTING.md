@@ -943,8 +943,9 @@ are made under section 10.
 3. `python3 -I scripts/route-audit.py --app <app> --source .cache/src/<App>/src`
    (section 3, Routes): every difference ported or explained in the PR.
 4. The replays against `unarrd` on the fixtures (`make run-both` in the
-   background, then `make bazarr-radarr prowlarr-radarr recyclarr-radarr`
-   for Radarr, `make bazarr prowlarr recyclarr` for Sonarr).
+   background, then `make bazarr-radarr prowlarr-sync-radarr
+   recyclarr-radarr` for Radarr, `make bazarr prowlarr-sync recyclarr`
+   for Sonarr).
 5. `scripts/http-audit.py` (`make http-audit`) needs the original running:
    it goes to "Left to check by hand" (fixed rule 3), and section 10
    runs it. It asks with the default `Accept` alone, so it does

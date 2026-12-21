@@ -683,7 +683,9 @@ def replays(app: str, unarrd: Path, out: Path, logs: Path, exchange: Path | None
     codes = {}
     with start_unarrd(unarrd, cache_root() / "upstream-checks" / "unarr-replays", logs / "unarrd-replays.log"):
         for client in ("bazarr", "prowlarr"):
-            codes[client] = run_logged(["make", "-s", f"{client}{suffix}"], report, timeout=1800)
+            # `make prowlarr` starts the original: its replay is prowlarr-sync.
+            target = "prowlarr-sync" if client == "prowlarr" else client
+            codes[client] = run_logged(["make", "-s", f"{target}{suffix}"], report, timeout=1800)
         if exchange is not None:
             codes["recyclarr"] = run_logged([sys.executable, "-I", str(WORK / "scripts" / "recyclarr-replay.py"), "--app", app,
                                              "--base-url", url, "--api-key", KEY, "--expect", str(exchange)],
