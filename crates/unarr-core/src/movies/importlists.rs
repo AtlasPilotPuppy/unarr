@@ -282,6 +282,19 @@ pub struct MovieImportLists {
     upstreams: Upstreams,
 }
 
+/// The rules of a list's settings, by its implementation.
+fn settings_failures(implementation: &str, settings: &Value) -> Vec<ValidationFailure> {
+    if implementation == IMPLEMENTATION {
+        Settings::from_json(settings).validate()
+    } else if implementation == simkl::IMPLEMENTATION {
+        simkl_settings(settings).validate()
+    } else if let Some(settings) = tmdb::Settings::new(implementation, settings) {
+        settings.validate()
+    } else {
+        Vec::new()
+    }
+}
+
 impl MovieImportLists {
     /// `client` is Radarr's own, the one Simkl is asked through; the IMDb
     /// lists come from the metadata provider.
@@ -295,15 +308,7 @@ impl MovieImportLists {
 
     /// The settings' own rules, before anything is asked of the list.
     pub fn validate_settings(provider: &Provider) -> Vec<ValidationFailure> {
-        if provider.implementation == IMPLEMENTATION {
-            Settings::from_json(&provider.settings).validate()
-        } else if provider.implementation == simkl::IMPLEMENTATION {
-            simkl_settings(&provider.settings).validate()
-        } else if let Some(settings) = tmdb::Settings::new(&provider.implementation, &provider.settings) {
-            settings.validate()
-        } else {
-            Vec::new()
-        }
+        settings_failures(&provider.implementation, &provider.settings)
     }
 
     /// `RequestAction`: Simkl's and TMDb's sign-in; anything else is `{}`.
@@ -678,6 +683,14 @@ impl MovieImportLists {
                     );
                     return Ok(Outcome::default());
                 }
+                if !settings_failures(&list.implementation, &list.settings).is_empty() {
+                    tracing::warn!(
+                        "Import List {} ({}) has invalid settings, skipping.",
+                        list.implementation,
+                        list.name
+                    );
+                    return Ok(Outcome::default());
+                }
                 if let Some(ids) = self.fetch_and_store(provider, &ctx, list, now).await? {
                     named.push((list.id, ids));
                 }
@@ -1024,6 +1037,43 @@ mod tests {
         assert!(remembering.movie_info(603, &ctx).await.is_err());
         assert!(remembering.movie_info(603, &ctx).await.is_err());
         assert_eq!(inner.asked.load(std::sync::atomic::Ordering::SeqCst), 2);
+    }
+
+    /// `FetchSingleList`: a list whose settings break their rules is not
+    /// asked, and no failure is held against it.
+    #[tokio::test]
+    async fn a_single_list_with_invalid_settings_is_skipped() {
+        let db = Db::open_in_memory_for(crate::Personality::Radarr).unwrap();
+        db.call(|conn| {
+            store::providers::insert_provider(
+                conn,
+                &Provider {
+                    kind: KIND,
+                    id: 1,
+                    name: "IMDb".into(),
+                    implementation: IMPLEMENTATION.into(),
+                    config_contract: "IMDbListSettings".into(),
+                    settings: json!({"listId": ""}),
+                    tags: Vec::new(),
+                    attributes: json!({"enabled": true, "enableAuto": true}),
+                },
+            )
+        })
+        .await
+        .unwrap();
+        let lists = MovieImportLists::new(
+            db.clone(),
+            crate::http::shared().clone(),
+            Upstreams::mock("http://unarr.invalid"),
+        );
+        let provider = failing(|| MovieMetadataError::Invalid("asked".into()));
+        let outcome = lists.sync(&provider, Some(1), Utc::now(), &|_| {}).await.unwrap();
+        assert!(outcome.added.is_empty() && outcome.updated.is_empty() && outcome.removed.is_none());
+        let statuses = db
+            .call(|conn| store::provider_status::provider_statuses(conn, KIND))
+            .await
+            .unwrap();
+        assert!(statuses.is_empty(), "{statuses:?}");
     }
 
     #[test]
