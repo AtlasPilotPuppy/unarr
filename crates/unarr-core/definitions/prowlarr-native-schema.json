@@ -10690,37 +10690,37 @@
      {
       "hint": "Search everything",
       "name": "All torrents",
-      "order": 587,
+      "order": 583,
       "value": 0
      },
      {
       "hint": "Last update had 1+ seeders",
       "name": "Only active",
-      "order": 590,
+      "order": 586,
       "value": 1
      },
      {
       "hint": "Freeleech torrents",
       "name": "Freeleech",
-      "order": 593,
+      "order": 589,
       "value": 2
      },
      {
       "hint": "Freeleech or VIP torrents",
       "name": "Freeleech or VIP",
-      "order": 596,
+      "order": 592,
       "value": 3
      },
      {
       "hint": "VIP torrents",
       "name": "VIP",
-      "order": 599,
+      "order": 595,
       "value": 4
      },
      {
       "hint": "Torrents not VIP",
       "name": "Not VIP",
-      "order": 602,
+      "order": 598,
       "value": 5
      }
     ],
@@ -10772,379 +10772,379 @@
      {
       "hint": "(1)",
       "name": "English",
-      "order": 608,
+      "order": 604,
       "value": 1
      },
      {
       "hint": "(17)",
       "name": "Afrikaans",
-      "order": 611,
+      "order": 607,
       "value": 17
      },
      {
       "hint": "(32)",
       "name": "Arabic",
-      "order": 614,
+      "order": 610,
       "value": 32
      },
      {
       "hint": "(35)",
       "name": "Bengali",
-      "order": 617,
+      "order": 613,
       "value": 35
      },
      {
       "hint": "(51)",
       "name": "Bosnian",
-      "order": 620,
+      "order": 616,
       "value": 51
      },
      {
       "hint": "(18)",
       "name": "Bulgarian",
-      "order": 623,
+      "order": 619,
       "value": 18
      },
      {
       "hint": "(6)",
       "name": "Burmese",
-      "order": 626,
+      "order": 622,
       "value": 6
      },
      {
       "hint": "(44)",
       "name": "Cantonese",
-      "order": 629,
+      "order": 625,
       "value": 44
      },
      {
       "hint": "(19)",
       "name": "Catalan",
-      "order": 632,
+      "order": 628,
       "value": 19
      },
      {
       "hint": "(2)",
       "name": "Chinese",
-      "order": 635,
+      "order": 631,
       "value": 2
      },
      {
       "hint": "(49)",
       "name": "Croatian",
-      "order": 638,
+      "order": 634,
       "value": 49
      },
      {
       "hint": "(20)",
       "name": "Czech",
-      "order": 641,
+      "order": 637,
       "value": 20
      },
      {
       "hint": "(21)",
       "name": "Danish",
-      "order": 644,
+      "order": 640,
       "value": 21
      },
      {
       "hint": "(22)",
       "name": "Dutch",
-      "order": 647,
+      "order": 643,
       "value": 22
      },
      {
       "hint": "(61)",
       "name": "Estonian",
-      "order": 650,
+      "order": 646,
       "value": 61
      },
      {
       "hint": "(39)",
       "name": "Farsi",
-      "order": 653,
+      "order": 649,
       "value": 39
      },
      {
       "hint": "(23)",
       "name": "Finnish",
-      "order": 656,
+      "order": 652,
       "value": 23
      },
      {
       "hint": "(36)",
       "name": "French",
-      "order": 659,
+      "order": 655,
       "value": 36
      },
      {
       "hint": "(37)",
       "name": "German",
-      "order": 662,
+      "order": 658,
       "value": 37
      },
      {
       "hint": "(26)",
       "name": "Greek",
-      "order": 665,
+      "order": 661,
       "value": 26
      },
      {
       "hint": "(59)",
       "name": "Greek, Ancient",
-      "order": 668,
+      "order": 664,
       "value": 59
      },
      {
       "hint": "(3)",
       "name": "Gujarati",
-      "order": 671,
+      "order": 667,
       "value": 3
      },
      {
       "hint": "(27)",
       "name": "Hebrew",
-      "order": 674,
+      "order": 670,
       "value": 27
      },
      {
       "hint": "(8)",
       "name": "Hindi",
-      "order": 677,
+      "order": 673,
       "value": 8
      },
      {
       "hint": "(28)",
       "name": "Hungarian",
-      "order": 680,
+      "order": 676,
       "value": 28
      },
      {
       "hint": "(63)",
       "name": "Icelandic",
-      "order": 683,
+      "order": 679,
       "value": 63
      },
      {
       "hint": "(53)",
       "name": "Indonesian",
-      "order": 686,
+      "order": 682,
       "value": 53
      },
      {
       "hint": "(56)",
       "name": "Irish",
-      "order": 689,
+      "order": 685,
       "value": 56
      },
      {
       "hint": "(43)",
       "name": "Italian",
-      "order": 692,
+      "order": 688,
       "value": 43
      },
      {
       "hint": "(38)",
       "name": "Japanese",
-      "order": 695,
+      "order": 691,
       "value": 38
      },
      {
       "hint": "(12)",
       "name": "Javanese",
-      "order": 698,
+      "order": 694,
       "value": 12
      },
      {
       "hint": "(5)",
       "name": "Kannada",
-      "order": 701,
+      "order": 697,
       "value": 5
      },
      {
       "hint": "(41)",
       "name": "Korean",
-      "order": 704,
+      "order": 700,
       "value": 41
      },
      {
       "hint": "(50)",
       "name": "Lithuanian",
-      "order": 707,
+      "order": 703,
       "value": 50
      },
      {
       "hint": "(46)",
       "name": "Latin",
-      "order": 710,
+      "order": 706,
       "value": 46
      },
      {
       "hint": "(62)",
       "name": "Latvian",
-      "order": 713,
+      "order": 709,
       "value": 62
      },
      {
       "hint": "(33)",
       "name": "Malay",
-      "order": 716,
+      "order": 712,
       "value": 33
      },
      {
       "hint": "(58)",
       "name": "Malayalam",
-      "order": 719,
+      "order": 715,
       "value": 58
      },
      {
       "hint": "(57)",
       "name": "Manx",
-      "order": 722,
+      "order": 718,
       "value": 57
      },
      {
       "hint": "(9)",
       "name": "Marathi",
-      "order": 725,
+      "order": 721,
       "value": 9
      },
      {
       "hint": "(48)",
       "name": "Norwegian",
-      "order": 728,
+      "order": 724,
       "value": 48
      },
      {
       "hint": "(45)",
       "name": "Polish",
-      "order": 731,
+      "order": 727,
       "value": 45
      },
      {
       "hint": "(34)",
       "name": "Portuguese",
-      "order": 734,
+      "order": 730,
       "value": 34
      },
      {
       "hint": "(52)",
       "name": "Brazilian Portuguese (BP)",
-      "order": 737,
+      "order": 733,
       "value": 52
      },
      {
       "hint": "(14)",
       "name": "Punjabi",
-      "order": 740,
+      "order": 736,
       "value": 14
      },
      {
       "hint": "(30)",
       "name": "Romanian",
-      "order": 743,
+      "order": 739,
       "value": 30
      },
      {
       "hint": "(16)",
       "name": "Russian",
-      "order": 746,
+      "order": 742,
       "value": 16
      },
      {
       "hint": "(24)",
       "name": "Scottish Gaelic",
-      "order": 749,
+      "order": 745,
       "value": 24
      },
      {
       "hint": "(60)",
       "name": "Sanskrit",
-      "order": 752,
+      "order": 748,
       "value": 60
      },
      {
       "hint": "(31)",
       "name": "Serbian",
-      "order": 755,
+      "order": 751,
       "value": 31
      },
      {
       "hint": "(54)",
       "name": "Slovenian",
-      "order": 758,
+      "order": 754,
       "value": 54
      },
      {
       "hint": "(4)",
       "name": "Spanish",
-      "order": 761,
+      "order": 757,
       "value": 4
      },
      {
       "hint": "(55)",
       "name": "Castilian Spanish",
-      "order": 764,
+      "order": 760,
       "value": 55
      },
      {
       "hint": "(40)",
       "name": "Swedish",
-      "order": 767,
+      "order": 763,
       "value": 40
      },
      {
       "hint": "(29)",
       "name": "Tagalog",
-      "order": 770,
+      "order": 766,
       "value": 29
      },
      {
       "hint": "(11)",
       "name": "Tamil",
-      "order": 773,
+      "order": 769,
       "value": 11
      },
      {
       "hint": "(10)",
       "name": "Telugu",
-      "order": 776,
+      "order": 772,
       "value": 10
      },
      {
       "hint": "(7)",
       "name": "Thai",
-      "order": 779,
+      "order": 775,
       "value": 7
      },
      {
       "hint": "(42)",
       "name": "Turkish",
-      "order": 782,
+      "order": 778,
       "value": 42
      },
      {
       "hint": "(25)",
       "name": "Ukrainian",
-      "order": 785,
+      "order": 781,
       "value": 25
      },
      {
       "hint": "(15)",
       "name": "Urdu",
-      "order": 788,
+      "order": 784,
       "value": 15
      },
      {
       "hint": "(13)",
       "name": "Vietnamese",
-      "order": 791,
+      "order": 787,
       "value": 13
      },
      {
       "hint": "(47)",
       "name": "Other",
-      "order": 794,
+      "order": 790,
       "value": 47
      }
     ],
