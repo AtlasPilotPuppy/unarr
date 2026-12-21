@@ -137,6 +137,7 @@ pub fn resource(
         video_bitrate: int(raw, "videoBitrate"),
         video_codec: or_empty(
             video_codec(
+                personality,
                 // Radarr 7 reads the format trimmed.
                 str(raw, "videoFormat").map(|f| if streams_shape { f.trim() } else { f }),
                 str(raw, "videoCodecID").unwrap_or(""),
@@ -176,13 +177,28 @@ mod tests {
             audio_codec(Some("dts"), "", "DTS-HD MA").as_deref(),
             Some("DTS-HD MA")
         );
-        assert_eq!(video_codec(Some("h264"), "x264", None).as_deref(), Some("x264"));
         assert_eq!(
-            video_codec(Some("h264"), "", Some("Show.S01E01.1080p.WEB.H264-GRP")).as_deref(),
+            video_codec(unarr_core::Personality::Sonarr, Some("h264"), "x264", None).as_deref(),
+            Some("x264")
+        );
+        assert_eq!(
+            video_codec(
+                unarr_core::Personality::Sonarr,
+                Some("h264"),
+                "",
+                Some("Show.S01E01.1080p.WEB.H264-GRP")
+            )
+            .as_deref(),
             Some("h264")
         );
         assert_eq!(
-            video_codec(Some("hevc"), "", Some("Show.S01E01.1080p.WEB.x265-GRP")).as_deref(),
+            video_codec(
+                unarr_core::Personality::Sonarr,
+                Some("hevc"),
+                "",
+                Some("Show.S01E01.1080p.WEB.x265-GRP")
+            )
+            .as_deref(),
             Some("x265")
         );
         let raw = serde_json::json!({

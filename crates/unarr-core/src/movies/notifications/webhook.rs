@@ -124,6 +124,7 @@ fn media_info_json(file: &MovieFile) -> Option<Value> {
     o.opt(
         "videoCodec",
         format::video_codec(
+            crate::Personality::Radarr,
             format::str(raw, "videoFormat"),
             format::str(raw, "videoCodecID").unwrap_or(""),
             scene,
