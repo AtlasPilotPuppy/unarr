@@ -19,6 +19,12 @@ an original (issue #9) is an entry of its own. How a version is cut:
   ApplicationLongTermStatus, IndexerProxyStatus, IndexerVIP,
   IndexerVIPExpired, IndexerCheck, Proxy, ApiKeyValidation, AllowedHosts
   (bind addresses left out, as the original does) and SystemTime (#186).
+- Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
+  Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
+  NzbIndex have the release's categories; Toloka keeps the session a
+  search brings; Slack webhook URLs are hidden in the logs. HD-Torrents
+  and Secret Cinema can no longer be added as native indexers: stored ones
+  still run, and a health warning asks to add them again.
 
 ## 0.2.0 — 2026-12-21
 
