@@ -20,15 +20,16 @@ use super::remote::{self, RemoteAlbum, RemoteMetadata, RemoteRelease, RemoteTrac
 use crate::Db;
 
 /// What a refresh changed, for the hub and the commands after it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum LibraryEvent {
     /// `ArtistUpdatedEvent`.
     ArtistUpdated(i64),
     /// `AlbumUpdatedEvent`.
     AlbumUpdated(i64),
-    /// `ArtistDeletedEvent`: the artist was gone from the server and had
-    /// no file.
-    ArtistDeleted(i64),
+    /// `ArtistsDeletedEvent` of `DeleteArtist(id, true)`: the artist, read
+    /// before its rows went, was gone from the server and had no file; its
+    /// folder is left to remove.
+    ArtistDeleted(Box<super::store::Artist>, super::manage::Deleted),
     /// `AlbumDeletedEvent`.
     AlbumDeleted(i64),
     /// `ArtistRefreshCompleteEvent`: the covers are fetched on it, from the
@@ -986,14 +987,21 @@ pub async fn refresh_artist(
         );
         if files == 0 {
             tracing::warn!("Artist {} not found in metadata and is being deleted", local.name);
-            env.db
+            let artist = env
+                .db
                 .call(move |conn| {
                     let tx = conn.unchecked_transaction()?;
-                    delete_artist_rows(&tx, artist_id)?;
-                    Ok(tx.commit()?)
+                    let artist = super::store::get_artist(&tx, artist_id)?;
+                    let mut deleted = super::manage::Deleted::default();
+                    super::manage::delete_artist(&tx, artist_id, true, false, &mut deleted)?;
+                    deleted.note_remaining(&tx)?;
+                    tx.commit()?;
+                    Ok(artist.map(|a| (a, deleted)))
                 })
                 .await?;
-            events.push(LibraryEvent::ArtistDeleted(artist_id));
+            if let Some((artist, deleted)) = artist {
+                events.push(LibraryEvent::ArtistDeleted(Box::new(artist), deleted));
+            }
         }
         return Ok(false);
     };
