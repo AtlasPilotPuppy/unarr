@@ -407,7 +407,16 @@ impl AppState {
                 Runtime::new_lidarr(self.db().clone(), side, clock, identity).await?
             }
             // Prowlarr: its own commands and tasks, no media.
-            Personality::Prowlarr => Runtime::new_prowlarr(self.db().clone(), clock, identity).await?,
+            Personality::Prowlarr => {
+                Runtime::new_prowlarr(
+                    self.db().clone(),
+                    Some(self.http().client.clone()),
+                    Some(self.http().no_redirect.clone()),
+                    clock,
+                    identity,
+                )
+                .await?
+            }
             _ => Runtime::new(self.db().clone(), self.downloads().clone(), clock, identity).await?,
         };
         if let Some(upstreams) = self.0.metadata.lock().recover().clone() {

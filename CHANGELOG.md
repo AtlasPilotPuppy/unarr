@@ -11,6 +11,14 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- Prowlarr's Discord and webhook go out on Prowlarr's own HTTP client (its
+  user agent, proxy and certificate settings), not Sonarr's; a failed grab
+  notification is logged at Error, as the original (#186).
+- Prowlarr runs the original's other health checks, so Health Issue and
+  Health Restored are sent for them: ApplicationStatus,
+  ApplicationLongTermStatus, IndexerProxyStatus, IndexerVIP,
+  IndexerVIPExpired, IndexerCheck, Proxy, ApiKeyValidation, AllowedHosts
+  (bind addresses left out, as the original does) and SystemTime (#186).
 - Discord and webhook connections behave as the originals' (#186): the
   instance name follows each original's rule (Sonarr's starts or ends with
   the application's name, the others' contains it, case ignored); a Discord

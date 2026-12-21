@@ -216,7 +216,15 @@ impl Notifier {
                 }
                 _ => Ok(()),
             };
-            self.deliver(&def, "OnGrab", now, result).await;
+            match result {
+                Ok(()) => self.record_success(def.id).await,
+                // Logged at Error, where the other events log a warning
+                // (`NotificationService.Handle(IndexerDownloadEvent)`).
+                Err(e) => {
+                    self.record_failure(def.id, now).await;
+                    tracing::error!(notification = %def.name, error = %e, "unable to send OnGrab notification");
+                }
+            }
         }
     }
 }

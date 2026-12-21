@@ -333,7 +333,7 @@ fn additional_parameters_ok(s: &str) -> bool {
 }
 
 /// `DateTime.TryParse` of the dates the UI asks for (`yyyy-mm-dd`).
-fn parse_date(s: &str) -> Option<NaiveDate> {
+pub(crate) fn parse_date(s: &str) -> Option<NaiveDate> {
     let s = s.trim();
     [
         "%Y-%m-%d",

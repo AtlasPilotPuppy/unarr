@@ -74,7 +74,7 @@ async fn the_update_fills_the_folder_and_the_checks_follow_it() {
     let dir = std::env::temp_dir().join(format!("unarr-definitions-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let clock: Clock = Arc::new(move || now);
-    let runtime = Runtime::new_prowlarr(db.clone(), clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), None, None, clock, Default::default())
         .await
         .unwrap();
     runtime.set_upstreams(unarr_core::metadata::Upstreams::mock(&base));
@@ -161,7 +161,7 @@ async fn a_failed_update_leaves_the_folder_and_the_parsed_definitions_alone() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("unarrtest.yml"), "id: unarrtest\nname: Before\n").unwrap();
     let clock: Clock = Arc::new(move || now);
-    let runtime = Runtime::new_prowlarr(db.clone(), clock, Default::default())
+    let runtime = Runtime::new_prowlarr(db.clone(), None, None, clock, Default::default())
         .await
         .unwrap();
     runtime.set_upstreams(unarr_core::metadata::Upstreams::mock(&base));

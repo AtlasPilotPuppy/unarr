@@ -172,6 +172,12 @@ pub struct Context<'a> {
     pub http: &'a reqwest::Client,
     /// Prowlarr's `Definitions` folder, when the runtime knows it.
     pub definitions_dir: Option<std::path::PathBuf>,
+    /// Prowlarr's indexer layer, which tests the indexer proxies; `None`
+    /// for the other applications (the check then passes).
+    pub prowlarr: Option<std::sync::Arc<crate::prowlarr::service::Service>>,
+    /// The Servarr services' clock (`/time`) that `SystemTimeCheck` asks;
+    /// `None` skips the check, as a debug build of the original does.
+    pub services_time: Option<String>,
     /// What `config.xml` says, as the server applies it; `None` where no
     /// server runs (the checks that read it then pass).
     pub host: Option<HostFacts>,
@@ -182,8 +188,8 @@ pub struct Context<'a> {
 pub struct HostFacts {
     /// `ApiKey`, after the environment's override.
     pub api_key: String,
-    /// `AllowedHosts` lists no host, or `*` (Radarr leaving out the bind
-    /// addresses first): requests for any host are served.
+    /// `AllowedHosts` lists no host, or `*` (Radarr and Prowlarr leaving
+    /// out the bind addresses first): requests for any host are served.
     pub allows_every_host: bool,
     pub authentication_required: crate::config::AuthenticationRequired,
 }
@@ -222,6 +228,17 @@ fn checks(set: CheckSet) -> Vec<(&'static str, Condition, Check)> {
                     check!(download_client_status),
                 ),
             ];
+            // Prowlarr's: its applications' back-off, which a change to one
+            // or to its status runs, and the indexers enabled at all.
+            out.extend([
+                ("ApplicationStatusCheck", Always, check!(application_status)),
+                (
+                    "ApplicationLongTermStatusCheck",
+                    Always,
+                    check!(application_long_term_status),
+                ),
+                ("IndexerCheck", Always, check!(indexer_enabled)),
+            ]);
             if set != CheckSet::Providers {
                 out.extend([
                     ("ImportListStatusCheck", Always, check!(import_list_status)),
@@ -237,6 +254,10 @@ fn checks(set: CheckSet) -> Vec<(&'static str, Condition, Check)> {
                     ),
                     ("IndexerNoDefinitionCheck", Always, check!(indexer_no_definition)),
                     ("OutdatedDefinitionCheck", Always, check!(outdated_definition)),
+                    // Prowlarr's, tied to its proxies' and indexers' saves.
+                    ("IndexerProxyStatusCheck", Always, check!(indexer_proxy_status)),
+                    ("IndexerVIPCheck", Always, check!(indexer_vip)),
+                    ("IndexerVIPExpiredCheck", Always, check!(indexer_vip_expired)),
                     (
                         "DownloadClientSortingCheck",
                         Always,
@@ -277,6 +298,9 @@ fn checks(set: CheckSet) -> Vec<(&'static str, Condition, Check)> {
                     ("RemovedMovieCheck", Always, check!(removed_movie)),
                     ("ApiKeyValidationCheck", Always, check!(api_key_validation)),
                     ("AllowedHostsCheck", Always, check!(allowed_hosts)),
+                    // Prowlarr's, tied to no event: the schedule and the
+                    // start run it.
+                    ("SystemTimeCheck", Always, check!(system_time)),
                     // Unarr's own, last.
                     ("ScriptImportCheck", Always, check!(script_import)),
                 ]);
@@ -455,8 +479,9 @@ pub async fn run(ctx: &Context<'_>, sets: &[CheckSet], standing: &[HealthCheck])
 /// behind it.
 fn runs_for(personality: crate::Personality, source: &str) -> bool {
     match personality {
-        // Prowlarr's checks this far: its indexers' and download
-        // clients' statuses, the indexers' clients, the notifications.
+        // Prowlarr's checks: those of Prowlarr 3.1's `HealthCheck/Checks`
+        // that Unarr has (`AppDataLocationCheck`, `ReleaseBranchCheck`
+        // and `UpdateCheck` are about the updater, which Unarr has not).
         crate::Personality::Prowlarr => matches!(
             source,
             "IndexerStatusCheck"
@@ -466,7 +491,31 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
                 | "IndexerDownloadClientCheck"
                 | "DownloadClientStatusCheck"
                 | "NotificationStatusCheck"
+                | "ApplicationStatusCheck"
+                | "ApplicationLongTermStatusCheck"
+                | "IndexerCheck"
+                | "IndexerProxyStatusCheck"
+                | "IndexerVIPCheck"
+                | "IndexerVIPExpiredCheck"
+                | "ProxyCheck"
+                | "ApiKeyValidationCheck"
+                | "AllowedHostsCheck"
+                | "SystemTimeCheck"
         ),
+        // The rest of Prowlarr's are its alone.
+        _ if matches!(
+            source,
+            "ApplicationStatusCheck"
+                | "ApplicationLongTermStatusCheck"
+                | "IndexerCheck"
+                | "IndexerProxyStatusCheck"
+                | "IndexerVIPCheck"
+                | "IndexerVIPExpiredCheck"
+                | "SystemTimeCheck"
+        ) =>
+        {
+            false
+        }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
         // The definitions are Prowlarr's alone.
@@ -711,6 +760,242 @@ async fn indexer_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
 
 async fn indexer_long_term_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
     indexer_back_off(ctx, "IndexerLongTermStatusCheck", false).await
+}
+
+/// Prowlarr's `ApplicationStatusCheck` (failures of the last six hours)
+/// and `ApplicationLongTermStatusCheck` (older ones): the applications
+/// with a sync level (`ApplicationFactory.Active`) in back-off.
+async fn application_back_off(
+    ctx: &Context<'_>,
+    source: &'static str,
+    recent: bool,
+) -> anyhow::Result<HealthCheck> {
+    let (apps, statuses) = ctx
+        .db
+        .call(|conn| {
+            Ok((
+                store::providers::list_providers(conn, ProviderKind::Application)?,
+                store::provider_status::provider_statuses(conn, ProviderKind::Application)?,
+            ))
+        })
+        .await?;
+    let enabled: Vec<(i64, String)> = apps
+        .iter()
+        .filter(|p| crate::prowlarr::applications::SyncLevel::parse(&p.attributes["syncLevel"]).enabled())
+        .map(|p| (p.id, p.name.clone()))
+        .collect();
+    let six_hours_ago = ctx.now - Duration::hours(6);
+    let statuses: Vec<(i64, ProviderStatus)> = statuses
+        .into_iter()
+        .filter(|(_, s)| {
+            s.initial_failure.is_some_and(|f| {
+                if recent {
+                    f > six_hours_ago
+                } else {
+                    f < six_hours_ago
+                }
+            })
+        })
+        .collect();
+    let (all_text, some_text) = if recent {
+        (
+            "All applications are unavailable due to failures",
+            "Applications unavailable due to failures: ",
+        )
+    } else {
+        (
+            "All applications are unavailable due to failures for more than 6 hours",
+            "Applications unavailable due to failures for more than 6 hours: ",
+        )
+    };
+    Ok(back_off_verdict(
+        source,
+        &enabled,
+        &statuses,
+        ctx.now,
+        all_text,
+        some_text,
+        "#applications-are-unavailable-due-to-failures",
+    ))
+}
+
+async fn application_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    application_back_off(ctx, "ApplicationStatusCheck", true).await
+}
+
+async fn application_long_term_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    application_back_off(ctx, "ApplicationLongTermStatusCheck", false).await
+}
+
+/// Prowlarr's `IndexerCheck`: no indexer enabled at all.
+async fn indexer_enabled(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    const SOURCE: &str = "IndexerCheck";
+    if indexer_definitions(ctx).await?.iter().any(enabled) {
+        return Ok(HealthCheck::ok(SOURCE));
+    }
+    let message = "No indexers enabled, Prowlarr will not return search results".to_string();
+    let fragment = wiki_fragment(&message);
+    Ok(HealthCheck::new(SOURCE, HealthType::Error, message, &fragment))
+}
+
+/// Prowlarr's `IndexerProxyStatusCheck`: each proxy in use (one with a
+/// tag, valid settings) is tested, as its test button does.
+async fn indexer_proxy_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    const SOURCE: &str = "IndexerProxyStatusCheck";
+    let Some(service) = &ctx.prowlarr else {
+        return Ok(HealthCheck::ok(SOURCE));
+    };
+    let proxies: Vec<crate::model::Provider> = ctx
+        .db
+        .call(|conn| store::providers::list_providers(conn, ProviderKind::IndexerProxy))
+        .await?
+        .into_iter()
+        .filter(|p| {
+            !p.tags.is_empty() && !crate::validation::has_errors(&crate::prowlarr::proxies::validate(p))
+        })
+        .collect();
+    let mut bad = Vec::new();
+    for p in &proxies {
+        if crate::validation::has_errors(&service.test_proxy(p).await) {
+            bad.push(p.name.as_str());
+        }
+    }
+    if bad.is_empty() {
+        return Ok(HealthCheck::ok(SOURCE));
+    }
+    const FRAGMENT: &str = "#indexer-proxies-are-unavailable-due-to-failures";
+    if bad.len() == proxies.len() {
+        return Ok(HealthCheck::new(
+            SOURCE,
+            HealthType::Error,
+            "All indexer proxies are unavailable due to failures".into(),
+            FRAGMENT,
+        ));
+    }
+    Ok(HealthCheck::new(
+        SOURCE,
+        HealthType::Warning,
+        format!(
+            "Indexer proxies unavailable due to failures: {}",
+            names(bad.into_iter())
+        ),
+        FRAGMENT,
+    ))
+}
+
+/// The enabled Newznab and Torznab indexers (the settings that have a
+/// `VipExpiration`) whose VIP expiry matches, by name. A date the
+/// original's `DateTime.Parse` cannot read fails the check.
+async fn vip_indexers(
+    ctx: &Context<'_>,
+    matches: impl Fn(chrono::NaiveDateTime) -> bool,
+) -> anyhow::Result<Vec<String>> {
+    let all = ctx
+        .db
+        .call(|conn| store::providers::list_providers(conn, ProviderKind::Indexer))
+        .await?;
+    let mut out = Vec::new();
+    for p in &all {
+        if !p.attributes["enable"].as_bool().unwrap_or(false)
+            || !matches!(p.implementation.as_str(), "Newznab" | "Torznab")
+        {
+            continue;
+        }
+        let Some(text) = p.settings["vipExpiration"]
+            .as_str()
+            .filter(|t| !t.trim().is_empty())
+        else {
+            continue;
+        };
+        let date = crate::prowlarr::validators::parse_date(text)
+            .ok_or_else(|| anyhow::anyhow!("{}: VIP expiration {text:?} is not a date", p.name))?;
+        if matches(date.and_time(chrono::NaiveTime::MIN)) {
+            out.push(p.name.clone());
+        }
+    }
+    Ok(out)
+}
+
+/// Prowlarr's `IndexerVIPCheck`: VIP benefits ending within a week.
+async fn indexer_vip(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    const SOURCE: &str = "IndexerVIPCheck";
+    let now = ctx.now.naive_utc();
+    let expiring = vip_indexers(ctx, |d| d >= now && d <= now + Duration::days(7)).await?;
+    if expiring.is_empty() {
+        return Ok(HealthCheck::ok(SOURCE));
+    }
+    Ok(HealthCheck::new(
+        SOURCE,
+        HealthType::Warning,
+        format!("Indexer VIP benefits expiring soon: {}", expiring.join(", ")),
+        "#indexer-vip-expiring",
+    ))
+}
+
+/// Prowlarr's `IndexerVIPExpiredCheck`: VIP benefits ended.
+async fn indexer_vip_expired(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    const SOURCE: &str = "IndexerVIPExpiredCheck";
+    let now = ctx.now.naive_utc();
+    let expired = vip_indexers(ctx, |d| d < now).await?;
+    if expired.is_empty() {
+        return Ok(HealthCheck::ok(SOURCE));
+    }
+    Ok(HealthCheck::new(
+        SOURCE,
+        HealthType::Error,
+        format!("Indexer VIP benefits have expired: {}", expired.join(", ")),
+        "#indexer-vip-expired",
+    ))
+}
+
+/// Prowlarr's `SystemTimeCheck`: the system clock (not the application's)
+/// a day or more away from the Servarr services'. A service that cannot
+/// be asked or read passes, with a warning in the log.
+async fn system_time(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    const SOURCE: &str = "SystemTimeCheck";
+    let Some(url) = &ctx.services_time else {
+        return Ok(HealthCheck::ok(SOURCE));
+    };
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct ServiceTime {
+        date_time_utc: DateTime<Utc>,
+    }
+    let answer: Result<ServiceTime, String> = async {
+        let response = ctx
+            .http
+            .get(url)
+            .send()
+            .await
+            .and_then(|r| r.error_for_status())
+            .map_err(|e| crate::http::BodyError::Transport(e).to_string())?;
+        let body = crate::http::read_text(response, crate::http::MAX_RESPONSE_BYTES)
+            .await
+            .map_err(|e| e.to_string())?;
+        serde_json::from_str(&body).map_err(|e| e.to_string())
+    }
+    .await;
+    let expected = match answer {
+        Ok(t) => t.date_time_utc,
+        Err(e) => {
+            tracing::warn!("Unable to verify system time: {e}");
+            return Ok(HealthCheck::ok(SOURCE));
+        }
+    };
+    let system = Utc::now();
+    if (expected - system).abs() < Duration::days(1) {
+        return Ok(HealthCheck::ok(SOURCE));
+    }
+    tracing::error!(
+        "System time mismatch. SystemTime: {system} Expected Time: {expected}. Update system time"
+    );
+    Ok(HealthCheck::new(
+        SOURCE,
+        HealthType::Error,
+        "System time is off by more than 1 day. Scheduled tasks may not run correctly until the time is corrected"
+            .into(),
+        "#system-time-off",
+    ))
 }
 
 /// The Cardigann indexers of Prowlarr: name and definition file.
@@ -1464,6 +1749,7 @@ async fn proxy(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
             // `ProxyCheckBadRequestMessage`, which spell it differently.
             let message = match ctx.personality {
                 crate::Personality::Radarr => "Failed to test proxy. StatusCode: BadRequest",
+                crate::Personality::Prowlarr => "Failed to test proxy. Status code: BadRequest",
                 _ => "Failed to test proxy. Status Code: BadRequest",
             };
             Ok(HealthCheck::new(
@@ -1801,7 +2087,7 @@ fn api_key_verdict(host: Option<&HostFacts>) -> HealthCheck {
 async fn allowed_hosts(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
     Ok(allowed_hosts_verdict(
         ctx.personality,
-        ctx.clients.app().name,
+        ctx.personality.app_name(),
         ctx.host.as_ref(),
     ))
 }
