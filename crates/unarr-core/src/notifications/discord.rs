@@ -30,8 +30,7 @@ pub(crate) fn prowlarr(identity: &Identity) -> bool {
 /// Lidarr's logo, as most of its embeds spell it; `OnHealthRestored`
 /// writes `Lidarr/Lidarr`.
 const LIDARR_ICON_URL: &str = "https://raw.githubusercontent.com/lidarr/Lidarr/develop/Logo/256.png";
-const LIDARR_RESTORED_ICON_URL: &str =
-    "https://raw.githubusercontent.com/Lidarr/Lidarr/develop/Logo/256.png";
+const LIDARR_RESTORED_ICON_URL: &str = "https://raw.githubusercontent.com/Lidarr/Lidarr/develop/Logo/256.png";
 
 /// Whether the notifications are Lidarr's, whose embeds, like Prowlarr's,
 /// name the instance and whose failed test reads as Prowlarr's.
