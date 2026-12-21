@@ -245,11 +245,6 @@ pub fn scan(
             store::get_movie(conn, movie2.id)?,
         ))
     })?;
-    for e in &cleanup_events {
-        if let MovieImportEvent::FileDeleted(deleted) = e {
-            deletion::clean_folders(&env.config, deleted);
-        }
-    }
     events.0.extend(cleanup_events);
     // The movie as the cleanup left it: no longer pointing at a file gone.
     let movie = fresh.as_ref().unwrap_or(movie);
@@ -287,8 +282,7 @@ pub fn scan(
             Ok(())
         })?;
     }
-    let possible_extra_files = filter_paths(&movie.path, &non_video_files(&movie.path, true), true);
-    // `RemoveEmptyMovieFolder`.
+    // `RemoveEmptyMovieFolder`, then the extras of a folder still there.
     if env.config.delete_empty_folders {
         transfer::remove_empty_subfolders(Path::new(&movie.path));
         if transfer::folder_empty(Path::new(&movie.path)) {
@@ -297,6 +291,11 @@ pub fn scan(
             }
         }
     }
+    let possible_extra_files = if Path::new(&movie.path).is_dir() {
+        filter_paths(&movie.path, &non_video_files(&movie.path, true), true)
+    } else {
+        Vec::new()
+    };
     tracing::info!("Completed scanning disk for {title}");
     events.push(MovieImportEvent::Scanned {
         movie_id: movie.id,
