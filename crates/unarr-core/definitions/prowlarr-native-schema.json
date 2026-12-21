@@ -26299,6 +26299,11 @@
        "id": 3020,
        "name": "Audio/Video",
        "subCategories": []
+      },
+      {
+       "id": 3040,
+       "name": "Audio/Lossless",
+       "subCategories": []
       }
      ]
     },
@@ -26310,6 +26315,11 @@
     {
      "id": 100064,
      "name": "Music Video",
+     "subCategories": []
+    },
+    {
+     "id": 100068,
+     "name": "Music Lossless",
      "subCategories": []
     },
     {
