@@ -33,11 +33,14 @@ impl AllowedHosts {
             .map(str::trim)
             .filter(|h| !h.is_empty())
             .map(normalize)
-            // Bind addresses: Radarr 7's `ConfigureHostFilteringOptions`
-            // drops them (with nothing else listed, every host passes).
-            // Sonarr's pin keeps them as host names, which no request
-            // names: listed alone, only the hosts always allowed pass.
-            .filter(|h| personality != Personality::Radarr || !is_bind_address(h))
+            // Bind addresses: Radarr 7's and Prowlarr 3.1's
+            // `ConfigureHostFilteringOptions` drop them (with nothing else
+            // listed, every host passes). Sonarr's pin keeps them as host
+            // names, which no request names: listed alone, only the hosts
+            // always allowed pass.
+            .filter(|h| {
+                !matches!(personality, Personality::Radarr | Personality::Prowlarr) || !is_bind_address(h)
+            })
             .collect();
         if hosts.is_empty() || hosts.iter().any(|h| h == "*") {
             return AllowedHosts(None);
@@ -182,13 +185,18 @@ mod tests {
     /// `AllowedHostsParserFixture.should_be_bind_address` and
     /// `should_not_be_bind_address` (Radarr 7), case for case; and
     /// `ConfigureHostFilteringOptionsFixture`: as Radarr, bind addresses
-    /// alone allow every host.
+    /// alone allow every host. Prowlarr 3.1's filter drops them too, and
+    /// its `AllowedHostsCheck` then warns.
     #[test]
     fn radarr_drops_bind_addresses() {
         let radarr = Personality::Radarr;
         for host in ["0.0.0.0", "::", "[::]"] {
             assert_eq!(bind_addresses(host).len(), 1, "{host}");
             assert!(AllowedHosts::parse(host, radarr).allows_everything(), "{host}");
+            assert!(
+                AllowedHosts::parse(host, Personality::Prowlarr).allows_everything(),
+                "{host}"
+            );
         }
         for host in ["*", "sonarr.local", "*.example.com", "192.168.1.5", "[::1]"] {
             assert!(!is_bind_address(host), "{host}");

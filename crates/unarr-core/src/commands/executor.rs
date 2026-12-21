@@ -192,6 +192,8 @@ pub struct Runtime {
     applications: std::sync::RwLock<Option<Arc<crate::prowlarr::applications::Applications>>>,
     /// Prowlarr's indexer layer, whose caches `ClearExpiredCache` sweeps.
     prowlarr: std::sync::RwLock<Option<Arc<crate::prowlarr::service::Service>>>,
+    /// The application's own HTTP client, when it was handed one.
+    own_http: Option<reqwest::Client>,
     /// `EpisodeRefreshedService._searchCache`: recently aired episodes a
     /// refresh added, searched for once the series is scanned.
     refreshed_search: Mutex<std::collections::HashMap<i64, Vec<i64>>>,
@@ -274,6 +276,7 @@ impl Runtime {
             crate::Personality::Lidarr,
             None,
             Some(side),
+            None,
             db,
             downloads,
             clock,
@@ -284,13 +287,30 @@ impl Runtime {
 
     /// Prowlarr's runtime: the same queue, workers and scheduler, with
     /// Prowlarr's commands and tasks; the series side is built and left
-    /// alone.
-    pub async fn new_prowlarr(db: Db, clock: Clock, identity: Identity) -> anyhow::Result<Arc<Runtime>> {
+    /// alone. `http` is Prowlarr's own client (its user agent, proxy and
+    /// certificate settings), which its notifications and the checks that
+    /// go out use; `None` leaves them on the process-wide one.
+    pub async fn new_prowlarr(
+        db: Db,
+        http: Option<reqwest::Client>,
+        clock: Clock,
+        identity: Identity,
+    ) -> anyhow::Result<Arc<Runtime>> {
         let downloads = Arc::new(Downloads::new(
             db.clone(),
             crate::downloadclients::DownloadClientService::new(db.clone()),
         ));
-        Self::new_for(crate::Personality::Prowlarr, None, db, downloads, clock, identity).await
+        Self::new_full(
+            crate::Personality::Prowlarr,
+            None,
+            None,
+            http,
+            db,
+            downloads,
+            clock,
+            identity,
+        )
+        .await
     }
 
     /// The runtime of one application: its commands, its default tasks.
@@ -302,13 +322,15 @@ impl Runtime {
         clock: Clock,
         identity: Identity,
     ) -> anyhow::Result<Arc<Runtime>> {
-        Self::new_full(personality, movies, None, db, downloads, clock, identity).await
+        Self::new_full(personality, movies, None, None, db, downloads, clock, identity).await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn new_full(
         personality: crate::Personality,
         movies: Option<MovieSide>,
         music: Option<crate::music::commands::MusicSide>,
+        http: Option<reqwest::Client>,
         db: Db,
         downloads: Arc<Downloads>,
         clock: Clock,
@@ -326,11 +348,11 @@ impl Runtime {
         if let Some(side) = &music {
             side.downloads.set_commands(queue.clone());
         }
-        // Radarr's Discord, webhook and Plex go out through Radarr's proxy
-        // and certificate settings, not through Sonarr's.
-        let own_http = movies
-            .as_ref()
-            .and_then(|side| side.http.clone())
+        // Radarr's, Lidarr's and Prowlarr's Discord, webhook and Plex go
+        // out through their own proxy and certificate settings, not
+        // through Sonarr's.
+        let own_http = http
+            .or_else(|| movies.as_ref().and_then(|side| side.http.clone()))
             .or_else(|| music.as_ref().and_then(|side| side.http.clone()));
         let notifier = Arc::new(match own_http.clone() {
             Some(http) => Notifier::with_client(db.clone(), http, identity, now),
@@ -372,12 +394,13 @@ impl Runtime {
         // Radarr's covers and metadata go out through its own client,
         // that is through its own proxy and certificate settings, from
         // the start: `set_upstreams` is only called to redirect them.
-        let metadata_client = own_http.unwrap_or_else(|| crate::http::shared().clone());
+        let metadata_client = own_http.clone().unwrap_or_else(|| crate::http::shared().clone());
         let root_folder_watching = music
             .as_ref()
             .map(|_| crate::music::watch::RootFolderWatcher::new(db.clone(), queue.clone(), clock.clone()));
         let runtime = Arc::new(Runtime {
             personality,
+            own_http,
             search: SearchService::new(db.clone()).with_queue(downloads.queue_source()),
             indexers: match (&movies, &music) {
                 (Some(side), _) => side.indexers.clone(),
@@ -451,14 +474,12 @@ impl Runtime {
             crate::metadata::augment::Augment::new(self.http().clone(), upstreams);
     }
 
-    /// The application's own HTTP client: Radarr's, over its own proxy
-    /// and certificate settings; for the series side, or a movie side
-    /// handed none, the process-wide one, which is Sonarr's.
+    /// The application's own HTTP client: Radarr's, Lidarr's or
+    /// Prowlarr's, over its own proxy and certificate settings; for the
+    /// series side, or a runtime handed none, the process-wide one, which
+    /// is Sonarr's.
     fn http(&self) -> &reqwest::Client {
-        self.movies
-            .as_ref()
-            .and_then(|side| side.http.as_ref())
-            .unwrap_or_else(|| crate::http::shared())
+        self.own_http.as_ref().unwrap_or_else(|| crate::http::shared())
     }
 
     /// Where the series covers live (`<app data>/MediaCover`).
@@ -623,10 +644,20 @@ impl Runtime {
             import_failure: failure.as_ref(),
             services_ping: self.augment().upstreams().url(match self.personality {
                 crate::Personality::Radarr => "https://radarr.servarr.com/v1/ping",
+                crate::Personality::Prowlarr => crate::prowlarr::proxies::PING_URL,
                 _ => "https://services.sonarr.tv/v1/ping",
             }),
             http: self.http(),
             definitions_dir: self.definitions.read().recover().as_ref().map(|h| h.dir.clone()),
+            prowlarr: self.prowlarr.read().recover().clone(),
+            // `BuildInfo.IsDebug` skips it; tests point the services at a
+            // mock, which a debug build asks.
+            services_time: {
+                let augment = self.augment();
+                let upstreams = augment.upstreams();
+                (!cfg!(debug_assertions) || upstreams.is_mock())
+                    .then(|| upstreams.url("https://prowlarr.servarr.com/v1/time"))
+            },
             host: self
                 .host
                 .read()
@@ -769,7 +800,11 @@ impl Runtime {
         use crate::model::ProviderKind;
         const GROUPS: [(&[ProviderKind], CheckSet); 3] = [
             (
-                &[ProviderKind::Indexer, ProviderKind::DownloadClient],
+                &[
+                    ProviderKind::Indexer,
+                    ProviderKind::DownloadClient,
+                    ProviderKind::Application,
+                ],
                 CheckSet::Statuses,
             ),
             (&[ProviderKind::ImportList], CheckSet::ImportListStatuses),
