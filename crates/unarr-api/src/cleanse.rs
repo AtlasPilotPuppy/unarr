@@ -217,6 +217,14 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &["telegram"],
             r"(?i)api.telegram.org/bot(?<id>[\d]+):(?<secret>[\w-]+)/",
         ),
+        // Slack: Radarr 7.1's; Sonarr's pin does not have it.
+        Rule {
+            only: Some(Personality::Radarr),
+            ..rule(
+                &["hooks.slack"],
+                r"(?i)hooks.slack.com/services/(?<secret>[\w-]+)/(?<secret2>[\w-]+)/(?<secret3>[\w-]+)",
+            )
+        },
     ]
 });
 
@@ -516,6 +524,18 @@ mod tests {
         assert!(
             cleansed.contains("apikey=(removed)\\u0026extended=1"),
             "{cleansed}"
+        );
+        assert_eq!(cleanse_for(Some(Personality::Sonarr), message), message);
+    }
+
+    /// `CleanseLogMessageFixture.should_clean_message`, Slack's case
+    /// (Radarr 7.1); Sonarr's original, at its pin, keeps the address.
+    #[test]
+    fn radarr_hides_a_slack_webhook_and_sonarr_keeps_it() {
+        let message = "https://hooks.slack.com/services/T01233210/B01233210/mySecret: 404.NotFound";
+        assert_eq!(
+            cleanse_for(Some(Personality::Radarr), message),
+            "https://hooks.slack.com/services/(removed)/(removed)/(removed): 404.NotFound"
         );
         assert_eq!(cleanse_for(Some(Personality::Sonarr), message), message);
     }
