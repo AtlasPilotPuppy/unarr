@@ -1390,16 +1390,16 @@ mod tests {
             "name": "Lidarr",
             "icon_url": "https://raw.githubusercontent.com/lidarr/Lidarr/develop/Logo/256.png",
         });
-        let update = ApplicationUpdateMessage::new("Lidarr", "3.1.5.1", "3.1.6.5079");
+        let update = ApplicationUpdateMessage::new("Lidarr", "3.1.5.1", "3.1.6.1");
         assert_eq!(
             webhook::application_update_payload(&update, &identity, url),
             serde_json::json!({
                 "eventType": "ApplicationUpdate",
                 "instanceName": "Lidarr",
                 "applicationUrl": url,
-                "message": "Lidarr updated from 3.1.5.1 to 3.1.6.5079",
+                "message": "Lidarr updated from 3.1.5.1 to 3.1.6.1",
                 "previousVersion": "3.1.5.1",
-                "newVersion": "3.1.6.5079",
+                "newVersion": "3.1.6.1",
             })
         );
         let payload = discord::application_update_payload(&settings, &update, &identity, now);
