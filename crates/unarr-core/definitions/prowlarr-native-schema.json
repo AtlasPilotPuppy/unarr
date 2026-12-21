@@ -15352,7 +15352,13 @@
    "bookSearchParams": [
     "q"
    ],
-   "categories": [],
+   "categories": [
+    {
+     "id": 8000,
+     "name": "Other",
+     "subCategories": []
+    }
+   ],
    "limitsDefault": 100,
    "limitsMax": 100,
    "movieSearchParams": [
