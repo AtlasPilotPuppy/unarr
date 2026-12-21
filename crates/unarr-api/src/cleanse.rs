@@ -207,6 +207,11 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &["telegram"],
             r"(?i)api.telegram.org/bot(?<id>[\d]+):(?<secret>[\w-]+)/",
         ),
+        // Slack
+        prowlarr(
+            &["hooks.slack.com"],
+            r"(?i)hooks.slack.com/services/(?<secret>[\w-]+)/(?<secret2>[\w-]+)/(?<secret3>[\w-]+)",
+        ),
     ]
 });
 
@@ -489,6 +494,23 @@ mod tests {
             for secret in ["mySecret", "123%@%_@!#^#@", "01233210"] {
                 assert!(!cleansed.contains(secret), "{case}\n-> {cleansed}");
             }
+        }
+    }
+
+    /// Prowlarr's Slack case (`CleanseLogMessageFixture`, 3.2): the
+    /// webhook's three parts go. Sonarr, Radarr and Lidarr keep them at
+    /// their pins.
+    #[test]
+    fn prowlarr_removes_a_slack_webhook_and_the_others_keep_it() {
+        let case = "https://hooks.slack.com/services/T01233210/B01233210/mySecret: 404.NotFound";
+        for personality in [None, Some(Personality::Prowlarr)] {
+            let cleansed = cleanse_for(personality, case);
+            for secret in ["mySecret", "01233210"] {
+                assert!(!cleansed.contains(secret), "{personality:?}: {cleansed}");
+            }
+        }
+        for personality in [Personality::Sonarr, Personality::Radarr, Personality::Lidarr] {
+            assert_eq!(cleanse_for(Some(personality), case), case);
         }
     }
 
