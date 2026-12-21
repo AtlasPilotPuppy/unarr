@@ -119,6 +119,8 @@ pub struct Db {
     /// The file, for the work done on a connection of its own (`VACUUM`
     /// off the thread); none for an in-memory database.
     path: Option<std::sync::Arc<std::path::PathBuf>>,
+    /// The thread, shared by every handle, for `close`.
+    thread: Arc<thread::JoinHandle<()>>,
 }
 
 impl std::fmt::Debug for Db {
@@ -191,7 +193,7 @@ impl Db {
         // The thread logs where its opener does: one process serves several
         // personalities, each with a `tracing` dispatcher of its own.
         let log = tracing::dispatcher::get_default(|d| d.clone());
-        thread::Builder::new().name("unarr-db".into()).spawn(move || {
+        let thread = thread::Builder::new().name("unarr-db".into()).spawn(move || {
             let _log = tracing::dispatcher::set_default(&log);
             for job in rx {
                 // A call that panics is caught where it runs (`answer`),
@@ -216,7 +218,23 @@ impl Db {
             tx,
             watchers,
             path: None,
+            thread: Arc::new(thread),
         })
+    }
+
+    /// Drop this handle; when it is the last, wait until the thread has
+    /// closed the connection. Dropping a `Db` does not wait: SQLite may
+    /// still checkpoint the WAL and delete `-wal` and `-shm` by name
+    /// afterwards, so a caller that then moves or reopens the files closes
+    /// it with this first.
+    pub fn close(self) {
+        let Db { tx, thread, .. } = self;
+        drop(tx);
+        // Only the last handle gets the thread; it ends once every sender
+        // is gone. A panic there was already logged by the thread.
+        if let Some(thread) = Arc::into_inner(thread) {
+            let _ = thread.join();
+        }
     }
 
     /// A watcher of the rows written in `tables` from now on, for a cache
@@ -930,10 +948,32 @@ mod tests {
         let path = dir.join("unarr-radarr.db");
         let _ = std::fs::remove_file(&path);
         // What `--personalities radarr` left behind before the sets were split.
-        drop(Db::open(&path, Personality::Sonarr).unwrap());
+        Db::open(&path, Personality::Sonarr).unwrap().close();
         let err = Db::open(&path, Personality::Radarr).unwrap_err().to_string();
         assert!(err.contains("another application's tables"), "{err}");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// `close` of the last handle returns once the connection is closed:
+    /// SQLite has checkpointed the WAL and deleted it. Another handle keeps
+    /// the database open.
+    #[test]
+    fn closing_the_last_handle_waits_for_the_connection() {
+        let file = TempDb::new("close");
+        let wal = format!("{}-wal", file.0.display());
+        let db = Db::open(&file.0, Personality::Sonarr).unwrap();
+        db.call_blocking(|conn| crate::store::config::set_meta(conn, "test.state", "written"))
+            .unwrap();
+        let other = db.clone();
+        db.close();
+        assert!(Path::new(&wal).exists());
+        other.close();
+        assert!(!Path::new(&wal).exists());
+        let db = Db::open(&file.0, Personality::Sonarr).unwrap();
+        let state = db
+            .call_blocking(|conn| crate::store::config::meta(conn, "test.state"))
+            .unwrap();
+        assert_eq!(state.as_deref(), Some("written"));
     }
 
     #[tokio::test]
