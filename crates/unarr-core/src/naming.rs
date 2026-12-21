@@ -1540,6 +1540,9 @@ mod tests {
             ("dut", "[NL]"),
             // .NET's culture of `nno`, at Sonarr's pin as at Radarr's.
             ("nno", "[NN]"),
+            // Sonarr's map has no Moldavian at its pin: the code stays
+            // as it is, as before.
+            ("mol", "[mol]"),
         ] {
             assert_eq!(
                 languages_token(&[code.to_string()], None, false, true),

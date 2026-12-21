@@ -191,13 +191,17 @@ const ISO_639_BT: &[(&str, &str)] = &[
     ("wel", "cym"),
     ("khk", "mon"),
     ("mvf", "mon"),
+    ("mol", "ron"),
 ];
 
 /// `IsoLanguages.Find`: the id of the language an ISO code names (`fr`,
 /// `pt-br`, `ger`), lower case.
 pub fn language_by_iso_code(code: &str) -> Option<i64> {
-    if code == "cn" {
-        return Some(10);
+    // `AlternateIsoCodeMappings`: the deprecated Moldavian is Romanian.
+    match code {
+        "cn" => return Some(10),
+        "mo" => return Some(27),
+        _ => {}
     }
     let mut parts = code.split('-');
     let language = parts.next().unwrap_or("");
@@ -418,8 +422,10 @@ fn original_title(file: &NamingMovieFile<'_>, multiple_tokens: bool) -> String {
 }
 
 /// The codes Radarr's `Iso639BTMap` has and Sonarr's has not, as the
-/// language they stand for: Swiss German, and two Mongolian ones.
-const RADARR_LANGUAGE_CODES: &[(&str, &str)] = &[("gsw", "deu"), ("khk", "mon"), ("mvf", "mon")];
+/// language they stand for: Swiss German, two Mongolian ones and the
+/// deprecated Moldavian.
+const RADARR_LANGUAGE_CODES: &[(&str, &str)] =
+    &[("gsw", "deu"), ("khk", "mon"), ("mvf", "mon"), ("mol", "ron")];
 
 /// The media info with its language codes as Radarr reads them.
 fn radarr_media_info(media_info: &NamingMediaInfo) -> NamingMediaInfo {
@@ -776,6 +782,14 @@ mod tests {
         assert_eq!(language_by_iso_code("xx"), None);
     }
 
+    /// `IsoLanguagesFixture.should_return_romanian` (Radarr 7.1).
+    #[test]
+    fn should_return_romanian() {
+        for code in ["ro", "rum", "ro-ro", "mo", "mol"] {
+            assert_eq!(language_by_iso_code(code), Some(27), "{code}");
+        }
+    }
+
     /// `IsoLanguages` of Radarr 7.1: Nynorsk is Norwegian, as Bokmål is.
     #[test]
     fn nynorsk_is_norwegian() {
@@ -889,6 +903,7 @@ mod tests {
             ("mvf", "MN"),
             ("kat", "KA"),
             ("nno", "NN"),
+            ("mol", "RO"),
         ] {
             let media_info = NamingMediaInfo {
                 video_codec: "H264".into(),
