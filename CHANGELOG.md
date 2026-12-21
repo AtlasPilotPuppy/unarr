@@ -20,7 +20,12 @@ an original (issue #9) is an entry of its own. How a version is cut:
   `HTTP request failed: [404:NotFound] [POST] at [url]` and Prowlarr's
   webhook test wraps them once; ratings and audio channels keep their
   decimal ("8.0", "AC3 5.0"); bodies are indented; `dateAdded` drops
-  trailing zeros; a redirect is not followed.
+  trailing zeros; a redirect is not followed. Saving an instance name
+  the original would replace is refused with its message ("Must start or
+  end with Sonarr", "Must contain Radarr", "Must contain lidarr"). Radarr's
+  and Lidarr's logs are cleansed with their own URL rules and Lidarr's
+  Notifiarr path, and a failed notification's error never names the
+  credentials of its URL.
 - **Differs from the originals**, by decision:
   - A Discord import of a file without media info, with the Codecs field
     chosen: the originals throw and send nothing; Unarr sends the embed
