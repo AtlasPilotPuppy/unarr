@@ -96,9 +96,11 @@ async fn an_artist_the_refresh_deletes_sends_on_artist_delete() {
     let gone = state
         .db()
         .call(|conn| {
-            Ok(conn.query_row("SELECT count(*) FROM artists WHERE id = ?1", [ARTIST], |r| {
-                r.get::<_, i64>(0)
-            })?)
+            Ok(
+                conn.query_row("SELECT count(*) FROM artists WHERE id = ?1", [ARTIST], |r| {
+                    r.get::<_, i64>(0)
+                })?,
+            )
         })
         .await
         .unwrap();
