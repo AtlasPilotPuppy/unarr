@@ -215,6 +215,13 @@ impl MovieDownloads {
         self.tracked.lock().recover().get(download_id).cloned()
     }
 
+    /// A download tracked as it is, for a test.
+    #[cfg(test)]
+    pub(crate) fn track_for_test(&self, tracked: TrackedMovieDownload) {
+        let id = tracked.item.download_id.clone();
+        self.tracked.lock().recover().insert(id, tracked);
+    }
+
     pub fn tracked_downloads(&self) -> Vec<TrackedMovieDownload> {
         self.tracked.lock().recover().values().cloned().collect()
     }

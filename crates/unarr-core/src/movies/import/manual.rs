@@ -315,7 +315,8 @@ pub fn get_media_files(
     let mut path = path.unwrap_or("").to_string();
     let download_id = download_id.filter(|d| !d.trim().is_empty());
     if let Some(id) = download_id {
-        let Some(tracked) = downloads.tracked(id) else {
+        // A download not completed yet has no import item: nothing to list.
+        let Some(tracked) = downloads.tracked(id).filter(|t| t.import_item.is_some()) else {
             return Ok(Vec::new());
         };
         path = output_path(&tracked);
@@ -912,6 +913,25 @@ mod tests {
     use crate::movies::parser::quality::{BLURAY1080P, DVD, WEBDL1080P};
     use crate::Personality;
 
+    const DOWNLOAD_ID: &str = "CBC2F69F5B5B3E6B2E9C9C5C0E2A1A55";
+
+    /// `ManualImportServiceFixture` (Radarr 7.1): a download no one tracks
+    /// and one that has no import item yet list nothing; a completed one
+    /// lists the files of its output path.
+    #[test]
+    fn a_download_lists_its_files_only_once_it_has_an_import_item() {
+        let lib = library("download-id");
+        assert!(lib.media_files_of_download().is_empty(), "not tracked");
+        lib.file("The.Movie.2018.1080p.BluRay.x264-GROUP/The.Movie.2018.1080p.BluRay.x264-GROUP.mkv");
+        let folder = lib.folder("The.Movie.2018.1080p.BluRay.x264-GROUP");
+        lib.track(&folder, false);
+        assert!(lib.media_files_of_download().is_empty(), "no import item");
+        lib.track(&folder, true);
+        let items = lib.media_files_of_download();
+        assert_eq!(items.len(), 1, "{items:?}");
+        assert_eq!(items[0].download_id.as_deref(), Some(DOWNLOAD_ID));
+    }
+
     struct Library {
         root: PathBuf,
         db: Db,
@@ -988,6 +1008,53 @@ mod tests {
                 None,
                 movie_id,
                 true,
+            )
+            .unwrap()
+        }
+
+        /// A download of `folder`, tracked; completed when `imported`.
+        fn track(&self, folder: &str, completed: bool) {
+            let client = crate::downloadclients::ItemClientInfo {
+                protocol: crate::model::Protocol::Usenet,
+                kind: crate::downloadclients::ClientKind::Sabnzbd,
+                id: 1,
+                name: "SABnzbd".into(),
+                remove_completed_downloads: true,
+                has_post_import_category: false,
+            };
+            let mut item =
+                crate::downloadclients::DownloadClientItem::new(client, DOWNLOAD_ID, "The.Movie.2018");
+            item.output_path = Some(folder.to_string());
+            let mut tracked = TrackedMovieDownload {
+                download_client: 1,
+                item: item.clone(),
+                import_item: None,
+                state: crate::downloads::TrackedDownloadState::Downloading,
+                status: crate::downloads::TrackedDownloadStatus::Ok,
+                remote: None,
+                status_messages: Vec::new(),
+                protocol: crate::model::Protocol::Usenet,
+                indexer: None,
+                added: None,
+                is_trackable: true,
+                has_notified_manual_interaction_required: false,
+                movie_by_id: false,
+            };
+            if completed {
+                tracked.import_item = Some(item);
+            }
+            self.downloads.track_for_test(tracked);
+        }
+
+        fn media_files_of_download(&self) -> Vec<ManualImportItem> {
+            get_media_files(
+                &self.db,
+                &self.env,
+                &self.downloads,
+                None,
+                Some(DOWNLOAD_ID),
+                None,
+                false,
             )
             .unwrap()
         }
