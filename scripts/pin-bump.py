@@ -925,7 +925,7 @@ def step_fetch(ctx: Context) -> None:
     triage.fetch(repo_dir, lock)
     report, commits = triage.triage(app.key, repo_dir, lock, wontport, ctx.target, ctx.releases)
     if report["target"] is None:
-        log(f"no stable release newer than {lock.release}: nothing to bump")
+        log(f"{triage.nothing_new(report)}: nothing to bump")
         raise SystemExit(0)
     version, tag = report["target"], report["target_tag"]
     commit = triage.git(repo_dir, "rev-parse", f"{tag}^{{commit}}").strip()

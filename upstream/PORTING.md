@@ -157,7 +157,8 @@ These hold for the whole run, whatever a step below says.
    cannot; when the API is out of reach, add `RELEASES=tags`
    (`make upstream-<app> TARGET=<target> RELEASES=tags`): with `TARGET`
    given, the tags are enough, since no pre-release flag has to be read to
-   choose the target.
+   choose the target. A warning that the original's update server does not
+   list the target, or did not answer, does not stop the port.
 
    **Decisions without their log row.** A run made under an earlier
    version of this file may have left final decisions in the PR's table
