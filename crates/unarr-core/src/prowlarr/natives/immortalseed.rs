@@ -186,11 +186,20 @@ impl Site for TsSite {
                     page.q_text(row, "td:nth-of-type(8)")
                         .map(|t| t.trim().to_string()),
                 )?;
-            let category_link = page.q_attr(row, "td:nth-of-type(1) a", "href").ok_or_else(|| {
-                ParseError::Other("Object reference not set to an instance of an object.".into())
-            })?;
-            let cat = parseutil::get_argument_from_query_string(&category_link, "category")
-                .map_err(ParseError::Other)?;
+            // XSpeeds reads a row without a category link as one without
+            // a category; ImmortalSeed's fails on it.
+            let category_link = page.q_attr(row, "td:nth-of-type(1) a", "href");
+            let cat = match (category_link, self.variant) {
+                (Some(link), _) => {
+                    parseutil::get_argument_from_query_string(&link, "category").map_err(ParseError::Other)?
+                }
+                (None, Variant::XSpeeds) => String::new(),
+                (None, Variant::ImmortalSeed) => {
+                    return Err(ParseError::Other(
+                        "Object reference not set to an instance of an object.".into(),
+                    ))
+                }
+            };
             let mut rel = Release::new(Protocol::Torrent);
             rel.guid = info.clone();
             rel.info_url = info;
@@ -205,7 +214,7 @@ impl Site for TsSite {
             rel.grabs = Some(util::int_of(page.q_text(row, "td:nth-child(6)"))?);
             let (ratio, seed_time) = match self.variant {
                 Variant::ImmortalSeed => (1.0, Some(86400)),
-                Variant::XSpeeds => (0.8, None),
+                Variant::XSpeeds => (1.0, Some(259200)),
             };
             rel.torrent = Some(Torrent {
                 seeders: Some(seeders),
@@ -220,11 +229,19 @@ impl Site for TsSite {
                 minimum_seed_time: seed_time,
                 ..Torrent::default()
             });
-            let added = page
-                .q_text(row, "td:nth-of-type(2) > div:last-child")
-                .ok_or_else(|| {
-                    ParseError::Other("Object reference not set to an instance of an object.".into())
-                })?;
+            // XSpeeds reads a row without the cell as one without a date.
+            let added = match (
+                page.q_text(row, "td:nth-of-type(2) > div:last-child"),
+                self.variant,
+            ) {
+                (Some(text), _) => text,
+                (None, Variant::XSpeeds) => String::new(),
+                (None, Variant::ImmortalSeed) => {
+                    return Err(ParseError::Other(
+                        "Object reference not set to an instance of an object.".into(),
+                    ))
+                }
+            };
             let (re, format) = match self.variant {
                 Variant::ImmortalSeed => (&IS_DATE, "yyyy-MM-dd hh:mm tt"),
                 Variant::XSpeeds => (&XS_DATE, "dd-MM-yyyy HH:mm"),
@@ -339,6 +356,7 @@ const XSPEEDS_CATEGORIES: &[(&str, &str, &str)] = &[
     ("112", "MoviesOther", "Anime Movies"),
     ("111", "MoviesOther", "Anime TV"),
     ("150", "PC", "Apps"),
+    ("166", "PCMac", "Apps MacOS"),
     ("153", "Books", "Books"),
     ("154", "AudioAudiobook", "Books Audiobooks"),
     ("155", "Books", "Books eBooks & Magazines"),
@@ -386,6 +404,7 @@ const XSPEEDS_CATEGORIES: &[(&str, &str, &str)] = &[
     ("138", "TV", "TOTW (x2 upload)"),
     ("139", "Movies", "TOTM (Freeleech)"),
     ("138", "Movies", "TOTW (x2 upload)"),
+    ("167", "Movies", "Weekend Deluxe 4K pack"),
     ("20", "TVSport", "Sports"),
     ("88", "TVSport", "Sports/Football"),
     ("86", "TVSport", "Sports/MotorSports"),
@@ -404,3 +423,66 @@ const XSPEEDS_CATEGORIES: &[(&str, &str, &str)] = &[
     ("97", "TVHD", "TV Boxset HEVC"),
     ("147", "TVSD", "TV Boxset SD"),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::super::testing;
+    use super::*;
+
+    const ROWS: &str = r#"<table id="sortabletable"><tbody>
+<tr><td><a href="browse.php?category=166"><img></a></td>
+<td><div><a href="details.php?id=1">Some.App.MacOS</a></div><div>21-12-2026 10:30</div></td>
+<td></td><td></td><td>1.5 GB</td><td>3</td><td>10</td><td>2</td>
+<td><a href="download.php?id=1">dl</a></td></tr>
+<tr><td></td>
+<td><div><a href="details.php?id=2">No.Category.Release</a></div></td>
+<td></td><td></td><td>700 MB</td><td>1</td><td>4</td><td>0</td>
+<td><a href="download.php?id=2">dl</a></td></tr>
+</tbody></table>"#;
+
+    /// XSpeeds' releases ask a ratio of 1 and three days' seeding; a row
+    /// with no category link or no date is read without them, where the
+    /// original failed on it until 3.2.
+    #[test]
+    fn xspeeds_rows_carry_the_new_rules_and_tolerate_missing_cells() {
+        let site = site("XSpeeds", &serde_json::json!({})).expect("the class");
+        let caps = site.capabilities();
+        let answer = testing::response(
+            "https://www.xspeeds.eu/browse.php",
+            "text/html",
+            ROWS.as_bytes().to_vec(),
+        );
+        let releases = site
+            .parse(&answer, &caps, &mut Side::default())
+            .expect("the rows parse");
+        assert_eq!(releases.len(), 2);
+        let torrent = releases[0].torrent.as_ref().unwrap();
+        assert_eq!(torrent.minimum_ratio, Some(1.0));
+        assert_eq!(torrent.minimum_seed_time, Some(259200));
+        assert!(
+            releases[0]
+                .categories
+                .iter()
+                .any(|c| c.id == super::super::std_cat("PCMac").id),
+            "{:?}",
+            releases[0].categories
+        );
+        assert!(releases[0].publish_date.is_some());
+        assert!(releases[1].categories.is_empty());
+        assert!(releases[1].publish_date.is_none());
+    }
+
+    /// ImmortalSeed's parser still fails on a row without a category link.
+    #[test]
+    fn immortalseed_still_fails_on_a_row_without_a_category() {
+        let site = site("ImmortalSeed", &serde_json::json!({})).expect("the class");
+        let caps = site.capabilities();
+        let answer = testing::response(
+            "https://immortalseed.me/browse.php",
+            "text/html",
+            ROWS.replace("<a href=\"browse.php?category=166\"><img></a>", "")
+                .into_bytes(),
+        );
+        assert!(site.parse(&answer, &caps, &mut Side::default()).is_err());
+    }
+}

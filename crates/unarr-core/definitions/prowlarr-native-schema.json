@@ -31980,13 +31980,13 @@
      "name": "PC",
      "subCategories": [
       {
-       "id": 4050,
-       "name": "PC/Games",
+       "id": 4030,
+       "name": "PC/Mac",
        "subCategories": []
       },
       {
-       "id": 4030,
-       "name": "PC/Mac",
+       "id": 4050,
+       "name": "PC/Games",
        "subCategories": []
       }
      ]
@@ -31994,6 +31994,11 @@
     {
      "id": 100150,
      "name": "Apps",
+     "subCategories": []
+    },
+    {
+     "id": 100166,
+     "name": "Apps MacOS",
      "subCategories": []
     },
     {
@@ -32281,6 +32286,11 @@
     {
      "id": 100138,
      "name": "TOTW (x2 upload)",
+     "subCategories": []
+    },
+    {
+     "id": 100167,
+     "name": "Weekend Deluxe 4K pack",
      "subCategories": []
     },
     {
