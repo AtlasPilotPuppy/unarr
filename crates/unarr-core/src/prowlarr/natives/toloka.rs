@@ -195,7 +195,7 @@ impl Site for Toloka {
         Chain::single(self.request(&term, &c.categories, caps))
     }
 
-    fn parse(&self, r: &Response, caps: &Capabilities, _side: &mut Side) -> Result<Vec<Release>, ParseError> {
+    fn parse(&self, r: &Response, caps: &Capabilities, side: &mut Side) -> Result<Vec<Release>, ParseError> {
         let page = Page::parse(&r.content());
         let mut out = Vec::new();
         for row in page.qa(page.root(), "table.forumline > tbody > tr[class*=prow]") {
@@ -203,6 +203,9 @@ impl Site for Toloka {
                 out.push(release);
             }
         }
+        // The session the site may have started anew from the autologin
+        // cookie: kept for the downloads and the next searches.
+        side.set_cookies = Some((r.cookies.clone(), chrono::Duration::days(30)));
         Ok(out)
     }
 
@@ -479,6 +482,51 @@ const CATEGORIES: &[(&str, &str, &str)] = &[
 mod tests {
     use super::*;
     use crate::prowlarr::natives::std_cat;
+
+    const LOGGED_IN: &str = "<html><body><a href=\"login.php?logout=true&amp;sid=0123456789abcdef0123456789abcdef\">Вихід</a></body></html>";
+
+    /// `TolokaFixture.should_store_new_session_cookies_from_autologin_response`:
+    /// the cookies of a search's answer (the request's, with the new
+    /// session the site set) are stored, and no login is needed.
+    #[test]
+    fn the_session_cookies_of_a_search_are_kept() {
+        let site = site(
+            "Toloka",
+            &serde_json::json!({"username": "someuser", "password": "somepass"}),
+        )
+        .expect("the class");
+        let caps = site.capabilities();
+        let mut answer = crate::prowlarr::natives::testing::response(
+            "https://toloka.to/tracker.php",
+            "text/html",
+            LOGGED_IN.as_bytes().to_vec(),
+        );
+        answer.cookies = vec![
+            ("toloka_data".into(), "new-autologin-key".into()),
+            ("toloka_sid".into(), "0123456789abcdef0123456789abcdef".into()),
+            ("toloka_ssl".into(), "1".into()),
+        ];
+        assert!(!site.login_needed(&answer));
+        let mut side = Side::default();
+        site.parse(&answer, &caps, &mut side).expect("the page parses");
+        let (cookies, ttl) = side.set_cookies.expect("the cookies stored");
+        assert_eq!(cookies, answer.cookies);
+        assert_eq!(ttl, chrono::Duration::days(30));
+    }
+
+    /// `should_relogin_when_search_page_is_logged_out`.
+    #[test]
+    fn a_logged_out_page_asks_for_a_login() {
+        let site = site("Toloka", &serde_json::json!({})).expect("the class");
+        let answer = crate::prowlarr::natives::testing::response(
+            "https://toloka.to/tracker.php",
+            "text/html",
+            "<html><body><a href=\"login.php\">Вхід</a></body></html>"
+                .as_bytes()
+                .to_vec(),
+        );
+        assert!(site.login_needed(&answer));
+    }
 
     /// Titles as the original wrote them for the natives suite's pages
     /// (goldens `native-toloka-rss` and `native-toloka-cyrillic-rss`).
