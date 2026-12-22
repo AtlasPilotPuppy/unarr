@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
-# Static musl build with jemalloc as its allocator, shipped on distroless. Image published as ghcr.io/unarr-hq/unarr.
+# Static musl build with jemalloc as its allocator. Published as
+# ghcr.io/unarr-hq/unarr in two images with the same binary: `slim`, the
+# default, on distroless, Unarr alone; `full` (--target full, the -full tags),
+# on Debian with the tools custom scripts use.
 #
 # The official web UIs are embedded at compile time from crates/unarr-api/ui/sonarr,
 # ui/radarr, ui/prowlarr and ui/lidarr, and Prowlarr's indexer definitions from
@@ -40,7 +43,7 @@ FROM build-native AS build-arm64
 FROM build-cross-armv7 AS build-arm
 FROM build-${TARGETARCH} AS build
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian12:nonroot AS slim
 # What the image is, for registries and scanners. CI passes the tag (or the
 # branch) and the commit; a local build says dev.
 ARG VERSION=dev
@@ -68,3 +71,45 @@ ENV UNARR_CONFIG=/config
 HEALTHCHECK --interval=2m --timeout=10s --start-period=2m --retries=3 \
     CMD ["/usr/local/bin/unarrd", "healthcheck"]
 ENTRYPOINT ["/usr/local/bin/unarrd"]
+
+# Everything but the packages and the init is as in `slim`, so that changing
+# the tag is all it takes to change image: keep the two in step.
+FROM debian:trixie-slim AS full
+# The upgrade brings the security fixes newer than the base image. CI builds
+# this stage without a layer cache, or both would be as old as the cache.
+# Each tool is run once: one that does not start fails the build.
+RUN apt-get update \
+ && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends \
+        bash ca-certificates curl ffmpeg jq libchromaprint-tools python3 tini tzdata \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd -g 65532 nonroot \
+ && useradd -u 65532 -g 65532 -m nonroot \
+ && for tool in "bash --version" "curl --version" "jq --version" "python3 --version" \
+        "ffmpeg -version" "ffprobe -version" "fpcalc -version"; do $tool >/dev/null || exit 1; done
+ARG VERSION=dev
+ARG REVISION=unknown
+LABEL org.opencontainers.image.title="Unarr" \
+      org.opencontainers.image.description="Sonarr, Radarr, Prowlarr and Lidarr, reimplemented in Rust, with their own web UIs and APIs" \
+      org.opencontainers.image.source="https://github.com/unarr-hq/unarr" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
+# From `slim`, not `build`: CI puts the image it has just published in the
+# place of that stage, and the binary is the same bytes, not a second build.
+COPY --from=slim /usr/local/bin/unarrd /usr/local/bin/unarrd
+COPY --from=slim --chown=65532:65532 /config /config
+USER 65532
+WORKDIR /home/nonroot
+EXPOSE 8989 7878 9696 8686
+VOLUME ["/config"]
+ENV UNARR_CONFIG=/config \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+HEALTHCHECK --interval=2m --timeout=10s --start-period=2m --retries=3 \
+    CMD ["/usr/local/bin/unarrd", "healthcheck"]
+# A script can leave children behind, which go to PID 1: unarrd does not reap
+# them, tini does.
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/unarrd"]
+
+# Last, so that a build without a target gives the default image.
+FROM slim
