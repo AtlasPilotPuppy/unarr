@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://orpheus.network/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:10:38Z",
+        "date": "2026-12-21T13:33:55Z",
         "eventType": "indexerRss",
         "id": 379764,
         "indexerId": 402,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "2",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://redacted.sh/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:10:35Z",
+        "date": "2026-12-21T13:33:52Z",
         "eventType": "indexerRss",
         "id": 379763,
         "indexerId": 401,
@@ -52,7 +52,7 @@
           "source": "Other",
           "url": "https://orpheus.network/ajax.php?action=download&id=1902448"
         },
-        "date": "2026-12-03T06:10:35Z",
+        "date": "2026-12-21T13:33:52Z",
         "eventType": "releaseGrabbed",
         "id": 379762,
         "indexerId": 402,
@@ -64,7 +64,7 @@
           "artist": "The Beatles",
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -72,7 +72,7 @@
           "source": "Other",
           "url": "https://orpheus.network/ajax.php?artistname=The+Beatles&groupname=Abbey+Road&action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:10:32Z",
+        "date": "2026-12-21T13:33:49Z",
         "eventType": "indexerQuery",
         "id": 379761,
         "indexerId": 402,
@@ -82,7 +82,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -90,7 +90,7 @@
           "source": "Other",
           "url": "https://orpheus.network/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:10:29Z",
+        "date": "2026-12-21T13:33:46Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 402,
@@ -105,7 +105,7 @@
           "source": "Other",
           "url": "https://redacted.sh/ajax.php?action=download&id=3892314&usetoken=1"
         },
-        "date": "2026-12-03T06:10:29Z",
+        "date": "2026-12-21T13:33:46Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 401,
@@ -123,7 +123,7 @@
           "source": "Other",
           "url": "https://redacted.sh/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=nomatch"
         },
-        "date": "2026-12-03T06:10:26Z",
+        "date": "2026-12-21T13:33:43Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 401,
@@ -141,7 +141,7 @@
           "source": "Other",
           "url": "https://redacted.sh/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Dune"
         },
-        "date": "2026-12-03T06:10:23Z",
+        "date": "2026-12-21T13:33:40Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 401,
@@ -152,7 +152,7 @@
           "artist": "Pink Floyd",
           "cached": "0",
           "categories": "3000",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "",
           "queryResults": "1",
@@ -160,7 +160,7 @@
           "source": "Other",
           "url": "https://redacted.sh/ajax.php?artistname=Pink+Floyd&action=browse&order_by=time&order_way=desc&filter_cat[1]=1&filter_cat[4]=1"
         },
-        "date": "2026-12-03T06:10:20Z",
+        "date": "2026-12-21T13:33:37Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 401,
@@ -170,7 +170,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "27",
+          "elapsedTime": "8",
           "host": "localhost",
           "query": "",
           "queryResults": "6",
@@ -178,7 +178,7 @@
           "source": "Other",
           "url": "https://redacted.sh/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:10:17Z",
+        "date": "2026-12-21T13:33:34Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 401,
@@ -4006,7 +4006,7 @@
     "sortKey": "date",
     "totalRecords": 21195
   },
-  "recordedAt": "2026-12-03T06:10:40Z",
+  "recordedAt": "2026-12-21T13:33:57Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

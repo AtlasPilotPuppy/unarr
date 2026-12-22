@@ -1,5 +1,27 @@
 [
  {
+  "version": "3.2.1.5871",
+  "releaseDate": "2026-12-20T19:57:10",
+  "filename": "Prowlarr.master.3.2.1.5871.linux-core-x64.tar.gz",
+  "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v3.2.1.5871/Prowlarr.master.3.2.1.5871.linux-core-x64.tar.gz",
+  "changes": {
+   "new": [
+    "Ensure housekeeping task doesn't run while other tasks are running"
+   ],
+   "fixed": [
+    "(SecretCinema) Migrated to YAML for Torznab API",
+    "(NzbIndex) Declare the Other category its releases carry",
+    "(Toloka) Keep the session cookies sent with search results",
+    "(MAM) Parsing releases with not a boolean freeleech vip",
+    "(HD-Torrents) Moved to YAML for Cardigann",
+    "Keep multiple Set-Cookie response headers separate",
+    "(RuTracker.org) Drop .nl domain"
+   ]
+  },
+  "hash": "70997b717873236879c997141d52d30f767aad8f5c0bdb230559262a7c675593",
+  "branch": "master"
+ },
+ {
   "version": "3.1.0.5799",
   "releaseDate": "2026-11-23T20:17:35",
   "filename": "Prowlarr.master.3.1.0.5799.linux-core-x64.tar.gz",
@@ -81,32 +103,6 @@
    ]
   },
   "hash": "c0824e9f0e9c79e085882f6143041be5c2cde0519baa59e9477d9e4dcbe1b5e3",
-  "branch": "master"
- },
- {
-  "version": "2.5.2.5491",
-  "releaseDate": "2026-07-22T11:54:42",
-  "filename": "Prowlarr.master.2.5.2.5491.linux-core-x64.tar.gz",
-  "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v2.5.2.5491/Prowlarr.master.2.5.2.5491.linux-core-x64.tar.gz",
-  "changes": {
-   "new": [
-    "(Indexer) DesiGaane",
-    "(IPTorrents) Add sorting by leechers, snatches, size and name",
-    "(IPTorrents) Add Sort by Seeders option (#2716)",
-    "(Indexer) Usenet NZBIndex (#2713)"
-   ],
-   "fixed": [
-    "(Indexers) Improve size precision for parsing bytes",
-    "(FileList) Update categories",
-    "(PreToMe) Add missing categories",
-    "(M-Team - TP) Categories update",
-    "(MyAnonamouse) Author names not being decoded",
-    "(ImmortalSeed) Update categories",
-    "(AnimeBytes) Allow passkeys with length of 56 characters",
-    "(Filelist) Update categories"
-   ]
-  },
-  "hash": "22fe95742869d7af5e16d420c7889185579152ea8324be6c6e4e3cd011f4c37b",
   "branch": "master"
  }
 ]

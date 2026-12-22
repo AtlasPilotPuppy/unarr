@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "3.1.0.5799"
+          "version": "3.2.1.5871"
         },
         "name": "version"
       },
@@ -910,7 +910,7 @@
         "body": {
           "action": "created",
           "resource": {
-            "added": "2026-12-03T11:13:50Z",
+            "added": "2026-12-21T13:40:49Z",
             "appProfileId": 1,
             "capabilities": {
               "bookSearchParams": [
@@ -1717,7 +1717,7 @@
         "body": {
           "action": "created",
           "resource": {
-            "added": "2026-12-03T11:13:50Z",
+            "added": "2026-12-21T13:40:49Z",
             "appProfileId": 1,
             "capabilities": {
               "bookSearchParams": [

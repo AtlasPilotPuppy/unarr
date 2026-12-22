@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 3,
-      "ageHours": 86.25532214425,
-      "ageMinutes": 5175.31932938,
+      "age": 21,
+      "ageHours": 525.6171917686944,
+      "ageMinutes": 31537.03150655,
       "categories": [
         {
           "id": 2040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/311/download?apikey=0123456789abcdef0123456789abcdef&link=cEE3NlFVbFFBTmMzRWhESGlRQWwyREZEYmY3VWtOQldtV2FWYVFOSFJlNmhGK3RvMjM0R1JCeWR2MUk5WG1qcE1scG16YitqUm4wZTE2RGFFcTZGa0E9PQ&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/311/download?apikey=0123456789abcdef0123456789abcdef&link=WmxvNCtvbUpwZUlpa2oyTWhGU1pjMzcvVFdJYWNXMGNCbmJhVnMzNi94THE4Vk5RSmRpMXlLbUNyU0hHMEhZL1pmY045bmU2SmpiSGxONVVGZ2l0dlE9PQ&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
       "fileName": "Nightmare.Alley.2021.1080p.BluRay.x264-GRP.torrent",
       "grabs": 11,
       "guid": "https://speedapp.io/browse/1002",
@@ -39,7 +39,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:15:19Z",
+  "recordedAt": "2026-12-21T13:37:01Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=311&indexerIds=312&limit=100&offset=0"

@@ -1,6 +1,13 @@
 {
-  "body": [],
-  "recordedAt": "2026-12-03T10:36:42Z",
+  "body": [
+    {
+      "message": "Indexer VIP benefits expiring soon: Treasure Maps",
+      "source": "IndexerVIPCheck",
+      "type": "warning",
+      "wikiUrl": "https://wiki.servarr.com/prowlarr/system#indexer-vip-expiring"
+    }
+  ],
+  "recordedAt": "2026-12-21T20:44:35Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/health"

@@ -7,7 +7,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:51:45Z",
+        "date": "2026-12-21T13:32:29Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 842,
@@ -17,7 +17,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:51:43Z",
+        "date": "2026-12-21T13:32:27Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 842,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://pretome.info/browse.php?st=1&search=&tags=&tf=all"
         },
-        "date": "2026-12-03T06:51:39Z",
+        "date": "2026-12-21T13:32:23Z",
         "eventType": "indexerRss",
         "id": 379761,
         "indexerId": 841,
@@ -45,14 +45,14 @@
       },
       {
         "data": {
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://pretome.info/download.php/301/The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent"
         },
-        "date": "2026-12-03T06:51:37Z",
+        "date": "2026-12-21T13:32:21Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 841,
@@ -62,7 +62,7 @@
         "data": {
           "cached": "0",
           "categories": "2000",
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "",
@@ -71,7 +71,7 @@
           "source": "Other",
           "url": "https://pretome.info/browse.php?st=1&search=tt7740496&sd=1&cat[]=19"
         },
-        "date": "2026-12-03T06:51:35Z",
+        "date": "2026-12-21T13:32:19Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 841,
@@ -81,7 +81,7 @@
         "data": {
           "cached": "0",
           "categories": "5040",
-          "elapsedTime": "9",
+          "elapsedTime": "1",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -91,7 +91,7 @@
           "source": "Other",
           "url": "https://pretome.info/browse.php?st=1&search=The+Pitt+S01E02&cat[]=7&tags=x264%2C720p%2CHDTV%2CBluRay%2C1080p%2Cx265&tf=any"
         },
-        "date": "2026-12-03T06:51:33Z",
+        "date": "2026-12-21T13:32:17Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 841,
@@ -101,7 +101,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "11",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -109,7 +109,7 @@
           "source": "Other",
           "url": "https://pretome.info/browse.php?st=1&search=&tags=&tf=all"
         },
-        "date": "2026-12-03T06:51:31Z",
+        "date": "2026-12-21T13:32:15Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 841,
@@ -117,9 +117,9 @@
       },
       {
         "data": {
-          "elapsedTime": "8"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:51:29Z",
+        "date": "2026-12-21T13:32:13Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 841,
@@ -127,9 +127,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "2"
         },
-        "date": "2026-12-03T06:51:25Z",
+        "date": "2026-12-21T13:32:09Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 841,
@@ -3977,7 +3977,7 @@
     "sortKey": "date",
     "totalRecords": 21194
   },
-  "recordedAt": "2026-12-03T06:51:47Z",
+  "recordedAt": "2026-12-21T13:32:31Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

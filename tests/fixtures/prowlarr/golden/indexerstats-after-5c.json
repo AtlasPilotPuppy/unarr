@@ -19,7 +19,7 @@
     ],
     "indexers": [
       {
-        "averageGrabResponseTime": 4,
+        "averageGrabResponseTime": 3,
         "averageResponseTime": 742,
         "indexerId": 13,
         "indexerName": "Knaben",
@@ -62,7 +62,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 915,
+        "averageResponseTime": 909,
         "indexerId": 1,
         "indexerName": "NZBgeek",
         "numberOfAuthQueries": 0,
@@ -76,7 +76,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 357,
+        "averageResponseTime": 354,
         "indexerId": 3,
         "indexerName": "NzbPlanet",
         "numberOfAuthQueries": 0,
@@ -258,7 +258,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 4,
+        "averageResponseTime": 3,
         "indexerId": 22,
         "indexerName": "LimeTorrents",
         "numberOfAuthQueries": 0,
@@ -272,7 +272,7 @@
       },
       {
         "averageGrabResponseTime": 0,
-        "averageResponseTime": 3,
+        "averageResponseTime": 2,
         "indexerId": 21,
         "indexerName": "EZTV",
         "numberOfAuthQueries": 0,
@@ -313,7 +313,7 @@
       }
     ]
   },
-  "recordedAt": "2026-12-09T14:36:18Z",
+  "recordedAt": "2026-12-21T20:53:35Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexerstats?startDate=2026-12-01T00:00:00Z"

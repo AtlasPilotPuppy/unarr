@@ -12,7 +12,7 @@
           "source": "Other",
           "url": "https://scenehd.org/download.php?id=51001&passkey=0123456789abcdef0123456789abcdef"
         },
-        "date": "2026-12-03T06:10:25Z",
+        "date": "2026-12-21T13:35:31Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 621,
@@ -22,7 +22,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -30,7 +30,7 @@
           "source": "Other",
           "url": "https://scenehd.org/browse.php?api=&passkey=0123456789abcdef0123456789abcdef&search=nomatch"
         },
-        "date": "2026-12-03T06:10:23Z",
+        "date": "2026-12-21T13:35:29Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 621,
@@ -40,7 +40,7 @@
         "data": {
           "cached": "0",
           "categories": "2000,2045",
-          "elapsedTime": "2",
+          "elapsedTime": "0",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "Nightmare Alley",
@@ -49,7 +49,7 @@
           "source": "Other",
           "url": "https://scenehd.org/browse.php?api=&passkey=0123456789abcdef0123456789abcdef&search=tt7740496+Nightmare+Alley&cat=2%2C1%2C4%2C8%2C22%2C16"
         },
-        "date": "2026-12-03T06:10:21Z",
+        "date": "2026-12-21T13:35:27Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 621,
@@ -59,7 +59,7 @@
         "data": {
           "cached": "0",
           "categories": "5040",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -69,7 +69,7 @@
           "source": "Other",
           "url": "https://scenehd.org/browse.php?api=&passkey=0123456789abcdef0123456789abcdef&search=The+Pitt+S01E02&cat=5%2C7"
         },
-        "date": "2026-12-03T06:10:19Z",
+        "date": "2026-12-21T13:35:25Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 621,
@@ -79,7 +79,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "25",
+          "elapsedTime": "5",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -87,7 +87,7 @@
           "source": "Other",
           "url": "https://scenehd.org/browse.php?api=&passkey=0123456789abcdef0123456789abcdef&search="
         },
-        "date": "2026-12-03T06:10:17Z",
+        "date": "2026-12-21T13:35:23Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 621,
@@ -4015,7 +4015,7 @@
     "sortKey": "date",
     "totalRecords": 21190
   },
-  "recordedAt": "2026-12-03T06:10:29Z",
+  "recordedAt": "2026-12-21T13:35:35Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

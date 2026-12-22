@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "9",
+          "elapsedTime": "4",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://immortalseed.me/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=Nightmare&search_type=t_name"
         },
-        "date": "2026-12-03T06:47:39Z",
+        "date": "2026-12-21T13:28:50Z",
         "eventType": "indexerQuery",
         "id": 379762,
         "indexerId": 811,
@@ -27,7 +27,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:47:34Z",
+        "date": "2026-12-21T13:28:45Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 812,
@@ -42,7 +42,7 @@
           "source": "Other",
           "url": "https://immortalseed.me/download.php?id=6001&type=torrent"
         },
-        "date": "2026-12-03T06:47:24Z",
+        "date": "2026-12-21T13:28:35Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 811,
@@ -52,7 +52,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -60,7 +60,7 @@
           "source": "Other",
           "url": "https://immortalseed.me/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=nomatch&search_type=t_name"
         },
-        "date": "2026-12-03T06:47:19Z",
+        "date": "2026-12-21T13:28:30Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 811,
@@ -78,7 +78,7 @@
           "source": "Other",
           "url": "https://immortalseed.me/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=Nightmare+Alley&search_type=t_name&selectedcats2=59"
         },
-        "date": "2026-12-03T06:47:14Z",
+        "date": "2026-12-21T13:28:25Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 811,
@@ -98,7 +98,7 @@
           "source": "Other",
           "url": "https://immortalseed.me/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=The+Pitt+S01E02&search_type=t_name&selectedcats2=32%2C31%2C54%2C53%2C7%2C44%2C58%2C67%2C47%2C64%2C8%2C48%2C9%2C63%2C4%2C6"
         },
-        "date": "2026-12-03T06:47:09Z",
+        "date": "2026-12-21T13:28:20Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 811,
@@ -108,7 +108,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -116,7 +116,7 @@
           "source": "Other",
           "url": "https://immortalseed.me/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc"
         },
-        "date": "2026-12-03T06:47:04Z",
+        "date": "2026-12-21T13:28:15Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 811,
@@ -124,9 +124,9 @@
       },
       {
         "data": {
-          "elapsedTime": "13"
+          "elapsedTime": "4"
         },
-        "date": "2026-12-03T06:46:59Z",
+        "date": "2026-12-21T13:28:10Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 811,
@@ -3994,7 +3994,7 @@
     "sortKey": "date",
     "totalRecords": 21193
   },
-  "recordedAt": "2026-12-03T06:47:41Z",
+  "recordedAt": "2026-12-21T13:28:52Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

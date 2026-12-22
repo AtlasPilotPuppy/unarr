@@ -233,9 +233,16 @@ start_prowlarr() {
     # SHELL_DIRECT=1 goes out directly, without the environment's proxy.
     local network=(-u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy -u ALL_PROXY -u all_proxy)
     if [ "$MOCK_IS_PROXY" = 1 ]; then
+        # torznab.invalid is the fixture's indexer that cannot be reached
+        # (served-unreachable): the mock would answer for it. The sync
+        # lists need its answer, to hand it to the applications.
+        local direct="localhost,127.0.0.1,::1"
+        if [ "${GOLDEN_APPS:-0}" != 1 ] && [ "${GOLDEN_LIDARR:-0}" != 1 ]; then
+            direct+=",torznab.invalid"
+        fi
         network=(-u ALL_PROXY -u all_proxy -u https_proxy -u http_proxy -u no_proxy -u SSL_CERT_DIR
             HTTPS_PROXY="http://127.0.0.1:$MOCK_PORT" HTTP_PROXY="http://127.0.0.1:$MOCK_PORT"
-            NO_PROXY="localhost,127.0.0.1,::1" SSL_CERT_FILE="$CACHE/mock-tls.crt")
+            NO_PROXY="$direct" SSL_CERT_FILE="$CACHE/mock-tls.crt")
     fi
     env "${network[@]}" "$CACHE/Prowlarr/Prowlarr" -nobrowser -data="$data" >"$data/prowlarr.stdout.log" 2>&1 &
     PROWLARR_PID=$!

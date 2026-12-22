@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "3.1.0.5799"
+          "version": "3.2.1.5871"
         },
         "name": "version"
       }
@@ -28,14 +28,19 @@
     ]
   },
   {
-    "after": "native-search-immortalseed",
+    "after": "native-immortalseed-wrong-password",
     "messages": [
       {
         "body": {
           "action": "sync"
         },
         "name": "indexerstatus"
-      },
+      }
+    ]
+  },
+  {
+    "after": "native-search-immortalseed",
+    "messages": [
       {
         "body": {
           "action": "sync"

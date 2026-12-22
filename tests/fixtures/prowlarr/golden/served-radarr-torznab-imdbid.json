@@ -1,6 +1,6 @@
 {
   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"1.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\" xmlns:torznab=\"http://torznab.com/schemas/2015/feed\">\n  <channel>\n    <atom:link rel=\"self\" type=\"application/rss+xml\" />\n    <title>Prowlarr</title>\n  </channel>\n</rss>",
-  "recordedAt": "2026-12-02T19:22:58Z",
+  "recordedAt": "2026-12-21T20:52:10Z",
   "request": {
     "method": "GET",
     "path": "/23/api?t=movie&cat=2000,2040&extended=1&apikey=0123456789abcdef0123456789abcdef&offset=0&limit=100&imdbid=tt14849194"

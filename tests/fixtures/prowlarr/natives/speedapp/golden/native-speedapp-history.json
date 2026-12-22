@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "2",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://retroflix.club/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search=Nightmare"
         },
-        "date": "2026-12-03T06:15:19Z",
+        "date": "2026-12-21T13:37:01Z",
         "eventType": "indexerQuery",
         "id": 379766,
         "indexerId": 312,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "2",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://speedapp.io/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search=Nightmare"
         },
-        "date": "2026-12-03T06:15:17Z",
+        "date": "2026-12-21T13:36:59Z",
         "eventType": "indexerQuery",
         "id": 379765,
         "indexerId": 311,
@@ -45,14 +45,14 @@
       },
       {
         "data": {
-          "elapsedTime": "6",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "Casablanca",
           "host": "localhost",
           "source": "Other",
           "url": "https://retroflix.club/api/torrent/2001/download"
         },
-        "date": "2026-12-03T06:15:17Z",
+        "date": "2026-12-21T13:36:59Z",
         "eventType": "releaseGrabbed",
         "id": 379764,
         "indexerId": 312,
@@ -62,7 +62,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "1",
+          "elapsedTime": "0",
           "host": "localhost",
           "imdbId": "tt0034583",
           "query": "",
@@ -71,7 +71,7 @@
           "source": "Other",
           "url": "https://retroflix.club/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&imdbId=tt0034583"
         },
-        "date": "2026-12-03T06:15:14Z",
+        "date": "2026-12-21T13:36:57Z",
         "eventType": "indexerQuery",
         "id": 379763,
         "indexerId": 312,
@@ -81,7 +81,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "2",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -89,7 +89,7 @@
           "source": "Other",
           "url": "https://retroflix.club/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search="
         },
-        "date": "2026-12-03T06:15:12Z",
+        "date": "2026-12-21T13:36:55Z",
         "eventType": "indexerRss",
         "id": 379762,
         "indexerId": 312,
@@ -97,9 +97,9 @@
       },
       {
         "data": {
-          "elapsedTime": "1"
+          "elapsedTime": "0"
         },
-        "date": "2026-12-03T06:15:10Z",
+        "date": "2026-12-21T13:36:53Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 312,
@@ -107,14 +107,13 @@
       },
       {
         "data": {
-          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://speedapp.io/api/torrent/1001/download"
         },
-        "date": "2026-12-03T06:15:08Z",
+        "date": "2026-12-21T13:36:51Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 311,
@@ -124,7 +123,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "1",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "Alpha Zulu",
           "queryResults": "1",
@@ -132,7 +131,7 @@
           "source": "Other",
           "url": "https://speedapp.io/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search=Alpha+Zulu"
         },
-        "date": "2026-12-03T06:15:06Z",
+        "date": "2026-12-21T13:36:49Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 311,
@@ -150,7 +149,7 @@
           "source": "Other",
           "url": "https://speedapp.io/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search=Nightmare+Alley"
         },
-        "date": "2026-12-03T06:15:04Z",
+        "date": "2026-12-21T13:36:47Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 311,
@@ -160,7 +159,7 @@
         "data": {
           "cached": "0",
           "categories": "5000",
-          "elapsedTime": "1",
+          "elapsedTime": "0",
           "episode": "2",
           "host": "localhost",
           "imdbId": "tt31938062",
@@ -171,7 +170,7 @@
           "source": "Other",
           "url": "https://speedapp.io/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&imdbId=tt31938062&season=1&episode=2&categories[]=41&categories[]=66&categories[]=45&categories[]=46&categories[]=43&categories[]=44&categories[]=60&categories[]=62&categories[]=3&categories[]=22&categories[]=58&categories[]=9&categories[]=63"
         },
-        "date": "2026-12-03T06:15:02Z",
+        "date": "2026-12-21T13:36:45Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 311,
@@ -181,7 +180,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -189,7 +188,7 @@
           "source": "Other",
           "url": "https://speedapp.io/api/torrent?itemsPerPage=100&sort=torrent.createdAt&direction=desc&search="
         },
-        "date": "2026-12-03T06:15:00Z",
+        "date": "2026-12-21T13:36:43Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 311,
@@ -197,9 +196,9 @@
       },
       {
         "data": {
-          "elapsedTime": "3"
+          "elapsedTime": "0"
         },
-        "date": "2026-12-03T06:14:58Z",
+        "date": "2026-12-21T13:36:41Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 311,
@@ -3987,7 +3986,7 @@
     "sortKey": "date",
     "totalRecords": 21197
   },
-  "recordedAt": "2026-12-03T06:15:21Z",
+  "recordedAt": "2026-12-21T13:37:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

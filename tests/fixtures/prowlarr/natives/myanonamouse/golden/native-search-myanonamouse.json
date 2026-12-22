@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 68.20914974383334,
-      "ageMinutes": 4092.548985075,
+      "age": 21,
+      "ageHours": 507.51064096697223,
+      "ageMinutes": 30450.638458478334,
       "categories": [
         {
           "id": 3030,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=aFdEY2tBNXFtUXRVbTBUNXNXenFGcTZPT0dxMWRrOEtRTC9BNmYwdXZQT0RwRndid215a0YrYXNqd1BYRUcxeUxtaU5zZWszcXNPdDZLT0oxbWVuSU1ON3JNREVMaHczcjdLN2Z5bFRkQkU9&file=Project+Hail+Mary+by+Andy+Weir+%5BENG+%2F+M4B%5D",
+      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=NEFwaVNyTHFGTWZoRWZxQk12NVVpdzR1Y1U1THVHV2pjQWdiWXBrcWprdFpFaWllTWhLSGt4VEkzTll0UzlxUGNYUHhLK2JDekRLSFVGaGhvY2hkNE9MTDR6M01HYVBEVHBLKzU2QUZLUk09&file=Project+Hail+Mary+by+Andy+Weir+%5BENG+%2F+M4B%5D",
       "fileName": "Project Hail Mary by Andy Weir [ENG / M4B].torrent",
       "files": 2,
       "grabs": 12,
@@ -37,9 +37,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 93.2091533136389,
-      "ageMinutes": 5592.54919884,
+      "age": 22,
+      "ageHours": 532.5106431402778,
+      "ageMinutes": 31950.63858842,
       "categories": [
         {
           "id": 7020,
@@ -51,7 +51,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=YXpQc3dudWQyYnRjWklGK2NkdUcwUmdaWCtOUndoMlpJdUIrdHZ3L2JVdytpUHV1NzZjMFNQSC9FeDZ1THlpYnpmbXhjb3dNQXR4WVIxUCs4ZkYrelNHOW9CZ1J4eXV2cVE4UkpmNmdVMEE9&file=The+Name+of+the+Wind+by+Patrick+Rothfuss+%5BENG+%2F+EPUB%5D+%5BVIP%5D",
+      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=ZkF5MTBsZElzemtZc2NyeFNZR2krMm52RnpMWWNxTFh4cStjQmhGKzg3ZVJscE4xeSs3TDE5THZWZ0JMZnI3NW5DZmY5azBFQWxvcEFVV292UWdwMm5hRy9YcWlqOEtqVGFPODFCdzdNaGs9&file=The+Name+of+the+Wind+by+Patrick+Rothfuss+%5BENG+%2F+EPUB%5D+%5BVIP%5D",
       "fileName": "The Name of the Wind by Patrick Rothfuss [ENG / EPUB] [VIP].torrent",
       "files": 2,
       "grabs": 12,
@@ -75,9 +75,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 118.209153327,
-      "ageMinutes": 7092.54919962,
+      "age": 23,
+      "ageHours": 557.510643156,
+      "ageMinutes": 33450.63858936167,
       "categories": [
         {
           "id": 7020,
@@ -89,7 +89,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=bkRpMkZ6V056U2cvWUt6all2a0hYL1piRnN2Mm1sNG0wWkNjRm15VGVUcVE0MjdHaXZ2WDNVQ2ZGaGlQanlBUUtCSTVIL2xUSFo2ZEdNcGoxR0pMQVJJbDd1ckdVT3Vqd3RhMzRlbmxDUHc9&file=Good+Omens+by+Terry+Pratchett%2C+Neil+Gaiman+%26+co+%5BENG+%2F+MOBI%5D",
+      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=SjQvd1phTWNja0kwN3dvaDB0a1lwMWM5VHcvTm9lUVVlVHFUVHF6UnZZdnlFUlRWUEVPMG02SDdadFZmTnc5bGJQY3dYbFN5Q1JsSGRDc2pyYTVrSDhuRGNuM0pkeENmOUlDOEtWQ2tYSjg9&file=Good+Omens+by+Terry+Pratchett%2C+Neil+Gaiman+%26+co+%5BENG+%2F+MOBI%5D",
       "fileName": "Good Omens by Terry Pratchett, Neil Gaiman & co [ENG / MOBI].torrent",
       "files": 2,
       "grabs": 12,
@@ -113,9 +113,9 @@
       "tvdbId": 0
     },
     {
-      "age": 5,
-      "ageHours": 142.20915333311112,
-      "ageMinutes": 8532.549199986666,
+      "age": 24,
+      "ageHours": 581.5106431649722,
+      "ageMinutes": 34890.6385899,
       "categories": [
         {
           "id": 7020,
@@ -127,7 +127,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=Vkt6V0lsQm43Q0VQVW11TE5uVzB2SFkzdnE3NHA5d3hxRUZvU2FxdHNqVC9DUWdpZUdrQzlsZStRUlpTdkdTT1AwK0doWFdkcGptNnVRcW9IUGJZaCtYTlJOOHdZaUtYZ1ZTOWY4ZS9FMms9&file=Untitled+Notes",
+      "downloadUrl": "http://127.0.0.1:9696/511/download?apikey=0123456789abcdef0123456789abcdef&link=MEZ0OXVGMlBVYnJJOGRKT09vN2g0YUNuOUMwbkxBRUIzeWdZaGVlaEI4MGh2OXZNRUpZekNPV0hTVERZY2xFN2taQy9jSEI0REJyYXZyNE5XbnlTOVpvcUZGVDJ1T2c2SzNXOWppTHpEd1U9&file=Untitled+Notes",
       "fileName": "Untitled Notes.torrent",
       "files": 2,
       "grabs": 12,
@@ -149,7 +149,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:12:32Z",
+  "recordedAt": "2026-12-21T13:30:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Hail&type=search&indexerIds=511&limit=100&offset=0"

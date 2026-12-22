@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:13:02Z",
+        "date": "2026-12-21T13:24:20Z",
         "eventType": "indexerQuery",
         "id": 379763,
         "indexerId": 521,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "0",
@@ -35,7 +35,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:58Z",
+        "date": "2026-12-21T13:24:16Z",
         "eventType": "indexerRss",
         "id": 379762,
         "indexerId": 522,
@@ -43,14 +43,14 @@
       },
       {
         "data": {
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "Nightmare Alley",
           "host": "localhost",
           "source": "Other",
           "url": "https://beyond-hd.me/torrent/download/auto.301.fixturersskeyfixturersskeyfixtur"
         },
-        "date": "2026-12-03T06:12:56Z",
+        "date": "2026-12-21T13:24:14Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 521,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "limit": "100",
           "offset": "100",
@@ -70,7 +70,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:54Z",
+        "date": "2026-12-21T13:24:12Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 521,
@@ -80,7 +80,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "episode": "11/30",
           "host": "localhost",
           "query": "The Daily Show",
@@ -90,7 +90,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:52Z",
+        "date": "2026-12-21T13:24:10Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 521,
@@ -100,7 +100,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "96",
+          "elapsedTime": "1",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -110,7 +110,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:50Z",
+        "date": "2026-12-21T13:24:08Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 521,
@@ -120,7 +120,7 @@
         "data": {
           "cached": "0",
           "categories": "2000",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "",
@@ -129,7 +129,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:48Z",
+        "date": "2026-12-21T13:24:06Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 521,
@@ -139,7 +139,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "2",
@@ -147,7 +147,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:46Z",
+        "date": "2026-12-21T13:24:04Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 521,
@@ -157,7 +157,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "28",
+          "elapsedTime": "9",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -165,7 +165,7 @@
           "source": "Other",
           "url": "https://beyond-hd.me/api/torrents/fixtureapikeyfixtureapikeyfixtur"
         },
-        "date": "2026-12-03T06:12:44Z",
+        "date": "2026-12-21T13:24:02Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 521,
@@ -4013,7 +4013,7 @@
     "sortKey": "date",
     "totalRecords": 21194
   },
-  "recordedAt": "2026-12-03T06:13:04Z",
+  "recordedAt": "2026-12-21T13:24:22Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

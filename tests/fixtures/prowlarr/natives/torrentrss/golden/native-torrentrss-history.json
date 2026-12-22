@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://rss.unarr.test/described.rss"
         },
-        "date": "2026-12-03T06:16:08Z",
+        "date": "2026-12-21T13:39:20Z",
         "eventType": "indexerRss",
         "id": 379764,
         "indexerId": 653,
@@ -27,27 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
-          "host": "localhost",
-          "limit": "100",
-          "offset": "0",
-          "query": "",
-          "queryResults": "2",
-          "queryType": "search",
-          "source": "Prowlarr",
-          "url": "https://eztv.unarr.test/ezrss.xml"
-        },
-        "date": "2026-12-03T06:16:07Z",
-        "eventType": "indexerRss",
-        "id": 379763,
-        "indexerId": 651,
-        "successful": true
-      },
-      {
-        "data": {
-          "cached": "0",
-          "categories": "",
-          "elapsedTime": "0",
+          "elapsedTime": "5",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -57,10 +37,30 @@
           "source": "Prowlarr",
           "url": "https://rss.unarr.test/feed.rss"
         },
-        "date": "2026-12-03T06:16:07Z",
+        "date": "2026-12-21T13:39:18Z",
+        "eventType": "indexerRss",
+        "id": 379763,
+        "indexerId": 652,
+        "successful": true
+      },
+      {
+        "data": {
+          "cached": "0",
+          "categories": "",
+          "elapsedTime": "3",
+          "host": "localhost",
+          "limit": "100",
+          "offset": "0",
+          "query": "",
+          "queryResults": "2",
+          "queryType": "search",
+          "source": "Prowlarr",
+          "url": "https://eztv.unarr.test/ezrss.xml"
+        },
+        "date": "2026-12-21T13:39:18Z",
         "eventType": "indexerRss",
         "id": 379762,
-        "indexerId": 652,
+        "indexerId": 651,
         "successful": true
       },
       {
@@ -72,7 +72,7 @@
           "source": "Other",
           "url": "https://private.unarr.test/rss/download/1.torrent"
         },
-        "date": "2026-12-03T06:16:06Z",
+        "date": "2026-12-21T13:39:18Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 654,
@@ -86,7 +86,7 @@
           "source": "Other",
           "url": "magnet:?xt=urn:btih:abcdef0123456789abcdef0123456789abcdef01&dn=Daft.Punk-Random.Access.Memories-2013-FLAC"
         },
-        "date": "2026-12-03T06:16:04Z",
+        "date": "2026-12-21T13:39:16Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 653,
@@ -94,14 +94,13 @@
       },
       {
         "data": {
-          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://eztv.unarr.test/torrents/1.torrent"
         },
-        "date": "2026-12-03T06:16:04Z",
+        "date": "2026-12-21T13:39:16Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 651,
@@ -111,7 +110,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -119,7 +118,7 @@
           "source": "Other",
           "url": "https://private.unarr.test/rss"
         },
-        "date": "2026-12-03T06:16:04Z",
+        "date": "2026-12-21T13:39:16Z",
         "eventType": "indexerRss",
         "id": 379758,
         "indexerId": 654,
@@ -129,7 +128,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -137,7 +136,7 @@
           "source": "Other",
           "url": "https://rss.unarr.test/described.rss"
         },
-        "date": "2026-12-03T06:16:04Z",
+        "date": "2026-12-21T13:39:16Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 653,
@@ -155,7 +154,7 @@
           "source": "Other",
           "url": "https://rss.unarr.test/feed.rss"
         },
-        "date": "2026-12-03T06:16:02Z",
+        "date": "2026-12-21T13:39:14Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 652,
@@ -165,7 +164,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -173,7 +172,7 @@
           "source": "Other",
           "url": "https://eztv.unarr.test/ezrss.xml"
         },
-        "date": "2026-12-03T06:16:02Z",
+        "date": "2026-12-21T13:39:14Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 651,
@@ -4001,7 +4000,7 @@
     "sortKey": "date",
     "totalRecords": 21195
   },
-  "recordedAt": "2026-12-03T06:16:10Z",
+  "recordedAt": "2026-12-21T13:39:22Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

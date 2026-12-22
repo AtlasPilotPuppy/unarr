@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;10;4;18;8;9;17;27;23;41;16;29;42;20;102;30;95;47;43;45;28;12;19;6;15;q=Nightmare"
         },
-        "date": "2026-12-03T06:10:03Z",
+        "date": "2026-12-21T13:39:03Z",
         "eventType": "indexerQuery",
         "id": 379762,
         "indexerId": 611,
@@ -25,14 +25,14 @@
       },
       {
         "data": {
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://tday.love/download.php/900001/900001.torrent"
         },
-        "date": "2026-12-03T06:10:01Z",
+        "date": "2026-12-21T13:39:01Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 611,
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;10;4;18;8;9;17;27;23;41;16;29;42;20;102;30;95;47;43;45;28;12;19;6;15;q=Some+Book"
         },
-        "date": "2026-12-03T06:09:59Z",
+        "date": "2026-12-21T13:38:59Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 611,
@@ -68,7 +68,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;10;4;18;8;9;17;27;23;41;16;29;42;20;102;30;95;47;43;45;28;12;19;6;15;q=Daft+Punk"
         },
-        "date": "2026-12-03T06:09:57Z",
+        "date": "2026-12-21T13:38:57Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 611,
@@ -87,7 +87,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;q=tt7740496+"
         },
-        "date": "2026-12-03T06:09:55Z",
+        "date": "2026-12-21T13:38:55Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 611,
@@ -108,7 +108,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;10;4;18;8;9;17;27;23;41;16;29;42;20;102;30;95;47;43;45;28;12;19;6;15;q=tt31938062+S01E02"
         },
-        "date": "2026-12-03T06:09:53Z",
+        "date": "2026-12-21T13:38:53Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 611,
@@ -128,7 +128,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?24;104;32;31;33;46;82;14;26;7;34;2;29;30;95;q=The+Pitt+S01E02"
         },
-        "date": "2026-12-03T06:09:51Z",
+        "date": "2026-12-21T13:38:51Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 611,
@@ -138,7 +138,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -146,7 +146,7 @@
           "source": "Other",
           "url": "https://tday.love/t.json?25;96;11;5;103;3;21;22;13;44;48;1;24;104;32;31;33;46;82;14;26;7;34;2;10;4;18;8;9;17;27;23;41;16;29;42;20;102;30;95;47;43;45;28;12;19;6;15;q="
         },
-        "date": "2026-12-03T06:09:49Z",
+        "date": "2026-12-21T13:38:49Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 611,
@@ -4014,7 +4014,7 @@
     "sortKey": "date",
     "totalRecords": 21193
   },
-  "recordedAt": "2026-12-03T06:10:09Z",
+  "recordedAt": "2026-12-21T13:39:09Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

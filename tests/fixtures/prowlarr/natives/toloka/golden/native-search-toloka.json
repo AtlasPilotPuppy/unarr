@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 3,
-      "ageHours": 78.92375568888889,
-      "ageMinutes": 4735.42534177,
+      "age": 21,
+      "ageHours": 517.6365018368333,
+      "ageMinutes": 31058.190110655,
       "categories": [
         {
           "id": 5000,
@@ -66,7 +66,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=TFlBMW84KzRtRksyb3dVNTRxblZ0MXNSL3ZydFJiOHh1NEMwUkFBb2EyK3E0K1ZKY0ZkOXlQc0ZWNHN1S0ZlTHNGUGRMSVpMVHlBeHZtMFNFMUxiNmc9PQ&file=The+Pitt+(S1E1-2)+(2025)+WEB-DL+1080p+Ukr%2FEng+(S1E1-2+of+15)",
+      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=cEtISHR4SFV3MTNwdDgzRTdiNVF0dStERDRMYjhuVDdQR1FaQXVpYUFvVk5jVkdmWjdqaFNudDJYU3EybkdDSmV0VHVsRC84TUJlSXFvcE4xbGRDYVE9PQ&file=The+Pitt+(S1E1-2)+(2025)+WEB-DL+1080p+Ukr%2FEng+(S1E1-2+of+15)",
       "fileName": "The Pitt (S1E1-2) (2025) WEB-DL 1080p Ukr/Eng (S1E1-2 of 15).torrent",
       "grabs": 300,
       "guid": "https://toloka.to/t701001",
@@ -89,9 +89,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 102.9237574996389,
-      "ageMinutes": 6175.425449985,
+      "age": 22,
+      "ageHours": 541.6365036419166,
+      "ageMinutes": 32498.190218545,
       "categories": [
         {
           "id": 2000,
@@ -154,7 +154,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=WWIveXlLNk01cHkrQ2pGREhCRlYwOGd0RTdBeS82MFJhWHppRGR1eDFxNCtkK0hGdi81WVphNlZJYk01UHBLQUx3ZVI1UkZ0TUN1UmpBOUlwZTA2Zmc9PQ&file=Nightmare+Alley+(2021)+BDRip+1080p+H.265+%5BUkr%2FEng%5D+%5BSub+Eng%5D",
+      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=NWZpR0NGODJZV0h4U2VReGVzRTBIaDdYaVZSeEV6dzJyRjcyTnVUcEF4SEtXcmRwOTB1MDNuTG1tTHl4eG1rVk1mNHg2R1hYL3pxSjFGckQ0T2RkU0E9PQ&file=Nightmare+Alley+(2021)+BDRip+1080p+H.265+%5BUkr%2FEng%5D+%5BSub+Eng%5D",
       "fileName": "Nightmare Alley (2021) BDRip 1080p H.265 [Ukr/Eng] [Sub Eng].torrent",
       "grabs": 120,
       "guid": "https://toloka.to/t701002",
@@ -177,9 +177,9 @@
       "tvdbId": 0
     },
     {
-      "age": 5,
-      "ageHours": 126.9237575095,
-      "ageMinutes": 7615.425450571666,
+      "age": 23,
+      "ageHours": 565.6365036522222,
+      "ageMinutes": 33938.190219135,
       "categories": [
         {
           "id": 7000,
@@ -222,7 +222,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=M2h0SUZyajk2ZmV5N2t5SlJ0QitUbTVHZVBDTDByRjBHL25aMTRYMk44M0ZKRGhjRXRDc2R4QWpuTmN3UVJpWUVlT0lISzJiUDN2djJjazl1MnZSdnc9PQ&file=(2017)+%5BPDF%5D",
+      "downloadUrl": "http://127.0.0.1:9696/711/download?apikey=0123456789abcdef0123456789abcdef&link=bHJVd2czT2FDQ21jcVNxbWxUa0ZCZ09EL0JnTWJqNklhbkk5L2l3YXFuK29xd3VsR1pDNWpFZTQxOUg2Q2MrVVZjbkU5aUdqWStlYlJuUnl0c3NFS3c9PQ&file=(2017)+%5BPDF%5D",
       "fileName": "(2017) [PDF].torrent",
       "grabs": 9,
       "guid": "https://toloka.to/t701003",
@@ -243,7 +243,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:55:25Z",
+  "recordedAt": "2026-12-21T13:38:11Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=711&indexerIds=712&limit=100&offset=0"

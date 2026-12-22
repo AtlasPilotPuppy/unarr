@@ -179,6 +179,7 @@ impl Site for SpeedApp {
                     ("6", "BooksEBook", "E-books"),
                     ("5", "Audio", "Music"),
                     ("64", "AudioVideo", "Music Video"),
+                    ("68", "AudioLossless", "Music Lossless"),
                     ("18", "Other", "Images"),
                     ("22", "TVSport", "TV Sports"),
                     ("58", "TVSport", "TV Sports Ro"),
@@ -334,5 +335,25 @@ impl Site for SpeedApp {
         let mut r = Request::new(Method::Get, link);
         r.set_header("Authorization", Some(&format!("Bearer {}", self.api_key())));
         Ok(r)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::prowlarr::natives::std_cat;
+
+    /// SpeedApp.io's lossless music forum maps to Audio/Lossless.
+    #[test]
+    fn speedapp_maps_its_lossless_music() {
+        let site = site("SpeedApp", &serde_json::json!({})).expect("the class");
+        let ids: Vec<i32> = site
+            .capabilities()
+            .categories
+            .map_tracker_to_newznab("68")
+            .iter()
+            .map(|c| c.id)
+            .collect();
+        assert_eq!(ids, [std_cat("AudioLossless").id, 100068]);
     }
 }

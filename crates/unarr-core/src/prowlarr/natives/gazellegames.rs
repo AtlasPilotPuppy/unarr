@@ -41,6 +41,7 @@ const CATEGORIES: &[(&str, &str, &str)] = &[
     ("Pokemon Mini", "ConsoleOther", "Pokemon Mini"),
     ("SNES", "ConsoleOther", "SNES"),
     ("Switch", "ConsoleOther", "Switch"),
+    ("Switch 2", "ConsoleOther", "Switch 2"),
     ("Virtual Boy", "ConsoleOther", "Virtual Boy"),
     ("Wii", "ConsoleWii", "Wii"),
     ("Wii U", "ConsoleWiiU", "Wii U"),
@@ -478,6 +479,24 @@ impl Site for GazelleGames {
 mod tests {
     use super::*;
     use crate::prowlarr::natives::testing;
+
+    /// The Switch 2 platform is a category: Console/Other, and the custom
+    /// category the original's schema gives it.
+    #[test]
+    fn the_switch_2_is_a_category() {
+        let site = site("GazelleGames", &serde_json::json!({})).expect("the class");
+        let ids: Vec<i32> = site
+            .capabilities()
+            .categories
+            .map_tracker_to_newznab("Switch 2")
+            .iter()
+            .map(|c| c.id)
+            .collect();
+        assert_eq!(
+            ids,
+            [crate::prowlarr::natives::std_cat("ConsoleOther").id, 121218]
+        );
+    }
 
     fn fetch(file: &str) -> Vec<Release> {
         let settings = serde_json::json!({"apikey": "somekey"});

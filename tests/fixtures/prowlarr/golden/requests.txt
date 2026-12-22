@@ -15,7 +15,6 @@ system-task-1 GET /api/v1/system/task/1
 system-task-7 GET /api/v1/system/task/7
 system-task-404 GET /api/v1/system/task/99
 system-backup GET /api/v1/system/backup
-log GET /api/v1/log?page=1&pageSize=10&sortKey=time&sortDirection=descending
 log-file GET /api/v1/log/file
 log-file-update GET /api/v1/log/file/update
 update GET /api/v1/update
@@ -29,6 +28,10 @@ signalr-negotiate POST /signalr/messages/negotiate?access_token=0123456789abcdef
 api-unknown-route GET /api/v1/doesnotexist
 api-v3-route GET /api/v3/system/status
 api-root GET /api
+# the log last, after a pause: the original writes its start's records to
+# the database a moment after it answers, and an early read finds none
+sleep 5
+log GET /api/v1/log?page=1&pageSize=10&sortKey=time&sortDirection=descending
 
 # indexers: Newznab presets, a generic Newznab, Torznab, Cardigann definitions
 # (a JSON API, HTML, a login), the native Knaben

@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.772461572611114,
-      "ageMinutes": 3646.3476948433336,
+      "age": 20,
+      "ageHours": 499.64368590630556,
+      "ageMinutes": 29978.621154886667,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=ZmNvTHNvSDlqSlBRNlRqSXUvMUp5OXB1WFJGLzZOMVZQMUVRNnBOVFhiaHZiTGtoaFArcE5MaS9zK05VR1kwOWlWaWVjaThvNTMxczdxRVhpS052TWkwYUNGbnhIR3BrcXgwRHNmZ0h4ZWFIRDV5dDJac2t1bkpQT0FkajN0LzIrekVrQk85NWFKWnpua29DblFiU3lrdEZ0RHBuOHZYWWl0YkR5VWlHdE5vPQ&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=ZEhETE13QTk5dUY0d1pOZUZ5MEdVYzNhbExQTWdKdUdnNDZESU5jTWU4SUdsU0hwaXYyTVYxTzBPTGtodlcrR0k0NXFvMmo5ZFpjVjBSRFdEVjZibHU1UHQvQWRaalRVeTZhdGdhYXB6QnppV1hyUnltWVNFNllJSUtMWXRBNER6bi9ISDRKWWpNTzIwWEtTVE1IZXpORnZnS2RLVHVKUGU0b25FS0hGbHZvPQ&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "files": 3,
       "grabs": 12,
@@ -37,9 +37,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.77246361194445,
-      "ageMinutes": 4006.3478167216667,
+      "age": 21,
+      "ageHours": 505.6436877958611,
+      "ageMinutes": 30338.62126777,
       "categories": [
         {
           "id": 2045,
@@ -51,7 +51,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=ZE5zT3ZoRlp6aUVZOUVYUnJqUktvY3EyUnBCMlJ1c0tVZ2FPcG9Tc3ZvbnNVK0NZM1crUjY3M0NkQm9PSUQvdWkvZnQ2L081Z05BMXJIbTg3UmxMcHhrNlVUSThCQ3pSRjF2WTNUbEdlUWszZmRzMzZWL2xraGF6c2JWdVdnTVBzWVlJZEk3RmxCMjdYUXVWZHhjZUhheHcvbDR5Sm9EZVJxVnFjRTJPZ1RsUDd4OUNUYks1ZDdwQVIzR0ZSMmNV&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
+      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=emozT2pGQkdwYnZ0ZFduRWcwd1NtZnBmU0xyTit6QkpzdVA5RDRGTThkNEgxUDcxM0pNalcwcXFENEVGWFZvZUVOUUVFamoxT0hmaE1heFNnT0hyempUWitKMytyT3dBdXcxa2gwTDQvZ3FNZlRST1NIVjY0OHV0Z2tyc3hyeW53eUoyU3FTbFU1YWNwSFUxM1FjRkM0KzMzVVVab0h5VDFSQnVYVWxncmI5dnJMWmYxMXY5OWZXNmNpZUF3WlNY&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS.torrent",
       "files": 1,
       "guid": "https://www.torrentbytes.net/details.php?id=1002&hit=1",
@@ -74,9 +74,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 94.27246362480555,
-      "ageMinutes": 5656.347817488333,
+      "age": 22,
+      "ageHours": 533.1436878071389,
+      "ageMinutes": 31988.62126843,
       "categories": [
         {
           "id": 3040,
@@ -88,7 +88,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=VnUyVHgrUWJ2dTR0dkFjWHBTbTZjV3BmUTRWYzhmYjhqNGsxMko2dmh3N2UrU2EyOFNQZUlGUHZVQm82Rkl3QTIvQ241WldjdTVsOUwxbUJrMUlZNi9XTG42KzEyYkQvMlRQMzRnSU9GVEFrOUdlNmRhYXhlMFlHZUJxMFUwekhQdlRwbk0vTEpJSDhVRUNqSDUvRXB4c2RYSjUrckJoY3pSZ3IvSkZwQnc0PQ&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
+      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=QXN4bzUvZXBsbm5ld0RvdlJ0U1A5ZlZsQm5YZ25iVm52Y1pPZkltelpuTlkwN0JNSlRXVDJMdFluSGJhdWZhSlRwc1hZUWhCWmtCZThvdFloRENVZ3MyK24xVjQvQXhZZ3JKUk5QeDlQbzVxWWl1NmNWV3pqRVR1RkVOUGUvMUZUbkdKSEQrcENjMkJrN3lyUWVhaDY5SHVZZkNpdHVEZzBGTHRCVHBqblF3PQ&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
       "fileName": "Daft.Punk-Random.Access.Memories-2013-FLAC.torrent",
       "files": 14,
       "grabs": 4,
@@ -110,11 +110,11 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 118.27246363166667,
-      "ageMinutes": 7096.3478179016665,
+      "age": 23,
+      "ageHours": 557.1436878137778,
+      "ageMinutes": 33428.621268828334,
       "categories": [],
-      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=cDRvQm1uSXB4Y1BqSElsSjlENSs3VVpDQjROVWNUMUlOSzVCN1FydkRzY3NjUnUvV1Y1VERKcE45NkJ0S3pjRlFKanBZdTdIdUdoMzRnVTJEd2JtZ0RrNXFkOEgyWlNJYVNFTVhhU1pOVnkzVGN2QVZ3RGF6V2VKZXg3OWJjOUxMREZwd2t4Nm9LQVBFZzJkOWZ3V0hBPT0&file=Uncategorised.Release-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/861/download?apikey=0123456789abcdef0123456789abcdef&link=NWdiVEZ4Rkt4TGc5bzlJQnRRb01tKzdNSVIzRHpiNVQxTEc2RDFvMlRzVndFVEx3eXVyVFEwK0xMWHNNV3QwVDZGZ3BkS0kyc0gza013WnYvRk9YdjhmQWNSclZ0Q0R2R3g1VlErRjRycjNMOGhlUDRzVUlZbk03QXl3R2h0NU1OSEJkUkxOMXdjY3NjQSsvQXAzY2JnPT0&file=Uncategorised.Release-GRP",
       "fileName": "Uncategorised.Release-GRP.torrent",
       "files": 1,
       "grabs": 0,
@@ -136,7 +136,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:46:20Z",
+  "recordedAt": "2026-12-21T13:38:37Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=&type=search&indexerIds=861&limit=100&offset=0"

@@ -157,15 +157,17 @@ pub fn normalize_title(title: &str) -> String {
 
 /// The classes the original marks obsolete: it cannot add them, but they
 /// are still its types, so an indexer of one stays.
-const OBSOLETE_CLASSES: [&str; 11] = [
+const OBSOLETE_CLASSES: [&str; 13] = [
     "Animedia",
     "BinSearch",
     "CGPeers",
     "FunFile",
     "HDSpace",
+    "HDTorrents",
     "PornoLab",
     "Rarbg",
     "SceneTime",
+    "SecretCinema",
     "Shizaproject",
     "Xthor",
     "ZonaQ",
@@ -639,6 +641,29 @@ impl<'a> Builder<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// HD-Torrents moved to a Cardigann definition: the original marks its
+    /// class obsolete, so the schema no longer offers it, an indexer of it
+    /// stays, and the health check reports it.
+    #[test]
+    fn hd_torrents_is_obsolete() {
+        assert!(!native_entries()
+            .iter()
+            .any(|e| str_of(e, "implementation") == "HDTorrents"));
+        assert!(is_known_implementation("HDTorrents"));
+        assert!(crate::health::OBSOLETE_INDEXERS.contains(&"HDTorrents"));
+    }
+
+    /// Secret Cinema moved to a Torznab definition: obsolete, as
+    /// HD-Torrents.
+    #[test]
+    fn secret_cinema_is_obsolete() {
+        assert!(!native_entries()
+            .iter()
+            .any(|e| str_of(e, "implementation") == "SecretCinema"));
+        assert!(is_known_implementation("SecretCinema"));
+        assert!(crate::health::OBSOLETE_INDEXERS.contains(&"SecretCinema"));
+    }
 
     #[test]
     fn sort_name_drops_articles_and_punctuation() {

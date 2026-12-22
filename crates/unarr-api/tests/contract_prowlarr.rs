@@ -349,12 +349,14 @@ fn build_state(root: &Path, suite: &Suite) -> AppState {
 
 async fn send(app: &axum::Router, g: &Golden, session: &str) -> (StatusCode, Value) {
     // As the recorder reached the original: its address and port, from
-    // the loopback.
+    // the loopback, and the user agent of the Python that recorded the
+    // goldens (the workflow's record job), which the commands keep as
+    // their clientUserAgent.
     let mut req = Request::builder().method(g.method.as_str()).uri(&g.path);
     if !g.name.starts_with("noauth") && !g.name.starts_with("session") {
         req = req
             .header("host", "127.0.0.1:9696")
-            .header("user-agent", "Python-urllib/3.13")
+            .header("user-agent", "Python-urllib/3.12")
             .extension(axum::extract::ConnectInfo(std::net::SocketAddr::from((
                 [127, 0, 0, 1],
                 40000,

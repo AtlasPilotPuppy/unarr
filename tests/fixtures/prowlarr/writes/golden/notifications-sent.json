@@ -2,7 +2,7 @@
   "body": [
     {
       "body": {
-        "content": "Test message from Prowlarr posted at 12/03/2026 11:13:48",
+        "content": "Test message from Prowlarr posted at 12/21/2026 13:40:46",
         "username": "Prowlarr"
       },
       "headers": {
@@ -81,7 +81,7 @@
       "service": "webhook"
     }
   ],
-  "recordedAt": "2026-12-03T11:13:50Z",
+  "recordedAt": "2026-12-21T13:40:49Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

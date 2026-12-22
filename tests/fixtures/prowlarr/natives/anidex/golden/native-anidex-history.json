@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "11",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "error",
           "queryResults": "0",
@@ -15,7 +15,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q=error"
         },
-        "date": "2026-12-03T06:49:34Z",
+        "date": "2026-12-21T13:19:44Z",
         "eventType": "indexerQuery",
         "id": 379761,
         "indexerId": 751,
@@ -30,7 +30,7 @@
           "source": "Other",
           "url": "https://anidex.info//dl/500001"
         },
-        "date": "2026-12-03T06:49:32Z",
+        "date": "2026-12-21T13:19:42Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 751,
@@ -40,7 +40,7 @@
         "data": {
           "cached": "0",
           "categories": "3000,7000",
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -48,7 +48,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q=&a=1&id=6,7,8,9,10,11&lang_id=1,2"
         },
-        "date": "2026-12-03T06:49:30Z",
+        "date": "2026-12-21T13:19:40Z",
         "eventType": "indexerRss",
         "id": 379759,
         "indexerId": 752,
@@ -66,7 +66,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q=Frieren+OST"
         },
-        "date": "2026-12-03T06:49:28Z",
+        "date": "2026-12-21T13:19:38Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 751,
@@ -85,7 +85,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q=Frieren&id=1,2,3,4,5"
         },
-        "date": "2026-12-03T06:49:26Z",
+        "date": "2026-12-21T13:19:36Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 751,
@@ -95,7 +95,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Frieren",
           "queryResults": "1",
@@ -103,7 +103,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q=Frieren"
         },
-        "date": "2026-12-03T06:49:24Z",
+        "date": "2026-12-21T13:19:34Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 751,
@@ -113,7 +113,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "29",
+          "elapsedTime": "7",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -121,7 +121,7 @@
           "source": "Other",
           "url": "https://anidex.info/?page=search&s=upload_timestamp&o=desc&group_id=0&q="
         },
-        "date": "2026-12-03T06:49:22Z",
+        "date": "2026-12-21T13:19:33Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 751,
@@ -4009,7 +4009,7 @@
     "sortKey": "date",
     "totalRecords": 21192
   },
-  "recordedAt": "2026-12-03T06:49:36Z",
+  "recordedAt": "2026-12-21T13:19:46Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

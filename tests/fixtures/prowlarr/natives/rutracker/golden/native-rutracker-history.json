@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://rutracker.org/forum/tracker.php?nm=Nightmare"
         },
-        "date": "2026-12-03T06:45:02Z",
+        "date": "2026-12-21T13:35:15Z",
         "eventType": "indexerQuery",
         "id": 379770,
         "indexerId": 702,
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://rutracker.org/forum/tracker.php?nm=Nightmare"
         },
-        "date": "2026-12-03T06:45:00Z",
+        "date": "2026-12-21T13:35:13Z",
         "eventType": "indexerQuery",
         "id": 379769,
         "indexerId": 701,
@@ -45,9 +45,9 @@
       },
       {
         "data": {
-          "elapsedTime": "1"
+          "elapsedTime": "0"
         },
-        "date": "2026-12-03T06:44:58Z",
+        "date": "2026-12-21T13:35:11Z",
         "eventType": "indexerAuth",
         "id": 379768,
         "indexerId": 704,
@@ -57,7 +57,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -65,7 +65,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm="
         },
-        "date": "2026-12-03T06:44:54Z",
+        "date": "2026-12-21T13:35:07Z",
         "eventType": "indexerRss",
         "id": 379767,
         "indexerId": 703,
@@ -73,9 +73,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "2"
         },
-        "date": "2026-12-03T06:44:52Z",
+        "date": "2026-12-21T13:35:05Z",
         "eventType": "indexerAuth",
         "id": 379766,
         "indexerId": 703,
@@ -89,7 +89,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/viewtopic.php?t=6501003"
         },
-        "date": "2026-12-03T06:44:46Z",
+        "date": "2026-12-21T13:34:59Z",
         "eventType": "releaseGrabbed",
         "id": 379765,
         "indexerId": 702,
@@ -99,7 +99,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -107,7 +107,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm="
         },
-        "date": "2026-12-03T06:44:46Z",
+        "date": "2026-12-21T13:34:59Z",
         "eventType": "indexerRss",
         "id": 379764,
         "indexerId": 702,
@@ -115,9 +115,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:44:44Z",
+        "date": "2026-12-21T13:34:57Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 702,
@@ -125,14 +125,13 @@
       },
       {
         "data": {
-          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://rutracker.org/forum/dl.php?t=6501001"
         },
-        "date": "2026-12-03T06:44:38Z",
+        "date": "2026-12-21T13:34:51Z",
         "eventType": "releaseGrabbed",
         "id": 379762,
         "indexerId": 701,
@@ -150,7 +149,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm=nomatch"
         },
-        "date": "2026-12-03T06:44:36Z",
+        "date": "2026-12-21T13:34:49Z",
         "eventType": "indexerQuery",
         "id": 379761,
         "indexerId": 701,
@@ -160,7 +159,7 @@
         "data": {
           "cached": "0",
           "categories": "2000",
-          "elapsedTime": "2",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "1",
@@ -168,7 +167,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm=Nightmare%25Alley&f=22%2C941%2C1666%2C376%2C106%2C7%2C187%2C2090%2C2221%2C2091%2C2092%2C2093%2C2200%2C1950%2C252%2C2540%2C934%2C505%2C212%2C2459%2C1235%2C166%2C124%2C1543%2C709%2C1577%2C93%2C905%2C101%2C100%2C877%2C1576%2C572%2C2220%2C1670%2C2198%2C2199%2C313%2C312%2C1247%2C2201%2C2339%2C140%2C194%2C718%2C775%2C1457%2C1940%2C272%2C271%2C352%2C549%2C1213%2C2109%2C514%2C2097%2C4%2C84%2C2343%2C930%2C2365%2C1900%2C2258%2C521%2C208%2C539%2C2183%2C209%2C484%2C822%2C181%2C847"
         },
-        "date": "2026-12-03T06:44:34Z",
+        "date": "2026-12-21T13:34:47Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 701,
@@ -186,11 +185,11 @@
           "queryType": "tvsearch",
           "season": "1",
           "source": "Other",
-          "url": "https://rutracker.org/forum/tracker.php?nm=The%25Pitt+%D0%A2%D0%92+%7C+%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A+1&f=2016%2C1311%2C255%2C256%2C1986%2C660%2C1551%2C626%2C262%2C1326%2C978%2C1287%2C1188%2C1667%2C1675%2C257%2C875%2C263%2C2073%2C550%2C2124%2C1470%2C528%2C486%2C854%2C2079%2C260%2C1319%2C1608%2C2294%2C1693%2C136%2C2532%2C592%2C1229%2C2533%2C1952%2C1621%2C2075%2C1668%2C1613%2C1614%2C1623%2C1615%2C1630%2C2425%2C2514%2C1616%2C2014%2C1442%2C1491%2C1987%2C1617%2C1620%2C1998%2C1343%2C751%2C497%2C1697%2C2004%2C2001%2C2002%2C283%2C1997%2C2003%2C2009%2C2010%2C2006%2C2007%2C2005%2C259%2C2008%2C126%2C845%2C343%2C2111%2C1527%2C2069%2C1323%2C1202%2C1985%2C1982%2C2151%2C1983%2C1984%2C807%2C1167"
+          "url": "https://rutracker.org/forum/tracker.php?nm=The%25Pitt+%D0%A2%D0%92+%7C+%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A+1&f=2113%2C2482%2C2522%2C2486%2C1794%2C255%2C256%2C1986%2C660%2C1551%2C626%2C262%2C1326%2C978%2C1287%2C1188%2C1667%2C1675%2C257%2C875%2C263%2C2073%2C550%2C2124%2C1470%2C528%2C486%2C854%2C2079%2C260%2C1319%2C1608%2C2294%2C2545%2C2147%2C1693%2C136%2C2532%2C592%2C1229%2C2533%2C1952%2C1621%2C1668%2C2075%2C1613%2C1614%2C1623%2C1615%2C1630%2C2425%2C2514%2C1616%2C2014%2C1491%2C1442%2C1987%2C1617%2C1620%2C1998%2C1343%2C751%2C497%2C1697%2C2004%2C2001%2C2002%2C283%2C1997%2C2003%2C2009%2C2010%2C2006%2C2007%2C2005%2C259%2C2008%2C126%2C845%2C343%2C2111%2C1527%2C2069%2C1323%2C1202%2C1985%2C1982%2C2151%2C1983%2C1984%2C807%2C1167"
         },
-        "date": "2026-12-03T06:44:32Z",
+        "date": "2026-12-21T13:34:45Z",
         "eventType": "indexerQuery",
-        "id": 379758,
+        "id": 379759,
         "indexerId": 701,
         "successful": true
       },
@@ -206,11 +205,11 @@
           "queryType": "tvsearch",
           "season": "1",
           "source": "Other",
-          "url": "https://rutracker.org/forum/tracker.php?nm=The%25Pitt+%D0%A2%D0%92+%7C+%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A+1&f=511%2C1493%2C921%2C815%2C816%2C1460%2C498%2C33%2C1106%2C1105%2C599%2C1389%2C1391%2C2491%2C2544%2C1642%2C1390%2C404%2C893%2C2484%2C1386%2C1387%2C9%2C81%2C920%2C80%2C1535%2C188%2C91%2C990%2C1408%2C175%2C79%2C104%2C189%2C842%2C235%2C242%2C819%2C1531%2C721%2C1102%2C1120%2C1214%2C489%2C387%2C1359%2C184%2C1171%2C1417%2C625%2C1449%2C273%2C504%2C372%2C110%2C121%2C507%2C536%2C1144%2C173%2C195%2C2366%2C119%2C1803%2C266%2C193%2C1690%2C1459%2C1463%2C825%2C1248%2C1288%2C1669%2C2393%2C265%2C2406%2C2404%2C2405%2C2370%2C2396%2C2398%2C1949%2C1498%2C911%2C325%2C534%2C594%2C1301%2C607%2C1574%2C1539%2C694%2C781%2C704%2C1537%2C2100%2C820%2C915%2C1242%2C717%2C1939%2C2412%2C2102%2C19%2C670%2C1475%2C2107%2C1453%2C294%2C46%2C103%2C671%2C2177%2C656%2C2538%2C2159%2C251%2C98%2C97%2C851%2C2178%2C821%2C2076%2C56%2C2123%2C876%2C2139%2C2380%2C1467%2C1469%2C672%2C249%2C552%2C500%2C2112%2C1327%2C1468%2C1280%2C752%2C1114%2C2168%2C2160%2C2176%2C314%2C2323%2C1278%2C1281%2C2110%2C979%2C2169%2C2166%2C2164%2C2163%2C85%2C24%2C1959%2C939%2C1481%2C113%2C115%2C882%2C1482%2C393%2C1569%2C373%2C1186%2C137%2C2537%2C532%2C827%2C1484%2C1485%2C114%2C1332%2C1495%2C1346%2C2493%2C2103%2C2485%2C2479%2C2089%2C2338%2C927%2C1392%2C2475%2C2113%2C2482%2C2522%2C2486%2C1794%2C1315%2C1336%2C2171%2C1339%2C2455%2C1434%2C2350%2C1472%2C2068"
+          "url": "https://rutracker.org/forum/tracker.php?nm=The%25Pitt+%D0%A2%D0%92+%7C+%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD%3A+1&f=511%2C1493%2C921%2C815%2C816%2C1460%2C498%2C33%2C1106%2C1105%2C599%2C1389%2C1391%2C2491%2C2544%2C1642%2C1390%2C404%2C1277%2C2484%2C1386%2C1387%2C9%2C812%2C81%2C920%2C80%2C1535%2C188%2C91%2C990%2C1408%2C175%2C79%2C104%2C189%2C842%2C235%2C242%2C819%2C1531%2C721%2C1102%2C1120%2C1214%2C489%2C387%2C1359%2C184%2C1417%2C1449%2C504%2C372%2C110%2C121%2C507%2C536%2C1144%2C195%2C2366%2C1803%2C266%2C193%2C1690%2C1459%2C1463%2C825%2C1248%2C1288%2C265%2C2404%2C2405%2C2370%2C2396%2C2398%2C1498%2C119%2C1171%2C1669%2C2393%2C625%2C1949%2C173%2C273%2C911%2C325%2C534%2C594%2C1301%2C607%2C1574%2C1539%2C694%2C781%2C704%2C1537%2C2100%2C820%2C915%2C1242%2C717%2C1939%2C2412%2C2102%2C19%2C670%2C1475%2C2107%2C1453%2C294%2C46%2C103%2C671%2C2177%2C656%2C2538%2C2159%2C251%2C98%2C97%2C851%2C2178%2C821%2C2076%2C56%2C2123%2C876%2C2139%2C2380%2C1467%2C1469%2C672%2C249%2C552%2C500%2C2112%2C1327%2C1468%2C1280%2C752%2C1114%2C2168%2C2160%2C2176%2C314%2C2323%2C1278%2C1281%2C2110%2C979%2C2169%2C2166%2C2164%2C2163%2C85%2C24%2C1959%2C939%2C1481%2C113%2C115%2C882%2C1482%2C393%2C1569%2C373%2C1186%2C137%2C2537%2C532%2C827%2C1484%2C1485%2C114%2C1332%2C1495%2C926%2C1311%2C2171%2C2455%2C1434%2C1339%2C922%2C918%2C1315%2C1336%2C2350%2C1472%2C2068%2C2016%2C1346%2C2493%2C2103%2C2485%2C2479%2C2089%2C2338%2C927%2C1392%2C2475"
         },
-        "date": "2026-12-03T06:44:32Z",
+        "date": "2026-12-21T13:34:45Z",
         "eventType": "indexerQuery",
-        "id": 379759,
+        "id": 379758,
         "indexerId": 701,
         "successful": true
       },
@@ -218,7 +217,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "1",
@@ -226,7 +225,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm=Nightmare%25Alley"
         },
-        "date": "2026-12-03T06:44:28Z",
+        "date": "2026-12-21T13:34:41Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 701,
@@ -236,7 +235,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "9",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -244,7 +243,7 @@
           "source": "Other",
           "url": "https://rutracker.org/forum/tracker.php?nm="
         },
-        "date": "2026-12-03T06:44:26Z",
+        "date": "2026-12-21T13:34:39Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 701,
@@ -252,9 +251,9 @@
       },
       {
         "data": {
-          "elapsedTime": "6"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:44:24Z",
+        "date": "2026-12-21T13:34:37Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 701,
@@ -3962,7 +3961,7 @@
     "sortKey": "date",
     "totalRecords": 21201
   },
-  "recordedAt": "2026-12-03T06:45:04Z",
+  "recordedAt": "2026-12-21T13:35:17Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

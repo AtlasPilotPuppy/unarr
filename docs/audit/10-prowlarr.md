@@ -98,3 +98,28 @@ UNARR_PERSONALITIES=prowlarr unarrd --data data --import-from copy &
 make http-audit AUDIT_APP=prowlarr ORIGINAL_URL=http://127.0.0.1:9696 \
     PROWLARR_URL=http://127.0.0.1:9697
 ```
+
+## Again with 3.2.1.5871
+
+On 2026-12-21 the workflow `upstream-checks` ran the HTTP audit on the port
+of that release (#193): 292 requests, 4 with a difference, 6 more with a
+deliberate one (`/ping`). None came with the release:
+
+- `delete-without-id` and `command-get-missing` were the two that the first
+  run had left open. The original's API code is the same in both releases.
+  Both are fixed since (#200).
+- `download-grab-limit-reached` (301 from the original, 429 from Unarr): the
+  original writes a grab to its history after it answers. The golden list
+  waits two seconds before the second download; the audit takes only the
+  list's `GET` lines, without the pause. After the pause the golden is 429
+  too, and the contract test compares it.
+- `served-unreachable` (500 from the original, 200 from Unarr): the
+  fixture script leaves `torznab.invalid` out of the original's proxy, so
+  that its name has no address, while Unarr's confined copy sends every
+  host to the mock, which answers for it. With the host unreachable both
+  answer 500: the golden, and the contract test.
+
+The audit was made again on 2026-12-22, after #200: 292 requests, 1 with a
+difference, `served-unreachable`, for the reason above. The two that #200
+fixed are gone, and `download-grab-limit-reached` was 429 from both: the
+original had written the first grab in time.

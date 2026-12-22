@@ -2,8 +2,8 @@
   "body": [
     {
       "age": 0,
-      "ageHours": 3.00000054275,
-      "ageMinutes": 180.00003301166666,
+      "ageHours": 3.000000678972222,
+      "ageMinutes": 180.00004122666667,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=SUFpUEQwWGV6NHpBWXR0WC9KWDBXVmpCbFJ2STlsa2tSaUdmS0cxUUNVdExQbWRzRmlPYlZSbVBVdDg5cENHbCt2VmczMGRSUzg0WHJVYTN3b1hISzRlU1FpRmQ2ekxGSDh3YkU3YWdoVlE2aldCbVFzY3VxMit5K2pCMmJndThsdS9xcndETUNnRTl5VGYveFp4djF3PT0&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=UWRQbERoK1QyOWpFSGxtSmNHZkV1THI5dTdxM3YwTkl5Z093TG5YL3k2YUNQRG1uWFZzdUZobUNyZmNPcG1nOU43ek9EZWJxWEZNWnk5QzNHYUR5OUUvUDFFUExFbVF0T3JHSkdaNXQwVURaNE1ySmhyekxoRjZuWnZVdjUzVVRWNlJXaDFQbUpFUTBjNmxqOTZqREhnPT0&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "files": 3,
       "grabs": 12,
@@ -29,7 +29,7 @@
       "infoUrl": "https://pretome.info/details.php?id=301",
       "leechers": 2,
       "protocol": "torrent",
-      "publishDate": "2026-12-03T03:51:39Z",
+      "publishDate": "2026-12-21T10:32:23Z",
       "seeders": 25,
       "size": 2147483648,
       "sortTitle": "pitt s01e02 1080p web h264 successfulcrab",
@@ -40,8 +40,8 @@
     },
     {
       "age": 2,
-      "ageHours": 48.00000270188889,
-      "ageMinutes": 2880.0001621183333,
+      "ageHours": 48.00000257947222,
+      "ageMinutes": 2880.000154775,
       "categories": [
         {
           "id": 2045,
@@ -53,7 +53,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=MGZYYkhVcUJBMXRvTDErck1kNk9HWWdVa0FlUWlKMU0vTGx6bEs1OURWbTdreUpOUElUWFkrYzFXV0R0MmVuVkpYUGd5NlZHcUlXM2lVUms4eVFENXhsd1pxTTN3NEtSM3l6VFEyZTQ3ZC9NUldpbVpGalh0MUZhWGpZanJUNGpWeGU0RjBsUVQ1VExPTFlzL3BtYURBPT0&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=ZFVwbGg1b1hSSmRMamhxeTZHNExJNFltTXg2OFJVMW92U2hGb1k1S0xXdlc1NHR6cFRsU2NFMCtHODg0Q2dkZ3NWVmc1eHZtQWFZS2NVdnV3TldVdjROdTYxWGZqbGFhdC9iODZud1pzMDNZc0U5ZmcrYmQ0WlpML3RrdEVpNXRTeTRDMm5aOXVYTWJqbWl6V3RuemRBPT0&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP.torrent",
       "files": 1,
       "grabs": 4,
@@ -67,7 +67,7 @@
       "infoUrl": "https://pretome.info/details.php?id=302",
       "leechers": 0,
       "protocol": "torrent",
-      "publishDate": "2026-12-01T06:51:39Z",
+      "publishDate": "2026-12-19T13:32:23Z",
       "seeders": 9,
       "size": 26843545600,
       "sortTitle": "nightmare alley 2021 2160p uhd bluray x265 grp",
@@ -78,8 +78,8 @@
     },
     {
       "age": 7,
-      "ageHours": 168.00000269844443,
-      "ageMinutes": 10080.000161908334,
+      "ageHours": 168.00000257836112,
+      "ageMinutes": 10080.000154703333,
       "categories": [
         {
           "id": 4010,
@@ -91,7 +91,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=SnJoYTBiN3pYcGx1dEcyL0lvTVhRY3pyUm5CKytlOUJtY1hXb1U2T1I4VVZ5eXFQekpZTmUwb1gyajJwVzNiUTA3aWwxcWoyenViamdLTm9qODF2eEhHZzBtaFZkVVdOZmhlK2VDb0VKZEgzR0NiT2tvV3k3Um40cjlBR0xiUTM&file=Some.App.v1.0-RUNE",
+      "downloadUrl": "http://127.0.0.1:9696/841/download?apikey=0123456789abcdef0123456789abcdef&link=ZWJXdm1EbXNiWStIb3lyb3JFUkhKdklxR1A1eVdkclFFMWFqNklaa3Y2MGRxQnpXK09SejBwZlFESmg4WnlRWVNLeXV4VndkWUhTbzlJL0I3ckVveG1jWXIxUC8xeVU5NjUza3R0czJnUUtONlBLOTM2eTYvT2NxSzFwOWhqd1o&file=Some.App.v1.0-RUNE",
       "fileName": "Some.App.v1.0-RUNE.torrent",
       "files": 2,
       "grabs": 0,
@@ -105,7 +105,7 @@
       "infoUrl": "https://pretome.info/details.php?id=303",
       "leechers": 1,
       "protocol": "torrent",
-      "publishDate": "2026-11-26T06:51:39Z",
+      "publishDate": "2026-12-14T13:32:23Z",
       "seeders": 3,
       "size": 104857600,
       "sortTitle": "some app v1 0 rune",
@@ -115,7 +115,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:51:39Z",
+  "recordedAt": "2026-12-21T13:32:23Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=&type=search&indexerIds=841&limit=100&offset=0"

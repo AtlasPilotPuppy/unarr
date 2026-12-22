@@ -7,7 +7,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T07:02:27Z",
+        "date": "2026-12-21T13:20:20Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 732,
@@ -17,7 +17,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T07:02:25Z",
+        "date": "2026-12-21T13:20:18Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 732,
@@ -32,7 +32,7 @@
           "source": "Other",
           "url": "https://tr.anidub.com/engine/download.php?id=11111"
         },
-        "date": "2026-12-03T07:02:21Z",
+        "date": "2026-12-21T13:20:14Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 731,
@@ -42,7 +42,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "Nothing Here",
           "queryResults": "0",
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://tr.anidub.com/index.php?do=search"
         },
-        "date": "2026-12-03T07:02:19Z",
+        "date": "2026-12-21T13:20:12Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 731,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "episode": "28",
           "host": "localhost",
           "query": "Frieren",
@@ -70,7 +70,7 @@
           "source": "Other",
           "url": "https://tr.anidub.com/index.php?do=search"
         },
-        "date": "2026-12-03T07:02:17Z",
+        "date": "2026-12-21T13:20:10Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 731,
@@ -80,7 +80,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -88,7 +88,7 @@
           "source": "Other",
           "url": "https://tr.anidub.com/"
         },
-        "date": "2026-12-03T07:02:13Z",
+        "date": "2026-12-21T13:20:06Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 731,
@@ -98,7 +98,7 @@
         "data": {
           "elapsedTime": "4"
         },
-        "date": "2026-12-03T07:02:05Z",
+        "date": "2026-12-21T13:19:58Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 731,
@@ -108,7 +108,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T07:02:01Z",
+        "date": "2026-12-21T13:19:54Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 731,
@@ -3976,7 +3976,7 @@
     "sortKey": "date",
     "totalRecords": 21193
   },
-  "recordedAt": "2026-12-03T07:02:29Z",
+  "recordedAt": "2026-12-21T13:20:22Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"
