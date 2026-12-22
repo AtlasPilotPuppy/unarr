@@ -150,6 +150,29 @@ is, as in the originals, unless `ConsoleLogLevel` in `config.xml` or
 `SONARR__LOG__CONSOLEFORMAT=Clef`, writes one JSON object a line, for a log
 shipper (`RADARR__`, `PROWLARR__`, `LIDARR__` for the others).
 
+## Custom scripts
+
+A *Custom Script* connection (Settings > Connect) runs in Sonarr. In
+Radarr, Prowlarr and Lidarr it is kept and does nothing.
+
+- **The path** is the script's in the container, absolute, with no
+  arguments. The file must be executable and start with the program that
+  runs it (`#!/bin/bash`): no shell reads the path.
+- **The image.** The default image has no shell and no interpreter, so
+  only a static program can run there. For a shell script use the full
+  image, whose tags end in `-full`. *Test*, the log and a health check say
+  so when the interpreter is missing.
+- **The variables** are Sonarr's, and reach the script in lower case, as
+  from Sonarr in a container: `sonarr_eventtype`, `sonarr_series_title`,
+  `sonarr_episodefile_path`. The script also gets the daemon's own
+  environment, and runs in its folder and as its user.
+- **How long it may take.** An event waits for its script up to 5 minutes,
+  then goes on while the script keeps running: a script that needs the
+  download's own files must be done with them by then. A script is stopped
+  after 24 hours, and after 5 minutes in *Test*.
+- **What it prints** is in the log: standard output at Debug, standard
+  error at Error, 256 KB a run.
+
 ## Health check
 
 The image has no shell and no `curl`, so the daemon checks itself:

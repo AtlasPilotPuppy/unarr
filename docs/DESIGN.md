@@ -3379,6 +3379,53 @@ Asked by the maintainer on 14 December 2026 (#165, after #157).
   its next request carries them, also after a restart, and does not call
   the solver.
 
+### 21.22 How long a custom script is waited for
+
+Issue #205. Sonarr runs a *Custom Script* connection's script inside the
+event's handler and waits for it without a limit: the other notifications
+of the event, and the command that caused it, stand still until it ends,
+for ever if it does not.
+
+- **Decision.** An event waits for its script, up to 5 minutes. Past that
+  it goes on, with a warning in the log, and the script keeps running. A
+  connection runs one script at a time, its events in order. While one is
+  late the next events queue without waiting (1000 at most; more are
+  failures of the connection). A script still running after 24 hours is
+  stopped, with every program it started, and that is a failure. *Test*
+  stops it after 5 minutes.
+- **Why wait at all.** After an import the download is removed from its
+  client, files included. A script that reads
+  `sonarr_episodefile_sourcepath` finds them in Sonarr because the import
+  waits. Running every script apart, without waiting, would break those.
+- **Why not without a limit.** One script that hangs would stop every
+  import. The only scripts that see a difference are those that need the
+  download's files for longer than 5 minutes.
+- **No thread and no database connection is held.** The start runs on the
+  blocking pool, for a disk that does not answer; the rest is awaited.
+- **Output.** 256 KB a run is logged (standard output at Debug, standard
+  error at Error, as Sonarr), a line up to 8 KB; the rest is read and
+  dropped, with one warning. Sonarr keeps all of it in memory.
+- **Smaller differences from Sonarr.** The script's input is empty,
+  where Sonarr's never ends and a script that reads it hangs. A program
+  the script leaves in the background is not waited for. A file without
+  media info gives empty `sonarr_episodefile_mediainfo_*` variables, where
+  Sonarr fails and does not start the script. Arguments left in the
+  settings of an old connection are not passed, with a warning: Sonarr
+  refuses to save them and still passes the stored ones. Dates are always
+  written as Sonarr's container writes them (`12/21/2026 09:00:00`),
+  whatever the locale. A path that is not absolute is refused with a 400
+  that says so.
+- **Kept as Sonarr's.** Variable names reach the script in lower case, and
+  a missing value as an empty one. An exit code other than 0 is a failure
+  in *Test* only. Manual Interaction Required for a download that matches
+  no series, and any event of a series whose original language is unknown,
+  fail before the script starts, with Sonarr's message.
+- **How it is done.** `notifications/script.rs` is the part the four
+  personalities will share (`run`, `Variables`, `Scripts`);
+  `notifications/custom_script.rs` has Sonarr's variables, settings and
+  test. `CustomScriptCheck` is a health check of Unarr's own: it warns
+  when a script's interpreter is not there, as in the default image.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

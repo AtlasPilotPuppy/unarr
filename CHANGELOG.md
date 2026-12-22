@@ -11,6 +11,18 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- Sonarr runs *Custom Script* connections, for every event, with Sonarr's
+  variables (#205). **If you imported a Sonarr with such a connection, its
+  script starts running after this upgrade**: until now it was kept and did
+  nothing. Turn the connection off first if you do not want that. The
+  default image has no shell, so a shell script needs the full image (tags
+  ending in `-full`); *Test*, the log and a new health warning say so when
+  the script cannot start. *Differs* from Sonarr: an event waits for its
+  script 5 minutes at most, then goes on while the script keeps running; a
+  script is stopped after 24 hours; at most 256 KB of what it prints is
+  logged; arguments left in an old connection are not passed
+  (`docs/DESIGN.md`, section 21.22). Radarr, Prowlarr and Lidarr still
+  keep these connections without running them.
 - Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
   Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
   NzbIndex have the release's categories; Toloka keeps the session a

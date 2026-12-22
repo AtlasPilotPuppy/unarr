@@ -292,3 +292,70 @@ async fn a_download_client_test_with_a_warning_records_a_failure() {
     assert_eq!(body[0]["isWarning"], true, "{body}");
     assert_failed(&status(&state, ProviderKind::DownloadClient, 90).await);
 }
+
+/// A *Custom Script* connection through the API: its settings are checked,
+/// then the script is run, when it is saved and when it is tested.
+#[tokio::test]
+async fn a_custom_script_is_checked_and_tested() {
+    let script = |id: i64, path: &str, arguments: &str| {
+        json!({
+            "id": id,
+            "name": "Script",
+            "implementation": "CustomScript",
+            "configContract": "CustomScriptSettings",
+            "onGrab": true,
+            "fields": [{"name": "path", "value": path}, {"name": "arguments", "value": arguments}],
+            "tags": [],
+        })
+    };
+    let state = sonarr(vec![]).await;
+    state.start_runtime().await.expect("the command runtime");
+    state.commands().expect("the runtime").hold_scheduler();
+    let app = unarr_api::router(state.clone());
+    let url = "/api/v3/notification";
+    let test = "/api/v3/notification/test";
+    for (path, arguments, property, message) in [
+        ("script.sh", "", "Path", "Invalid Path: 'script.sh'"),
+        ("/bin/sh", "", "Path", "Must not be a descendant of '/bin'"),
+        (
+            "/config/a.sh",
+            "-v",
+            "Arguments",
+            "Arguments are no longer supported for custom scripts",
+        ),
+        ("/config/not there.sh", "", "Path", "File does not exist"),
+    ] {
+        for url in [url, test] {
+            let (code, body) = send(&app, "POST", url, script(0, path, arguments)).await;
+            assert_eq!(code, StatusCode::BAD_REQUEST, "{path}: {body}");
+            assert_eq!(body[0]["propertyName"], property, "{body}");
+            assert_eq!(body[0]["errorMessage"], message, "{body}");
+        }
+    }
+
+    let dir = scratch("script");
+    std::fs::create_dir_all(&dir).unwrap();
+    // Copied by another process, which leaves no writer open here.
+    for (name, text) in [("good", "#!/bin/sh\nexit 0\n"), ("bad", "#!/bin/sh\nexit 9\n")] {
+        let from = dir.join(format!("{name}.text"));
+        std::fs::write(&from, text).unwrap();
+        let installed = std::process::Command::new("install")
+            .args(["-m", "755"])
+            .args([&from, &dir.join(name)])
+            .status()
+            .unwrap();
+        assert!(installed.success());
+    }
+    let path = |name: &str| dir.join(name).to_str().unwrap().to_string();
+    let (code, body) = send(&app, "POST", url, script(0, &path("bad"), "")).await;
+    assert_eq!(code, StatusCode::BAD_REQUEST, "{body}");
+    assert_eq!(body[0]["errorMessage"], "Script exited with code: 9", "{body}");
+    let (code, saved) = send(&app, "POST", url, script(0, &path("good"), "")).await;
+    assert_eq!(code, StatusCode::CREATED, "{saved}");
+    let id = saved["id"].as_i64().unwrap();
+    back_off(&state, ProviderKind::Notification, id).await;
+    let (code, body) = send(&app, "POST", test, saved).await;
+    assert_eq!(code, StatusCode::OK, "{body}");
+    assert_cleared(&status(&state, ProviderKind::Notification, id).await);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
