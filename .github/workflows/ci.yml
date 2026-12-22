@@ -210,6 +210,7 @@ jobs:
     if: ${{ !cancelled() && needs.image.result == 'success' && (github.ref_type != 'tag' || needs.deny.result == 'success') }}
     runs-on: ubuntu-latest
     permissions: { contents: read, packages: write }
+    outputs: { digest: "${{ steps.push.outputs.digest }}" }
     steps:
       - uses: actions/download-artifact@v4
         with: { path: /tmp/digests, pattern: digest-*, merge-multiple: true }
@@ -228,11 +229,58 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
           flavor: latest=auto
       - name: Create and push manifest
+        id: push
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
             $(printf "$IMAGE@sha256:%s " *)
           docker buildx imagetools inspect "$IMAGE:${{ steps.meta.outputs.version }}"
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:${{ steps.meta.outputs.version }}" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+
+  # The full image (Dockerfile, stage `full`), under the same tags with
+  # `-full`. After the default image is out, and nothing waits for it: when
+  # it fails, the run is red and the rest is published all the same.
+  # Nothing is compiled: the binary comes out of the image `manifest` has
+  # just published, by digest. Only the packages are installed, for arm64 and
+  # armv7 under QEMU, hence one job. No layer cache, on purpose: each build
+  # takes the packages of that day, security fixes included.
+  full:
+    needs: manifest
+    # Said in full: the implicit success() would also ask it of `deny`,
+    # which does not stop a build of `main`.
+    if: ${{ !cancelled() && needs.manifest.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ env.IMAGE }}
+          # As in `manifest`; the suffix goes on every tag, `latest` too.
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          flavor: |
+            latest=auto
+            suffix=-full,onlatest=true
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: full
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          build-contexts: slim=docker-image://${{ env.IMAGE }}@${{ needs.manifest.outputs.digest }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            REVISION=${{ github.sha }}
 
   # A tag's GitHub Release: the static binaries copied out of the images just
   # published, the same bytes, with their checksums, and the version's
