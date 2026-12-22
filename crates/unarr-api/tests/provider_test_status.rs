@@ -378,7 +378,12 @@ async fn custom_script_is_checked_and_tested(state: AppState) {
     let id = saved["id"].as_i64().unwrap();
     back_off(&state, ProviderKind::Notification, id).await;
     let (code, body) = send(&app, "POST", test, saved).await;
-    assert_eq!(code, StatusCode::OK, "{body}");
+    // A test that passes has no content in Radarr 7 (recorded).
+    let passed = match state.personality() {
+        Personality::Radarr => StatusCode::NO_CONTENT,
+        _ => StatusCode::OK,
+    };
+    assert_eq!(code, passed, "{body}");
     assert_cleared(&status(&state, ProviderKind::Notification, id).await);
     std::fs::remove_dir_all(&dir).unwrap();
 }
