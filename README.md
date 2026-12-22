@@ -71,18 +71,20 @@ services:
     image: ghcr.io/unarr-hq/unarr:latest
     user: "1000:1000"            # owner of ./unarr
     environment:
-      UNARR_PERSONALITIES: sonarr
+      UNARR_PERSONALITIES: sonarr,radarr,prowlarr,lidarr
     ports:
-      - "8989:8989"
+      - "8989:8989"              # Sonarr
+      - "7878:7878"              # Radarr
+      - "9696:9696"              # Prowlarr
+      - "8686:8686"              # Lidarr
     volumes:
       - ./unarr:/config
       - /data:/data              # your media and downloads
     restart: unless-stopped
 ```
 
-Only Sonarr runs unless `UNARR_PERSONALITIES` says otherwise
-(`sonarr,radarr,prowlarr,lidarr` for all four). A blank start generates a
-new API key, as the originals do.
+If you don't want one of them, remove it from `UNARR_PERSONALITIES`, and
+its port from `ports`.
 
 ### Moving from Sonarr, Radarr, Prowlarr and Lidarr
 
@@ -98,7 +100,7 @@ database read-only and changes none of its data.
    paths the originals saw: the imported root folders and download client
    paths are used as they are. The config folders can be mounted
    read-only (`:ro`).
-3. Create `./unarr` (as above) and start Unarr, here with all four:
+3. Create `./unarr` (as above) and start Unarr:
 
    ```yaml
    services:
