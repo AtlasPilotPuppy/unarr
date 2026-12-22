@@ -41,8 +41,7 @@ The latest release is
 
 ## Getting started
 
-The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7
-(32-bit ARM: a Raspberry Pi 2, an older ARM NAS).
+The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7.
 
 | Tag | Version |
 |---|---|
@@ -174,60 +173,34 @@ health check.
 
 ## Major features
 
-- Sonarr, Radarr, Prowlarr and Lidarr at the versions pinned in
-  [upstream/](upstream), as their clients see them: `/api/v3` and
-  `/api/v1`, the SignalR feed, the official web UIs, every settings page.
-- Search on Newznab and Torznab indexers, with the originals' decision
-  rules (qualities, profiles, custom formats).
+- The official web UIs, with every settings page, and the same APIs.
+- Indexer search with the originals' qualities, profiles and custom formats.
 - Download clients: SABnzbd, NZBGet, qBittorrent, Transmission.
-- Completed downloads imported and renamed, media info through `ffprobe`
-  (not in the image: mount a static build at `/usr/local/bin/ffprobe`,
-  such as the `ffprobe` of John Van Sickle's
-  [static FFmpeg builds](https://johnvansickle.com/ffmpeg/): `amd64`, `arm64`, or `armhf` for armv7).
-- Series, movies, artists and albums looked up, added and refreshed from
-  the originals' metadata servers (`api.lidarr.audio` for Lidarr).
-- Notifications: Discord, webhook, Plex. Import lists: Simkl, and IMDb
-  and TMDb lists for Radarr.
-- Prowlarr: the Cardigann indexer definitions with their daily update, the
-  native indexers, FlareSolverr and HTTP or SOCKS proxies, the sync into
-  Sonarr, Radarr and Lidarr, inside Unarr or outside it.
-- Prowlarr answers a search repeated within 15 minutes from what the
-  indexers answered the first time, e.g. an interactive search after an
-  automatic one: fewer queries against the indexers' limits, but a release
-  published meanwhile shows up only once that answer expires
-  (`--search-cache-minutes`, 0 turns it off; the originals ask every time).
-- A backlog search, on by default at one search a day per application:
-  missing and cutoff-unmet episodes, movies or albums searched one at a
-  time by default (more with `UNARR_<APP>_BACKLOG_COUNT`), the oldest
-  searched first, so the backlog is found without *Search All* and its burst of
-  requests (`UNARR_<APP>_BACKLOG_MINUTES`, [docs/configuration.md](docs/configuration.md#backlog-search)).
-- Backups and restore, an original's backup included.
-- One static binary, one process; an internal error costs one request or
-  one command, not the process.
+- Automatic import and renaming of completed downloads. Media info needs
+  [`ffprobe`](https://johnvansickle.com/ffmpeg/), which the image does not
+  include: mount a static build at `/usr/local/bin/ffprobe`.
+- Notifications: Discord, webhook, Plex.
+- Import lists: Simkl, plus IMDb and TMDb for Radarr.
+- Prowlarr's indexers, FlareSolverr, proxies, and sync with Sonarr, Radarr
+  and Lidarr.
+- Fewer requests to your indexers: a search repeated within 15 minutes is
+  answered from memory.
+- A [backlog search](docs/configuration.md#backlog-search) that looks for
+  missing episodes, movies and albums a little at a time.
+- Backup and restore, including backups made by the originals.
 
 ### What it does not do
 
-- Other notifications, import lists (Trakt, Plex, RSS and the like),
-  download clients or indexer kinds: they keep their settings and do
-  nothing.
-- Metadata files (Kodi, Emby and the like); import scripts.
-- HTTPS (put a reverse proxy in front); OIDC sign-in; a UI language other
-  than English; PostgreSQL; its own updater (change the image tag).
-- For Lidarr: extra files (lyrics and the like),
-  `DownloadedAlbumsScan`, artists added by a scan, tag writing of formats
-  other than FLAC and MP3, and Lidarr's plugins: Lidarr 3 loads .NET
-  assemblies from its data folder, which Unarr cannot. `system/plugins`
-  lists none, and an install is refused. `docs/phase-6-lidarr.md` has the
-  details.
-
-[docs/radarr-left-out.md](docs/radarr-left-out.md) lists what is left out by
-decision for Radarr, and [docs/audit/README.md](docs/audit/README.md) the
-audits against the originals and what each found.
-
-Clients read the original's version in `system/status` (`version`), and
-Unarr's own in `packageVersion`; [CHANGELOG.md](CHANGELOG.md) says which
-originals each release answers as. New original releases are followed one
-by one ([#9](https://github.com/unarr-hq/unarr/issues/9)).
+- Other download clients, notifications and import lists (Trakt, Plex, RSS).
+  If you have one set up, it is kept but does nothing.
+- Metadata files for Kodi or Emby.
+- Import scripts.
+- HTTPS (use a reverse proxy) and OIDC sign-in.
+- Languages other than English.
+- PostgreSQL.
+- Updating itself: pull the new image instead.
+- Lidarr's plugins, lyrics and other extra files, and tag writing for
+  formats other than FLAC and MP3.
 
 ## Contribute
 
