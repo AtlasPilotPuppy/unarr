@@ -215,9 +215,13 @@ start_lidarr() {
     # variables, as before.
     local network=(-u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy -u ALL_PROXY -u all_proxy)
     if [ "$MOCK_IS_PROXY" = 1 ]; then
+        # DOTNET_SYSTEM_NET_DISABLEIPV6: the goldens are recorded without
+        # IPv6, whatever the machine has. With it the originals connect in
+        # another way and word a refused connection differently.
         network=(-u ALL_PROXY -u all_proxy -u https_proxy -u http_proxy -u no_proxy -u SSL_CERT_DIR
             HTTPS_PROXY="http://127.0.0.1:$MOCK_PORT" HTTP_PROXY="http://127.0.0.1:$MOCK_PORT"
-            NO_PROXY="localhost,127.0.0.1,::1,.invalid" SSL_CERT_FILE="$CACHE/mock-tls.crt")
+            NO_PROXY="localhost,127.0.0.1,::1,.invalid" SSL_CERT_FILE="$CACHE/mock-tls.crt"
+            DOTNET_SYSTEM_NET_DISABLEIPV6=1)
     fi
     env "${network[@]}" "$CACHE/Lidarr/Lidarr" -nobrowser -data="$data" >"$data/lidarr.stdout.log" 2>&1 &
     LIDARR_PID=$!

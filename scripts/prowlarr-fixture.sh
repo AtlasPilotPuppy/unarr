@@ -240,9 +240,13 @@ start_prowlarr() {
         if [ "${GOLDEN_APPS:-0}" != 1 ] && [ "${GOLDEN_LIDARR:-0}" != 1 ]; then
             direct+=",torznab.invalid"
         fi
+        # DOTNET_SYSTEM_NET_DISABLEIPV6: the goldens are recorded without
+        # IPv6, whatever the machine has. With it the originals connect in
+        # another way and word a refused connection differently.
         network=(-u ALL_PROXY -u all_proxy -u https_proxy -u http_proxy -u no_proxy -u SSL_CERT_DIR
             HTTPS_PROXY="http://127.0.0.1:$MOCK_PORT" HTTP_PROXY="http://127.0.0.1:$MOCK_PORT"
-            NO_PROXY="$direct" SSL_CERT_FILE="$CACHE/mock-tls.crt")
+            NO_PROXY="$direct" SSL_CERT_FILE="$CACHE/mock-tls.crt"
+            DOTNET_SYSTEM_NET_DISABLEIPV6=1)
     fi
     env "${network[@]}" "$CACHE/Prowlarr/Prowlarr" -nobrowser -data="$data" >"$data/prowlarr.stdout.log" 2>&1 &
     PROWLARR_PID=$!
@@ -313,6 +317,7 @@ start_app() {
     env -u ALL_PROXY -u all_proxy -u https_proxy -u http_proxy -u no_proxy -u SSL_CERT_DIR \
         HTTPS_PROXY="http://127.0.0.1:$MOCK_PORT" HTTP_PROXY="http://127.0.0.1:$MOCK_PORT" \
         NO_PROXY="localhost,127.0.0.1,::1,.invalid" SSL_CERT_FILE="$CACHE/mock-tls.crt" \
+        DOTNET_SYSTEM_NET_DISABLEIPV6=1 \
         "$binary" -nobrowser -data="$data" >"$data/$name.stdout.log" 2>&1 &
     APP_PIDS+=($!)
     for _ in $(seq 1 120); do

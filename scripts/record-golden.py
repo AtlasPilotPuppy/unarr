@@ -57,6 +57,7 @@ import datetime
 import http.cookiejar
 import json
 import os
+import pwd
 import re
 import socket
 import struct
@@ -267,6 +268,19 @@ class SignalrTap(threading.Thread):
         print(f"[golden] signalr: {total} messages after {len(steps)} steps -> signalr.json", file=sys.stderr)
 
 
+def as_root(body, user: str):
+    """An answer with the user the original runs as, where it names it (a
+    folder it cannot write to), given as `root`: the name in the goldens,
+    which the contract tests replace by their own. The recording does not
+    depend on who makes it."""
+    for failure in body if isinstance(body, list) else []:
+        values = failure.get("formattedMessagePlaceholderValues") if isinstance(failure, dict) else None
+        if isinstance(values, dict) and values.get("user") == user:
+            values["user"] = "root"
+            failure["errorMessage"] = failure["errorMessage"].replace(f"by user '{user}'", "by user 'root'")
+    return body
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", required=True)
@@ -296,6 +310,8 @@ def main():
         return text.replace(json.dumps(data_dir)[1:-1], "/config").replace(data_dir, "/config")
 
 
+    # The original is started by the script that starts this: the same user.
+    user = pwd.getpwuid(os.geteuid()).pw_name
     args.out.mkdir(parents=True, exist_ok=True)
     base = args.base_url.rstrip("/")
 
@@ -432,7 +448,7 @@ def main():
             # list do not drift as the calendar moves on.
             "recordedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "status": status,
-            "body": body,
+            "body": as_root(body, user),
         }
         if to_mock:
             golden["request"]["target"] = "mock"
