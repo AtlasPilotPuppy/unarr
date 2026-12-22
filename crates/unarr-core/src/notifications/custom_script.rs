@@ -1,6 +1,8 @@
 //! Sonarr's *Custom Script* connection, after its `CustomScript` and
 //! `CustomScriptSettings`: the environment variables of each event, the
-//! rules of the settings and the test. `script` runs it.
+//! rules of the settings and the test. `script` runs it. Prowlarr's is the
+//! same class under its own name: what is not about a series is shared, each
+//! variable named after the application (`sonarr_`, `prowlarr_`).
 //!
 //! Existing scripts read these variables, so each has the original's name
 //! and form: enumerations by name, booleans `True` and `False`, dates as
@@ -81,7 +83,7 @@ fn date(d: DateTime<Utc>) -> String {
 }
 
 /// `bool.ToString()`.
-fn boolean(b: bool) -> &'static str {
+pub(crate) fn boolean(b: bool) -> &'static str {
     if b {
         "True"
     } else {
@@ -124,11 +126,13 @@ fn three_letter_code(language: i64) -> Option<&'static str> {
         .copied()
 }
 
-fn event(event_type: &str, ctx: &Context<'_>) -> Variables {
+/// What every event has.
+pub(crate) fn event(event_type: &str, ctx: &Context<'_>) -> Variables {
+    let app = &ctx.identity.app_name;
     let mut v = Variables::default();
-    v.set("Sonarr_EventType", event_type)
-        .set("Sonarr_InstanceName", &ctx.identity.instance_name)
-        .set("Sonarr_ApplicationUrl", ctx.application_url);
+    v.set(&format!("{app}_EventType"), event_type)
+        .set(&format!("{app}_InstanceName"), &ctx.identity.instance_name)
+        .set(&format!("{app}_ApplicationUrl"), ctx.application_url);
     v
 }
 
@@ -492,13 +496,9 @@ pub fn series_delete(series: &Series, deleted_files: bool, ctx: &Context<'_>) ->
 
 /// `OnHealthIssue`, and `OnHealthRestored` with the check that failed.
 pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variables {
-    let name = if restored { "HealthRestored" } else { "HealthIssue" };
-    let prefix = if restored {
-        "Sonarr_Health_Restored"
-    } else {
-        "Sonarr_Health_Issue"
-    };
-    let mut v = event(name, ctx);
+    let what = if restored { "Restored" } else { "Issue" };
+    let prefix = format!("{}_Health_{what}", ctx.identity.app_name);
+    let mut v = event(&format!("Health{what}"), ctx);
     v.set(&format!("{prefix}_Level"), pascal(check.kind.as_str()))
         .set(&format!("{prefix}_Message"), &check.message)
         .set(&format!("{prefix}_Type"), check.source)
@@ -508,10 +508,11 @@ pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variabl
 
 /// `OnApplicationUpdate`.
 pub fn application_update(update: &ApplicationUpdateMessage, ctx: &Context<'_>) -> Variables {
+    let app = &ctx.identity.app_name;
     let mut v = event("ApplicationUpdate", ctx);
-    v.set("Sonarr_Update_Message", &update.message)
-        .set("Sonarr_Update_NewVersion", &update.new_version)
-        .set("Sonarr_Update_PreviousVersion", &update.previous_version);
+    v.set(&format!("{app}_Update_Message"), &update.message)
+        .set(&format!("{app}_Update_NewVersion"), &update.new_version)
+        .set(&format!("{app}_Update_PreviousVersion"), &update.previous_version);
     v
 }
 

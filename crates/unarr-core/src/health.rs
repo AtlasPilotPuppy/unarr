@@ -505,6 +505,7 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
                 | "ApiKeyValidationCheck"
                 | "AllowedHostsCheck"
                 | "SystemTimeCheck"
+                | "CustomScriptCheck"
         ),
         // The rest of Prowlarr's are its alone.
         _ if matches!(
@@ -522,7 +523,7 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
         }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
-        // Sonarr alone runs custom scripts so far.
+        // Sonarr and Prowlarr (above) run custom scripts so far.
         _ if source == "CustomScriptCheck" => personality == crate::Personality::Sonarr,
         // The definitions are Prowlarr's alone.
         _ if matches!(source, "IndexerNoDefinitionCheck" | "OutdatedDefinitionCheck") => false,
@@ -2240,11 +2241,8 @@ mod tests {
             "{}",
             verdict.message
         );
-        for other in [
-            crate::Personality::Radarr,
-            crate::Personality::Lidarr,
-            crate::Personality::Prowlarr,
-        ] {
+        assert!(runs_for(crate::Personality::Prowlarr, "CustomScriptCheck"));
+        for other in [crate::Personality::Radarr, crate::Personality::Lidarr] {
             assert!(!runs_for(other, "CustomScriptCheck"));
         }
     }

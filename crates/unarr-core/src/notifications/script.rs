@@ -1,7 +1,7 @@
 //! Running a user's script, after the originals'
 //! `ProcessProvider.StartAndCapture`: what the *Custom Script* connections
 //! of every personality share. The variables of each event are its own
-//! (`custom_script` has Sonarr's).
+//! (`custom_script` has Sonarr's, `prowlarr::notifications` Prowlarr's grab).
 //!
 //! The script is started by its path, with no arguments and no shell in
 //! between, in the daemon's working directory and with the daemon's
@@ -347,6 +347,18 @@ impl Scripts {
     /// that it goes on by itself. How it went is recorded when it ends. An
     /// exit code other than 0 is no failure, as for the originals.
     pub async fn send(&self, statuses: &Statuses, job: Job) {
+        self.queue(statuses, job, true).await;
+    }
+
+    /// The same for an event a request waits for: it waits for its own
+    /// script alone. Behind another event's it goes on at once, and the
+    /// script runs in its turn. The original runs the scripts of two
+    /// requests side by side, so neither waits for the other's.
+    pub async fn send_in_request(&self, statuses: &Statuses, job: Job) {
+        self.queue(statuses, job, false).await;
+    }
+
+    async fn queue(&self, statuses: &Statuses, job: Job, behind_others: bool) {
         let queue = self.queues.lock().recover().entry(job.id).or_default().clone();
         let (id, name, what, now) = (job.id, job.name.clone(), job.what, job.now);
         let (done, ended) = oneshot::channel();
@@ -369,7 +381,7 @@ impl Scripts {
         if start {
             tokio::spawn(work(queue.clone(), statuses.clone(), self.limit));
         }
-        if overdue {
+        if overdue || !(start || behind_others) {
             return;
         }
         if tokio::time::timeout(self.wait, ended).await.is_err() {

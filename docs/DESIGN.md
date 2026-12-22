@@ -3420,11 +3420,25 @@ for ever if it does not.
   in *Test* only. Manual Interaction Required for a download that matches
   no series, and any event of a series whose original language is unknown,
   fail before the script starts, with Sonarr's message.
+- **Prowlarr.** The same runner, limits, settings and *Test*, with the
+  variables of its own `CustomScript`. Its original runs a grab's script
+  inside the application's download request, which is answered when the
+  script ends; so does Unarr, 5 minutes at most. The original runs the
+  scripts of two requests side by side, Unarr one at a time: a grab that
+  finds its connection busy is answered without waiting, and its script
+  runs in its turn. A client that gives up does not stop the connections
+  that follow. A category of the indexer's own has no name, and is an empty
+  item of `prowlarr_release_categories`. An application's download has no
+  size and the date `0001-01-01T00:00:00Z`, which the original shifts in a
+  time zone west of Greenwich. No event of Prowlarr's is known to throw
+  before the script starts.
 - **How it is done.** `notifications/script.rs` is the part the four
   personalities will share (`run`, `Variables`, `Scripts`);
   `notifications/custom_script.rs` has Sonarr's variables, settings and
-  test. `CustomScriptCheck` is a health check of Unarr's own: it warns
-  when a script's interpreter is not there, as in the default image.
+  test, and what Prowlarr shares with it; Prowlarr's grab is in
+  `prowlarr/notifications.rs`. `CustomScriptCheck` is a health check of
+  Unarr's own: it warns when a script's interpreter is not there, as in
+  the default image.
 
 ## 22. The server outside the API, as the originals' pipeline
 

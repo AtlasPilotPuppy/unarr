@@ -19,6 +19,7 @@ use crate::model::{
     CustomFormat, Episode, EpisodeFile, Protocol, Provider, ProviderKind, QualityModel, ReleaseType, Series,
     SeriesType, Tag,
 };
+use crate::prowlarr::notifications::{script_variables, GrabEvent, GrabTrigger};
 
 fn now() -> DateTime<Utc> {
     "2026-12-21T09:00:00Z".parse().unwrap()
@@ -1015,9 +1016,9 @@ async fn a_script_without_end_is_a_failure() {
     assert!(escalation(&notifier, 1).await > 0);
 }
 
-/// The other personalities keep the connection and run nothing.
+/// Radarr and Lidarr keep the connection and run nothing.
 #[tokio::test]
-async fn sonarr_alone_runs_scripts() {
+async fn sonarr_and_prowlarr_run_scripts() {
     let folder = Folder::new("others");
     let path = folder.script("script", &format!("echo ran >> '{}'", folder.path("out")));
     let check = HealthCheck {
@@ -1026,14 +1027,16 @@ async fn sonarr_alone_runs_scripts() {
         message: "Missing".into(),
         wiki_url: String::new(),
     };
-    for app in ["Radarr", "Lidarr", "Prowlarr"] {
+    for app in ["Radarr", "Lidarr"] {
         let notifier = notifier(app, vec![connection(1, &path, vec![])]);
         notifier.on_health_issue(&check, now()).await;
         assert!(folder.lines("out").is_empty(), "{app}");
     }
-    let notifier = notifier("Sonarr", vec![connection(1, &path, vec![])]);
-    notifier.on_health_issue(&check, now()).await;
-    assert_eq!(folder.lines("out"), ["ran"]);
+    for app in ["Sonarr", "Prowlarr"] {
+        let notifier = notifier(app, vec![connection(1, &path, vec![])]);
+        notifier.on_health_issue(&check, now()).await;
+    }
+    assert_eq!(folder.lines("out"), ["ran", "ran"]);
 }
 
 #[tokio::test]
@@ -1066,4 +1069,245 @@ async fn the_test_runs_the_script_and_reads_its_exit_code() {
             absent,
         ]
     );
+}
+
+// Prowlarr's: the same class with its own name, and a grab of its own.
+
+const PROWLARR: &[(&str, &str)] = &[
+    ("prowlarr_instancename", "Prowlarr (4K)"),
+    ("prowlarr_applicationurl", "https://prowlarr.test"),
+];
+
+fn with_prowlarr<T>(build: impl FnOnce(&Context<'_>) -> T) -> T {
+    build(&Context {
+        identity: &Identity {
+            instance_name: "Prowlarr (4K)".into(),
+            app_name: "Prowlarr".into(),
+            ..Identity::default()
+        },
+        application_url: "https://prowlarr.test",
+        tags: &[],
+        now: now(),
+    })
+}
+
+/// A release of a search, sent to a client.
+fn prowlarr_grab() -> GrabEvent {
+    GrabEvent {
+        indexer_id: 1,
+        indexer_tags: vec![1],
+        successful: true,
+        source: "Prowlarr".into(),
+        host: "192.0.2.7".into(),
+        redirect: true,
+        trigger: GrabTrigger::Manual,
+        download_client: Some("My SAB".into()),
+        download_client_type: Some("SABnzbd".into()),
+        download_id: Some("SABnzbd_nzo_1".into()),
+        title: "Firefly.S01.1080p.WEB-DL-GROUP".into(),
+        indexer: "Some Tracker".into(),
+        size: Some(4_294_967_296),
+        // The second is the indexer's own, which has no name.
+        categories: vec![Some("TV/HD".into()), None],
+        genres: vec!["Drama".into(), "Science Fiction".into()],
+        flags: vec!["freeleech".into(), "internal".into()],
+        publish_date: Some("2026-12-20T03:04:05.678Z".parse().unwrap()),
+    }
+}
+
+/// An application's download: a title and an indexer.
+fn prowlarr_download() -> GrabEvent {
+    GrabEvent {
+        source: "Sonarr".into(),
+        redirect: false,
+        trigger: GrabTrigger::Api,
+        download_client: None,
+        download_client_type: None,
+        download_id: None,
+        size: None,
+        categories: Vec::new(),
+        genres: Vec::new(),
+        flags: Vec::new(),
+        publish_date: None,
+        ..prowlarr_grab()
+    }
+}
+
+#[test]
+fn prowlarrs_grab_gives_the_originals_variables() {
+    let common: &[(&str, &str)] = &[
+        ("prowlarr_eventtype", "Grab"),
+        ("prowlarr_release_title", "Firefly.S01.1080p.WEB-DL-GROUP"),
+        ("prowlarr_release_indexer", "Some Tracker"),
+        ("prowlarr_host", "192.0.2.7"),
+    ];
+    assert_variables(
+        Ok(with_prowlarr(|c| script_variables(&prowlarr_grab(), c))),
+        &[
+            PROWLARR,
+            common,
+            &[
+                ("prowlarr_release_size", "4294967296"),
+                ("prowlarr_release_genres", "Drama|Science Fiction"),
+                ("prowlarr_release_categories", "TV/HD|"),
+                ("prowlarr_release_indexerflags", "freeleech|internal"),
+                ("prowlarr_release_publishdate", "2026-12-20T03:04:05Z"),
+                ("prowlarr_download_client", "My SAB"),
+                ("prowlarr_download_client_type", "SABnzbd"),
+                ("prowlarr_download_id", "SABnzbd_nzo_1"),
+                ("prowlarr_source", "Prowlarr"),
+                ("prowlarr_redirect", "True"),
+            ],
+        ],
+    );
+    assert_variables(
+        Ok(with_prowlarr(|c| script_variables(&prowlarr_download(), c))),
+        &[
+            PROWLARR,
+            common,
+            &[
+                ("prowlarr_release_size", ""),
+                ("prowlarr_release_genres", ""),
+                ("prowlarr_release_categories", ""),
+                ("prowlarr_release_indexerflags", ""),
+                ("prowlarr_release_publishdate", "0001-01-01T00:00:00Z"),
+                ("prowlarr_download_client", ""),
+                ("prowlarr_download_client_type", ""),
+                ("prowlarr_download_id", ""),
+                ("prowlarr_source", "Sonarr"),
+                ("prowlarr_redirect", "False"),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn prowlarrs_health_gives_the_originals_variables() {
+    let wiki = "https://wiki.servarr.com/prowlarr/system#indexers-are-unavailable-due-to-failures";
+    let check = HealthCheck {
+        source: "IndexerStatusCheck",
+        kind: HealthType::Warning,
+        message: "Indexers unavailable due to failures: Some Tracker".into(),
+        wiki_url: wiki.into(),
+    };
+    for (restored, event, prefix) in [
+        (false, "HealthIssue", "issue"),
+        (true, "HealthRestored", "restored"),
+    ] {
+        let names = ["level", "message", "type", "wiki"].map(|n| format!("prowlarr_health_{prefix}_{n}"));
+        assert_variables(
+            Ok(with_prowlarr(|c| custom_script::health(&check, restored, c))),
+            &[
+                PROWLARR,
+                &[
+                    ("prowlarr_eventtype", event),
+                    (&names[0], "Warning"),
+                    (&names[1], "Indexers unavailable due to failures: Some Tracker"),
+                    (&names[2], "IndexerStatusCheck"),
+                    (&names[3], wiki),
+                ],
+            ],
+        );
+    }
+}
+
+#[test]
+fn prowlarrs_application_update_gives_the_originals_variables() {
+    let update = ApplicationUpdateMessage::new("Prowlarr", "0.1.0", "0.2.0");
+    assert_variables(
+        Ok(with_prowlarr(|c| custom_script::application_update(&update, c))),
+        &[
+            PROWLARR,
+            &[
+                ("prowlarr_eventtype", "ApplicationUpdate"),
+                ("prowlarr_update_message", "Prowlarr updated from 0.1.0 to 0.2.0"),
+                ("prowlarr_update_newversion", "0.2.0"),
+                ("prowlarr_update_previousversion", "0.1.0"),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn prowlarr_refuses_the_settings_in_the_originals_words() {
+    let failures = crate::prowlarr::notifications::validate(&connection(0, "script.sh", vec![]));
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0].error_message, "Invalid Path: 'script.sh'");
+}
+
+fn grab_connection(id: i64, path: &str, tags: Vec<i64>, manual: bool) -> Provider {
+    Provider {
+        attributes: json!({"onGrab": true, "includeManualGrabs": manual}),
+        ..connection(id, path, tags)
+    }
+}
+
+/// End to end: the connections with a tag of the indexer, a manual grab
+/// only where it is asked for, each waited for; *Test* runs it too.
+#[tokio::test]
+async fn a_grab_in_prowlarr_runs_the_scripts_of_its_connections() {
+    let folder = Folder::new("prowlarr-grab");
+    let write = |name: &str| {
+        folder.script(
+            name,
+            &format!(
+                "echo \"{name} $prowlarr_eventtype $prowlarr_source\" >> '{}'\nexit 7",
+                folder.path("out")
+            ),
+        )
+    };
+    let notifier = notifier(
+        "Prowlarr",
+        vec![
+            grab_connection(1, &write("tagged"), vec![1], true),
+            grab_connection(2, &write("other"), vec![3], true),
+            grab_connection(3, &write("api"), vec![], false),
+            grab_connection(4, &folder.path("absent"), vec![], true),
+        ],
+    );
+    notifier.on_prowlarr_grab(&prowlarr_download(), now()).await;
+    assert_eq!(folder.lines("out"), ["tagged Grab Sonarr", "api Grab Sonarr"]);
+    assert_eq!(escalation(&notifier, 1).await, 0);
+    assert!(escalation(&notifier, 4).await > 0);
+    notifier.on_prowlarr_grab(&prowlarr_grab(), now()).await;
+    assert_eq!(folder.lines("out")[2..], ["tagged Grab Prowlarr"]);
+
+    let good = folder.script("good", "[ \"$prowlarr_eventtype\" = Test ]");
+    let def = NotificationDefinition::from_provider(&connection(0, &good, vec![]));
+    let TestOutcome::Failures(failures) = notifier.test(&def, now()).await else {
+        panic!("a script's test ends in failures");
+    };
+    assert!(failures.is_empty());
+}
+
+/// Two grabs at once: the second request does not wait for the first
+/// one's script, as in the original, and its own runs after it.
+#[tokio::test]
+async fn a_grab_does_not_wait_for_the_script_of_another() {
+    let folder = Folder::new("prowlarr-two");
+    let (out, go) = (folder.path("out"), folder.path("go"));
+    let slow = folder.script(
+        "slow",
+        &format!(
+            "echo \"start $prowlarr_source\" >> '{out}'\nwhile [ ! -e '{go}' ]; do sleep 0.05; done\n\
+             echo \"end $prowlarr_source\" >> '{out}'"
+        ),
+    );
+    let notifier = notifier("Prowlarr", vec![grab_connection(1, &slow, vec![], true)]);
+    let (one, two) = (prowlarr_download(), prowlarr_grab());
+    let first = notifier.on_prowlarr_grab(&one, now());
+    let second = async {
+        folder.wait_for("out", &["start Sonarr"]).await;
+        notifier.on_prowlarr_grab(&two, now()).await;
+        // Answered with the first still running.
+        assert_eq!(folder.lines("out"), ["start Sonarr"]);
+        std::fs::write(&go, "").unwrap();
+    };
+    tokio::join!(first, second);
+    folder
+        .wait_for(
+            "out",
+            &["start Sonarr", "end Sonarr", "start Prowlarr", "end Prowlarr"],
+        )
+        .await;
 }

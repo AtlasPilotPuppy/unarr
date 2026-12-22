@@ -1129,7 +1129,7 @@ impl Service {
                 indexer: indexer.map(|p| p.name).unwrap_or_default(),
                 size: release.and_then(|r| r.size),
                 categories: release
-                    .map(|r| r.categories.iter().filter_map(|c| c.name.clone()).collect())
+                    .map(|r| r.categories.iter().map(|c| c.name.clone()).collect())
                     .unwrap_or_default(),
                 genres: release.map(|r| r.genres.clone()).unwrap_or_default(),
                 flags: release

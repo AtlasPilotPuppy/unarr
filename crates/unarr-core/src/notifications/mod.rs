@@ -373,6 +373,8 @@ pub(crate) struct Statuses {
     db: Db,
     /// The process start its grace period counts from.
     started_at: DateTime<Utc>,
+    /// Prowlarr logs a grab that failed at Error, and the rest at Warn.
+    grab_failure_is_error: bool,
 }
 
 impl Statuses {
@@ -428,7 +430,11 @@ impl Statuses {
             Ok(()) => self.record_success(id).await,
             Err(e) => {
                 self.record_failure(id, now).await;
-                tracing::warn!(notification = %name, error = %e, "unable to send {what} notification");
+                if self.grab_failure_is_error && what == "OnGrab" {
+                    tracing::error!(notification = %name, error = %e, "unable to send {what} notification");
+                } else {
+                    tracing::warn!(notification = %name, error = %e, "unable to send {what} notification");
+                }
             }
         }
     }
@@ -462,6 +468,7 @@ impl Notifier {
             statuses: Statuses {
                 db: db.clone(),
                 started_at,
+                grab_failure_is_error: identity.app_name == "Prowlarr",
             },
             scripts: script::Scripts::default(),
             db,
@@ -617,10 +624,14 @@ impl Notifier {
         self.statuses.deliver_to(id, name, what, now, result).await;
     }
 
-    /// Whether `def` runs a script. Sonarr's alone do: the other
+    /// Whether `def` runs a script. Sonarr's and Prowlarr's do: the other
     /// personalities keep theirs and run nothing.
-    fn is_script(&self, def: &NotificationDefinition) -> bool {
-        def.implementation == "CustomScript" && self.identity.read().recover().app_name == "Sonarr"
+    pub(crate) fn is_script(&self, def: &NotificationDefinition) -> bool {
+        def.implementation == "CustomScript"
+            && matches!(
+                self.identity.read().recover().app_name.as_str(),
+                "Sonarr" | "Prowlarr"
+            )
     }
 
     /// Run a connection's script for an event, or record why there is
@@ -633,23 +644,45 @@ impl Notifier {
         variables: Result<script::Variables, String>,
         now: DateTime<Utc>,
     ) {
+        match variables {
+            Ok(variables) => {
+                let job = Self::script_job(def, what, variables, now);
+                self.scripts.send(&self.statuses, job).await;
+            }
+            Err(e) => self.deliver(def, what, now, Err(e)).await,
+        }
+    }
+
+    /// The same for an event that a request waits for
+    /// (`script::Scripts::send_in_request`).
+    pub(crate) async fn run_script_in_request(
+        &self,
+        def: &NotificationDefinition,
+        what: &'static str,
+        variables: script::Variables,
+        now: DateTime<Utc>,
+    ) {
+        let job = Self::script_job(def, what, variables, now);
+        self.scripts.send_in_request(&self.statuses, job).await;
+    }
+
+    fn script_job(
+        def: &NotificationDefinition,
+        what: &'static str,
+        variables: script::Variables,
+        now: DateTime<Utc>,
+    ) -> script::Job {
         let settings = custom_script::Settings::from_value(&def.settings);
         if !settings.arguments.trim().is_empty() {
             tracing::warn!(notification = %def.name, "the script runs without the arguments its connection still has: they are no longer supported");
         }
-        match variables {
-            Ok(variables) => {
-                let job = script::Job {
-                    id: def.id,
-                    name: def.name.clone(),
-                    path: settings.path,
-                    what,
-                    variables,
-                    now,
-                };
-                self.scripts.send(&self.statuses, job).await;
-            }
-            Err(e) => self.deliver(def, what, now, Err(e)).await,
+        script::Job {
+            id: def.id,
+            name: def.name.clone(),
+            path: settings.path,
+            what,
+            variables,
+            now,
         }
     }
 
