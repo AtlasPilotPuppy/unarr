@@ -530,6 +530,41 @@ pub fn ui_router(_state: &AppState) -> Router<AppState> {
     ui
 }
 
+/// A shared handler's missing id, as Lidarr and Prowlarr answer it: the
+/// repository's `ModelNotFoundException`, naming the entity, reaches the
+/// exception handler, where Sonarr and Radarr answer the framework's 404.
+/// (Lidarr's and Prowlarr's `RestController` makes it that 404 only for an
+/// action that itself says `[RestGetById]`, and no override repeats it.)
+async fn named_not_found(
+    entity: &'static str,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let id = request.uri().path().rsplit('/').next().unwrap_or("").to_string();
+    let response = next.run(request).await;
+    if response
+        .extensions()
+        .get::<crate::error::NotFoundProblem>()
+        .is_some()
+    {
+        return crate::error::ApiError::ModelNotFound(format!("{entity} with ID {id} does not exist"))
+            .into_response();
+    }
+    response
+}
+
+/// `GET` by id of a shared handler, its missing id named after `entity`.
+pub(crate) fn by_id<H, T>(handler: H, entity: &'static str) -> axum::routing::MethodRouter<AppState>
+where
+    H: axum::handler::Handler<T, AppState>,
+    T: 'static,
+{
+    get(handler).layer(axum::middleware::from_fn(move |req, next| {
+        named_not_found(entity, req, next)
+    }))
+}
+
 /// The originals answer an unknown API path with an empty 404, and any
 /// other method on it with 405 `Allow: GET`: their catch-all route takes
 /// `GET` alone (recorded on Sonarr 4.0.20 and Radarr 6.4.4, under `/api/v3`

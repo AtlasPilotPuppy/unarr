@@ -37,15 +37,17 @@ The method of audit 8, applied to Prowlarr, by machine where it could be:
 
 - **The id-less forms**: ten `DELETE`s (`/applications`, `/appprofile`,
   `/command`, `/customfilter`, `/downloadclient`, `/indexer`,
-  `/indexerproxy`, `/notification`, `/system/backup`, `/tag`), and
-  `PUT /tag`, which the HTTP audit found in the original's `Allow`: the same
-  `{id:int?}` routes audit 8 left open for Radarr. Low.
+  `/indexerproxy`, `/notification`, `/system/backup`, `/tag`). Not a
+  difference: `[RestDeleteById]` is `{id:int}`, both answer 405. `PUT` is
+  `{id:int?}`: Unarr's `Allow` left it out. Low. Fixed, test
+  `allow_names_the_put_without_an_id`.
 - **`GET /search/{id}`**: inherited, answered by the original with
   `NotImplementedException`. Harmless.
 - **`GET /command/{id}` of a command that does not exist**: the same 404,
-  with the headers of Unarr's error path (`charset`, `Vary`,
+  with the headers of a controller's answer (`charset`, `Vary`,
   `X-Application-Version`) where the original's exception middleware
-  writes none. Low.
+  writes none. Low. Fixed, with tags, custom filters and app profiles, test
+  `a_missing_id_of_prowlarrs_is_the_exception_handlers_answer`.
 - **`LogIndexerResponse`** (Settings > Development, not in the menu) is
   stored and not applied: Unarr does not write the indexers' pages to its
   trace log. Low: a diagnostic of the original. It is what the homelab
