@@ -157,7 +157,8 @@ These hold for the whole run, whatever a step below says.
    cannot; when the API is out of reach, add `RELEASES=tags`
    (`make upstream-<app> TARGET=<target> RELEASES=tags`): with `TARGET`
    given, the tags are enough, since no pre-release flag has to be read to
-   choose the target.
+   choose the target. A warning that the original's update server does not
+   list the target, or did not answer, does not stop the port.
 
    **Decisions without their log row.** A run made under an earlier
    version of this file may have left final decisions in the PR's table
@@ -943,8 +944,9 @@ are made under section 10.
 3. `python3 -I scripts/route-audit.py --app <app> --source .cache/src/<App>/src`
    (section 3, Routes): every difference ported or explained in the PR.
 4. The replays against `unarrd` on the fixtures (`make run-both` in the
-   background, then `make bazarr-radarr prowlarr-radarr recyclarr-radarr`
-   for Radarr, `make bazarr prowlarr recyclarr` for Sonarr).
+   background, then `make bazarr-radarr prowlarr-sync-radarr
+   recyclarr-radarr` for Radarr, `make bazarr prowlarr-sync recyclarr`
+   for Sonarr).
 5. `scripts/http-audit.py` (`make http-audit`) needs the original running:
    it goes to "Left to check by hand" (fixed rule 3), and section 10
    runs it. It asks with the default `Accept` alone, so it does

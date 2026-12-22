@@ -63,7 +63,9 @@ fn app_with_config_file(
     let legacy = dir.join(personality.legacy_db_file());
     match personality {
         Personality::Radarr => unarr_import::radarr::import(&legacy, &db).map(|_| ()),
-        _ => unarr_import::sonarr::import(&legacy, &db).map(|_| ()),
+        Personality::Lidarr => unarr_import::lidarr::import(&legacy, &db).map(|_| ()),
+        Personality::Prowlarr => unarr_import::prowlarr::import(&legacy, &db).map(|_| ()),
+        Personality::Sonarr => unarr_import::sonarr::import(&legacy, &db).map(|_| ()),
     }
     .expect("import fixture");
     let mut host = unarr_import::config_xml::read(&dir.join("config.xml"), personality.default_port())
@@ -3183,5 +3185,140 @@ async fn a_paged_list_takes_what_the_original_binds() {
                 String::from_utf8_lossy(&body)
             );
         }
+    }
+}
+
+/// `[RestPutById]` is `{id:int?}` and `[RestDeleteById]` is `{id:int}` in
+/// every original: a resource's own path takes `PUT`, not `DELETE`, and the
+/// `Allow` of its 405 says so (recorded from Prowlarr 3.2.1 on `/tag`).
+#[tokio::test]
+async fn allow_names_the_put_without_an_id() {
+    let key = [("X-Api-Key", KEY)];
+    for (personality, base, path, allow) in [
+        (Personality::Prowlarr, "", "/api/v1/tag", "GET, POST, PUT"),
+        (Personality::Prowlarr, "", "/api/v1/tag/", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "/base",
+            "/base/api/v1/tag",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/applications",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/appprofile", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/customfilter",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/downloadclient",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/indexer", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/indexerproxy",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/notification",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/config/host", "GET, PUT"),
+        // No `PUT` at all, and a path that is not the API's.
+        (Personality::Prowlarr, "", "/api/v1/command", "GET, POST"),
+        (Personality::Prowlarr, "", "/api/v3/tag", "GET"),
+        (Personality::Sonarr, "", "/api/v3/tag", "GET, POST, PUT"),
+        (Personality::Radarr, "", "/api/v3/tag", "GET, POST, PUT"),
+        (Personality::Lidarr, "", "/api/v1/tag", "GET, POST, PUT"),
+    ] {
+        let app = app_for(personality, base);
+        let (status, headers, _) = ask(&app, "DELETE", path, &key, "").await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED, "{personality:?} {path}");
+        assert_eq!(header(&headers, "allow"), Some(allow), "{personality:?} {path}");
+    }
+}
+
+/// A `PUT` on a resource's own path is the one its body names, for the
+/// resources only Prowlarr has too.
+#[tokio::test]
+async fn prowlarr_takes_a_put_without_an_id_in_the_path() {
+    let app = app_for(Personality::Prowlarr, "");
+    let json = [("X-Api-Key", KEY), ("Content-Type", "application/json")];
+    let (status, _, body) = ask(
+        &app,
+        "PUT",
+        "/api/v1/appprofile",
+        &json,
+        r#"{"id": 1, "name": "Renamed", "enableRss": true, "minimumSeeders": 1}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::ACCEPTED);
+    let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!((&body["id"], &body["name"]), (&1.into(), &"Renamed".into()));
+    // Neither the path nor the body names one: `Id` must be over 0.
+    let (status, _, _) = ask(&app, "PUT", "/api/v1/applications", &json, r#"{"name": "x"}"#).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+/// What Prowlarr's `GetResourceById` throws for an id that is not there
+/// reaches its exception handler, from a `GET` and from the answer to a
+/// `PUT`, which reads the resource back: the model's name in the body, and
+/// none of the pipeline's headers.
+#[tokio::test]
+async fn a_missing_id_of_prowlarrs_is_the_exception_handlers_answer() {
+    let (app, state) = app_and_state(Personality::Prowlarr, "", |_| {});
+    // `GET /command` asks the queue. No scheduled task is let start.
+    state.start_runtime().await.expect("the runtime");
+    state.commands().expect("the runtime").hold_scheduler();
+    let asked = [
+        ("X-Api-Key", KEY),
+        ("Content-Type", "application/json"),
+        ("Accept-Encoding", "gzip"),
+    ];
+    let filter = r#"{"type": "history", "label": "x", "filters": []}"#;
+    for (method, path, sent, model) in [
+        ("GET", "/api/v1/command/999999", "", "CommandModel"),
+        ("GET", "/api/v1/tag/999999", "", "Tag"),
+        ("GET", "/api/v1/tag/detail/999999", "", "Tag"),
+        ("GET", "/api/v1/customfilter/999999", "", "CustomFilter"),
+        ("GET", "/api/v1/appprofile/999999", "", "AppSyncProfile"),
+        ("GET", "/api/v1/indexer/999999", "", "IndexerDefinition"),
+        ("PUT", "/api/v1/tag/999999", r#"{"label": "nosuch"}"#, "Tag"),
+        ("PUT", "/api/v1/customfilter/999999", filter, "CustomFilter"),
+        (
+            "PUT",
+            "/api/v1/appprofile/999999",
+            r#"{"name": "x"}"#,
+            "AppSyncProfile",
+        ),
+    ] {
+        let (status, headers, body) = ask(&app, method, path, &asked, sent).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+        for (name, expected) in [
+            ("content-type", Some("application/json")),
+            ("cache-control", Some("no-cache,no-store")),
+            ("vary", None),
+            ("x-application-version", None),
+        ] {
+            assert_eq!(header(&headers, name), expected, "{method} {path} {name}");
+        }
+        let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            body["message"],
+            format!("{model} with ID 999999 does not exist"),
+            "{method} {path}"
+        );
     }
 }

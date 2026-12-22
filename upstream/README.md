@@ -16,7 +16,8 @@ Prowlarr's indexer definitions
 Which branch, and which releases count, per personality. The releases are
 the version tags on the stable branch, stable as GitHub publishes them: the
 triage reads each release's pre-release flag from the API and stops when it
-cannot.
+cannot. A release counts only once the original's update server lists it too
+([below](#a-release-waits-for-the-originals-update-server)).
 
 | Personality | Stable branch | Pre-releases on it |
 |---|---|---|
@@ -42,6 +43,42 @@ the draft PR the port starts from, and then runs the port's agent on it
 and the checks with the original when the port asks for them: see
 [The workflow: up to the draft PR](#the-workflow-up-to-the-draft-pr) and
 [The loop: the agent and the checks](#the-loop-the-agent-and-the-checks).
+
+## A release waits for the original's update server
+
+GitHub shows a stable release before the original offers it to its users,
+and until then a recording cannot show the pinned version among the updates.
+So the triage takes the newest release that is stable on GitHub **and**
+listed by the original's update server on the stable branch. An older one
+that is listed and newer than the pin is taken meanwhile; with none, the run
+ends as when there is no new release and names what is waiting.
+
+It asks what the original asks for `GET /api/v*/update`
+(`UpdatePackageProvider.GetRecentUpdates`), as an installation at the
+cursor's release: `<server>/update/<branch>/changes?version=<release>&os=linux&arch=X64&runtime=netcore`.
+
+| Personality | Server |
+|---|---|
+| Sonarr | `https://services.sonarr.tv/v1` |
+| Radarr | `https://radarr.servarr.com/v1` |
+| Prowlarr | `https://prowlarr.servarr.com/v1` |
+| Lidarr | `https://lidarr.servarr.com/v1` |
+
+What they returned on 2026-12-21:
+
+- **The query changes the answer.** Without it, Radarr's lists 7.1.2.11103,
+  which it offers on macOS and not on Linux yet; Sonarr's, without
+  `version` or asked as a 3.x, stops at 4.0.9. `runtimeVer`, which the
+  original also sends, changed nothing and is left out.
+- **The answer holds the latest five releases.** One that has dropped off it
+  counts as not listed, since a recording could not show it either: a major
+  jump goes to the first release of the next major still listed.
+
+A server that does not answer, or an answer that is not a list of versions
+(an empty one included), stops the run with an error, as an unreadable
+GitHub API does. `TARGET=<version>` names the release outright: not listed,
+or not known to be, is then only a warning. Only the versions are read from
+the answer.
 
 ## `make bump-<app>`
 
@@ -267,7 +304,9 @@ What `plan` decides (`scripts/upstream-workflow.py`, tested in
    real cycle on Radarr), Prowlarr and Lidarr (issue #13); removing one
    there disables it. A manual start
    runs either.
-2. **No new release**: nothing, green.
+2. **No new release**, or none the original's update server lists yet:
+   nothing, green, the waiting release named. A port already open for that
+   release is left as it is.
 3. **A port already open**: an open PR of this repository from a
    `<app>/upstream-*` branch, whatever its target: nothing, green, the
    PR named ("port already open: #<n>"). Issue #9 never opens a second PR

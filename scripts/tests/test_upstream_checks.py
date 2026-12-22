@@ -4,10 +4,12 @@ own files: no network, no original run. Run with `make test-scripts` (part of
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -354,6 +356,41 @@ class MainIsProtected(unittest.TestCase):
         for what, (rules, rulesets) in cases.items():
             with self.subTest(what):
                 self.assertTrue(checks.protection_problems(rules, rulesets))
+
+
+class TheCopies(unittest.TestCase):
+    def test_every_copy_is_confined_to_the_mock_before_unarr_starts(self):
+        from unittest import mock
+        found = {}
+
+        def process(cmd, logfile, env=None, cwd=None):
+            # What unarrd would import, at the moment it starts.
+            for app in checks.APPS:
+                with contextlib.closing(sqlite3.connect(data / app / f"{app}.db")) as c:
+                    found[app] = dict(c.execute("SELECT Key, Value FROM Config WHERE Key LIKE 'proxy%'"))
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "Process", process), \
+                mock.patch.object(checks, "wait_up"):
+            data = Path(tmp) / "data"
+            checks.start_unarrd(Path("unarrd"), data, Path(tmp) / "log", checks.APPS)
+        for app in checks.APPS:
+            got = [found[app].get(k) for k in ("proxyenabled", "proxyhostname", "proxyport")]
+            self.assertEqual(got, ["True", "127.0.0.1", "18989"], app)
+
+
+class TheReplays(unittest.TestCase):
+    def test_every_target_they_call_is_a_replay_of_the_makefile(self):
+        from unittest import mock
+        makefile = (REPO / "Makefile").read_text()
+        for app, suffix in (("sonarr", ""), ("radarr", "-radarr")):
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(checks, "start_unarrd"), \
+                    mock.patch.object(checks, "run_logged", return_value=0) as run:
+                checks.replays(app, Path("unarrd"), Path(tmp), Path(tmp), None)
+            targets = [c.args[0][-1] for c in run.call_args_list]
+            self.assertEqual(targets, [f"{t}{suffix}" for t in ("bazarr", "prowlarr-sync", "recyclarr")])
+            for target in targets:
+                # A replay, not a fixture script, which starts an original.
+                self.assertRegex(makefile, rf"(?m)^{target}:.*\n\t@python3 -I scripts/\w+-replay\.py ")
 
 
 class TheAudit(unittest.TestCase):

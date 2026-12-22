@@ -381,11 +381,16 @@ def start_unarrd(unarrd: Path, data: Path, logfile: Path, apps: tuple[str, ...] 
     """unarrd built from the branch, with `apps` (Sonarr and Radarr unless
     said), on fresh copies of the fixtures, as `make run-both` starts it
     (Sonarr 8989, Radarr 7878, Prowlarr 9696, Lidarr 8686)."""
+    confinement = load_script("confine_to_mock_for_checks", "confine-to-mock.py")
     shutil.rmtree(data, ignore_errors=True)
     for app in apps:
         (data / app).mkdir(parents=True)
         for name in ("config.xml", f"{app}.db"):
             shutil.copyfile(WORK / "tests" / "fixtures" / app / name, data / app / name)
+        # Unarr ignores the environment's proxy: without the mock in the
+        # copy's own settings its requests go to the fixture's real hosts, or
+        # fail where the original's, through the mock, do not.
+        confinement.confine(data / app / f"{app}.db", app=app)
     p = Process([str(unarrd), "--data", str(data), "--personalities", ",".join(apps), "--bind", "127.0.0.1"],
                 logfile, dict(os.environ, RUST_LOG=os.environ.get("RUST_LOG", "info")))
     try:
@@ -678,7 +683,9 @@ def replays(app: str, unarrd: Path, out: Path, logs: Path, exchange: Path | None
     codes = {}
     with start_unarrd(unarrd, cache_root() / "upstream-checks" / "unarr-replays", logs / "unarrd-replays.log"):
         for client in ("bazarr", "prowlarr"):
-            codes[client] = run_logged(["make", "-s", f"{client}{suffix}"], report, timeout=1800)
+            # `make prowlarr` starts the original: its replay is prowlarr-sync.
+            target = "prowlarr-sync" if client == "prowlarr" else client
+            codes[client] = run_logged(["make", "-s", f"{target}{suffix}"], report, timeout=1800)
         if exchange is not None:
             codes["recyclarr"] = run_logged([sys.executable, "-I", str(WORK / "scripts" / "recyclarr-replay.py"), "--app", app,
                                              "--base-url", url, "--api-key", KEY, "--expect", str(exchange)],

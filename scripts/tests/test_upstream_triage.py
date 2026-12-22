@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import http.client
 import io
 import json
 import os
@@ -229,6 +230,39 @@ class ChooseTarget(unittest.TestCase):
                 triage.fetch_releases("https://github.com/Radarr/Radarr", Path(tmp) / "x.json")
         self.assertIn("RELEASES=tags", str(err.exception))
 
+    def listed(self, answer, app="radarr", branch="master", version="6.4.4.10685"):
+        self.requests = []
+
+        def urlopen(request, timeout):
+            self.requests.append(request)
+            if isinstance(answer, Exception):
+                raise answer
+            return io.BytesIO(answer)
+
+        with mock.patch.object(triage.urllib.request, "urlopen", urlopen):
+            return triage.fetch_listed(app, branch, V(version))
+
+    def test_the_update_server_is_asked_as_the_original_asks(self):
+        answer = json.dumps([{"version": "6.4.5.10700", "changes": {"new": ["TARGET=9.9.9.9"]}},
+                             {"version": "6.4.4.10685"}]).encode()
+        query = "changes?version=6.4.4.10685&os=linux&arch=X64&runtime=netcore"
+        for app, branch, url in (("sonarr", "main", "https://services.sonarr.tv/v1/update/main/"),
+                                 ("radarr", "master", "https://radarr.servarr.com/v1/update/master/"),
+                                 ("prowlarr", "master", "https://prowlarr.servarr.com/v1/update/master/"),
+                                 ("lidarr", "master", "https://lidarr.servarr.com/v1/update/master/")):
+            with self.subTest(app=app):
+                self.assertEqual(self.listed(answer, app, branch), {V("6.4.5.10700"), V("6.4.4.10685")})
+                self.assertEqual([r.full_url for r in self.requests], [url + query])
+                self.assertEqual(self.requests[0].header_items(),
+                                 [("Accept", "application/json"), ("User-agent", "unarr-upstream-triage")])
+
+    def test_an_unreachable_or_unreadable_update_server_is_an_error(self):
+        for answer in (urllib.error.URLError("down"), TimeoutError(), http.client.RemoteDisconnected("gone"),
+                       b"<html>", b"\xff", b"{}", b"[]", b"null", b'{"error": "x"}', b"[1]", b"[{}]",
+                       b'[{"version": null}]', b'[{"version": "6.4.5.10700"}, {"version": "soon"}]'):
+            with self.subTest(answer=answer), self.assertRaises(triage.UpdateServerError):
+                self.listed(answer)
+
     def test_github_slugs(self):
         self.assertEqual(triage.github_slug("https://github.com/Sonarr/Sonarr.git"), "Sonarr/Sonarr")
         self.assertEqual(triage.github_slug("https://github.com/Radarr/Radarr"), "Radarr/Radarr")
@@ -368,11 +402,16 @@ class AgainstAGitRepository(unittest.TestCase):
             self.git("tag", tag, cwd=self.work)
         return self.git("rev-parse", "HEAD", cwd=self.work)
 
-    def run_triage(self, *extra, repo=None):
-        # No network: the tags alone, unless a test gives the API's JSON.
+    def run_triage(self, *extra, repo=None, listed=None):
+        # No network: the tags alone, unless a test gives the API's JSON; the
+        # update server lists every tag, unless a test says what it does.
         releases = [] if "--releases" in extra else ["--releases", "tags"]
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        if listed is None:
+            listed = self.git("tag").split()
+        answer = {"side_effect": listed} if isinstance(listed, Exception) else {"return_value": set(map(V, listed))}
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(triage, "fetch_listed", **answer):
             triage.main(["--app", "radarr", "--repo", str(repo or self.up), "--lock", str(self.lock),
                          "--wontport", str(self.wontport), *releases, *extra])
         return out.getvalue()
@@ -392,7 +431,8 @@ class AgainstAGitRepository(unittest.TestCase):
         # Lidarr's develop builds are tagged off master (3.2.0.5144 while
         # master stayed at 3.1.6.5079): only master's tags count.
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(triage, "fetch_listed", return_value={V("7.0.0.10815"), V("7.0.1.10859")}):
             triage.main(["--app", "lidarr", "--repo", str(self.up), "--lock", str(self.lock),
                          "--wontport", str(self.wontport), "--releases", "tags", "--format", "json"])
         report = json.loads(out.getvalue())
@@ -414,6 +454,50 @@ class AgainstAGitRepository(unittest.TestCase):
         with self.assertRaises(SystemExit) as err:
             self.run_triage("--target", "7.0.x")
         self.assertIn("not a version", str(err.exception))
+
+    def test_a_release_not_listed_yet_waits(self):
+        report = json.loads(self.run_triage("--format", "json", listed=["6.4.4.10685"]))
+        self.assertEqual((report["target"], report["jump"], report["newest"], report["waiting"], report["commits"]),
+                         (None, "none", "7.0.1.10859", ["7.0.0.10815", "7.0.1.10859"], []))
+        self.assertIn("listed by Radarr's update server yet (waiting: 7.0.0.10815, 7.0.1.10859)",
+                      self.run_triage(listed=["6.4.4.10685"]))
+
+    def test_an_older_release_that_is_listed_is_taken(self):
+        self.move_cursor("7.0.0.10815", self.git("rev-parse", "v7.0.0.10815"))
+        self.change("src/NzbDrone.Core/d.cs", "Release 7.1", tag="v7.1.0.10900")
+        self.git("fetch", "-q", "--tags", str(self.work), "+master:master")
+        report = json.loads(self.run_triage("--format", "json", listed=["7.0.0.10815", "7.0.1.10859"]))
+        self.assertEqual((report["target"], report["jump"], report["waiting"]),
+                         ("7.0.1.10859", "patch", ["7.1.0.10900"]))
+        self.assertIn("update server yet: 7.1.0.10900.", self.run_triage(listed=["7.0.0.10815", "7.0.1.10859"]))
+
+    def test_a_major_goes_to_its_first_release_still_listed(self):
+        report = json.loads(self.run_triage("--format", "json", listed=["7.0.1.10859"]))
+        self.assertEqual((report["target"], report["jump"], report["waiting"]), ("7.0.1.10859", "major", []))
+
+    def test_a_listed_pre_release_is_not_taken(self):
+        releases = self.dir / "releases.json"
+        releases.write_text(json.dumps([{"tag_name": "v7.0.0.10815", "prerelease": True},
+                                        {"tag_name": "v6.4.4.10685"}]))
+        report = json.loads(self.run_triage("--format", "json", "--releases", str(releases)))
+        self.assertEqual((report["target"], report["waiting"]), (None, []))
+
+    def test_an_update_server_that_does_not_answer_stops_the_run(self):
+        with self.assertRaises(SystemExit) as err:
+            self.run_triage(listed=triage.UpdateServerError("no answer"))
+        self.assertIn("no answer", str(err.exception))
+        self.assertIn("TARGET=<version>", str(err.exception))
+
+    def test_a_target_by_hand_is_taken_listed_or_not(self):
+        for listed, warned in ((["6.4.4.10685"], "7.0.0.10815 is not listed by Radarr's update server"),
+                               (triage.UpdateServerError("no answer"), "not known whether"), (None, None)):
+            with self.subTest(listed=listed):
+                report = json.loads(self.run_triage("--format", "json", "--target", "7.0.0.10815", listed=listed))
+                self.assertEqual((report["target"], report["waiting"]), ("7.0.0.10815", []))
+                found = [w for w in report["warnings"] if "update server" in w]
+                self.assertEqual(len(found), 1 if warned else 0)
+                if warned:
+                    self.assertIn(warned, found[0])
 
     def test_a_lock_without_a_full_sha_is_a_one_line_error(self):
         self.lock.write_text(self.lock.read_text().replace(self.cursor, "abc123"))

@@ -17,6 +17,11 @@ an original (issue #9) is an entry of its own. How a version is cut:
   search brings; Slack webhook URLs are hidden in the logs. HD-Torrents
   and Secret Cinema can no longer be added as native indexers: stored ones
   still run, and a health warning asks to add them again.
+- Prowlarr answers a command, tag, custom filter or app profile that does not
+  exist with the original's error body and headers, and takes a `PUT` without
+  an id in the path for applications, app profiles and indexer proxies too.
+  For every personality, the `Allow` of a 405 on a resource's path lists that
+  `PUT`, as the originals' does.
 
 ## 0.2.1 — 2026-12-21
 

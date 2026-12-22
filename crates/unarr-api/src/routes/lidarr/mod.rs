@@ -29,7 +29,7 @@ use axum::Router;
 
 use crate::http::through_mvc;
 use crate::routes::{
-    backup, catalog as shared_catalog, config as shared_config, downloadclient_writes, indexer_writes,
+    backup, by_id, catalog as shared_catalog, config as shared_config, downloadclient_writes, indexer_writes,
     providers as shared_providers, radarr, system as shared_system,
 };
 use crate::state::AppState;
@@ -75,38 +75,6 @@ async fn localization() -> Response {
         format!("{{\"strings\":{}}}", strings()),
     )
         .into_response()
-}
-
-/// A shared handler's missing id, as Lidarr's repositories answer it:
-/// `ModelNotFoundException` naming the entity, where the handlers shared
-/// with Sonarr answer the framework's 404.
-async fn named_not_found(
-    entity: &'static str,
-    request: axum::extract::Request,
-    next: axum::middleware::Next,
-) -> Response {
-    let id = request.uri().path().rsplit('/').next().unwrap_or("").to_string();
-    let response = next.run(request).await;
-    if response
-        .extensions()
-        .get::<crate::error::NotFoundProblem>()
-        .is_some()
-    {
-        return crate::error::ApiError::ModelNotFound(format!("{entity} with ID {id} does not exist"))
-            .into_response();
-    }
-    response
-}
-
-/// `GET` by id of a shared handler, its missing id named after `entity`.
-fn by_id<H, T>(handler: H, entity: &'static str) -> axum::routing::MethodRouter<AppState>
-where
-    H: axum::handler::Handler<T, AppState>,
-    T: 'static,
-{
-    get(handler).layer(axum::middleware::from_fn(move |req, next| {
-        named_not_found(entity, req, next)
-    }))
 }
 
 /// Routes under `/api/v1`.

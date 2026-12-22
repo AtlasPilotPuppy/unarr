@@ -257,13 +257,13 @@ pub async fn app_profile_update(
 ) -> ApiResult<Response> {
     validate_app_profile(&body)?;
     let id = body["id"].as_i64().filter(|i| *i > 0).unwrap_or(id);
-    let profile = app_profile_of(&body, id);
-    let saved = profile.clone();
+    let saved = app_profile_of(&body, id);
     state
         .db()
         .call(move |c| store::prowlarr::update_app_sync_profile(c, &saved))
         .await?;
-    let resource = app_profile_resource(&profile);
+    // `Accepted(id)` reads it back: a profile that is not there throws.
+    let Json(resource) = app_profile(State(state.clone()), Path(id)).await?;
     broadcast_app_profile(&state, "updated", resource.clone());
     Ok((axum::http::StatusCode::ACCEPTED, Json(resource)).into_response())
 }
