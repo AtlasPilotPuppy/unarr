@@ -3,7 +3,7 @@
 //! connections of kind Notification, which of them a given event reaches
 //! (its `on*` flag, its tags against the series', the back-off of one that
 //! keeps failing) and the implementations Unarr drives: Discord, a generic
-//! webhook, a Plex Media Server and, for Sonarr, a custom script. Other
+//! webhook, a Plex Media Server and, for Sonarr and Lidarr, a custom script. Other
 //! implementations are stored and listed as the originals would, but send
 //! nothing.
 //!
@@ -44,8 +44,8 @@ use crate::validation::ValidationFailure;
 
 const KIND: ProviderKind = ProviderKind::Notification;
 
-/// The implementations every personality sends through. Sonarr's custom
-/// scripts are apart ([`Notifier::is_script`]).
+/// The implementations every personality sends through. Custom scripts
+/// are apart ([`Notifier::is_script`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Discord,
@@ -617,16 +617,20 @@ impl Notifier {
         self.statuses.deliver_to(id, name, what, now, result).await;
     }
 
-    /// Whether `def` runs a script. Sonarr's alone do: the other
+    /// Whether `def` runs a script. Sonarr's and Lidarr's do: the other
     /// personalities keep theirs and run nothing.
     fn is_script(&self, def: &NotificationDefinition) -> bool {
-        def.implementation == "CustomScript" && self.identity.read().recover().app_name == "Sonarr"
+        def.implementation == "CustomScript"
+            && matches!(
+                self.identity.read().recover().app_name.as_str(),
+                "Sonarr" | "Lidarr"
+            )
     }
 
     /// Run a connection's script for an event, or record why there is
     /// nothing to run it with. How the run went is recorded when it ends
     /// (`script::Scripts::send`).
-    async fn run_script(
+    pub(crate) async fn run_script(
         &self,
         def: &NotificationDefinition,
         what: &'static str,

@@ -3420,6 +3420,15 @@ for ever if it does not.
   in *Test* only. Manual Interaction Required for a download that matches
   no series, and any event of a series whose original language is unknown,
   fail before the script starts, with Sonarr's message.
+- **Lidarr.** Its settings, its test and what it makes of an exit code are
+  Sonarr's, so all of the above holds; the variables are its own
+  (`music/custom_script.rs`). A grab that was not parsed and an import with
+  no release picked fail before the script starts, as in Lidarr. Two
+  values differ: `lidarr_trackfile_id` when an import writes a file's tags
+  is the file's id, where Lidarr, which has not stored it yet, gives 0; and
+  `lidarr_release_customformat` is empty, since Unarr's Lidarr matches no
+  custom format. *On Track Retag* reaches the scripts alone, and an import
+  tells it after the files are stored, before *On Release Import*.
 - **How it is done.** `notifications/script.rs` is the part the four
   personalities will share (`run`, `Variables`, `Scripts`);
   `notifications/custom_script.rs` has Sonarr's variables, settings and

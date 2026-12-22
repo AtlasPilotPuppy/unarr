@@ -1015,9 +1015,9 @@ async fn a_script_without_end_is_a_failure() {
     assert!(escalation(&notifier, 1).await > 0);
 }
 
-/// The other personalities keep the connection and run nothing.
+/// Which personalities run it; the others keep the connection.
 #[tokio::test]
-async fn sonarr_alone_runs_scripts() {
+async fn the_personalities_that_run_scripts() {
     let folder = Folder::new("others");
     let path = folder.script("script", &format!("echo ran >> '{}'", folder.path("out")));
     let check = HealthCheck {
@@ -1026,14 +1026,16 @@ async fn sonarr_alone_runs_scripts() {
         message: "Missing".into(),
         wiki_url: String::new(),
     };
-    for app in ["Radarr", "Lidarr", "Prowlarr"] {
+    for app in ["Radarr", "Prowlarr"] {
         let notifier = notifier(app, vec![connection(1, &path, vec![])]);
         notifier.on_health_issue(&check, now()).await;
         assert!(folder.lines("out").is_empty(), "{app}");
     }
-    let notifier = notifier("Sonarr", vec![connection(1, &path, vec![])]);
-    notifier.on_health_issue(&check, now()).await;
-    assert_eq!(folder.lines("out"), ["ran"]);
+    for app in ["Sonarr", "Lidarr"] {
+        let notifier = notifier(app, vec![connection(1, &path, vec![])]);
+        notifier.on_health_issue(&check, now()).await;
+    }
+    assert_eq!(folder.lines("out"), ["ran", "ran"]);
 }
 
 #[tokio::test]

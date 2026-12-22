@@ -114,6 +114,8 @@ pub enum MusicImportEvent {
     ArtistDeleted {
         artist_id: i64,
     },
+    /// `TrackFileRetaggedEvent`.
+    TrackFileRetagged(Box<super::retag::Retagged>),
     /// `ArtistRenamedEvent`: the files of an artist renamed.
     ArtistRenamed {
         artist_id: i64,

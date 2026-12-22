@@ -1,6 +1,8 @@
 //! Sonarr's *Custom Script* connection, after its `CustomScript` and
 //! `CustomScriptSettings`: the environment variables of each event, the
-//! rules of the settings and the test. `script` runs it.
+//! rules of the settings and the test. `script` runs it. The settings, the
+//! test and the events with no media in them are Lidarr's too
+//! (`crate::music::custom_script` has the others).
 //!
 //! Existing scripts read these variables, so each has the original's name
 //! and form: enumerations by name, booleans `True` and `False`, dates as
@@ -25,7 +27,7 @@ use crate::mediafiles::{format, join, relative_path, system_folder_of};
 use crate::model::{Episode, EpisodeFile, Series};
 use crate::validation::ValidationFailure;
 
-const NULL_REFERENCE: &str = "Object reference not set to an instance of an object.";
+pub(crate) const NULL_REFERENCE: &str = "Object reference not set to an instance of an object.";
 const EMPTY_SEQUENCE: &str = "Sequence contains no elements";
 
 /// `CustomScriptSettings`.
@@ -76,12 +78,12 @@ impl Settings {
 
 /// `DateTime.ToString()` in the invariant culture, the one of a process
 /// whose locale is not set, as in a container.
-fn date(d: DateTime<Utc>) -> String {
+pub(crate) fn date(d: DateTime<Utc>) -> String {
     d.format("%m/%d/%Y %H:%M:%S").to_string()
 }
 
 /// `bool.ToString()`.
-fn boolean(b: bool) -> &'static str {
+pub(crate) fn boolean(b: bool) -> &'static str {
     if b {
         "True"
     } else {
@@ -90,7 +92,7 @@ fn boolean(b: bool) -> &'static str {
 }
 
 /// `string.Join`: a null among the values is empty.
-fn joined<T>(separator: &str, items: &[T], text: impl Fn(&T) -> String) -> String {
+pub(crate) fn joined<T>(separator: &str, items: &[T], text: impl Fn(&T) -> String) -> String {
     items.iter().map(text).collect::<Vec<_>>().join(separator)
 }
 
@@ -124,11 +126,13 @@ fn three_letter_code(language: i64) -> Option<&'static str> {
         .copied()
 }
 
-fn event(event_type: &str, ctx: &Context<'_>) -> Variables {
+/// What every event has, each name after the application's.
+pub(crate) fn event(event_type: &str, ctx: &Context<'_>) -> Variables {
+    let app = &ctx.identity.app_name;
     let mut v = Variables::default();
-    v.set("Sonarr_EventType", event_type)
-        .set("Sonarr_InstanceName", &ctx.identity.instance_name)
-        .set("Sonarr_ApplicationUrl", ctx.application_url);
+    v.set(&format!("{app}_EventType"), event_type)
+        .set(&format!("{app}_InstanceName"), &ctx.identity.instance_name)
+        .set(&format!("{app}_ApplicationUrl"), ctx.application_url);
     v
 }
 
@@ -492,12 +496,12 @@ pub fn series_delete(series: &Series, deleted_files: bool, ctx: &Context<'_>) ->
 
 /// `OnHealthIssue`, and `OnHealthRestored` with the check that failed.
 pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variables {
-    let name = if restored { "HealthRestored" } else { "HealthIssue" };
-    let prefix = if restored {
-        "Sonarr_Health_Restored"
+    let (name, what) = if restored {
+        ("HealthRestored", "Restored")
     } else {
-        "Sonarr_Health_Issue"
+        ("HealthIssue", "Issue")
     };
+    let prefix = format!("{}_Health_{what}", ctx.identity.app_name);
     let mut v = event(name, ctx);
     v.set(&format!("{prefix}_Level"), pascal(check.kind.as_str()))
         .set(&format!("{prefix}_Message"), &check.message)
@@ -509,9 +513,10 @@ pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variabl
 /// `OnApplicationUpdate`.
 pub fn application_update(update: &ApplicationUpdateMessage, ctx: &Context<'_>) -> Variables {
     let mut v = event("ApplicationUpdate", ctx);
-    v.set("Sonarr_Update_Message", &update.message)
-        .set("Sonarr_Update_NewVersion", &update.new_version)
-        .set("Sonarr_Update_PreviousVersion", &update.previous_version);
+    let prefix = format!("{}_Update", ctx.identity.app_name);
+    v.set(&format!("{prefix}_Message"), &update.message)
+        .set(&format!("{prefix}_NewVersion"), &update.new_version)
+        .set(&format!("{prefix}_PreviousVersion"), &update.previous_version);
     v
 }
 

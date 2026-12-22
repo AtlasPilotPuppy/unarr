@@ -470,7 +470,8 @@ pub fn import(
         match super::retag::write_tags(db, &env.tags, file.id, new_download(local), false) {
             Ok(Some(written)) => {
                 file.size = written.size;
-                file.modified = written.modified;
+                file.modified = written.modified.clone();
+                events.push(MusicImportEvent::TrackFileRetagged(Box::new(written)));
             }
             Ok(None) => {}
             Err(e) => tracing::warn!(

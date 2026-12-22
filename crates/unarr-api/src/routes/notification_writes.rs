@@ -160,10 +160,13 @@ fn definition(personality: Personality, p: &Provider) -> Definition {
             Definition {
                 enabled: def.enabled(),
                 // The settings classes and their rules are the series side's.
-                settings_failures: NotificationDefinition::from_provider(p).validate_settings(),
+                settings_failures: if p.implementation == "CustomScript" {
+                    custom_script::Settings::from_value(&p.settings).validate()
+                } else {
+                    NotificationDefinition::from_provider(p).validate_settings()
+                },
             }
         }
-        // Sonarr alone runs custom scripts so far.
         Personality::Sonarr if p.implementation == "CustomScript" => Definition {
             enabled: NotificationDefinition::from_provider(p).enabled(),
             settings_failures: custom_script::Settings::from_value(&p.settings).validate(),

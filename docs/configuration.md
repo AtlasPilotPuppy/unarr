@@ -152,8 +152,8 @@ shipper (`RADARR__`, `PROWLARR__`, `LIDARR__` for the others).
 
 ## Custom scripts
 
-A *Custom Script* connection (Settings > Connect) runs in Sonarr. In
-Radarr, Prowlarr and Lidarr it is kept and does nothing.
+A *Custom Script* connection (Settings > Connect) runs in Sonarr and Lidarr. In
+Radarr and Prowlarr it is kept and does nothing.
 
 - **The path** is the script's in the container, absolute, with no
   arguments. The file must be executable and start with the program that
@@ -164,7 +164,8 @@ Radarr, Prowlarr and Lidarr it is kept and does nothing.
   so when the interpreter is missing.
 - **The variables** are Sonarr's, and reach the script in lower case, as
   from Sonarr in a container: `sonarr_eventtype`, `sonarr_series_title`,
-  `sonarr_episodefile_path`. The script also gets the daemon's own
+  `sonarr_episodefile_path`. Lidarr's start with `lidarr_`
+  (`lidarr_eventtype`, `lidarr_addedtrackpaths`). The script also gets the daemon's own
   environment, and runs in its folder and as its user.
 - **How long it may take.** An event waits for its script up to 5 minutes,
   then goes on while the script keeps running: a script that needs the
