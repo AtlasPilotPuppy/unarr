@@ -118,3 +118,8 @@ deliberate one (`/ping`). None came with the release:
   that its name has no address, while Unarr's confined copy sends every
   host to the mock, which answers for it. With the host unreachable both
   answer 500: the golden, and the contract test.
+
+The audit was made again on 2026-12-22, after #200: 292 requests, 1 with a
+difference, `served-unreachable`, for the reason above. The two that #200
+fixed are gone, and `download-grab-limit-reached` was 429 from both: the
+original had written the first grab in time.
