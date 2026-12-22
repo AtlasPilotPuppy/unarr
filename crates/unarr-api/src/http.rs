@@ -59,19 +59,20 @@ fn is_api(path: &str) -> bool {
 ///
 /// - `HEAD` is a method like another on the API and the feed: 405 where
 ///   only `GET` is declared (`/ping` declares both).
-/// - `Allow` goes with a 405 only, and lists what was declared.
+/// - `Allow` goes with a 405 only, and lists what was declared: the `PUT`
+///   without an id too, which the router does not know at that path
+///   (`put_resource_id` sends it to the one with the id).
 pub async fn methods(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
-    if request.method() == Method::HEAD {
-        let path = app_path(&state, &request, request.uri().path());
-        if is_api(&path) || path.starts_with("/feed/") {
-            if let Ok(asked) = Method::from_bytes(NOT_HEAD) {
-                *request.method_mut() = asked;
-            }
+    let path = app_path(&state, &request, request.uri().path());
+    let put_too = crate::takes_put_without_id(state.personality(), &path);
+    if request.method() == Method::HEAD && (is_api(&path) || path.starts_with("/feed/")) {
+        if let Ok(asked) = Method::from_bytes(NOT_HEAD) {
+            *request.method_mut() = asked;
         }
     }
     let mut response = next.run(request).await;
     if response.status() == StatusCode::METHOD_NOT_ALLOWED {
-        allow_as_the_originals(response.headers_mut());
+        allow_as_the_originals(response.headers_mut(), put_too);
     } else {
         response.headers_mut().remove(header::ALLOW);
     }
@@ -100,7 +101,8 @@ pub fn json_charset(headers: &mut HeaderMap) {
 
 /// `Allow` as ASP.NET writes it: no `HEAD` that nobody declared, the
 /// methods in alphabetical order, a comma and a space between them.
-fn allow_as_the_originals(headers: &mut HeaderMap) {
+/// `put_too` adds the `PUT` the router does not know of.
+fn allow_as_the_originals(headers: &mut HeaderMap, put_too: bool) {
     let Some(allow) = headers.get(header::ALLOW).and_then(|v| v.to_str().ok()) else {
         return;
     };
@@ -108,6 +110,7 @@ fn allow_as_the_originals(headers: &mut HeaderMap) {
         .split(',')
         .map(str::trim)
         .filter(|m| !m.is_empty() && *m != "HEAD")
+        .chain(put_too.then_some("PUT"))
         .collect();
     methods.sort_unstable();
     methods.dedup();
@@ -1276,7 +1279,10 @@ mod tests {
     fn allow_lists_what_was_declared() {
         let mut headers = HeaderMap::new();
         headers.insert(header::ALLOW, HeaderValue::from_static("GET,HEAD,PUT,POST"));
-        allow_as_the_originals(&mut headers);
+        allow_as_the_originals(&mut headers, false);
+        assert_eq!(headers[header::ALLOW], "GET, POST, PUT");
+        headers.insert(header::ALLOW, HeaderValue::from_static("GET,HEAD,POST"));
+        allow_as_the_originals(&mut headers, true);
         assert_eq!(headers[header::ALLOW], "GET, POST, PUT");
     }
 

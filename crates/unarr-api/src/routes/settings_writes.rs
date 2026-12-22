@@ -2313,6 +2313,12 @@ pub async fn custom_filter_update(
     })
     .await?
     {
+        // As a tag's: the update passes, reading it back throws.
+        if state.personality() == unarr_core::Personality::Prowlarr {
+            return Err(ApiError::ModelNotFound(format!(
+                "CustomFilter with ID {id} does not exist"
+            )));
+        }
         return Err(ApiError::NotFound);
     }
     let Json(out) = crate::routes::providers::custom_filter(State(state), Path(id)).await?;
