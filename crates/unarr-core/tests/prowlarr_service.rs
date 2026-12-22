@@ -22,6 +22,9 @@ use unarr_core::prowlarr::service::{
 use unarr_core::store;
 use unarr_core::{Db, Personality};
 
+#[path = "common/callsites.rs"]
+mod callsites;
+
 const KEY: &str = "s3cr3tk3y";
 
 const CAPS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -352,6 +355,7 @@ async fn requests_to_indexers_are_traced_without_their_keys() {
     let indexer = NabIndexer::from_provider(&provider(1, "Newznab", &base, json!({}))).unwrap();
     let lines = Lines::default();
     let writer = lines.clone();
+    callsites::never_cache_interest();
     let subscriber = tracing_subscriber::fmt()
         .with_max_level(tracing::Level::TRACE)
         .with_ansi(false)
@@ -359,8 +363,6 @@ async fn requests_to_indexers_are_traced_without_their_keys() {
         .finish();
     {
         let _guard = tracing::subscriber::set_default(subscriber);
-        // A callsite whose interest another test cached meanwhile is asked again.
-        tracing::callsite::rebuild_interest_cache();
         service.fetch(&indexer, &criteria(), Utc::now()).await.unwrap();
     }
     let text = String::from_utf8(lines.0.lock().unwrap().clone()).unwrap();

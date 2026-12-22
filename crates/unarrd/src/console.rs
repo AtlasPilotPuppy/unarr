@@ -258,6 +258,7 @@ mod tests {
     fn the_console_follows_its_level_and_format() {
         let captured = Captured::default();
         let console = Console::new(ConsoleLogFormat::Standard);
+        crate::callsites::never_cache_interest();
         let subscriber = tracing_subscriber::registry().with(console.layer(captured.clone(), false));
         tracing::subscriber::with_default(subscriber, || {
             console.set_level(LevelFilter::INFO);

@@ -8,6 +8,9 @@
 
 pub mod auth;
 mod blocking;
+#[cfg(test)]
+#[path = "../../unarr-core/tests/common/callsites.rs"]
+mod callsites;
 pub mod cleanse;
 pub mod compat;
 pub mod error;
