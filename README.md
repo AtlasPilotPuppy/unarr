@@ -48,9 +48,6 @@ The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7.
 | `latest` | Latest stable release (recommended) |
 | `x.y.z` | A specific release, e.g. `0.2.1` |
 | `main` | Development build |
-| `latest-full` | Latest stable release, with extra tools included: `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc` |
-| `x.y.z-full` | A specific release, with the extra tools |
-| `main-full` | Development build, with the extra tools |
 
 Each personality listens on the port of the application it replaces, read
 from its `config.xml`: Sonarr 8989, Radarr 7878, Prowlarr 9696, Lidarr 8686
@@ -134,9 +131,8 @@ database read-only and changes none of its data.
        external: true             # the network your other containers use
    ```
 
-   Lidarr needs chromaprint's `fpcalc` to fingerprint downloads. The `-full`
-   images include it: with one of them, drop that line. With the others,
-   mount a static one at `/usr/local/bin/fpcalc`:
+   Lidarr needs chromaprint's `fpcalc` to fingerprint downloads, and the
+   image does not include it. Mount a static one at `/usr/local/bin/fpcalc`:
    [chromaprint's own](https://github.com/acoustid/chromaprint/releases/tag/v1.6.0)
    on amd64, [ours](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
    on arm64 and armv7. Without it, Lidarr imports without fingerprints.
@@ -181,9 +177,8 @@ health check.
 - Indexer search with the originals' qualities, profiles and custom formats.
 - Download clients: SABnzbd, NZBGet, qBittorrent, Transmission.
 - Automatic import and renaming of completed downloads. Media info needs
-  [`ffprobe`](https://johnvansickle.com/ffmpeg/), which the `-full`
-  images include. With the others, mount a static build at
-  `/usr/local/bin/ffprobe`.
+  [`ffprobe`](https://johnvansickle.com/ffmpeg/), which the image does not
+  include: mount a static build at `/usr/local/bin/ffprobe`.
 - Notifications: Discord, webhook, Plex.
 - Import lists: Simkl, plus IMDb and TMDb for Radarr.
 - Prowlarr's indexers, FlareSolverr, proxies, and sync with Sonarr, Radarr
