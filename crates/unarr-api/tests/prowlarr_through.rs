@@ -242,7 +242,7 @@ async fn a_download_runs_the_scripts_even_when_its_client_gives_up() {
     state
         .db()
         .call(move |c| {
-            c.execute("DELETE FROM notifications", [])?;
+            c.execute("DELETE FROM providers WHERE kind = 'notification'", [])?;
             for one in &connections {
                 unarr_core::store::providers::insert_provider(c, one)?;
             }
