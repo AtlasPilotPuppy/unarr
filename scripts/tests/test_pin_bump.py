@@ -999,6 +999,38 @@ class Recorder(unittest.TestCase):
         self.assertEqual(recorder.checkbox_value(radarr7), "true")
         self.assertEqual(recorder.checkbox_value("<html>no form</html>"), "on")
 
+    def test_a_recording_names_root_whoever_makes_it(self):
+        def answer(user):
+            return [{"errorMessage": f"Folder '/nowhere/bin' is not writable by user '{user}'",
+                     "formattedMessagePlaceholderValues": {"path": "/nowhere/bin", "user": user}},
+                    {"errorMessage": "Path '/nowhere/bin' does not exist"}]
+        self.assertEqual(recorder.as_root(answer("unarr-recorder"), "unarr-recorder"), answer("root"))
+        self.assertEqual(recorder.as_root(answer("someone"), "unarr-recorder"), answer("someone"))
+        for body in (None, "text", {"user": "unarr-recorder"}, ["unarr-recorder"]):
+            self.assertEqual(recorder.as_root(body, "unarr-recorder"), body)
+
+    def test_every_original_records_without_ipv6(self):
+        for app in ("sonarr", "radarr", "prowlarr", "lidarr"):
+            text = (SCRIPTS / f"{app}-fixture.sh").read_text()
+            self.assertEqual(text.count("DOTNET_SYSTEM_NET_DISABLEIPV6=1"), text.count('SSL_CERT_FILE="$CACHE/'), app)
+
+
+@unittest.skipUnless(os.geteuid() == 0, "run-unprivileged.sh is run as root")
+class Unprivileged(unittest.TestCase):
+    def test_without_the_network_an_unknown_name_is_unknown_and_localhost_answers(self):
+        code = ("import os, socket\n"
+                "print(os.geteuid() != 0, socket.gethostbyname('localhost'))\n"
+                "try: socket.getaddrinfo('nzbget.invalid', 6789)\n"
+                "except socket.gaierror as e: print(e.errno == socket.EAI_NONAME)\n"
+                "try: socket.create_connection(('192.0.2.1', 80), 5)\n"
+                "except OSError as e: print(e.strerror)")
+        before = Path("/etc/nsswitch.conf").read_text()
+        self.addCleanup(subprocess.run, ["userdel", "-r", "unarr-test"], capture_output=True)
+        done = subprocess.run(["bash", str(SCRIPTS / "run-unprivileged.sh"), "unarr-test", "python3", "-I", "-c", code],
+                              cwd="/", capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stdout.split("\n")[:3], ["True 127.0.0.1", "True", "Network is unreachable"], done.stderr)
+        self.assertEqual(Path("/etc/nsswitch.conf").read_text(), before)
+
 
 class Vectors(Temp):
     def test_the_source_is_the_path_in_the_original_tree(self):

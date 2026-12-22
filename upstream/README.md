@@ -186,6 +186,13 @@ Plex connection asks, is one); the script prints the hosts it refused. So
 longer stops a bump: on 2026-11-22 `radarr.servarr.com` did not, and
 `GET /api/v3/update` waited past the recorder's 60 seconds. The original's
 settings are not touched, so the goldens that show them stay as recorded.
+
+A recording says the same wherever it is made. The scripts turn IPv6 off
+in the original's .NET runtime (`DOTNET_SYSTEM_NET_DISABLEIPV6`): with it
+the originals connect in another way and word a refused connection
+differently. The recorder writes `root` for the user it runs as, where an
+answer names it. The bump of Radarr 7.1.2 (#192) recorded before this, and
+17 of its goldens had to be recorded again.
 `make sonarr` and `make radarr`, for comparing by hand on real data, leave
 the original its direct way out, as before.
 
@@ -337,7 +344,8 @@ missing, refused when it is in `sudo`, `docker`, `adm` or another group
 that leads to root), with a clean environment and `no_new_privs` (no
 sudo, no setuid binary: it cannot become root again), in a network
 namespace where only the loopback is up (the mock answers there; neither
-needs the network); every process of that user is killed when it ends.
+needs the network) and names are looked up in `/etc/hosts` alone (an
+unknown one is "Name or service not known", as with a network); every process of that user is killed when it ends.
 `--network` keeps the runner's network, for a step that must reach a
 real service (`cargo fetch`, before anything of the tarball runs); the
 rest is the same. The job that writes runs nothing of the new tarball and

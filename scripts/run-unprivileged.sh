@@ -20,8 +20,12 @@
 #   of the job reaches it; PATH is the system's;
 # - without --network, in a network namespace of its own where only the
 #   loopback is up: the fixture scripts' mock answers on 127.0.0.1, nothing
-#   else is reachable (a recording needs no network). With --network it
-#   keeps the runner's network, for what must reach a real service.
+#   else is reachable (a recording needs no network). Names are looked up
+#   in /etc/hosts alone there: one that does not exist is "Name or service
+#   not known" at once, as on a machine with a network, where asking a
+#   name server nobody can reach would say "Resource temporarily
+#   unavailable" and put that in the goldens. With --network it keeps the
+#   runner's network, for what must reach a real service.
 #
 # Every process of USER left behind is killed on the way out, so nothing
 # the command started outlives it into the steps that follow. The exit
@@ -77,7 +81,13 @@ code=0
 if [ "$network" = 1 ]; then
     /bin/sh -ec "$drop" sh "$PWD" "$uid" "$gid" "$@" || code=$?
 else
-    unshare --net -- /bin/sh -ec "python3 -I -c \"\$0\"; $drop" "$bring_lo_up" "$PWD" "$uid" "$gid" "$@" || code=$?
+    nsswitch="$(mktemp)"
+    trap 'rm -f "$nsswitch"' EXIT
+    { sed '/^[[:space:]]*hosts:/d' /etc/nsswitch.conf; echo "hosts: files"; } >"$nsswitch"
+    chmod 644 "$nsswitch"
+    # The mount is private to the command's namespace: the runner keeps its own.
+    unshare --net --mount -- /bin/sh -ec "python3 -I -c \"\$0\"; mount --bind \"\$1\" /etc/nsswitch.conf; shift; $drop" \
+        "$bring_lo_up" "$nsswitch" "$PWD" "$uid" "$gid" "$@" || code=$?
 fi
 
 for _ in $(seq 50); do
