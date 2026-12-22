@@ -57,7 +57,7 @@ fn with_context<T>(build: impl FnOnce(&Context<'_>) -> T) -> T {
 
 /// The variables are these and no others, each once.
 #[track_caller]
-fn assert_variables(got: Result<Variables, String>, groups: &[&[(&str, &str)]]) {
+pub(crate) fn assert_variables(got: Result<Variables, String>, groups: &[&[(&str, &str)]]) {
     let got = got.unwrap();
     let count = got.iter().count();
     let got: BTreeMap<&str, &str> = got.iter().collect();
@@ -821,24 +821,24 @@ fn the_settings_are_refused_in_the_originals_words() {
 // How an event reaches the script.
 
 /// A folder of the test's own, removed with it.
-struct Folder(std::path::PathBuf);
+pub(crate) struct Folder(std::path::PathBuf);
 
 impl Folder {
-    fn new(test: &str) -> Folder {
+    pub(crate) fn new(test: &str) -> Folder {
         let path = std::env::temp_dir().join(format!("unarr-custom-script-{}-{test}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         Folder(path)
     }
 
-    fn path(&self, name: &str) -> String {
+    pub(crate) fn path(&self, name: &str) -> String {
         self.0.join(name).to_str().unwrap().to_string()
     }
 
     /// An executable shell script, written by another process: were it
     /// open for writing here, a script started by a test beside could hold
     /// it for an instant, and it would be "Text file busy".
-    fn script(&self, name: &str, body: &str) -> String {
+    pub(crate) fn script(&self, name: &str, body: &str) -> String {
         let (from, to) = (self.path(&format!("{name}.text")), self.path(name));
         std::fs::write(&from, format!("#!/bin/sh\n{body}\n")).unwrap();
         let copied = std::process::Command::new("cp")
@@ -850,7 +850,7 @@ impl Folder {
         to
     }
 
-    fn lines(&self, name: &str) -> Vec<String> {
+    pub(crate) fn lines(&self, name: &str) -> Vec<String> {
         std::fs::read_to_string(self.path(name))
             .unwrap_or_default()
             .lines()
@@ -1015,9 +1015,10 @@ async fn a_script_without_end_is_a_failure() {
     assert!(escalation(&notifier, 1).await > 0);
 }
 
-/// The other personalities keep the connection and run nothing.
+/// Prowlarr and Lidarr keep the connection and run nothing; Radarr's run
+/// from its own notifier (`movies::notifications::custom_script_tests`).
 #[tokio::test]
-async fn sonarr_alone_runs_scripts() {
+async fn the_others_run_no_scripts_from_here() {
     let folder = Folder::new("others");
     let path = folder.script("script", &format!("echo ran >> '{}'", folder.path("out")));
     let check = HealthCheck {
