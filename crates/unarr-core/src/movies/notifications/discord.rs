@@ -19,8 +19,7 @@ use crate::notifications::discord::{
     COLOR_DANGER, COLOR_STANDARD, COLOR_SUCCESS, COLOR_UPGRADE, COLOR_WARNING,
 };
 use crate::notifications::{
-    bytes_to_string, format_number, timestamp, ApplicationUpdateMessage, Context, Identity, SendError,
-    TestOutcome,
+    bytes_to_string, timestamp, ApplicationUpdateMessage, Context, Identity, SendError, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -230,7 +229,7 @@ pub async fn on_grab(
     m: &GrabMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &grab_payload(&settings, m, ctx)).await
 }
 
@@ -299,7 +298,7 @@ pub async fn on_download(
     m: &DownloadMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &download_payload(&settings, m, ctx)).await
 }
 
@@ -353,17 +352,17 @@ pub(crate) fn download_payload(settings: &Settings, m: &DownloadMessage<'_>, ctx
                 });
                 let audio =
                     media.and_then(|raw| format::primary_audio(raw).codec_for(crate::Personality::Radarr));
-                let channels = media.map(format::audio_channels).unwrap_or(0.0);
-                embed.field(
-                    "Codecs",
-                    Some(format!(
+                // No media info: the original throws and sends nothing;
+                // Unarr sends the embed without the field (CHANGELOG).
+                let codecs = media.map(|raw| {
+                    format!(
                         "{} / {} {}",
                         video.unwrap_or_default(),
                         audio.unwrap_or_default(),
-                        format_number(channels)
-                    )),
-                    true,
-                )
+                        format::audio_channels_text(raw)
+                    )
+                });
+                embed.field("Codecs", codecs, true)
             }
             import_field::GROUP => embed.field("Group", m.file.release_group.clone(), false),
             import_field::SIZE => embed.field("Size", Some(bytes_to_string(m.file.size)), true),
@@ -414,7 +413,7 @@ pub async fn on_rename(
     movie: &Movie,
     renamed: &[MovieFileRenamed],
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &rename_payload(&settings, movie, renamed)).await
 }
 
@@ -471,7 +470,7 @@ pub async fn on_movie_added(
     movie: &Movie,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &movie_added_payload(&settings, movie, ctx)).await
 }
 
@@ -487,7 +486,7 @@ pub async fn on_movie_delete(
     m: &MovieDeleteMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &movie_delete_payload(&settings, m, ctx)).await
 }
 
@@ -513,7 +512,7 @@ pub async fn on_movie_file_delete(
     m: &MovieFileDeleteMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &file_delete_payload(&settings, m, ctx)).await
 }
 
@@ -547,7 +546,7 @@ pub async fn on_manual_interaction_required(
     m: &ManualInteractionMessage<'_>,
     ctx: &Context<'_>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(http, &settings, &manual_interaction_payload(&settings, m, ctx)).await
 }
 
@@ -616,7 +615,7 @@ pub async fn on_application_update(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     post(
         http,
         &settings,
@@ -647,7 +646,7 @@ pub async fn on_health_issue(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     let mut embed = Embed::new(&settings, identity);
     embed.set("title", json!(check.source));
     embed.set("description", json!(check.message));
@@ -672,7 +671,7 @@ pub async fn on_health_restored(
     identity: &Identity,
     now: DateTime<Utc>,
 ) -> Result<(), String> {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     let mut embed = Embed::new(&settings, identity);
     embed.set(
         "title",
@@ -698,7 +697,7 @@ pub async fn test(
     def: &MovieNotificationDefinition,
     now: DateTime<Utc>,
 ) -> TestOutcome {
-    let settings = Settings::from_value(&def.settings);
+    let settings = Settings::for_app(&def.settings, crate::Personality::Radarr);
     let local = now.with_timezone(&chrono::Local);
     let message = format!(
         "Test message from Radarr posted at {}",

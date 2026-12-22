@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.90720136158333,
-      "ageMinutes": 3654.4320821533333,
+      "age": 20,
+      "ageHours": 499.5249707574722,
+      "ageMinutes": 29971.498245908333,
       "categories": [
         {
           "id": 5000,
@@ -66,7 +66,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=alZVeGRJU3JSMmlpWkZDdCtsUXl5Y1dwUHN5V1J1K1FRTlowbHg1em9rdVJjTWx6b0l1UFoyR05SR0xZR3gxbjB6L1FTREdVQnZuV3BQL0JKdnYzam5xUS9KR0UxNDFuOFBYTEFEZ1JNbEE9&file=The.Pitt.S01E02.1080p.WEB.H264-NorTV",
+      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=aDZrMlBOUTl6a2YvU2pkM2tVZFpDRnMrWUNxb3FFcUZ2STNaVWdwKzJpbGZFL1RhVHlPb3VCQUtmbmIvRnovN0pRMGJOU2xublRZczg0WkZ3Vm54MFJRVTd4QjdBRFBKNjM5cHZ2aG9ReTA9&file=The.Pitt.S01E02.1080p.WEB.H264-NorTV",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-NorTV.torrent",
       "files": 3,
       "grabs": 12,
@@ -90,9 +90,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 93.64887004002777,
-      "ageMinutes": 5618.932202406667,
+      "age": 22,
+      "ageHours": 532.2666393618612,
+      "ageMinutes": 31935.998361716665,
       "categories": [
         {
           "id": 2000,
@@ -155,7 +155,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=U2RKbWRYQjl5YXgrZlF6Q25TWEMrd2lXamp2Rm5udXhSMEY3akh2Q3JGczZHNmVwSkxxb3ZLN0tISFU5NDhiZTIydUlBcy94ZmdVUXlOb3Y1eTdtamIzdkZxamRwdEFkM1JLZ0Q0TWhzaEE9&file=Nightmare.Alley.2021.1080p.NORDiC.BluRay.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=ZXBaRGpBN1cwTXd0eDZCanRmWUdTT1Q4dTJxMy9JOWcvMi9pb29pYkR3S1hqcmlhdmk5cXVOVFQvV0UxTGJMRGU3TUxUblJTTVRFK1hyRXp4NW0rV3RCUi9HYmdoNU4zYjRXRG0vRDBtcGc9&file=Nightmare.Alley.2021.1080p.NORDiC.BluRay.x264-GRP",
       "fileName": "Nightmare.Alley.2021.1080p.NORDiC.BluRay.x264-GRP.torrent",
       "files": 1,
       "grabs": 4,
@@ -179,9 +179,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 119.90720338497222,
-      "ageMinutes": 7194.4322031,
+      "age": 23,
+      "ageHours": 558.524972707,
+      "ageMinutes": 33511.49836242,
       "categories": [
         {
           "id": 3050,
@@ -193,7 +193,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=ZU9GTnVzdnNQa1JQNEJiOW9iQjVBeWlWZ0xnL3R2WVN5OTdvL1BpZUl0TENGdkhsMUNlSUpEU0hrbE9XVVNrN2w2QzhUZ2tFNEpUSUs5b0dwL1ZDQTY1OG5xVTJSM0pGN3VrOGtHS2I2Nk09&file=Some.Podcast.E101.NORWEGiAN-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/801/download?apikey=0123456789abcdef0123456789abcdef&link=Mm9haUhMWHRkVVEyWUk1ektyTlVEYit2THpOT09DRHNZQ0Z4M1pLcEJ0RkNQbUY0emtxeVZORUxHLzVNZEdNT3FncXBIUWVJcjIvbEJKU0pPeUlvbkFCaU9ZR08vMXFQNVZmQjRyZ0pVUUk9&file=Some.Podcast.E101.NORWEGiAN-GRP",
       "fileName": "Some.Podcast.E101.NORWEGiAN-GRP.torrent",
       "files": 1,
       "grabs": 1,
@@ -215,7 +215,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:54:25Z",
+  "recordedAt": "2026-12-21T13:31:29Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Alley&type=search&indexerIds=801&limit=100&offset=0"

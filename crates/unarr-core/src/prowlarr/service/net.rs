@@ -134,10 +134,15 @@ pub(crate) fn trace_response(
     data: &[u8],
     elapsed_ms: i64,
 ) {
-    if tracing::enabled!(target: "HttpClient", tracing::Level::TRACE) {
-        let line = response_line(method, url, status, version, content_type, data);
-        tracing::trace!(target: "HttpClient", "{line} ({elapsed_ms} ms)");
-    }
+    // The line is built only when the event is kept: `trace!` evaluates its
+    // arguments after its own check. A separate `enabled!` would be another
+    // callsite, whose cached interest can differ from this one's while a
+    // scoped subscriber is being set (it lost the line in a parallel test).
+    tracing::trace!(
+        target: "HttpClient",
+        "{} ({elapsed_ms} ms)",
+        response_line(method, url, status, version, content_type, data)
+    );
 }
 
 impl Service {
@@ -1016,6 +1021,24 @@ mod tests {
             .to_string()
     }
 
+    /// Two cookies, each in a `Set-Cookie` of its own.
+    async fn two_cookies() -> AxumResponse {
+        (
+            axum::response::AppendHeaders([
+                (
+                    header::SET_COOKIE,
+                    "XSRF-TOKEN=cookie1; Max-Age=7200; path=/; secure; samesite=lax",
+                ),
+                (
+                    header::SET_COOKIE,
+                    "laravel_session=cookie2; Max-Age=7200; path=/; secure; httponly; samesite=lax",
+                ),
+            ]),
+            "the page",
+        )
+            .into_response()
+    }
+
     async fn hop_echo(State(s): State<Arc<Stand>>) -> AxumResponse {
         let port = *s.port.lock().unwrap();
         (
@@ -1063,6 +1086,7 @@ mod tests {
             .route("/hop", get(hop))
             .route("/echo", get(echo))
             .route("/hop-echo", get(hop_echo))
+            .route("/two-cookies", get(two_cookies))
             .route("/stalled", get(stalled))
             .route("/v1", post(solver))
             .with_state(stand.clone());
@@ -1377,6 +1401,25 @@ mod tests {
         assert_eq!(answer.content(), "the page");
         assert_eq!(stand.solver_bodies.lock().unwrap().len(), 1, "solved once");
         assert_eq!(*stand.guarded_hits.lock().unwrap(), 2);
+    }
+
+    /// Each `Set-Cookie` of an answer is a cookie of its own, as the
+    /// original keeps them since 3.2 (`HttpHeaderFixture`'s
+    /// `should_keep_multiple_set_cookie_headers_separate`): its earlier
+    /// releases joined them, and kept the first alone.
+    #[tokio::test]
+    async fn each_set_cookie_of_an_answer_is_kept() {
+        let (service, _stand, base) = setup().await;
+        let request = Request::new(Method::Get, format!("{base}/two-cookies"));
+        let answer = service.execute_proxied(request, &ctx(vec![])).await.unwrap();
+        assert_eq!(answer.content(), "the page");
+        assert_eq!(
+            answer.cookies,
+            [
+                ("XSRF-TOKEN".to_string(), "cookie1".to_string()),
+                ("laravel_session".to_string(), "cookie2".to_string()),
+            ]
+        );
     }
 
     /// A solved request that answers a server error is asked again as it

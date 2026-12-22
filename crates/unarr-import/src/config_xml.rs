@@ -402,7 +402,10 @@ mod tests {
         assert_eq!(cfg.log_level, "debug");
         assert_eq!(cfg.url_base, "");
         assert_eq!(cfg.instance_name.as_deref(), Some("Sonarr"));
-        assert_eq!(cfg.effective_instance_name("Sonarr"), "Sonarr");
+        assert_eq!(
+            cfg.effective_instance_name(unarr_core::Personality::Sonarr),
+            "Sonarr"
+        );
         assert_eq!(cfg.allowed_hosts, "*");
         assert_eq!(cfg.trusted_networks, "");
         // The anonymised fixture comes from an installation with telemetry off.
@@ -417,7 +420,10 @@ mod tests {
         assert!(cfg.launch_browser);
         assert_eq!(cfg.authentication_method, AuthenticationMethod::Forms);
         assert_eq!(cfg.instance_name, None);
-        assert_eq!(cfg.effective_instance_name("Radarr"), "Radarr");
+        assert_eq!(
+            cfg.effective_instance_name(unarr_core::Personality::Radarr),
+            "Radarr"
+        );
     }
 
     #[test]
@@ -427,7 +433,10 @@ mod tests {
             8989,
         )
         .unwrap();
-        assert_eq!(cfg.effective_instance_name("Sonarr"), "Sonarr 4K");
+        assert_eq!(
+            cfg.effective_instance_name(unarr_core::Personality::Sonarr),
+            "Sonarr 4K"
+        );
         assert_eq!(cfg.normalized_url_base(), "/sonarr");
     }
 

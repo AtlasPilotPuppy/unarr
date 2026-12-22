@@ -45445,7 +45445,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-088e21af5e45217cc0348f605dfef3a5-ec1183338edd1db2-00",
+        "traceId": "00-6e2992d3cdfa0a88abaa76b95ee76210-e9604daff529543f-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -45900,7 +45900,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-8a3a0098affe54aed61aedcf7df232e9-f180d82535d1968f-00",
+        "traceId": "00-36b508267dc03e9e3c97584c151d187b-122300d46ecb255f-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -51190,7 +51190,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-cced2533e53e2142f97f946f26548f2d-6b9b5db8a376db91-00",
+        "traceId": "00-05de5c47b146315702c77ac9227de22d-f553c7bfb320f254-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -51645,7 +51645,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-c630ce429ae28198e8950cec5f2db10d-b87de9d4f7e4a81c-00",
+        "traceId": "00-51ba05d0712e3dd14a391f9f61844da9-f334baa4f5013ccf-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -54794,7 +54794,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-3f5ae1dadd2c86d03ec754256a9dc063-0d4d9b12c4b62e04-00",
+        "traceId": "00-5822788780084953b4bc5814aebb95fb-6c5af9a6bcb6f9cb-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -58956,7 +58956,7 @@
       "response": {
         "status": 404,
         "title": "Not Found",
-        "traceId": "00-c037de7d81a2ab24c5947d78b604c30a-c1f9e780dfbafa49-00",
+        "traceId": "00-a6429a9241c90a5a7cc121595509cde6-a472d50e772d6e76-00",
         "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4"
       },
       "status": 404
@@ -62507,7 +62507,7 @@
       "status": 404
     }
   ],
-  "recordedAt": "2026-12-03T10:36:41Z",
+  "recordedAt": "2026-12-21T20:44:35Z",
   "request": {
     "method": "GET",
     "path": "/mock/exchanges",

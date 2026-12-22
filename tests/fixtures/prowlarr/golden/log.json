@@ -4,25 +4,41 @@
     "pageSize": 10,
     "records": [
       {
+        "id": 10,
+        "level": "info",
+        "logger": "Prowlarr.Http.Authentication.ApiKeyAuthenticationHandler",
+        "message": "AuthenticationScheme: API was challenged.",
+        "time": "2026-12-21T20:51:47Z"
+      },
+      {
+        "exception": "System.Net.Http.HttpRequestException: The proxy tunnel request to proxy 'http://127.0.0.1:18989/' failed with status code '403'.\"\n   at System.Net.Http.HttpConnectionPool.EstablishProxyTunnelAsync(Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.InjectNewHttp2ConnectionAsync(QueueItem queueItem)\n   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)\n   at System.Net.Http.AuthenticationHelper.SendWithAuthAsync(HttpRequestMessage request, Uri authUri, Boolean async, ICredentials credentials, Boolean preAuthenticate, Boolean isProxyAuth, Boolean doRequestAuth, HttpConnectionPool pool, CancellationToken cancellationToken)\n   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)\n   at NzbDrone.Common.Http.Dispatchers.ManagedHttpDispatcher.GetResponseAsync(HttpRequest request, CookieContainer cookies) in ./NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs:line 113\n   at NzbDrone.Common.Http.HttpClient.ExecuteRequestAsync(HttpRequest request, CookieContainer cookieContainer) in ./NzbDrone.Common/Http/HttpClient.cs:line 170\n   at NzbDrone.Common.Http.HttpClient.ExecuteAsync(HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 69\n   at NzbDrone.Common.Http.HttpClient.GetAsync[T](HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 392\n   at NzbDrone.Common.Http.HttpClient.Get[T](HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 400\n   at NzbDrone.Core.IndexerVersions.IndexerDefinitionUpdateService.All() in ./NzbDrone.Core/IndexerVersions/IndexerDefinitionUpdateService.cs:line 93",
+        "exceptionType": "System.Net.Http.HttpRequestException",
+        "id": 9,
+        "level": "warn",
+        "logger": "IndexerDefinitionUpdateService",
+        "message": "Error while getting indexer definitions, fallback to reading from disk.: The proxy tunnel request to proxy 'http://127.0.0.1:18989/' failed with status code '403'.\"",
+        "time": "2026-12-21T20:51:46Z"
+      },
+      {
         "id": 8,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Content root path: /home/user/unarr",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:46Z"
       },
       {
         "id": 7,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Hosting environment: Production",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:46Z"
       },
       {
         "id": 6,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Application started. Press Ctrl+C to shut down.",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:46Z"
       },
       {
         "exception": "System.Net.Http.HttpRequestException: The proxy tunnel request to proxy 'http://127.0.0.1:18989/' failed with status code '403'.\"\n   at System.Net.Http.HttpConnectionPool.EstablishProxyTunnelAsync(Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.InjectNewHttp2ConnectionAsync(QueueItem queueItem)\n   at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)\n   at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)\n   at System.Net.Http.AuthenticationHelper.SendWithAuthAsync(HttpRequestMessage request, Uri authUri, Boolean async, ICredentials credentials, Boolean preAuthenticate, Boolean isProxyAuth, Boolean doRequestAuth, HttpConnectionPool pool, CancellationToken cancellationToken)\n   at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)\n   at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|118_0(HttpRequestMessage request, CancellationToken cancellationToken)\n   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)\n   at NzbDrone.Common.Http.Dispatchers.ManagedHttpDispatcher.GetResponseAsync(HttpRequest request, CookieContainer cookies) in ./NzbDrone.Common/Http/Dispatchers/ManagedHttpDispatcher.cs:line 113\n   at NzbDrone.Common.Http.HttpClient.ExecuteRequestAsync(HttpRequest request, CookieContainer cookieContainer) in ./NzbDrone.Common/Http/HttpClient.cs:line 170\n   at NzbDrone.Common.Http.HttpClient.ExecuteAsync(HttpRequest request) in ./NzbDrone.Common/Http/HttpClient.cs:line 69\n   at NzbDrone.Common.Http.HttpClient.DownloadFileAsync(String url, String fileName) in ./NzbDrone.Common/Http/HttpClient.cs:line 345\n   at NzbDrone.Common.Http.HttpClient.DownloadFileAsync(String url, String fileName) in ./NzbDrone.Common/Http/HttpClient.cs:line 351\n   at NzbDrone.Common.Http.HttpClient.DownloadFile(String url, String fileName) in ./NzbDrone.Common/Http/HttpClient.cs:line 375\n   at NzbDrone.Core.IndexerVersions.IndexerDefinitionUpdateService.UpdateLocalDefinitions() in ./NzbDrone.Core/IndexerVersions/IndexerDefinitionUpdateService.cs:line 314",
@@ -31,42 +47,42 @@
         "level": "error",
         "logger": "IndexerDefinitionUpdateService",
         "message": "Definition update failed: The proxy tunnel request to proxy 'http://127.0.0.1:18989/' failed with status code '403'.\"",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:46Z"
       },
       {
         "id": 4,
         "level": "info",
         "logger": "CommandExecutor",
         "message": "Starting 3 threads for tasks.",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:46Z"
       },
       {
         "id": 3,
         "level": "info",
         "logger": "UpdaterConfigProvider",
         "message": "Update mechanism Docker not supported in the current configuration, changing to BuiltIn.",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:45Z"
       },
       {
         "id": 2,
         "level": "info",
         "logger": "Microsoft.Hosting.Lifetime",
         "message": "Now listening on: http://0.0.0.0:9696",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:45Z"
       },
       {
         "id": 1,
         "level": "info",
         "logger": "ConfigureHostFilteringOptions",
         "message": "Accepting requests for hosts: *, localhost, 127.0.0.1, [::1], vm",
-        "time": "2026-12-02T19:22:37Z"
+        "time": "2026-12-21T20:51:45Z"
       }
     ],
     "sortDirection": "descending",
     "sortKey": "time",
-    "totalRecords": 8
+    "totalRecords": 10
   },
-  "recordedAt": "2026-12-02T19:22:38Z",
+  "recordedAt": "2026-12-21T20:51:52Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/log?page=1&pageSize=10&sortKey=time&sortDirection=descending"

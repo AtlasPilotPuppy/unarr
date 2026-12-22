@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.678639968527776,
-      "ageMinutes": 3640.718398621667,
+      "age": 20,
+      "ageHours": 500.0325825975,
+      "ageMinutes": 30001.954956301666,
       "categories": [
         {
           "id": 2000,
@@ -62,7 +62,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/631/download?apikey=0123456789abcdef0123456789abcdef&link=NjRvVGNHcXNwTWVub2JHdytLbWZjMXJaSHFmSmNzMUQ4anNFRkQ5L2hUS2pKQXFCc3d6ZzNUYzlqWWdGRWEvanhoMXN1Y0pyeEs0T3ZuRHd0Q0g2U1EzWWpRQ2kyemR2Q2ZQVjRudy9iRmUrVWlScFdZek9ubHdWdWF3VnVHOGg&file=Nightmare.Alley.2021.1080p.WEB-DL",
+      "downloadUrl": "http://127.0.0.1:9696/631/download?apikey=0123456789abcdef0123456789abcdef&link=ZUp2WmZKL24vWnVPR0ZkZ1czVWpGNGJCcjUyYTl3S0ZUMnVWOFhlYzN4ZHIrU0k3UWs4LzFhelV1eE1ScWJZSDVEUEZ5OHhuYmNTZmIwZmEwOUxYTTBaZUhFMGczVlhHWXVNT2psdk9LVVlRS3BBMXNPUEFiaWdGV3BuQXE5QU0&file=Nightmare.Alley.2021.1080p.WEB-DL",
       "fileName": "Nightmare.Alley.2021.1080p.WEB-DL.torrent",
       "guid": "potato-abcdef0123456789abcdef0123456789abcdef77",
       "imdbId": 7740496,
@@ -82,9 +82,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.17864260919444,
-      "ageMinutes": 3970.71855656,
+      "age": 21,
+      "ageHours": 505.5325845181944,
+      "ageMinutes": 30331.955071096665,
       "categories": [
         {
           "id": 2000,
@@ -143,7 +143,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/631/download?apikey=0123456789abcdef0123456789abcdef&link=c0RxMGQ1MGpKUWE3VWtxL0RNZTh6SW5Fckw4MTJybnkvM1FDTkpTMFdTVWZjSnB5VlYrYlVId2ZCUHlIZHlIeUpFdDE1cnZJWnE0Vjh4bXhGL1p0aW1yYWlzMlNpNkg0RytueU5YVEQ5ZWc9&file=Nightmare+Alley+(2021)+2160p+%26+HDR",
+      "downloadUrl": "http://127.0.0.1:9696/631/download?apikey=0123456789abcdef0123456789abcdef&link=b0l2ZVpjeE1sbjV0eE1KVVRrMlhVMEhyZEVSOXJ2OWxObGcvZGY1Y0gxTzZxczhPYitwQmNRRGpZcWFNTkVMOWpRa2JnZHRyQzFlbVJwVEZRUnRLWG9CTTkyZ050Z3dzcHF2TnNVT1FXaTg9&file=Nightmare+Alley+(2021)+2160p+%26+HDR",
       "fileName": "Nightmare Alley (2021) 2160p & HDR.torrent",
       "guid": "potato-https://potato.unarr.test/download/77001.torrent",
       "imdbId": 7740496,
@@ -163,7 +163,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:10:43Z",
+  "recordedAt": "2026-12-21T13:31:57Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=631&limit=100&offset=0"

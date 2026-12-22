@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "2",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://greatposterwall.com/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Nightmare"
         },
-        "date": "2026-12-03T05:44:42Z",
+        "date": "2026-12-21T13:26:37Z",
         "eventType": "indexerQuery",
         "id": 379781,
         "indexerId": 205,
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Nightmare&scene=0"
         },
-        "date": "2026-12-03T05:44:42Z",
+        "date": "2026-12-21T13:26:37Z",
         "eventType": "indexerQuery",
         "id": 379780,
         "indexerId": 201,
@@ -52,7 +52,7 @@
           "source": "Other",
           "url": "https://secret-cinema.pw/torrents.php?action=download&id=3599"
         },
-        "date": "2026-12-03T05:44:42Z",
+        "date": "2026-12-21T13:26:37Z",
         "eventType": "releaseGrabbed",
         "id": 379779,
         "indexerId": 206,
@@ -63,7 +63,7 @@
           "artist": "Miklos Rozsa",
           "cached": "0",
           "categories": "",
-          "elapsedTime": "1",
+          "elapsedTime": "2",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -71,7 +71,7 @@
           "source": "Other",
           "url": "https://secret-cinema.pw/ajax.php?action=browse&order_by=time&order_way=desc&artistname=Miklos+Rozsa"
         },
-        "date": "2026-12-03T05:44:40Z",
+        "date": "2026-12-21T13:26:35Z",
         "eventType": "indexerQuery",
         "id": 379778,
         "indexerId": 206,
@@ -89,7 +89,7 @@
           "source": "Other",
           "url": "https://secret-cinema.pw/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Singin+in+the+Rain"
         },
-        "date": "2026-12-03T05:44:38Z",
+        "date": "2026-12-21T13:26:33Z",
         "eventType": "indexerQuery",
         "id": 379777,
         "indexerId": 206,
@@ -99,7 +99,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -107,7 +107,7 @@
           "source": "Other",
           "url": "https://secret-cinema.pw/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T05:44:36Z",
+        "date": "2026-12-21T13:26:31Z",
         "eventType": "indexerRss",
         "id": 379776,
         "indexerId": 206,
@@ -117,7 +117,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T05:44:34Z",
+        "date": "2026-12-21T13:26:29Z",
         "eventType": "indexerAuth",
         "id": 379775,
         "indexerId": 206,
@@ -132,7 +132,7 @@
           "source": "Other",
           "url": "https://greatposterwall.com/torrents.php?action=download&id=91&usetoken=1"
         },
-        "date": "2026-12-03T05:44:32Z",
+        "date": "2026-12-21T13:26:27Z",
         "eventType": "releaseGrabbed",
         "id": 379774,
         "indexerId": 205,
@@ -151,7 +151,7 @@
           "source": "Other",
           "url": "https://greatposterwall.com/ajax.php?action=browse&order_by=time&order_way=desc&filter_cat[1]=1&searchstr=tt7740496"
         },
-        "date": "2026-12-03T05:44:30Z",
+        "date": "2026-12-21T13:26:25Z",
         "eventType": "indexerQuery",
         "id": 379773,
         "indexerId": 205,
@@ -169,7 +169,7 @@
           "source": "Other",
           "url": "https://greatposterwall.com/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T05:44:28Z",
+        "date": "2026-12-21T13:26:23Z",
         "eventType": "indexerRss",
         "id": 379772,
         "indexerId": 205,
@@ -184,7 +184,7 @@
           "source": "Other",
           "url": "https://dicmusic.com/torrents.php?action=download&id=8001"
         },
-        "date": "2026-12-03T05:44:28Z",
+        "date": "2026-12-21T13:26:23Z",
         "eventType": "releaseGrabbed",
         "id": 379771,
         "indexerId": 204,
@@ -204,7 +204,7 @@
           "source": "Other",
           "url": "https://dicmusic.com/ajax.php?action=browse&order_by=time&order_way=desc&artistname=Jay+Chou&groupname=Greatest+Works+of+Art"
         },
-        "date": "2026-12-03T05:44:26Z",
+        "date": "2026-12-21T13:26:21Z",
         "eventType": "indexerQuery",
         "id": 379770,
         "indexerId": 204,
@@ -214,7 +214,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -222,7 +222,7 @@
           "source": "Other",
           "url": "https://dicmusic.com/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T05:44:24Z",
+        "date": "2026-12-21T13:26:19Z",
         "eventType": "indexerRss",
         "id": 379769,
         "indexerId": 204,
@@ -237,7 +237,7 @@
           "source": "Other",
           "url": "https://desigaane.rocks/torrents.php?action=download&id=7001&usetoken=1"
         },
-        "date": "2026-12-03T05:44:24Z",
+        "date": "2026-12-21T13:26:19Z",
         "eventType": "releaseGrabbed",
         "id": 379768,
         "indexerId": 203,
@@ -255,7 +255,7 @@
           "source": "Other",
           "url": "https://desigaane.rocks/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T05:44:22Z",
+        "date": "2026-12-21T13:26:17Z",
         "eventType": "indexerRss",
         "id": 379767,
         "indexerId": 203,
@@ -265,7 +265,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T05:44:20Z",
+        "date": "2026-12-21T13:26:15Z",
         "eventType": "indexerAuth",
         "id": 379766,
         "indexerId": 203,
@@ -280,7 +280,7 @@
           "source": "Other",
           "url": "https://brokenstones.is/torrents.php?action=download&id=6001"
         },
-        "date": "2026-12-03T05:44:18Z",
+        "date": "2026-12-21T13:26:13Z",
         "eventType": "releaseGrabbed",
         "id": 379765,
         "indexerId": 202,
@@ -298,7 +298,7 @@
           "source": "Other",
           "url": "https://brokenstones.is/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Final+Cut+Pro"
         },
-        "date": "2026-12-03T05:44:16Z",
+        "date": "2026-12-21T13:26:11Z",
         "eventType": "indexerQuery",
         "id": 379764,
         "indexerId": 202,
@@ -316,7 +316,7 @@
           "source": "Other",
           "url": "https://brokenstones.is/ajax.php?action=browse&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T05:44:14Z",
+        "date": "2026-12-21T13:26:09Z",
         "eventType": "indexerRss",
         "id": 379763,
         "indexerId": 202,
@@ -326,7 +326,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T05:44:12Z",
+        "date": "2026-12-21T13:26:07Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 202,
@@ -334,14 +334,14 @@
       },
       {
         "data": {
-          "elapsedTime": "6",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://alpharatio.cc/torrents.php?action=download&id=5001&usetoken=1"
         },
-        "date": "2026-12-03T05:44:10Z",
+        "date": "2026-12-21T13:26:05Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 201,
@@ -361,7 +361,7 @@
           "source": "Other",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&scene=0&page=2"
         },
-        "date": "2026-12-03T05:44:07Z",
+        "date": "2026-12-21T13:26:02Z",
         "eventType": "indexerRss",
         "id": 379760,
         "indexerId": 201,
@@ -379,7 +379,7 @@
           "source": "Other",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=nomatch&scene=0"
         },
-        "date": "2026-12-03T05:44:04Z",
+        "date": "2026-12-21T13:25:59Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 201,
@@ -397,7 +397,7 @@
           "source": "Other",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=Nightmare+Alley&scene=0"
         },
-        "date": "2026-12-03T05:44:01Z",
+        "date": "2026-12-21T13:25:56Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 201,
@@ -417,7 +417,7 @@
           "source": "Other",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&searchstr=The+Pitt+S01E02&filter_cat[1]=1&filter_cat[2]=1&filter_cat[3]=1&filter_cat[4]=1&filter_cat[5]=1&filter_cat[6]=1&filter_cat[7]=1&filter_cat[16]=1&filter_cat[17]=1&scene=0"
         },
-        "date": "2026-12-03T05:43:58Z",
+        "date": "2026-12-21T13:25:53Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 201,
@@ -427,7 +427,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -435,7 +435,7 @@
           "source": "Other",
           "url": "https://alpharatio.cc/ajax.php?action=browse&order_by=time&order_way=desc&scene=0"
         },
-        "date": "2026-12-03T05:43:55Z",
+        "date": "2026-12-21T13:25:50Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 201,
@@ -443,9 +443,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T05:43:52Z",
+        "date": "2026-12-21T13:25:47Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 201,
@@ -3933,7 +3933,7 @@
     "sortKey": "date",
     "totalRecords": 21212
   },
-  "recordedAt": "2026-12-03T05:44:44Z",
+  "recordedAt": "2026-12-21T13:26:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

@@ -5,9 +5,9 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "2"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:52:11Z",
+        "date": "2026-12-21T13:40:38Z",
         "eventType": "indexerAuth",
         "id": 379765,
         "indexerId": 782,
@@ -17,7 +17,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:52:09Z",
+        "date": "2026-12-21T13:40:36Z",
         "eventType": "indexerAuth",
         "id": 379764,
         "indexerId": 782,
@@ -27,7 +27,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "15",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "1",
@@ -35,7 +35,7 @@
           "source": "Other",
           "url": "https://www.xspeeds.eu/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc"
         },
-        "date": "2026-12-03T06:52:05Z",
+        "date": "2026-12-21T13:40:32Z",
         "eventType": "indexerRss",
         "id": 379763,
         "indexerId": 783,
@@ -43,9 +43,9 @@
       },
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:52:03Z",
+        "date": "2026-12-21T13:40:30Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 783,
@@ -55,7 +55,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:51:59Z",
+        "date": "2026-12-21T13:40:26Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 783,
@@ -63,14 +63,14 @@
       },
       {
         "data": {
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "grabMethod": "Proxy",
           "grabTitle": "Nightmare Alley",
           "host": "localhost",
           "source": "Other",
           "url": "https://www.xspeeds.eu/download.php?torrent=9002"
         },
-        "date": "2026-12-03T06:51:55Z",
+        "date": "2026-12-21T13:40:22Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 781,
@@ -88,7 +88,7 @@
           "source": "Other",
           "url": "https://www.xspeeds.eu/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=Nightmare+Alley&search_type=t_name"
         },
-        "date": "2026-12-03T06:51:53Z",
+        "date": "2026-12-21T13:40:20Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 781,
@@ -108,7 +108,7 @@
           "source": "Other",
           "url": "https://www.xspeeds.eu/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc&do=search&keywords=Sousou+no+Frieren+S02E01&search_type=t_name"
         },
-        "date": "2026-12-03T06:51:51Z",
+        "date": "2026-12-21T13:40:18Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 781,
@@ -118,7 +118,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "11",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -126,7 +126,7 @@
           "source": "Other",
           "url": "https://www.xspeeds.eu/browse.php?category=0&include_dead_torrents=yes&sort=added&order=desc"
         },
-        "date": "2026-12-03T06:51:49Z",
+        "date": "2026-12-21T13:40:16Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 781,
@@ -136,7 +136,7 @@
         "data": {
           "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:51:47Z",
+        "date": "2026-12-21T13:40:14Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 781,
@@ -146,7 +146,7 @@
         "data": {
           "elapsedTime": "2"
         },
-        "date": "2026-12-03T06:51:43Z",
+        "date": "2026-12-21T13:40:10Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 781,
@@ -3954,7 +3954,7 @@
     "sortKey": "date",
     "totalRecords": 21196
   },
-  "recordedAt": "2026-12-03T06:52:13Z",
+  "recordedAt": "2026-12-21T13:40:40Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

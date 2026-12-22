@@ -53,7 +53,7 @@
     "supportsOnHealthIssue": false,
     "tags": []
   },
-  "recordedAt": "2026-12-03T11:13:50Z",
+  "recordedAt": "2026-12-21T13:40:49Z",
   "request": {
     "body": "bodies/indexerproxy-update.json",
     "method": "PUT",

@@ -120,6 +120,7 @@ async fn runtime_with(db: &Db, own: Option<reqwest::Client>) -> (Arc<Runtime>, A
         search: MovieSearchService::new(db.clone(), service.clone()).with_queue(downloads.queue_source()),
         indexers: service,
         http: own,
+        notification_http: None,
     };
     let runtime = Runtime::new_radarr(db.clone(), side, Arc::new(now), Default::default())
         .await
@@ -829,6 +830,7 @@ async fn a_start_on_another_version_tells_the_connections() {
         search: MovieSearchService::new(db.clone(), service.clone()).with_queue(downloads.queue_source()),
         indexers: service,
         http: None,
+        notification_http: None,
     };
     let identity = unarr_core::notifications::Identity {
         instance_name: "Radarr".into(),

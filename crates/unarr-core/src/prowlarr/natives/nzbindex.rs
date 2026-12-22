@@ -71,13 +71,16 @@ impl Site for NzbIndex {
     }
 
     fn capabilities(&self) -> Capabilities {
-        Capabilities {
+        let mut caps = Capabilities {
             tv: params(&["q", "season", "ep"]),
             movie: params(&["q"]),
             music: params(&["q"]),
             book: params(&["q"]),
             ..Capabilities::default()
-        }
+        };
+        // The one category its releases carry.
+        caps.categories.add_mapping("1", &std_cat("Other"), None);
+        caps
     }
 
     fn requests(&self, c: &Criteria, _caps: &Capabilities) -> Chain {
@@ -191,6 +194,29 @@ mod tests {
         );
         assert_eq!(first.size, Some(8589934592));
         assert_eq!(first.files, Some(42));
+    }
+
+    /// `NzbIndexFixture.should_support_the_category_its_releases_carry`.
+    #[test]
+    fn nzbindex_supports_the_category_its_releases_carry() {
+        let criteria = Criteria {
+            search_term: Some("test".into()),
+            ..Criteria::default()
+        };
+        let site = nzbindex("");
+        let releases = testing::fetch(
+            site.as_ref(),
+            "NzbIndex/search.json",
+            "application/json",
+            &criteria,
+        );
+        let mut ids: Vec<i32> = releases
+            .iter()
+            .flat_map(|r| r.categories.iter().map(|c| c.id))
+            .collect();
+        ids.dedup();
+        assert_eq!(ids, [std_cat("Other").id]);
+        assert_eq!(site.capabilities().categories.supported(&ids), ids);
     }
 
     /// `should_build_search_url_without_api_key`, `..._with_api_key`.

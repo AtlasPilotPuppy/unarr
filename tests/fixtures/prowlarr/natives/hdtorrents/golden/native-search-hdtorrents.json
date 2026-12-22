@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.86847109538889,
-      "ageMinutes": 3652.10826621,
+      "age": 20,
+      "ageHours": 499.45908833780555,
+      "ageMinutes": 29967.545300733334,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=cERrSkpQTDRyWVZqUk9NdmFpNmxyanVCQXFGUGwvQUZjcTE3ZkI5c0ZNNkQ4U05HbzM0QUwySzJScnlNZFlzRHc0MHpoWE1ocDBzRXB4WEM1aDJjSFpaUFUwY3RMS3NEUlFnMjFLSXQ5eDBKaTN5R0FrcVgyR2ZVK3FKK0VDa0FUZnNXekRzYU9TWjFWSE14UnVRTkNnPT0&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=aFIyYi90aEdSSUFsaUthcTFWTmlGSmxnUW5IYUhJTGRjLzZkNS9PL2pJSVF2QjQ1Z3o2TmpLWnBSdEZxUE1lU3NBblhnRFMrbm1QdHNFeWpDS0N5U3A0UWN5TnAyeXp2S0EyZW52NysyR1NjTW1NMytCcFhjZ1dSWEEwams2MEpZY2tBREF6b3RSc3p2R3hGNzY2NVhBPT0&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "grabs": 12,
       "guid": "https://hdts.ru/details.php?id=aaa111",
@@ -40,9 +40,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.86847337658334,
-      "ageMinutes": 4012.1084026,
+      "age": 21,
+      "ageHours": 505.4590902631389,
+      "ageMinutes": 30327.545415796667,
       "categories": [
         {
           "id": 2045,
@@ -54,7 +54,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=bWVwR1RGakhqSlpLV0NUbTFFWTJHUmpSRGVtUGhVT3d3b25vcFNVU1ZBSXJaQjFPVEh1Nm8relhFaEZYT1hqL3FSWDIyWFlRaVI2NkNUNXg3L1doUVZNZ3pnVERMMXpOUm43VFluMS8zb3k5TDk1WFZ6THdnTHg3Q1QybDdRcjJmQ1BSRy9VMllsTDJYMFI4OEFOZDBRPT0&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=NHdKRWx0UHhFN1BCTkREeHhZWEloV1AwRjFISjR0SGhhbThhZXBnSUZyY3JHekk4aGR3cHBOWXZhVHhxQkRCcVIvNTFPc3FBaC9Fb2JUbTlyRXd4ZU5weDZtczBiYlJpNkhzNDJ4WUdOdTl2MEt0c2U5aTdZYTNPQ3dtazM1R3paMndUbU5SN2F0ak1BTVdPcUF4VFRBPT0&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP.torrent",
       "grabs": 4,
       "guid": "https://hdts.ru/details.php?id=bbb222",
@@ -78,9 +78,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 94.36847338952778,
-      "ageMinutes": 5662.108403373333,
+      "age": 22,
+      "ageHours": 532.9590902753889,
+      "ageMinutes": 31977.545416523335,
       "categories": [
         {
           "id": 3000,
@@ -123,7 +123,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=UFNPNVNrQVkvdXVKQ2owd20zZTAxc2N1c1l0YndoQU1FK2UyWTFySXNscDBEYWtKUFh6YzdiZlpaenpCSlBWOUpZckFWN1NEd0ZCVG5wcHRvd0Z1Z3ExazljRzFVYkRLc1FjQ3J0SC9aT3lKN1d5VlBEeEs2S0xKa1dDWjliTnFsZ3RMbFhuZnJpdGJyY0pNRks4THJBPT0&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
+      "downloadUrl": "http://127.0.0.1:9696/831/download?apikey=0123456789abcdef0123456789abcdef&link=WUV2bXdDWEQvYlI2MXdGRjJ1V1BqUUMxY2kxT1V5eElCOUY5YmxURGlyaEwycks2Qkd2UFdTMkZ0L1FGVGhyUHlleGNyc0lOdnRJem40NVAzK1hVYXU4NVlWZ2ZEV3VYa2NwNkFCNnVjRXNoZVoraElBVkl4clgxeTQ3UkJSWG5rcWRBcUlzbzc2UGRpSCszYkdZUUJRPT0&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
       "fileName": "Daft.Punk-Random.Access.Memories-2013-FLAC.torrent",
       "grabs": 0,
       "guid": "https://hdts.ru/details.php?id=ccc333",
@@ -148,7 +148,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:52:06Z",
+  "recordedAt": "2026-12-21T13:27:32Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=&type=search&indexerIds=831&limit=100&offset=0"

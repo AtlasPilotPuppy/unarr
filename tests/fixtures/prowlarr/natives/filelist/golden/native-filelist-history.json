@@ -12,7 +12,7 @@
           "source": "Other",
           "url": "https://filelist.io/download.php?id=700002&passkey=fixture-passkey"
         },
-        "date": "2026-12-03T06:17:15Z",
+        "date": "2026-12-21T13:25:36Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 321,
@@ -30,7 +30,7 @@
           "source": "Other",
           "url": "https://filelist.io/api.php?action=search-torrents&type=name&query=Nightmare+Alley"
         },
-        "date": "2026-12-03T06:17:13Z",
+        "date": "2026-12-21T13:25:34Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 321,
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://filelist.io/api.php?action=search-torrents&type=name&query=Late+Show+2026.11.30"
         },
-        "date": "2026-12-03T06:17:11Z",
+        "date": "2026-12-21T13:25:32Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 321,
@@ -70,7 +70,7 @@
           "source": "Other",
           "url": "https://filelist.io/api.php?action=search-torrents&season=1&episode=2&type=name&query=The+Pitt"
         },
-        "date": "2026-12-03T06:17:09Z",
+        "date": "2026-12-21T13:25:30Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 321,
@@ -89,7 +89,7 @@
           "source": "Other",
           "url": "https://filelist.io/api.php?action=search-torrents&type=imdb&query=tt7740496"
         },
-        "date": "2026-12-03T06:17:07Z",
+        "date": "2026-12-21T13:25:28Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 321,
@@ -99,7 +99,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "8",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -107,7 +107,7 @@
           "source": "Other",
           "url": "https://filelist.io/api.php?action=latest-torrents"
         },
-        "date": "2026-12-03T06:17:05Z",
+        "date": "2026-12-21T13:25:26Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 321,
@@ -4015,7 +4015,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:17:17Z",
+  "recordedAt": "2026-12-21T13:25:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

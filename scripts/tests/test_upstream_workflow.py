@@ -88,6 +88,17 @@ class Decide(unittest.TestCase):
         self.assertEqual(plan["action"], "none")
         self.assertIn("nothing to do", plan["message"])
 
+    def test_a_port_whose_release_is_not_listed_yet_is_left_alone(self):
+        rep = dict(report(target=None), waiting=["7.0.3.10950"])
+        plan = self.decide(rep, [PR_28], ["radarr/upstream-7.0.3.10950"])
+        self.assertEqual(plan["action"], "none")
+        self.assertNotIn("branch", plan)
+        self.assertIn("waiting: 7.0.3.10950", plan["message"])
+        # An older release, listed, starts no second port beside it.
+        rep = dict(report("6.4.5.10700", "patch"), waiting=["7.0.3.10950"])
+        plan = self.decide(rep, [PR_28], ["radarr/upstream-7.0.3.10950"])
+        self.assertEqual((plan["action"], plan["pr"]), ("open", 28))
+
     def test_a_branch_left_without_its_pull_request_is_not_pushed_over(self):
         plan = self.decide(report("6.4.5.10700", "patch"), [], ["radarr/upstream-6.4.5.10700"])
         self.assertEqual(plan["action"], "branch")

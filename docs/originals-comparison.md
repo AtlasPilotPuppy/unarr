@@ -528,7 +528,7 @@ Where Unarr is slower than the original, in these tables (whoever updates
 the tables updates this list from them, as CLAUDE.md says):
 
 Prowlarr's forced sync into Sonarr and Radarr (milestone 5e, the section
-"Prowlarr, Sonarr and Radarr at work" below): 50.4 s against 44.0, the
+"Prowlarr, Sonarr and Radarr at work" below): 50.5 s against 44.7, the
 time of the applications' tests of the new indexers through Prowlarr,
 both sides paced by its rate limit. A single run, not repeated. With
 Lidarr beside them (the section "The four personalities in one process"
@@ -912,14 +912,14 @@ the scaled library (there is no scaled Prowlarr fixture), the sync (5e).
 
 ### Prowlarr, Sonarr and Radarr at work (milestone 5e)
 
-Measured on 2026-12-03 in the cloud session by `scripts/compare-prowlarr.py`
+Measured on 2026-12-21 in the cloud session by `scripts/compare-prowlarr.py`
 (`make compare-prowlarr`), one side at a time on the same machine: the
-original Prowlarr 3.1.0.5799, Sonarr 4.0.20.3014 and Radarr 7.0.3.10918,
+original Prowlarr 3.2.1.5871, Sonarr 4.0.20.3014 and Radarr 7.0.3.10918,
 three processes (`GOLDEN_APPS=1 scripts/prowlarr-fixture.sh shell` with
-the sync suite's setup), against Unarr's release build at `9c0939c` with
-the changes of this branch, glibc's allocator, the three personalities
-in one process. Prowlarr's fixture (20 indexers, 21,185 history rows),
-Sonarr's and Radarr's real libraries; the mock the only way out of both
+the sync suite's setup), against Unarr's release build at `ebba302`,
+glibc's allocator, the three personalities in one process. Prowlarr's
+fixture (20 indexers, 21,185 history rows), Sonarr's and Radarr's real
+libraries; the mock the only way out of both
 sides, the applications reached through it as `sonarr.test` and
 `radarr.test`, Lidarr the mock's. Each side idle three minutes, then a
 forced `ApplicationIndexerSync` timed to its end, then a search with no
@@ -930,24 +930,26 @@ processes, from `/proc/<pid>/smaps_rollup`:
 
 | | The originals (three processes) | Unarr (one process) |
 |---|--:|--:|
-| Idle, after 180 s: RSS / anonymous, MiB | 914 / 560 | 50 / 20 |
-| Idle CPU, s/h | 122.4 | 1.6 |
-| A forced sync (`ApplicationIndexerSync`), s | 43.95 | 50.40 |
-| CPU of the sync, s | 17.18 | 0.63 |
-| After the sync: RSS / anonymous, MiB | 1091 / 695 | 77 / 45 |
-| A search fanned out to every indexer, second call, s | 1.97 | 2.00 |
+| Idle, after 180 s: RSS / anonymous, MiB | 910 / 549 | 52 / 22 |
+| Idle CPU, s/h | 121.6 | 2.0 |
+| A forced sync (`ApplicationIndexerSync`), s | 44.73 | 50.53 |
+| CPU of the sync, s | 21.05 | 1.09 |
+| After the sync: RSS / anonymous, MiB | 1093 / 690 | 80 / 47 |
+| A search fanned out to every indexer, second call, s | 1.98 | 2.00 |
 | Releases it returned | 17 | 17 |
-| CPU of the two searches, s | 0.99 | 0.05 |
-| After the searches: RSS / anonymous, MiB | 1096 / 698 | 78 / 46 |
+| CPU of the two searches, s | 1.32 | 0.08 |
+| After the searches: RSS / anonymous, MiB | 1098 / 693 | 81 / 47 |
 
 The sync's time is the applications': each new indexer is tested by the
 application that receives it, through Prowlarr, and Prowlarr's rate limit
 of two seconds per indexer paces those tests on both sides. Unarr's is
-6.4 s longer, in the list of what is slower below; its CPU is 27 times
+5.8 s longer, in the list of what is slower above; its CPU is 19 times
 lower. The search of about two seconds is the rate limit too, as in 5b:
 the timed call is the second to each indexer. The originals' idle CPU
 includes the three .NET runtimes' start-up work in the first minutes. A
-single run, not repeated.
+single run, not repeated. The run of 2026-12-03, with Prowlarr 3.1.0.5799
+(in the History table), measured 914 / 560 MiB against 50 / 20 at rest,
+and the sync 43.95 s against 50.40.
 
 ### Lidarr
 
@@ -1370,8 +1372,8 @@ The table is the second of two runs that day, both of the same code; the
 first measured 977 / 479 MiB against 56 / 24 at rest. Right before it, on
 the same machine, the script without `--lidarr` measured the three: 693 /
 344 MiB against Unarr's 52 / 20 (idle CPU 81.0 s/h against 2.4; the sync
-44.81 s against 50.59). The 914 / 560 of the milestone 5e run above was
-another machine. Each original's share at the idle point, RSS / anonymous
+44.81 s against 50.59). The 914 / 560 of the milestone 5e run of
+2026-12-03 was another machine. Each original's share at the idle point, RSS / anonymous
 memory in MiB, read from `/proc/<pid>/smaps_rollup` every ten seconds
 beside the four-app run: Sonarr 242 / 163, Radarr 263 / 120, Prowlarr
 184 / 61, Lidarr 268 / 128, 957 MiB in all; beside the three-app run
@@ -1642,6 +1644,7 @@ idle CPU of each side.
 | Date | Library | Unarr | Runs | Originals: idle RSS / CPU | Unarr: idle RSS / CPU | Note |
 |---|---|---|--:|--:|--:|---|
 | 2026-12-21 | real | `3178c87` | 1 | 425 MiB / 11.3 s/h | 48 MiB / 0.8 s/h | measured by the upstream-checks workflow on #192, Radarr 7.1.2.11103 pinned; no route slower than the original's, at p50 or at the maximum |
+| 2026-12-21 | Prowlarr fixture | `ebba302` | 1 | 910 MiB / 121.6 s/h, the three originals | 52 MiB / 2.0 s/h, the three personalities | Prowlarr 3.2.1.5871 pinned (#193), `scripts/compare-prowlarr.py`: the sync 50.5 s against 44.7, the search as before; not measured with Lidarr beside them |
 | 2026-12-18 | Prowlarr fixture, real library, Lidarr fixture | `5d0fc27` | 1 | 960 MiB / 107.6 s/h, the four originals | 57 MiB / 2.6 s/h, the four personalities | `scripts/compare-prowlarr.py --lidarr` again, after the three-app run below on the same machine: each original's share at rest in the section "The four personalities in one process"; the sync 50.6 s against 44.9 |
 | 2026-12-18 | Prowlarr fixture | `5d0fc27` | 1 | 693 MiB / 81.0 s/h, the three originals | 52 MiB / 2.4 s/h, the three personalities | `scripts/compare-prowlarr.py` without `--lidarr`, beside the four-app runs; 914 MiB on 2026-12-03 was another machine; the sync 50.6 s against 44.8 |
 | 2026-12-18 | Prowlarr fixture, real library, Lidarr fixture | `4ff044b` | 1 | 977 MiB / 113.0 s/h, the four originals | 56 MiB / 3.2 s/h, the four personalities | `scripts/compare-prowlarr.py --lidarr`: the four in one process against four processes, Lidarr idle beside the others; the sync 50.7 s against 45.2 (section "The four personalities in one process") |

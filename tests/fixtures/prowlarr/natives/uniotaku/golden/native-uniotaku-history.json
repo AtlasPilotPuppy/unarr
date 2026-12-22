@@ -5,9 +5,9 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:56:56Z",
+        "date": "2026-12-21T13:40:00Z",
         "eventType": "indexerAuth",
         "id": 379760,
         "indexerId": 822,
@@ -15,14 +15,14 @@
       },
       {
         "data": {
-          "elapsedTime": "11",
+          "elapsedTime": "4",
           "grabMethod": "Proxy",
           "grabTitle": "Sousou no Frieren",
           "host": "localhost",
           "source": "Other",
           "url": "https://tracker.uniotaku.com/torrents-details.php?id=501"
         },
-        "date": "2026-12-03T06:56:52Z",
+        "date": "2026-12-21T13:39:56Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 821,
@@ -32,7 +32,7 @@
         "data": {
           "cached": "0",
           "categories": "2020",
-          "elapsedTime": "4",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Kimi no Na wa",
           "queryResults": "3",
@@ -40,7 +40,7 @@
           "source": "Other",
           "url": "https://tracker.uniotaku.com/torrents_.php?categoria=47&grupo=0&status=0&ordenar=0&start=0&length=100&search[value]=%25Kimi%25no%25Na%25wa%25&search[regex]=false"
         },
-        "date": "2026-12-03T06:56:50Z",
+        "date": "2026-12-21T13:39:54Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 821,
@@ -50,7 +50,7 @@
         "data": {
           "cached": "0",
           "categories": "5070",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "episode": "28",
           "host": "localhost",
           "query": "Sousou no Frieren",
@@ -60,7 +60,7 @@
           "source": "Other",
           "url": "https://tracker.uniotaku.com/torrents_.php?categoria=0&grupo=0&status=0&ordenar=0&start=0&length=100&search[value]=%25Sousou%25no%25Frieren%25&search[regex]=false"
         },
-        "date": "2026-12-03T06:56:48Z",
+        "date": "2026-12-21T13:39:52Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 821,
@@ -70,7 +70,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -78,7 +78,7 @@
           "source": "Other",
           "url": "https://tracker.uniotaku.com/torrents_.php?categoria=0&grupo=0&status=0&ordenar=0&start=0&length=100&search[value]=&search[regex]=false"
         },
-        "date": "2026-12-03T06:56:46Z",
+        "date": "2026-12-21T13:39:50Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 821,
@@ -86,9 +86,9 @@
       },
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:56:44Z",
+        "date": "2026-12-21T13:39:48Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 821,
@@ -3996,7 +3996,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:56:58Z",
+  "recordedAt": "2026-12-21T13:40:02Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

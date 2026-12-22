@@ -380,6 +380,7 @@ mod tests {
     fn levels_pick_their_files() {
         let dir = temp("layer");
         let files = LogFiles::open_with(&dir, "sonarr", SIZE_LIMIT, MAX_ARCHIVES, LevelFilter::DEBUG);
+        crate::callsites::never_cache_interest();
         let subscriber = tracing_subscriber::registry().with(files.clone());
         tracing::subscriber::with_default(subscriber, || {
             tracing::info!("started");
@@ -416,6 +417,7 @@ mod tests {
     fn secrets_do_not_reach_the_files() {
         let dir = temp("cleansed");
         let files = LogFiles::open_with(&dir, "sonarr", SIZE_LIMIT, MAX_ARCHIVES, LevelFilter::INFO);
+        crate::callsites::never_cache_interest();
         let subscriber = tracing_subscriber::registry().with(files.clone());
         tracing::subscriber::with_default(subscriber, || {
             tracing::warn!(
@@ -451,6 +453,7 @@ mod tests {
             (LogBuffer::new(), files)
         };
         let process = ProcessLog::new();
+        crate::callsites::never_cache_interest();
         let global = tracing_subscriber::registry().with(process.clone());
         let read = |app: &str| std::fs::read_to_string(root.join(app).join(format!("{app}.txt"))).unwrap();
         tracing::subscriber::with_default(global, || {

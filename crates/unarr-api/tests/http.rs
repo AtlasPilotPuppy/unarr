@@ -11,6 +11,9 @@ use unarr_api::{AppState, LogBuffer, RuntimeInfo, Settings};
 use unarr_core::{Db, Personality};
 use unarr_mock::fixtures_dir;
 
+#[path = "../../unarr-core/tests/common/callsites.rs"]
+mod callsites;
+
 const KEY: &str = "0123456789abcdef0123456789abcdef";
 
 fn app() -> axum::Router {
@@ -63,7 +66,9 @@ fn app_with_config_file(
     let legacy = dir.join(personality.legacy_db_file());
     match personality {
         Personality::Radarr => unarr_import::radarr::import(&legacy, &db).map(|_| ()),
-        _ => unarr_import::sonarr::import(&legacy, &db).map(|_| ()),
+        Personality::Lidarr => unarr_import::lidarr::import(&legacy, &db).map(|_| ()),
+        Personality::Prowlarr => unarr_import::prowlarr::import(&legacy, &db).map(|_| ()),
+        Personality::Sonarr => unarr_import::sonarr::import(&legacy, &db).map(|_| ()),
     }
     .expect("import fixture");
     let mut host = unarr_import::config_xml::read(&dir.join("config.xml"), personality.default_port())
@@ -708,6 +713,7 @@ async fn radarr_takes_basic_for_forms() {
     use base64::Engine;
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
+    callsites::never_cache_interest();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
     let app = app_edited(Personality::Radarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
@@ -739,6 +745,7 @@ async fn radarr_takes_basic_for_forms() {
 async fn a_trusted_proxys_forwarded_host_is_what_allowed_hosts_checks() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
+    callsites::never_cache_interest();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.allowed_hosts = "tv.example.com".into()
@@ -890,6 +897,7 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
     ];
     for personality in [Personality::Sonarr, Personality::Radarr] {
         let logs = LogBuffer::new();
+        callsites::never_cache_interest();
         let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
         let app = app_for(personality, "");
         // The last name carries a line break and the rest of a forged line.
@@ -942,6 +950,7 @@ async fn logins_and_logouts_are_logged_for_intrusion_detection() {
 
     // Basic, Sonarr's: each request with credentials, none without.
     let logs = LogBuffer::new();
+    callsites::never_cache_interest();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
     let app = app_edited(Personality::Sonarr, "", |host| {
         host.authentication_method = unarr_core::config::AuthenticationMethod::Basic
@@ -1977,6 +1986,7 @@ async fn an_xhr_is_told_401_instead_of_the_login_redirect() {
 async fn the_login_form_fails_when_nothing_is_to_be_signed_into() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
+    callsites::never_cache_interest();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
     let app = without_auth(Personality::Sonarr, "");
     let form = [("Content-Type", "application/x-www-form-urlencoded")];
@@ -2057,6 +2067,7 @@ async fn while_starting_an_authenticated_request_is_503() {
 async fn each_request_is_logged_as_the_originals_log_it() {
     use tracing_subscriber::layer::SubscriberExt;
     let logs = LogBuffer::new();
+    callsites::never_cache_interest();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
     let app = app();
     let mut request = Request::builder()
@@ -2437,7 +2448,17 @@ async fn put_host(
     app: &axum::Router,
     edit: impl FnOnce(&mut serde_json::Value),
 ) -> (StatusCode, serde_json::Value) {
-    let (_, _, current) = ask(app, "GET", "/api/v3/config/host", &[("X-Api-Key", KEY)], "").await;
+    put_host_at(app, "/api/v3", edit).await
+}
+
+/// [`put_host`] under the API prefix `prefix`.
+async fn put_host_at(
+    app: &axum::Router,
+    prefix: &str,
+    edit: impl FnOnce(&mut serde_json::Value),
+) -> (StatusCode, serde_json::Value) {
+    let path: &'static str = Box::leak(format!("{prefix}/config/host").into_boxed_str());
+    let (_, _, current) = ask(app, "GET", path, &[("X-Api-Key", KEY)], "").await;
     let mut body: serde_json::Value = serde_json::from_slice(&current).unwrap();
     // The fixture's file asks for no credentials and names no host, which
     // a save refuses: the page as one that asks for them.
@@ -2446,13 +2467,80 @@ async fn put_host(
     edit(&mut body);
     let body: &'static str = Box::leak(body.to_string().into_boxed_str());
     let json = [("X-Api-Key", KEY), ("Content-Type", "application/json")];
-    let (status, _, answer) = ask(app, "PUT", "/api/v3/config/host/1", &json, body).await;
+    let put: &'static str = Box::leak(format!("{prefix}/config/host/1").into_boxed_str());
+    let (status, _, answer) = ask(app, "PUT", put, &json, body).await;
     let answer = serde_json::from_slice(&answer).unwrap_or(serde_json::Value::Null);
     assert!(
         status != StatusCode::BAD_REQUEST || answer[0]["propertyName"] != "AllowedHosts",
         "{answer}"
     );
     (status, answer)
+}
+
+/// A saved instance name follows the rule each original reads it back
+/// with (`HostConfigController`): refused with the original's message, not
+/// saved and then silently replaced.
+#[tokio::test]
+async fn a_saved_instance_name_follows_each_originals_rule() {
+    let cases = [
+        (
+            Personality::Sonarr,
+            "My Sonarr 4K",
+            Some("Must start or end with Sonarr"),
+        ),
+        (
+            Personality::Sonarr,
+            "sonarr 4K",
+            Some("Must start or end with Sonarr"),
+        ),
+        (Personality::Radarr, "Movies", Some("Must contain Radarr")),
+        (Personality::Radarr, "My RADARR 4K", None),
+    ];
+    for (personality, name, refused) in cases {
+        let (app, _) = app_with_config_file(personality, "", |_| {}, None);
+        let (status, answer) = put_host_at(&app, personality.api_prefix(), |b| {
+            b["instanceName"] = serde_json::json!(name)
+        })
+        .await;
+        match refused {
+            Some(message) => {
+                assert_eq!(
+                    status,
+                    StatusCode::BAD_REQUEST,
+                    "{personality:?} {name}: {answer}"
+                );
+                let failure = answer
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|f| f["propertyName"] == "InstanceName")
+                    .unwrap_or_else(|| panic!("{answer}"));
+                assert_eq!(failure["errorMessage"], message);
+            }
+            None => assert_eq!(status, StatusCode::ACCEPTED, "{personality:?} {name}: {answer}"),
+        }
+    }
+    // Sonarr's name is required; the others' blank name is the default.
+    let (app, _) = app_with_config_file(Personality::Sonarr, "", |_| {}, None);
+    let (status, answer) = put_host(&app, |b| b["instanceName"] = serde_json::json!("")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let messages: Vec<_> = answer
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["propertyName"] == "InstanceName")
+        .map(|f| f["errorMessage"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            "'Instance Name' must not be empty.",
+            "Must start or end with Sonarr"
+        ]
+    );
+    let (app, _) = app_with_config_file(Personality::Radarr, "", |_| {}, None);
+    let (status, answer) = put_host(&app, |b| b["instanceName"] = serde_json::json!("")).await;
+    assert_eq!(status, StatusCode::ACCEPTED, "{answer}");
 }
 
 /// A saved `config/host` goes into Unarr's own `config.xml`, as the
@@ -2497,7 +2585,7 @@ async fn a_saved_host_setting_is_written_into_unarrs_own_config_only() {
 
     // A text XML cannot hold fails the save, as in the originals, and the
     // file is left as it was.
-    let (status, _) = put_host(&app, |b| b["instanceName"] = serde_json::json!("A\u{1}")).await;
+    let (status, _) = put_host(&app, |b| b["instanceName"] = serde_json::json!("Radarr\u{1}")).await;
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(std::fs::read_to_string(&own).unwrap(), written);
 
@@ -3094,5 +3182,140 @@ async fn a_paged_list_takes_what_the_original_binds() {
                 String::from_utf8_lossy(&body)
             );
         }
+    }
+}
+
+/// `[RestPutById]` is `{id:int?}` and `[RestDeleteById]` is `{id:int}` in
+/// every original: a resource's own path takes `PUT`, not `DELETE`, and the
+/// `Allow` of its 405 says so (recorded from Prowlarr 3.2.1 on `/tag`).
+#[tokio::test]
+async fn allow_names_the_put_without_an_id() {
+    let key = [("X-Api-Key", KEY)];
+    for (personality, base, path, allow) in [
+        (Personality::Prowlarr, "", "/api/v1/tag", "GET, POST, PUT"),
+        (Personality::Prowlarr, "", "/api/v1/tag/", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "/base",
+            "/base/api/v1/tag",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/applications",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/appprofile", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/customfilter",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/downloadclient",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/indexer", "GET, POST, PUT"),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/indexerproxy",
+            "GET, POST, PUT",
+        ),
+        (
+            Personality::Prowlarr,
+            "",
+            "/api/v1/notification",
+            "GET, POST, PUT",
+        ),
+        (Personality::Prowlarr, "", "/api/v1/config/host", "GET, PUT"),
+        // No `PUT` at all, and a path that is not the API's.
+        (Personality::Prowlarr, "", "/api/v1/command", "GET, POST"),
+        (Personality::Prowlarr, "", "/api/v3/tag", "GET"),
+        (Personality::Sonarr, "", "/api/v3/tag", "GET, POST, PUT"),
+        (Personality::Radarr, "", "/api/v3/tag", "GET, POST, PUT"),
+        (Personality::Lidarr, "", "/api/v1/tag", "GET, POST, PUT"),
+    ] {
+        let app = app_for(personality, base);
+        let (status, headers, _) = ask(&app, "DELETE", path, &key, "").await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED, "{personality:?} {path}");
+        assert_eq!(header(&headers, "allow"), Some(allow), "{personality:?} {path}");
+    }
+}
+
+/// A `PUT` on a resource's own path is the one its body names, for the
+/// resources only Prowlarr has too.
+#[tokio::test]
+async fn prowlarr_takes_a_put_without_an_id_in_the_path() {
+    let app = app_for(Personality::Prowlarr, "");
+    let json = [("X-Api-Key", KEY), ("Content-Type", "application/json")];
+    let (status, _, body) = ask(
+        &app,
+        "PUT",
+        "/api/v1/appprofile",
+        &json,
+        r#"{"id": 1, "name": "Renamed", "enableRss": true, "minimumSeeders": 1}"#,
+    )
+    .await;
+    assert_eq!(status, StatusCode::ACCEPTED);
+    let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!((&body["id"], &body["name"]), (&1.into(), &"Renamed".into()));
+    // Neither the path nor the body names one: `Id` must be over 0.
+    let (status, _, _) = ask(&app, "PUT", "/api/v1/applications", &json, r#"{"name": "x"}"#).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+/// What Prowlarr's `GetResourceById` throws for an id that is not there
+/// reaches its exception handler, from a `GET` and from the answer to a
+/// `PUT`, which reads the resource back: the model's name in the body, and
+/// none of the pipeline's headers.
+#[tokio::test]
+async fn a_missing_id_of_prowlarrs_is_the_exception_handlers_answer() {
+    let (app, state) = app_and_state(Personality::Prowlarr, "", |_| {});
+    // `GET /command` asks the queue. No scheduled task is let start.
+    state.start_runtime().await.expect("the runtime");
+    state.commands().expect("the runtime").hold_scheduler();
+    let asked = [
+        ("X-Api-Key", KEY),
+        ("Content-Type", "application/json"),
+        ("Accept-Encoding", "gzip"),
+    ];
+    let filter = r#"{"type": "history", "label": "x", "filters": []}"#;
+    for (method, path, sent, model) in [
+        ("GET", "/api/v1/command/999999", "", "CommandModel"),
+        ("GET", "/api/v1/tag/999999", "", "Tag"),
+        ("GET", "/api/v1/tag/detail/999999", "", "Tag"),
+        ("GET", "/api/v1/customfilter/999999", "", "CustomFilter"),
+        ("GET", "/api/v1/appprofile/999999", "", "AppSyncProfile"),
+        ("GET", "/api/v1/indexer/999999", "", "IndexerDefinition"),
+        ("PUT", "/api/v1/tag/999999", r#"{"label": "nosuch"}"#, "Tag"),
+        ("PUT", "/api/v1/customfilter/999999", filter, "CustomFilter"),
+        (
+            "PUT",
+            "/api/v1/appprofile/999999",
+            r#"{"name": "x"}"#,
+            "AppSyncProfile",
+        ),
+    ] {
+        let (status, headers, body) = ask(&app, method, path, &asked, sent).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+        for (name, expected) in [
+            ("content-type", Some("application/json")),
+            ("cache-control", Some("no-cache,no-store")),
+            ("vary", None),
+            ("x-application-version", None),
+        ] {
+            assert_eq!(header(&headers, name), expected, "{method} {path} {name}");
+        }
+        let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(
+            body["message"],
+            format!("{model} with ID 999999 does not exist"),
+            "{method} {path}"
+        );
     }
 }

@@ -125,12 +125,8 @@ impl MyAnonamouse {
                 cats.push(cat);
             }
         }
-        if cats.is_empty() {
-            p.set("tor[cat][]", "0");
-        } else {
-            for (i, cat) in cats.iter().enumerate() {
-                p.set(&format!("tor[cat][{i}]"), cat.clone());
-            }
+        for (i, cat) in cats.iter().enumerate() {
+            p.set(&format!("tor[cat][{i}]"), cat.clone());
         }
         if let Some(min) = c.min_size.filter(|s| *s > 0) {
             p.set("tor[minSize]", min.to_string());
@@ -466,5 +462,50 @@ impl Site for MyAnonamouse {
 
     fn clears_cookies_on_test(&self) -> bool {
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn first_url(c: &Criteria) -> String {
+        let site = site("MyAnonamouse", &serde_json::json!({"mamId": "x"})).expect("the class");
+        let caps = site.capabilities();
+        site.requests(c, &caps).tiers[0][0][0].url.clone()
+    }
+
+    /// A search without categories names none (the original sent
+    /// `tor[cat][]=0` until 3.2); one with categories names each.
+    #[test]
+    fn a_search_names_only_the_categories_it_asks_for() {
+        let none = first_url(&Criteria {
+            search_term: Some("Hail".into()),
+            ..Criteria::default()
+        });
+        assert!(
+            !none.contains("tor[cat]") && !none.contains("tor%5Bcat%5D"),
+            "{none}"
+        );
+        let books = first_url(&Criteria {
+            search_term: Some("Hail".into()),
+            categories: vec![7020],
+            ..Criteria::default()
+        });
+        assert!(
+            books.contains("tor[cat][0]=") || books.contains("tor%5Bcat%5D%5B0%5D="),
+            "{books}"
+        );
+    }
+
+    /// The site's VIP and freeleech flags are numbers now, which the
+    /// original reads since 3.2; Unarr reads a number or a boolean.
+    #[test]
+    fn the_flags_are_read_as_numbers() {
+        let item = serde_json::json!({"vip": 1, "free": 0, "personal_freeleech": 2, "fl_vip": false});
+        assert!(util::flag(&item, "vip"));
+        assert!(!util::flag(&item, "free"));
+        assert!(util::flag(&item, "personal_freeleech"));
+        assert!(!util::flag(&item, "fl_vip"));
     }
 }

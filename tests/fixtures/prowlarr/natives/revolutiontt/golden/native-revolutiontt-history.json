@@ -7,7 +7,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:54:12Z",
+        "date": "2026-12-21T13:34:25Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 852,
@@ -15,9 +15,9 @@
       },
       {
         "data": {
-          "elapsedTime": "3"
+          "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:54:10Z",
+        "date": "2026-12-21T13:34:23Z",
         "eventType": "indexerAuth",
         "id": 379762,
         "indexerId": 852,
@@ -32,7 +32,7 @@
           "source": "Other",
           "url": "https://revott.me/download.php/501/The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent"
         },
-        "date": "2026-12-03T06:54:06Z",
+        "date": "2026-12-21T13:34:19Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 851,
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://revott.me/browse.php?incldead=1&titleonly=1&search=Some+Book"
         },
-        "date": "2026-12-03T06:54:04Z",
+        "date": "2026-12-21T13:34:17Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 851,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "1",
           "host": "localhost",
           "imdbId": "tt7740496",
           "query": "",
@@ -69,7 +69,7 @@
           "source": "Other",
           "url": "https://revott.me/browse.php?incldead=1&titleonly=0&search=tt7740496"
         },
-        "date": "2026-12-03T06:54:02Z",
+        "date": "2026-12-21T13:34:15Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 851,
@@ -89,7 +89,7 @@
           "source": "Other",
           "url": "https://revott.me/browse.php?incldead=1&titleonly=1&search=The+Pitt+S01E02"
         },
-        "date": "2026-12-03T06:54:00Z",
+        "date": "2026-12-21T13:34:13Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 851,
@@ -99,7 +99,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -107,7 +107,7 @@
           "source": "Other",
           "url": "https://revott.me/browse.php?incldead=1&titleonly=1&search="
         },
-        "date": "2026-12-03T06:53:59Z",
+        "date": "2026-12-21T13:34:11Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 851,
@@ -115,9 +115,9 @@
       },
       {
         "data": {
-          "elapsedTime": "6"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:53:56Z",
+        "date": "2026-12-21T13:34:09Z",
         "eventType": "indexerAuth",
         "id": 379756,
         "indexerId": 851,
@@ -125,9 +125,9 @@
       },
       {
         "data": {
-          "elapsedTime": "6"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:53:52Z",
+        "date": "2026-12-21T13:34:05Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 851,
@@ -3975,7 +3975,7 @@
     "sortKey": "date",
     "totalRecords": 21194
   },
-  "recordedAt": "2026-12-03T06:54:14Z",
+  "recordedAt": "2026-12-21T13:34:27Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

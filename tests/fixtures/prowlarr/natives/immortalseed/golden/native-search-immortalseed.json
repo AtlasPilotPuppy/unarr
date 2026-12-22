@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.79433636080555,
-      "ageMinutes": 3647.6601821,
+      "age": 20,
+      "ageHours": 499.4806035692778,
+      "ageMinutes": 29968.836214615,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=cE85YUFUa2t6a1NYT2NvZU9zVkRVczFkYTJDWE5MVzUvNU9oVzBBem5qMFBiMGxCVG5MZGpTZFZMSVpFRFR0ekh4VUZVODFMbUZJM1dJQVAyT1l5cWFGUE9SREkwMld4NXZRY2tKVm9xWmc9&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=SkZIUytVZXM5eGdhbHIvbjJzTnJXVmJwOW45QmNOWkdjUDVZWThyc3hkUEd5OXFha3M0ZVVYRUlnK24rVGJ2N3NkN2J5dllZYWZ0cVZQRi9VbEpnZUhLTS9IcHJ3OG5Jb1dwMnNGZFQxRUk9&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "grabs": 12,
       "guid": "https://immortalseed.me/details.php?id=6001",
@@ -38,9 +38,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.79434082427778,
-      "ageMinutes": 4007.6604494616668,
+      "age": 21,
+      "ageHours": 505.48060548866664,
+      "ageMinutes": 30328.836329325,
       "categories": [
         {
           "id": 2045,
@@ -52,7 +52,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=dW5vcE1yY3owOTArS21pcXViUlpRQTFZN2ViQzRTS0FvZzQyTm1vVklPSW1LaHZ0V2ZCaExIZkloSEZXVnJWTTIyRkxsbHJqcDhTQ2VtZ0t5eGZaRVR6UzNCQy8ybEhmd0dJT0tLN0lod3M9&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
+      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=Q01FV2JPTDB6T2d5N2s2bWUrcXBIbFhqenF5WGxYYTZRT1JXMW1wME00V0p2cjY5Rmoyekc4aXozSi9heHpRZ3VOL0FSaDFPVVZWNEx3M1FnelFITWxhT2RyeGhYMGl2UXRZa3h5N0MzRW89&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS.torrent",
       "grabs": 4,
       "guid": "https://immortalseed.me/details.php?id=6002",
@@ -76,9 +76,9 @@
       "tvdbId": 0
     },
     {
-      "age": 739952,
-      "ageHours": 17758854.79434084,
-      "ageMinutes": 1065531287.6604506,
+      "age": 739970,
+      "ageHours": 17759293.4806055,
+      "ageMinutes": 1065557608.83633,
       "categories": [
         {
           "id": 8000,
@@ -101,7 +101,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=cllGdVh3N3pmb2lOempNeVpvVHhSNlpQeFUybFdobGptZ3VFcHpEWjdSN29wUitNVzNycHZyMEFIMi9SSkx5VmhvNjlteUhVa2JrYWZ1N200MVduK29aRm5pTXJkTTBDQmR4SW5KU05xZzA9&file=Some.Nuked.Release-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/811/download?apikey=0123456789abcdef0123456789abcdef&link=YkdCZG56SDZGZ3lKUk03Q3F0dkVWMnNiZFVaRm1hV0FmazBCN0oySHVsRi9YaXgydTNKNVpoYmFZd05pNWlxZFAwcFpmampjWmpPS2Y1cmxYNVU0Wm40MFA2QkZ5TjEya2VpNU1RemxpazQ9&file=Some.Nuked.Release-GRP",
       "fileName": "Some.Nuked.Release-GRP.torrent",
       "grabs": 0,
       "guid": "https://immortalseed.me/details.php?id=6003",
@@ -122,7 +122,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:47:39Z",
+  "recordedAt": "2026-12-21T13:28:50Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=811&limit=100&offset=0"

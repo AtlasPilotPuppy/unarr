@@ -1,6 +1,6 @@
 {
   "body": {},
-  "recordedAt": "2026-12-03T10:42:22Z",
+  "recordedAt": "2026-12-21T20:50:15Z",
   "request": {
     "method": "DELETE",
     "path": "/api/v1/applications/5"

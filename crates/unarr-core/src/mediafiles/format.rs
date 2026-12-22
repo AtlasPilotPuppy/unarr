@@ -67,6 +67,17 @@ impl<'a> AudioStream<'a> {
     pub fn channels_formatted(&self) -> f64 {
         channels_from(self.channel_positions.unwrap_or(""), self.channels)
     }
+
+    /// `FormatAudioChannels(…).ToString()`: the decimal keeps the scale it
+    /// was parsed with, so a channel layout reads as the positions write it
+    /// (`5.1`, `2.0`) and a bare channel count without a fraction (`6`).
+    pub fn channels_text(&self) -> String {
+        let positions = self.channel_positions.unwrap_or("");
+        match positions.get(..3) {
+            Some(p) if channels_from(p, 0) != 0.0 => p.to_string(),
+            _ => self.channels.to_string(),
+        }
+    }
 }
 
 /// The audio streams the model stores, when it has the streams' shape.
@@ -303,6 +314,11 @@ pub fn audio_channels(raw: &Value) -> f64 {
     primary_audio(raw).channels_formatted()
 }
 
+/// [`AudioStream::channels_text`] of the primary audio stream.
+pub fn audio_channels_text(raw: &Value) -> String {
+    primary_audio(raw).channels_text()
+}
+
 fn channels_from(positions: &str, channels: i64) -> f64 {
     let from_positions = positions
         .get(..3)
@@ -402,6 +418,14 @@ mod tests {
         );
         let raw = serde_json::json!({"audioChannelPositions": "5.1", "audioChannels": 6});
         assert_eq!(audio_channels(&raw), 5.1);
+        // As `decimal.ToString()` writes them: the layout's scale, or none.
+        assert_eq!(audio_channels_text(&raw), "5.1");
+        let raw = serde_json::json!({"audioChannelPositions": "5.0", "audioChannels": 5});
+        assert_eq!(audio_channels_text(&raw), "5.0");
+        let raw = serde_json::json!({"audioChannelPositions": "Front: L R", "audioChannels": 6});
+        assert_eq!(audio_channels_text(&raw), "6");
+        let raw = serde_json::json!({"audioChannelPositions": "0.0", "audioChannels": 2});
+        assert_eq!(audio_channels_text(&raw), "2");
         let raw = serde_json::json!({"audioChannels": 2, "audioLanguages": ["eng", "ita"], "videoHdrFormat": "hdr10"});
         let n = naming_media_info(&raw, None, crate::Personality::Sonarr);
         assert_eq!(n.audio_channels, 2.0);

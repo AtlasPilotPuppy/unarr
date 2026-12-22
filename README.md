@@ -36,7 +36,7 @@ web UI:
 | A page of Radarr's history | 55 ms | 23 ms | 58 % |
 
 The latest release is
-[0.2.0](https://github.com/unarr-hq/unarr/releases/tag/v0.2.0): see
+[0.2.1](https://github.com/unarr-hq/unarr/releases/tag/v0.2.1): see
 [CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Getting started
@@ -44,12 +44,11 @@ The latest release is
 The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7
 (32-bit ARM: a Raspberry Pi 2, an older ARM NAS).
 
-| Tag | Follows |
+| Tag | Version |
 |---|---|
-| `latest` | the newest release: the one to use |
-| `main` | every push to `main`: for whoever wants every change before it is released |
-| `0.2.0` | that release, never moved: the way back after a bad upgrade |
-| `0.2` | the newest patch of 0.2 |
+| `latest` | Latest stable release (recommended) |
+| `x.y.z` | A specific release, e.g. `0.2.1` |
+| `main` | Development build |
 
 Each personality listens on the port of the application it replaces, read
 from its `config.xml`: Sonarr 8989, Radarr 7878, Prowlarr 9696, Lidarr 8686

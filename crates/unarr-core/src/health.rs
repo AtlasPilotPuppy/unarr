@@ -1046,16 +1046,20 @@ async fn indexer_no_definition(ctx: &Context<'_>) -> anyhow::Result<HealthCheck>
 }
 
 /// The native indexers the original marks `[Obsolete]` at the pin
-/// (`IndexerBase.IsObsolete`): an imported one is reported, never run.
+/// (`IndexerBase.IsObsolete`): an imported one is reported. The original
+/// still runs those it keeps the class of; Unarr runs those it has a
+/// native for (HD-Torrents, Secret Cinema), the others never.
 pub const OBSOLETE_INDEXERS: &[&str] = &[
     "Animedia",
     "BinSearch",
     "CGPeers",
     "FunFile",
     "HDSpace",
+    "HDTorrents",
     "PornoLab",
     "Rarbg",
     "SceneTime",
+    "SecretCinema",
     "Shizaproject",
     "Xthor",
     "ZonaQ",
@@ -2205,6 +2209,7 @@ mod tests {
             search: MusicSearchService::new(db.clone(), IndexerService::new(db.clone())),
             indexers: IndexerService::new(db.clone()),
             http: None,
+            notification_http: None,
         };
         let clock: crate::commands::executor::Clock = Arc::new(chrono::Utc::now);
         let runtime = crate::commands::Runtime::new_lidarr(db, side, clock, Default::default())
@@ -2258,6 +2263,7 @@ mod tests {
             search: MovieSearchService::new(db.clone(), IndexerService::new(db.clone())),
             indexers: IndexerService::new(db.clone()),
             http: None,
+            notification_http: None,
         };
         let clock: crate::commands::executor::Clock = Arc::new(chrono::Utc::now);
         let runtime = crate::commands::Runtime::new_radarr(db.clone(), side, clock, Default::default())

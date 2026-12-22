@@ -11,6 +11,33 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
+  Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
+  NzbIndex have the release's categories; Toloka keeps the session a
+  search brings; Slack webhook URLs are hidden in the logs. HD-Torrents
+  and Secret Cinema can no longer be added as native indexers: stored ones
+  still run, and a health warning asks to add them again.
+- Prowlarr answers a command, tag, custom filter or app profile that does not
+  exist with the original's error body and headers, and takes a `PUT` without
+  an id in the path for applications, app profiles and indexer proxies too.
+  For every personality, the `Allow` of a 405 on a resource's path lists that
+  `PUT`, as the originals' does.
+
+## 0.2.1 — 2026-12-21
+
+- Lidarr's Discord messages for Application Update, Health Issue and
+  Health Restored carry the instance name and Lidarr's logo, not
+  Sonarr's; its webhook's Health and Application Update payloads include
+  `applicationUrl`; its Discord, webhook and Plex tests answer with
+  Lidarr's texts (#185).
+- Lidarr: an artist that a metadata refresh removes is deleted as the
+  original deletes it, its history with it and its folder to the recycle
+  bin, and On Artist Delete is sent (#186).
+- Sonarr: Manual Interaction Required is sent when a finished download
+  cannot be imported, once per download, also to the connections without
+  tags when the download matches no series; Plex is refreshed when a
+  series is added; the Plex test's text for an unreachable server is the
+  original's (#186).
 - Prowlarr's Discord and webhook go out on Prowlarr's own HTTP client (its
   user agent, proxy and certificate settings), not Sonarr's; a failed grab
   notification is logged at Error, as the original (#186).
@@ -19,6 +46,32 @@ an original (issue #9) is an entry of its own. How a version is cut:
   ApplicationLongTermStatus, IndexerProxyStatus, IndexerVIP,
   IndexerVIPExpired, IndexerCheck, Proxy, ApiKeyValidation, AllowedHosts
   (bind addresses left out, as the original does) and SystemTime (#186).
+- Discord and webhook connections behave as the originals' (#186): the
+  instance name follows each original's rule (Sonarr's starts or ends with
+  the application's name, the others' contains it, case ignored); a Discord
+  connection whose settings lack a field list sends the original's default
+  fields; the Discord test names the application and its failure reads
+  "Unable to post payload"; HTTP errors read
+  `HTTP request failed: [404:NotFound] [POST] at [url]` and Prowlarr's
+  webhook test wraps them once; ratings and audio channels keep their
+  decimal ("8.0", "AC3 5.0"); bodies are indented; `dateAdded` drops
+  trailing zeros; a redirect is not followed. Saving an instance name
+  the original would replace is refused with its message ("Must start or
+  end with Sonarr", "Must contain Radarr", "Must contain lidarr"). Radarr's
+  and Lidarr's logs are cleansed with their own URL rules and Lidarr's
+  Notifiarr path, and a failed notification's error never names the
+  credentials of its URL.
+- A restore of a backup that fails to open closes its database before the
+  previous one is put back and reopened, where the two could race.
+- **Differs from the originals**, by decision:
+  - A Discord import of a file without media info, with the Codecs field
+    chosen: the originals throw and send nothing; Unarr sends the embed
+    without the Codecs field.
+  - Webhook and Discord bodies list their keys sorted, where the originals
+    write them in their classes' order. JSON gives the order no meaning,
+    and keeping it would mean either `serde_json`'s `preserve_order` for
+    the whole process, which changes the order of every API response, or
+    rebuilding every payload with ordered types.
 
 ## 0.2.0 — 2026-12-21
 

@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 66.21730537316667,
-      "ageMinutes": 3973.038322863333,
+      "age": 21,
+      "ageHours": 505.4055849235556,
+      "ageMinutes": 30324.335095958333,
       "categories": [
         {
           "id": 2000,
@@ -66,7 +66,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/521/download?apikey=0123456789abcdef0123456789abcdef&link=UkpjUVRuTXhJMm96RVpSMlJaR3l2SnpRbGlFclpWeGpKTmU4ZjhyeWNWS3VEUGRzd2JySW9qVUtTSmJLQlEwTDdkb1pJWlFveUhQQ29OeGdMR3lIa3dMS011SEE5UmhnWEZFUUx1MjdHSTMzb050QUdHckNyZURXNTRJdE9xcEY&file=Nightmare+Alley+2021+1080p+BluRay+DTS-HD+MA+5.1+x264-FraMeSToR",
+      "downloadUrl": "http://127.0.0.1:9696/521/download?apikey=0123456789abcdef0123456789abcdef&link=V05reWU0YlhFdG5DRmlDemkwdDNEaWMrSHFsNStzcjRtSTlzRlNNdkg0VnVNMGs0V1BEbXNJcTNoNk9wYjBNc3czWkNBbE11am1hMkJJZ3JjZjRzS3FRMmVaNkE5MFNCU3dOQ1E5VWZQMDhkQTRUUmJxNzRGeUVZMmhUbEVTQU8&file=Nightmare+Alley+2021+1080p+BluRay+DTS-HD+MA+5.1+x264-FraMeSToR",
       "fileName": "Nightmare Alley 2021 1080p BluRay DTS-HD MA 5.1 x264-FraMeSToR.torrent",
       "grabs": 7,
       "guid": "https://beyond-hd.me/details/301",
@@ -91,7 +91,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:13:02Z",
+  "recordedAt": "2026-12-21T13:24:20Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Alley&type=search&indexerIds=521&limit=100&offset=0"

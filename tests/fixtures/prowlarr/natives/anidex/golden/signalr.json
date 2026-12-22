@@ -4,14 +4,14 @@
     "messages": [
       {
         "body": {
-          "version": "3.1.0.5799"
+          "version": "3.2.1.5871"
         },
         "name": "version"
       }
     ]
   },
   {
-    "after": "native-anidex-tv",
+    "after": "native-anidex-search",
     "messages": [
       {
         "body": {

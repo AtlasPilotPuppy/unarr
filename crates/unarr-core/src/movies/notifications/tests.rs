@@ -1028,3 +1028,43 @@ async fn a_manual_interaction_for_an_unknown_movie_skips_the_tagged_connections(
         .unwrap();
     assert_eq!(status.most_recent_failure, None, "skipped, not failed");
 }
+
+#[test]
+fn the_codecs_field_reads_the_channels_as_the_original_and_needs_media_info() {
+    let identity = Identity {
+        instance_name: "Radarr".into(),
+        app_name: "Radarr".into(),
+        ..Identity::default()
+    };
+    let m = movie(1, "Candyman", 1992);
+    let settings = crate::notifications::discord::Settings::from_value(&json!({
+        "webHookUrl": "http://discord.test/hook",
+        "importFields": [4],
+    }));
+    let codecs = |f: &MovieFile| {
+        let message = DownloadMessage {
+            movie: &m,
+            file: f,
+            old_files: &[],
+            source_path: "",
+            client: None,
+            download_id: None,
+            release: None,
+            custom_formats: &[],
+            custom_format_score: 0,
+        };
+        discord::download_payload(&settings, &message, &context(&identity, &[]))["embeds"][0]["fields"]
+            .clone()
+    };
+    // No media info: the original throws and sends nothing; Unarr leaves
+    // the field out (CHANGELOG).
+    assert_eq!(codecs(&file(2, 1)), json!([]));
+    let mut f = file(2, 1);
+    f.media_info = Some(json!({
+        "videoFormat": "h264",
+        "audioStreams": [{"format": "ac3", "channels": 5, "channelPositions": "5.0"}],
+    }));
+    let field = codecs(&f);
+    assert_eq!(field[0]["name"], "Codecs");
+    assert!(field[0]["value"].as_str().unwrap().ends_with(" 5.0"), "{field}");
+}

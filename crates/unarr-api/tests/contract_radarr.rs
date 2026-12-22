@@ -1474,6 +1474,7 @@ async fn replay_list(list: &'static str, mode: fn(&str) -> Mode, excused_hub: &[
     // skipped: the same here.
     std::fs::write(dirs.movies.join(".unarr-fixture"), "").expect("the marker");
     // The recent lines, as the daemon's logging fills them.
+    common::callsites::never_cache_interest();
     let _logging = {
         use tracing_subscriber::layer::SubscriberExt;
         tracing::subscriber::set_default(tracing_subscriber::registry().with(state.logs().clone()))

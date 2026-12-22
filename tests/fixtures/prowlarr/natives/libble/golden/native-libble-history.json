@@ -7,7 +7,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:55:24Z",
+        "date": "2026-12-21T13:29:37Z",
         "eventType": "indexerAuth",
         "id": 379760,
         "indexerId": 792,
@@ -22,7 +22,7 @@
           "source": "Other",
           "url": "https://libble.me/torrents.php?action=download&id=7701&authkey=fixture"
         },
-        "date": "2026-12-03T06:55:20Z",
+        "date": "2026-12-21T13:29:33Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 791,
@@ -42,7 +42,7 @@
           "source": "Other",
           "url": "https://libble.me/torrents.php?action=advanced&order_by=time&order_way=desc&page=2"
         },
-        "date": "2026-12-03T06:55:18Z",
+        "date": "2026-12-21T13:29:31Z",
         "eventType": "indexerRss",
         "id": 379758,
         "indexerId": 791,
@@ -62,7 +62,7 @@
           "source": "Other",
           "url": "https://libble.me/torrents.php?artistname=Massive+Attack&groupname=Mezzanine&action=advanced&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:55:16Z",
+        "date": "2026-12-21T13:29:29Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 791,
@@ -80,7 +80,7 @@
           "source": "Other",
           "url": "https://libble.me/torrents.php?action=advanced&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:55:14Z",
+        "date": "2026-12-21T13:29:27Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 791,
@@ -90,7 +90,7 @@
         "data": {
           "elapsedTime": "4"
         },
-        "date": "2026-12-03T06:55:12Z",
+        "date": "2026-12-21T13:29:25Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 791,
@@ -3998,7 +3998,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:55:26Z",
+  "recordedAt": "2026-12-21T13:29:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

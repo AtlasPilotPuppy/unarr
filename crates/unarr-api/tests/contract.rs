@@ -2376,6 +2376,7 @@ async fn replay_with_own_mock(list: &str) -> Replayed {
         ))
     });
     // The recent lines, as the daemon's logging fills them.
+    common::callsites::never_cache_interest();
     let _logging =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(state.logs().clone()));
     state.start_runtime().await.expect("the command runtime");

@@ -12,7 +12,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/download.php/800001/The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent"
         },
-        "date": "2026-12-03T06:43:52Z",
+        "date": "2026-12-21T13:29:11Z",
         "eventType": "releaseGrabbed",
         "id": 379762,
         "indexerId": 721,
@@ -22,7 +22,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "8",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -30,7 +30,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?o=seeders&q=%2B(nomatch)"
         },
-        "date": "2026-12-03T06:43:50Z",
+        "date": "2026-12-21T13:29:09Z",
         "eventType": "indexerQuery",
         "id": 379761,
         "indexerId": 721,
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?o=seeders&q=%2B(Some+Book)&p=2"
         },
-        "date": "2026-12-03T06:43:48Z",
+        "date": "2026-12-21T13:29:07Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 721,
@@ -68,7 +68,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?o=seeders&q=%2B(Daft+Punk)"
         },
-        "date": "2026-12-03T06:43:46Z",
+        "date": "2026-12-21T13:29:05Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 721,
@@ -87,7 +87,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?72=&87=&77=&101=&89=&90=&96=&6=&48=&54=&62=&38=&68=&20=&7=&100=&o=seeders&q=%2B(tt7740496)&qf=all"
         },
-        "date": "2026-12-03T06:43:44Z",
+        "date": "2026-12-21T13:29:03Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 721,
@@ -97,7 +97,7 @@
         "data": {
           "cached": "0",
           "categories": "5000,5040",
-          "elapsedTime": "2",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "The Pitt",
           "queryResults": "4",
@@ -106,7 +106,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?73=&26=&55=&78=&23=&24=&25=&66=&82=&65=&83=&79=&22=&5=&99=&4=&60=&o=seeders&q=%2B(The+Pitt+S01*)"
         },
-        "date": "2026-12-03T06:43:42Z",
+        "date": "2026-12-21T13:29:01Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 721,
@@ -116,7 +116,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "3",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "4",
@@ -124,7 +124,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t?o=seeders&q=%2B(Nightmare+Alley)"
         },
-        "date": "2026-12-03T06:43:40Z",
+        "date": "2026-12-21T13:28:59Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 721,
@@ -134,7 +134,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "18",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
@@ -142,7 +142,7 @@
           "source": "Other",
           "url": "https://iptorrents.com/t"
         },
-        "date": "2026-12-03T06:43:38Z",
+        "date": "2026-12-21T13:28:58Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 721,
@@ -4010,7 +4010,7 @@
     "sortKey": "date",
     "totalRecords": 21193
   },
-  "recordedAt": "2026-12-03T06:43:56Z",
+  "recordedAt": "2026-12-21T13:29:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

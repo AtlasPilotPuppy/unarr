@@ -17,7 +17,8 @@ The target release (``choose_target``):
 - the releases are the version tags (``vX.Y.Z.B``) reachable from the stable
   branch, ``git tag --merged``, never the tags by name alone: a clone also
   holds tags of other branches and of older projects; and of those, the
-  ones GitHub publishes as stable;
+  ones GitHub publishes as stable and the original's own update server
+  lists (below);
 - within the pin's major, the newest of them (a patch or minor jump);
 - when the newest is in a later major, the first stable release of the next
   major (a major jump): ``x.0.0`` when that one is stable, a later one when
@@ -43,7 +44,18 @@ carries both. ``--releases`` says where the difference comes from:
 - ``tags``: every version tag on the branch counts as stable, pre-releases
   included. Only for when the API is out of reach, knowingly.
 
-Drafts and pre-releases are dropped. ``--target`` names the release outright.
+Drafts and pre-releases are dropped.
+
+A stable release on GitHub is not yet offered to users: the original's
+update server lists it some days later, and until then no recording can show
+it as installed. ``fetch_listed`` asks that server as an installation at the
+cursor's release does, and a release it does not list waits (``waiting`` in
+the report). A run that cannot read the answer stops. The answer holds the
+latest five releases: one that has dropped off it is not taken either, so a
+major jump goes to the first release of the major still listed.
+
+``--target`` names the release outright, listed or not: a release that is
+not listed, or a server that does not answer, is then a warning.
 
 The classes (``CLASSES``, by priority: a commit takes the highest class of
 its paths and lists the others after it):
@@ -73,6 +85,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import http.client
 import json
 import os
 import re
@@ -80,6 +93,7 @@ import subprocess
 import sys
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -88,6 +102,14 @@ REPO = Path(__file__).resolve().parent.parent
 UPSTREAM = REPO / "upstream"
 
 APPS = {"sonarr": "Sonarr", "radarr": "Radarr", "prowlarr": "Prowlarr", "lidarr": "Lidarr"}
+
+# Where each original asks for its updates (its CloudRequestBuilder).
+UPDATE_SERVERS = {
+    "sonarr": "https://services.sonarr.tv/v1",
+    "radarr": "https://radarr.servarr.com/v1",
+    "prowlarr": "https://prowlarr.servarr.com/v1",
+    "lidarr": "https://lidarr.servarr.com/v1",
+}
 
 # By priority, highest first.
 CLASSES = ("wontport", "schema", "routes", "backend", "ui", "test", "unknown", "none")
@@ -248,6 +270,30 @@ def fetch_releases(repo_url: str, dest: Path, pages: int = 10) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out))
     return dest
+
+
+class UpdateServerError(RuntimeError):
+    pass
+
+
+def fetch_listed(app: str, branch: str, version: Version) -> set[Version]:
+    """The releases the original's update server lists on `branch` for an
+    installation at `version`: the request of `GET /api/v*/update`
+    (UpdatePackageProvider.GetRecentUpdates). The query matters: without the
+    platform Radarr's lists a release it does not offer on Linux yet, and
+    without the version Sonarr's stops at 4.0.9. `runtimeVer` changes nothing
+    and is left out. Only the versions are read."""
+    query = urllib.parse.urlencode({"version": version, "os": "linux", "arch": "X64", "runtime": "netcore"})
+    url = f"{UPDATE_SERVERS[app]}/update/{branch}/changes?{query}"
+    headers = {"Accept": "application/json", "User-Agent": "unarr-upstream-triage"}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as resp:
+            listed = {Version.parse(item["version"]) for item in json.load(resp)}
+    except (http.client.HTTPException, OSError, ValueError, TypeError, KeyError, AttributeError) as err:
+        raise UpdateServerError(f"cannot read the releases {url} lists ({type(err).__name__}: {str(err)[:200]!r})")
+    if not listed:
+        raise UpdateServerError(f"{url} lists no release")
+    return listed
 
 
 # --- the cursor and the wontport list -----------------------------------------
@@ -502,6 +548,14 @@ def summary(commits: list[Commit]) -> dict[str, int]:
     return counts
 
 
+def nothing_new(report: dict) -> str:
+    """Why there is no target."""
+    if report.get("waiting"):
+        return (f"no stable release newer than {report['cursor_release']} is listed by {APPS[report['app']]}'s "
+                f"update server yet (waiting: {', '.join(report['waiting'])})")
+    return f"no stable release of {APPS[report['app']]} newer than {report['cursor_release']}"
+
+
 def render_markdown(report: dict, commits: list[Commit]) -> str:
     app = report["app"]
     lines = [f"## {APPS[app]}: {report['cursor_release']} → {report['target'] or 'no newer release'} "
@@ -514,8 +568,10 @@ def render_markdown(report: dict, commits: list[Commit]) -> str:
         lines.append(f"Stable releases as GitHub publishes them ({report['releases_from']}).")
     if report["target"] is None:
         lines.append("")
-        lines.append("Nothing to do: no stable release newer than the cursor.")
+        lines.append(f"Nothing to do: {nothing_new(report)}.")
         return "\n".join(lines) + "\n"
+    if report["waiting"]:
+        lines.append(f"Newer, not listed by the original's update server yet: {', '.join(report['waiting'])}.")
     lines.append(f"{len(commits)} commits ({report['merges']} merge commits left out), "
                  f"{report['compare']}")
     lines += ["", "| SHA | Class | Title |", "|---|---|---|"]
@@ -599,6 +655,7 @@ def triage(app: str, repo_dir: Path, lock: Lock, wontport: Wontport, target_arg:
         stable = stable_from_api(path)
         tags = {v: t for v, t in tags.items() if t in stable}
     newest = max(tags) if tags else None
+    waiting: list[Version] = []
     if target_arg:
         target = Version.parse(target_arg)
         if target not in tags:
@@ -606,8 +663,20 @@ def triage(app: str, repo_dir: Path, lock: Lock, wontport: Wontport, target_arg:
         if target <= lock.release:
             raise SystemExit(f"{target} is not newer than the cursor's release {lock.release}")
         jump = jump_kind(lock.release, target)
+        try:
+            if target not in fetch_listed(app, lock.branch, lock.release):
+                warnings.append(f"{target} is not listed by {APPS[app]}'s update server: "
+                                "the original's update list cannot show it as installed")
+        except UpdateServerError as err:
+            warnings.append(f"not known whether {APPS[app]}'s update server lists {target}: {err}")
     else:
-        target, jump = choose_target(lock.release, list(tags))
+        try:
+            listed = fetch_listed(app, lock.branch, lock.release)
+        except UpdateServerError as err:
+            raise SystemExit(f"{err}: without it a release not offered to users yet can be taken. "
+                             "Run again later or, knowingly, give TARGET=<version>")
+        target, jump = choose_target(lock.release, [v for v in tags if v in listed])
+        waiting = sorted(v for v in tags if v > (target or lock.release) and v not in listed)
     commits: list[Commit] = []
     merges = 0
     compare = ""
@@ -628,6 +697,7 @@ def triage(app: str, repo_dir: Path, lock: Lock, wontport: Wontport, target_arg:
         "target_tag": tags[target] if target else None,
         "jump": jump,
         "newest": str(newest) if newest else None,
+        "waiting": [str(v) for v in waiting],
         "releases_from": releases_from,
         "merges": merges,
         "compare": compare,

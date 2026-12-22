@@ -1226,16 +1226,7 @@ pub async fn host(
             json!(url_base),
         ));
     }
-    // Prowlarr's `ContainsProwlarr`.
-    let instance = text(&body, "instanceName");
-    if prowlarr && !instance.trim().is_empty() && !instance.to_lowercase().contains("prowlarr") {
-        failures.push(rule(
-            "InstanceName",
-            "RegularExpressionValidator",
-            "Must contain Prowlarr",
-            json!(instance),
-        ));
-    }
+    failures.extend(instance_name_failures(state.personality(), &body));
     // Prowlarr checks the branch after the log size, and names its own.
     let branch_failure = text(&body, "branch").trim().is_empty().then(|| {
         let mut f = ValidationFailure::not_empty("Branch", json!(text(&body, "branch")));
@@ -2331,6 +2322,12 @@ pub async fn custom_filter_update(
     })
     .await?
     {
+        // As a tag's: the update passes, reading it back throws.
+        if state.personality() == unarr_core::Personality::Prowlarr {
+            return Err(ApiError::ModelNotFound(format!(
+                "CustomFilter with ID {id} does not exist"
+            )));
+        }
         return Err(ApiError::NotFound);
     }
     let Json(out) = crate::routes::providers::custom_filter(State(state), Path(id)).await?;
@@ -3204,6 +3201,50 @@ pub async fn quality_profile_schema(State(state): State<AppState>) -> ApiResult<
     })))
 }
 
+/// The rule `ConfigFileProvider.InstanceName` reads the name back with, so
+/// that a saved name is not silently replaced: Sonarr's
+/// `StartsOrEndsWithSonarr` (a name is required), the others'
+/// `Contains<App>`, case ignored, on a name that is not blank.
+fn instance_name_failures(personality: unarr_core::Personality, body: &Value) -> Vec<ValidationFailure> {
+    let instance = text(body, "instanceName");
+    let refused = |message: &str| {
+        rule(
+            "InstanceName",
+            "RegularExpressionValidator",
+            message,
+            json!(instance),
+        )
+    };
+    let mut failures = Vec::new();
+    match personality {
+        unarr_core::Personality::Sonarr => {
+            let given = body["instanceName"].as_str();
+            if given.is_none_or(|v| v.trim().is_empty()) {
+                failures.push(ValidationFailure::not_empty(
+                    "InstanceName",
+                    body["instanceName"].clone(),
+                ));
+            }
+            // A regular expression passes a null.
+            if given.is_some_and(|v| !v.starts_with("Sonarr") && !v.ends_with("Sonarr")) {
+                failures.push(refused("Must start or end with Sonarr"));
+            }
+        }
+        other if !instance.trim().is_empty() => {
+            let (needle, message) = match other {
+                unarr_core::Personality::Radarr => ("radarr", "Must contain Radarr"),
+                unarr_core::Personality::Lidarr => ("lidarr", "Must contain lidarr"),
+                _ => ("prowlarr", "Must contain Prowlarr"),
+            };
+            if !instance.to_lowercase().contains(needle) {
+                failures.push(refused(message));
+            }
+        }
+        _ => {}
+    }
+    failures
+}
+
 #[cfg(test)]
 mod tests {
     /// A file larger than the limit is read up to it, no further: a
@@ -3221,6 +3262,43 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn an_instance_name_follows_each_originals_rule() {
+        use unarr_core::Personality::*;
+        let messages = |p, name: Value| -> Vec<String> {
+            instance_name_failures(p, &json!({"instanceName": name}))
+                .into_iter()
+                .map(|f| f.error_message)
+                .collect()
+        };
+        assert_eq!(
+            messages(Sonarr, json!("My Sonarr 4K")),
+            ["Must start or end with Sonarr"]
+        );
+        assert!(messages(Sonarr, json!("Sonarr 4K")).is_empty());
+        assert!(messages(Sonarr, json!("4K Sonarr")).is_empty());
+        assert_eq!(
+            messages(Sonarr, json!("")),
+            [
+                "'Instance Name' must not be empty.",
+                "Must start or end with Sonarr"
+            ]
+        );
+        assert_eq!(
+            messages(Sonarr, Value::Null),
+            ["'Instance Name' must not be empty."]
+        );
+        assert_eq!(messages(Radarr, json!("Movies")), ["Must contain Radarr"]);
+        assert!(messages(Radarr, json!("My RADARR 4K")).is_empty());
+        assert_eq!(messages(Lidarr, json!("Music")), ["Must contain lidarr"]);
+        assert!(messages(Lidarr, json!("my lidarr")).is_empty());
+        assert_eq!(messages(Prowlarr, json!("Indexers")), ["Must contain Prowlarr"]);
+        // A blank name is the default for all but Sonarr.
+        for p in [Radarr, Lidarr, Prowlarr] {
+            assert!(messages(p, json!(" ")).is_empty());
+        }
+    }
 
     #[test]
     fn allowed_hosts_follow_the_original() {

@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=Nightmare&sds=1"
         },
-        "date": "2026-12-03T06:55:25Z",
+        "date": "2026-12-21T13:38:11Z",
         "eventType": "indexerQuery",
         "id": 379765,
         "indexerId": 712,
@@ -37,7 +37,7 @@
           "source": "Prowlarr",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=Nightmare"
         },
-        "date": "2026-12-03T06:55:23Z",
+        "date": "2026-12-21T13:38:09Z",
         "eventType": "indexerQuery",
         "id": 379764,
         "indexerId": 711,
@@ -47,7 +47,7 @@
         "data": {
           "elapsedTime": "1"
         },
-        "date": "2026-12-03T06:55:21Z",
+        "date": "2026-12-21T13:38:07Z",
         "eventType": "indexerAuth",
         "id": 379763,
         "indexerId": 713,
@@ -57,7 +57,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -65,7 +65,7 @@
           "source": "Other",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=&sds=1"
         },
-        "date": "2026-12-03T06:55:17Z",
+        "date": "2026-12-21T13:38:03Z",
         "eventType": "indexerRss",
         "id": 379762,
         "indexerId": 712,
@@ -73,9 +73,9 @@
       },
       {
         "data": {
-          "elapsedTime": "4"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:55:15Z",
+        "date": "2026-12-21T13:38:01Z",
         "eventType": "indexerAuth",
         "id": 379761,
         "indexerId": 712,
@@ -90,7 +90,7 @@
           "source": "Other",
           "url": "https://toloka.to/download.php?id=801001"
         },
-        "date": "2026-12-03T06:55:09Z",
+        "date": "2026-12-21T13:37:55Z",
         "eventType": "releaseGrabbed",
         "id": 379760,
         "indexerId": 711,
@@ -108,7 +108,7 @@
           "source": "Other",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=nomatch"
         },
-        "date": "2026-12-03T06:55:07Z",
+        "date": "2026-12-21T13:37:53Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 711,
@@ -118,7 +118,7 @@
         "data": {
           "cached": "0",
           "categories": "5000",
-          "elapsedTime": "324",
+          "elapsedTime": "1",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -128,7 +128,7 @@
           "source": "Other",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=The+Pitt+%D0%A1%D0%B5%D0%B7%D0%BE%D0%BD+1&f[]=124&f[]=125&f[]=32&f[]=44&f[]=127&f[]=192&f[]=195&f[]=194&f[]=225&f[]=21&f[]=131&f[]=226&f[]=227&f[]=228&f[]=229&f[]=230&f[]=119&f[]=18&f[]=132&f[]=157&f[]=235&f[]=170&f[]=162&f[]=166&f[]=167&f[]=168&f[]=169&f[]=54&f[]=158&f[]=159&f[]=160&f[]=161&f[]=173&f[]=174&f[]=140&f[]=137"
         },
-        "date": "2026-12-03T06:55:05Z",
+        "date": "2026-12-21T13:37:51Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 711,
@@ -138,7 +138,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "1",
+          "elapsedTime": "0",
           "host": "localhost",
           "query": "Nightmare Alley",
           "queryResults": "1",
@@ -146,7 +146,7 @@
           "source": "Other",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm=Nightmare+Alley"
         },
-        "date": "2026-12-03T06:55:03Z",
+        "date": "2026-12-21T13:37:49Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 711,
@@ -156,7 +156,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -164,7 +164,7 @@
           "source": "Other",
           "url": "https://toloka.to/tracker.php?o=1&s=2&nm="
         },
-        "date": "2026-12-03T06:55:01Z",
+        "date": "2026-12-21T13:37:47Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 711,
@@ -172,9 +172,9 @@
       },
       {
         "data": {
-          "elapsedTime": "5"
+          "elapsedTime": "3"
         },
-        "date": "2026-12-03T06:54:59Z",
+        "date": "2026-12-21T13:37:45Z",
         "eventType": "indexerAuth",
         "id": 379755,
         "indexerId": 711,
@@ -3982,7 +3982,7 @@
     "sortKey": "date",
     "totalRecords": 21196
   },
-  "recordedAt": "2026-12-03T06:55:27Z",
+  "recordedAt": "2026-12-21T13:38:13Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

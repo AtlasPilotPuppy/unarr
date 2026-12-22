@@ -18,13 +18,13 @@
     "id": 62331,
     "name": "ApplicationIndexerSync",
     "priority": "normal",
-    "queued": "2026-12-03T10:36:42Z",
+    "queued": "2026-12-21T20:44:35Z",
     "sendUpdatesToClient": true,
     "status": "queued",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-12-03T10:36:42Z",
+  "recordedAt": "2026-12-21T20:44:35Z",
   "request": {
     "body": "bodies/sync.json",
     "method": "POST",

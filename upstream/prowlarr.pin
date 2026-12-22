@@ -8,7 +8,7 @@
 # build_time  its `buildTime`, also the `Last-Modified` of what clients keep
 # migration   its migration level, reported when nothing was imported
 # sha256      of Prowlarr.master.<version>.linux-core-x64.tar.gz, the tarball pinned
-version = 3.1.0.5799
-build_time = 2026-11-23T16:35:07Z
+version = 3.2.1.5871
+build_time = 2026-12-20T15:05:18Z
 migration = 44
-sha256 = e9c66fd3d2c5e94ca51e2495eb9e99ee16004dc396cac4e74905d1408fe31767
+sha256 = 70997b717873236879c997141d52d30f767aad8f5c0bdb230559262a7c675593
