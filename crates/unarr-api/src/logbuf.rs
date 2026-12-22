@@ -229,6 +229,7 @@ mod tests {
                 "Sending email to me@example.com failed",
             ),
         ] {
+            crate::callsites::never_cache_interest();
             let subscriber = tracing_subscriber::registry().with(buffer.clone());
             tracing::subscriber::with_default(subscriber, || {
                 tracing::info!("Sending email to me@example.com failed");
@@ -243,6 +244,7 @@ mod tests {
     fn the_type_of_an_error_is_kept_with_it() {
         use tracing_subscriber::layer::SubscriberExt;
         let buffer = LogBuffer::new();
+        crate::callsites::never_cache_interest();
         let subscriber = tracing_subscriber::registry().with(buffer.clone());
         tracing::subscriber::with_default(subscriber, || {
             tracing::warn!(
