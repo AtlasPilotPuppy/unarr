@@ -11,6 +11,9 @@ use axum::http::{Request, StatusCode};
 use serde_json::Value;
 use tower::ServiceExt;
 
+#[path = "../../../unarr-core/tests/common/callsites.rs"]
+pub mod callsites;
+
 pub enum Mode {
     /// Full comparison, ignoring the named keys wherever they appear.
     Exact(&'static [&'static str]),

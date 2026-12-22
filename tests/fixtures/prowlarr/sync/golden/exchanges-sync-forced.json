@@ -47049,7 +47049,7 @@
       "status": 202
     }
   ],
-  "recordedAt": "2026-12-03T10:37:35Z",
+  "recordedAt": "2026-12-21T20:45:28Z",
   "request": {
     "method": "GET",
     "path": "/mock/exchanges",

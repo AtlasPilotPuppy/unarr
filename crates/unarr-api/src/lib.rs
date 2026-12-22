@@ -8,6 +8,9 @@
 
 pub mod auth;
 mod blocking;
+#[cfg(test)]
+#[path = "../../unarr-core/tests/common/callsites.rs"]
+mod callsites;
 pub mod cleanse;
 pub mod compat;
 pub mod error;
@@ -414,11 +417,28 @@ const LIDARR_PUT_BY_ID: &[&str] = &[
     "trackfile",
 ];
 
+/// Prowlarr's.
+const PROWLARR_PUT_BY_ID: &[&str] = &[
+    "applications",
+    "appprofile",
+    "config/development",
+    "config/downloadclient",
+    "config/host",
+    "config/ui",
+    "customfilter",
+    "downloadclient",
+    "indexer",
+    "indexerproxy",
+    "notification",
+    "tag",
+];
+
 fn put_by_id(personality: unarr_core::Personality) -> &'static [&'static str] {
     match personality {
         unarr_core::Personality::Radarr => RADARR_PUT_BY_ID,
         unarr_core::Personality::Lidarr => LIDARR_PUT_BY_ID,
-        unarr_core::Personality::Sonarr | unarr_core::Personality::Prowlarr => SONARR_PUT_BY_ID,
+        unarr_core::Personality::Prowlarr => PROWLARR_PUT_BY_ID,
+        unarr_core::Personality::Sonarr => SONARR_PUT_BY_ID,
     }
 }
 
@@ -438,6 +458,15 @@ fn put_by_id_target<'a>(resources: &[&str], path: &'a str) -> Option<(&'a str, O
     resources
         .contains(&resource)
         .then(|| (&path[..resource_start + resource.len()], id))
+}
+
+/// Whether `path`, without the URL base, is a resource's own, without an
+/// id, whose `PUT` the originals route there too: `{id:int?}`.
+/// `[RestDeleteById]` is `{id:int}`, so its `DELETE` is not.
+fn takes_put_without_id(personality: unarr_core::Personality, path: &str) -> bool {
+    path.strip_prefix(personality.api_prefix())
+        .is_some_and(|rest| rest.starts_with('/'))
+        && matches!(put_by_id_target(put_by_id(personality), path), Some((_, None)))
 }
 
 /// The id of a `PUT` is the one in the body; the one in the route only

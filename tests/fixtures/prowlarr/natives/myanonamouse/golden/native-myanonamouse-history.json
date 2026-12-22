@@ -15,9 +15,9 @@
           "queryResults": "4",
           "queryType": "search",
           "source": "Prowlarr",
-          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=Hail&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1&tor[cat][]=0"
+          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=Hail&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1"
         },
-        "date": "2026-12-03T06:12:32Z",
+        "date": "2026-12-21T13:30:38Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 511,
@@ -32,7 +32,7 @@
           "source": "Other",
           "url": "https://www.myanonamouse.net/tor/download.php?tid=1001&fl=1"
         },
-        "date": "2026-12-03T06:12:28Z",
+        "date": "2026-12-21T13:30:34Z",
         "eventType": "releaseGrabbed",
         "id": 379758,
         "indexerId": 511,
@@ -42,15 +42,15 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "13",
+          "elapsedTime": "1",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
           "queryType": "search",
           "source": "Other",
-          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=nomatch&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1&tor[cat][]=0"
+          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=nomatch&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1"
         },
-        "date": "2026-12-03T06:12:26Z",
+        "date": "2026-12-21T13:30:32Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 511,
@@ -60,7 +60,7 @@
         "data": {
           "cached": "0",
           "categories": "7000,3030",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "Project Hail Mary",
           "queryResults": "1",
@@ -68,7 +68,7 @@
           "source": "Other",
           "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=Project+Hail+Mary&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1&tor[cat][0]=13&tor[cat][1]=14&tor[cat][2]=15&tor[cat][3]=16&tor[cat][4]=39&tor[cat][5]=49&tor[cat][6]=50&tor[cat][7]=83&tor[cat][8]=51&tor[cat][9]=97&tor[cat][10]=40&tor[cat][11]=41&tor[cat][12]=106&tor[cat][13]=42&tor[cat][14]=52&tor[cat][15]=98&tor[cat][16]=54&tor[cat][17]=55&tor[cat][18]=43&tor[cat][19]=99&tor[cat][20]=84&tor[cat][21]=44&tor[cat][22]=56&tor[cat][23]=45&tor[cat][24]=57&tor[cat][25]=85&tor[cat][26]=87&tor[cat][27]=119&tor[cat][28]=88&tor[cat][29]=58&tor[cat][30]=59&tor[cat][31]=46&tor[cat][32]=47&tor[cat][33]=53&tor[cat][34]=89&tor[cat][35]=100&tor[cat][36]=108&tor[cat][37]=48&tor[cat][38]=111&tor[cat][39]=60&tor[cat][40]=71&tor[cat][41]=72&tor[cat][42]=90&tor[cat][43]=61&tor[cat][44]=73&tor[cat][45]=101&tor[cat][46]=62&tor[cat][47]=63&tor[cat][48]=107&tor[cat][49]=64&tor[cat][50]=74&tor[cat][51]=102&tor[cat][52]=76&tor[cat][53]=77&tor[cat][54]=65&tor[cat][55]=103&tor[cat][56]=115&tor[cat][57]=91&tor[cat][58]=66&tor[cat][59]=78&tor[cat][60]=67&tor[cat][61]=79&tor[cat][62]=80&tor[cat][63]=92&tor[cat][64]=118&tor[cat][65]=94&tor[cat][66]=120&tor[cat][67]=95&tor[cat][68]=81&tor[cat][69]=82&tor[cat][70]=68&tor[cat][71]=69&tor[cat][72]=75&tor[cat][73]=96&tor[cat][74]=104&tor[cat][75]=109&tor[cat][76]=70&tor[cat][77]=112&tor[cat][78]=19&tor[cat][79]=20&tor[cat][80]=24&tor[cat][81]=126&tor[cat][82]=22&tor[cat][83]=113&tor[cat][84]=114&tor[cat][85]=17&tor[cat][86]=26&tor[cat][87]=27&tor[cat][88]=30&tor[cat][89]=31&tor[cat][90]=127&tor[cat][91]=130&tor[cat][92]=128&tor[cat][93]=132"
         },
-        "date": "2026-12-03T06:12:24Z",
+        "date": "2026-12-21T13:30:30Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 511,
@@ -78,15 +78,15 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "40",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "4",
           "queryType": "search",
           "source": "Other",
-          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1&tor[cat][]=0"
+          "url": "https://www.myanonamouse.net/tor/js/loadSearchJSONbasic.php?tor[text]=&tor[searchType]=all&tor[srchIn][title]=true&tor[srchIn][author]=true&tor[srchIn][narrator]=true&tor[searchIn]=torrents&tor[sortType]=default&tor[startNumber]=0&perpage=100&thumbnails=1&description=1&tor[srchIn][description]=true&tor[browse_lang][0]=1"
         },
-        "date": "2026-12-03T06:12:23Z",
+        "date": "2026-12-21T13:30:28Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 511,
@@ -4014,7 +4014,7 @@
     "sortKey": "date",
     "totalRecords": 21190
   },
-  "recordedAt": "2026-12-03T06:12:35Z",
+  "recordedAt": "2026-12-21T13:30:40Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

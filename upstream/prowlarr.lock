@@ -8,5 +8,5 @@
 # their own, upstream/prowlarr-definitions.pin.
 repo = https://github.com/Prowlarr/Prowlarr.git
 branch = master
-release = 3.1.0.5799
-commit = b0b5774bf3bd594d0fb2dcd151495b5d034920ef
+release = 3.2.1.5871
+commit = 51c6aab6474b4c24578b015a620e46743ea5d78b

@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "4",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "0",
@@ -15,7 +15,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:15:09Z",
+        "date": "2026-12-21T13:30:20Z",
         "eventType": "indexerRss",
         "id": 379763,
         "indexerId": 532,
@@ -29,7 +29,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/genDlToken?id=999"
         },
-        "date": "2026-12-03T06:15:04Z",
+        "date": "2026-12-21T13:30:15Z",
         "eventType": "releaseGrabbed",
         "id": 379762,
         "indexerId": 531,
@@ -44,7 +44,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/genDlToken?id=820001"
         },
-        "date": "2026-12-03T06:15:04Z",
+        "date": "2026-12-21T13:30:15Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 531,
@@ -54,7 +54,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -64,7 +64,7 @@
           "source": "Prowlarr",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:59Z",
+        "date": "2026-12-21T13:30:10Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 531,
@@ -74,7 +74,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -82,7 +82,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:54Z",
+        "date": "2026-12-21T13:30:05Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 531,
@@ -92,7 +92,7 @@
         "data": {
           "cached": "0",
           "categories": "5000",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "episode": "2",
           "host": "localhost",
           "query": "The Pitt",
@@ -102,7 +102,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:49Z",
+        "date": "2026-12-21T13:30:00Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 531,
@@ -121,7 +121,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:44Z",
+        "date": "2026-12-21T13:29:55Z",
         "eventType": "indexerQuery",
         "id": 379757,
         "indexerId": 531,
@@ -139,7 +139,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:39Z",
+        "date": "2026-12-21T13:29:50Z",
         "eventType": "indexerRss",
         "id": 379756,
         "indexerId": 531,
@@ -149,7 +149,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "19",
+          "elapsedTime": "7",
           "host": "localhost",
           "query": "",
           "queryResults": "3",
@@ -157,7 +157,7 @@
           "source": "Other",
           "url": "https://api.m-team.cc/api/torrent/search"
         },
-        "date": "2026-12-03T06:14:34Z",
+        "date": "2026-12-21T13:29:45Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 531,
@@ -4005,7 +4005,7 @@
     "sortKey": "date",
     "totalRecords": 21194
   },
-  "recordedAt": "2026-12-03T06:15:11Z",
+  "recordedAt": "2026-12-21T13:30:22Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

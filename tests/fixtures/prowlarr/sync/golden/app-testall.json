@@ -16,7 +16,7 @@
       "validationFailures": []
     }
   ],
-  "recordedAt": "2026-12-03T10:37:37Z",
+  "recordedAt": "2026-12-21T20:45:30Z",
   "request": {
     "method": "POST",
     "path": "/api/v1/applications/testall"

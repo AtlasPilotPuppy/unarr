@@ -4,6 +4,32 @@
       "branch": "master",
       "changes": {
         "fixed": [
+          "(SecretCinema) Migrated to YAML for Torznab API",
+          "(NzbIndex) Declare the Other category its releases carry",
+          "(Toloka) Keep the session cookies sent with search results",
+          "(MAM) Parsing releases with not a boolean freeleech vip",
+          "(HD-Torrents) Moved to YAML for Cardigann",
+          "Keep multiple Set-Cookie response headers separate",
+          "(RuTracker.org) Drop .nl domain"
+        ],
+        "new": [
+          "Ensure housekeeping task doesn't run while other tasks are running"
+        ]
+      },
+      "fileName": "Prowlarr.master.3.2.1.5871.linux-core-x64.tar.gz",
+      "hash": "70997b717873236879c997141d52d30f767aad8f5c0bdb230559262a7c675593",
+      "installable": false,
+      "installed": true,
+      "installedOn": "2026-12-22T08:19:07Z",
+      "latest": true,
+      "releaseDate": "2026-12-20T19:57:10Z",
+      "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v3.2.1.5871/Prowlarr.master.3.2.1.5871.linux-core-x64.tar.gz",
+      "version": "3.2.1.5871"
+    },
+    {
+      "branch": "master",
+      "changes": {
+        "fixed": [
           "(MyAnonamouse) Parsing results with numeric titles",
           "Multiple categories support for Cardigann definitions"
         ],
@@ -14,9 +40,8 @@
       "fileName": "Prowlarr.master.3.1.0.5799.linux-core-x64.tar.gz",
       "hash": "e9c66fd3d2c5e94ca51e2495eb9e99ee16004dc396cac4e74905d1408fe31767",
       "installable": false,
-      "installed": true,
-      "installedOn": "2026-12-02T19:22:37Z",
-      "latest": true,
+      "installed": false,
+      "latest": false,
       "releaseDate": "2026-11-23T20:17:35Z",
       "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v3.1.0.5799/Prowlarr.master.3.1.0.5799.linux-core-x64.tar.gz",
       "version": "3.1.0.5799"
@@ -96,38 +121,9 @@
       "releaseDate": "2026-09-16T18:13:53Z",
       "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v2.6.5.5623/Prowlarr.master.2.6.5.5623.linux-core-x64.tar.gz",
       "version": "2.6.5.5623"
-    },
-    {
-      "branch": "master",
-      "changes": {
-        "fixed": [
-          "(Indexers) Improve size precision for parsing bytes",
-          "(FileList) Update categories",
-          "(PreToMe) Add missing categories",
-          "(M-Team - TP) Categories update",
-          "(MyAnonamouse) Author names not being decoded",
-          "(ImmortalSeed) Update categories",
-          "(AnimeBytes) Allow passkeys with length of 56 characters",
-          "(Filelist) Update categories"
-        ],
-        "new": [
-          "(Indexer) DesiGaane",
-          "(IPTorrents) Add sorting by leechers, snatches, size and name",
-          "(IPTorrents) Add Sort by Seeders option (#2716)",
-          "(Indexer) Usenet NZBIndex (#2713)"
-        ]
-      },
-      "fileName": "Prowlarr.master.2.5.2.5491.linux-core-x64.tar.gz",
-      "hash": "22fe95742869d7af5e16d420c7889185579152ea8324be6c6e4e3cd011f4c37b",
-      "installable": false,
-      "installed": false,
-      "latest": false,
-      "releaseDate": "2026-07-22T11:54:42Z",
-      "url": "https://github.com/Prowlarr/Prowlarr/releases/download/v2.5.2.5491/Prowlarr.master.2.5.2.5491.linux-core-x64.tar.gz",
-      "version": "2.5.2.5491"
     }
   ],
-  "recordedAt": "2026-12-02T19:22:38Z",
+  "recordedAt": "2026-12-22T08:19:08Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/update"

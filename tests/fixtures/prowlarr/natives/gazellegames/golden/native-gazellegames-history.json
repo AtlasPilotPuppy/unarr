@@ -7,7 +7,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "3",
           "host": "localhost",
           "limit": "100",
           "offset": "0",
@@ -17,7 +17,7 @@
           "source": "Prowlarr",
           "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc&searchstr=Zelda"
         },
-        "date": "2026-12-03T06:12:39Z",
+        "date": "2026-12-21T13:26:55Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 411,
@@ -25,14 +25,14 @@
       },
       {
         "data": {
-          "elapsedTime": "9",
+          "elapsedTime": "3",
           "grabMethod": "Proxy",
           "grabTitle": "Flight",
           "host": "localhost",
           "source": "Other",
           "url": "https://gazellegames.net/torrents.php?action=download&id=303216&authkey=prowlarr&torrent_pass=fixture-passkey"
         },
-        "date": "2026-12-03T06:12:37Z",
+        "date": "2026-12-21T13:26:53Z",
         "eventType": "releaseGrabbed",
         "id": 379759,
         "indexerId": 411,
@@ -42,7 +42,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "6",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -50,7 +50,7 @@
           "source": "Other",
           "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc&searchstr=nomatch"
         },
-        "date": "2026-12-03T06:12:35Z",
+        "date": "2026-12-21T13:26:51Z",
         "eventType": "indexerQuery",
         "id": 379758,
         "indexerId": 411,
@@ -60,15 +60,15 @@
         "data": {
           "cached": "0",
           "categories": "4050,1000",
-          "elapsedTime": "6",
+          "elapsedTime": "4",
           "host": "localhost",
           "query": "",
           "queryResults": "5",
           "queryType": "search",
           "source": "Other",
-          "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc&artistcheck[]=Mac&artistcheck[]=Apple+Bandai+Pippin&artistcheck[]=Apple+II&artistcheck[]=DOS&artistcheck[]=Windows&artistcheck[]=Xbox&artistcheck[]=Xbox+360&artistcheck[]=Game+Boy&artistcheck[]=Game+Boy+Advance&artistcheck[]=Game+Boy+Color&artistcheck[]=NES&artistcheck[]=Nintendo+64&artistcheck[]=Nintendo+3DS&artistcheck[]=New+Nintendo+3DS&artistcheck[]=Nintendo+DS&artistcheck[]=Nintendo+GameCube&artistcheck[]=Pokemon+Mini&artistcheck[]=SNES&artistcheck[]=Switch&artistcheck[]=Virtual+Boy&artistcheck[]=Wii&artistcheck[]=Wii+U&artistcheck[]=PlayStation+1&artistcheck[]=PlayStation+2&artistcheck[]=PlayStation+3&artistcheck[]=PlayStation+4&artistcheck[]=PlayStation+Portable&artistcheck[]=PlayStation+Vita&artistcheck[]=Dreamcast&artistcheck[]=Game+Gear&artistcheck[]=Master+System&artistcheck[]=Mega+Drive&artistcheck[]=Pico&artistcheck[]=Saturn&artistcheck[]=SG-1000&artistcheck[]=Atari+2600&artistcheck[]=Atari+5200&artistcheck[]=Atari+7800&artistcheck[]=Atari+Jaguar&artistcheck[]=Atari+Lynx&artistcheck[]=Atari+ST&artistcheck[]=Amstrad+CPC&artistcheck[]=Bandai+WonderSwan&artistcheck[]=Bandai+WonderSwan+Color&artistcheck[]=Commodore+64&artistcheck[]=Commodore+128&artistcheck[]=Commodore+Amiga&artistcheck[]=Amiga+CD32&artistcheck[]=Commodore+Plus-4&artistcheck[]=Commodore+VIC-20&artistcheck[]=NEC+PC-98&artistcheck[]=NEC+PC-FX&artistcheck[]=NEC+SuperGrafx&artistcheck[]=NEC+TurboGrafx-16&artistcheck[]=ZX+Spectrum&artistcheck[]=MSX&artistcheck[]=MSX+2&artistcheck[]=Game.com&artistcheck[]=Gizmondo&artistcheck[]=V.Smile&artistcheck[]=CreatiVision&artistcheck[]=Board+Game&artistcheck[]=Card+Game&artistcheck[]=Miniature+Wargames&artistcheck[]=Pen+and+Paper+RPG&artistcheck[]=3DO&artistcheck[]=Casio+Loopy&artistcheck[]=Casio+PV-1000&artistcheck[]=Colecovision&artistcheck[]=Emerson+Arcadia+2001&artistcheck[]=Entex+Adventure+Vision&artistcheck[]=Epoch+Super+Casette+Vision&artistcheck[]=Fairchild+Channel+F&artistcheck[]=Funtech+Super+Acan&artistcheck[]=GamePark+GP32&artistcheck[]=General+Computer+Vectrex&artistcheck[]=Interactive+DVD&artistcheck[]=Linux&artistcheck[]=Hartung+Game+Master&artistcheck[]=Magnavox-Phillips+Odyssey&artistcheck[]=Mattel+Intellivision&artistcheck[]=Memotech+MTX&artistcheck[]=Miles+Gordon+Sam+Coupe&artistcheck[]=Nokia+N-Gage&artistcheck[]=Oculus+Quest&artistcheck[]=Ouya&artistcheck[]=Philips+Videopac%2B&artistcheck[]=Philips+CD-i&artistcheck[]=Phone%2FPDA&artistcheck[]=RCA+Studio+II&artistcheck[]=Sharp+X1&artistcheck[]=Sharp+X68000&artistcheck[]=SNK+Neo+Geo&artistcheck[]=SNK+Neo+Geo+Pocket&artistcheck[]=Taito+Type+X&artistcheck[]=Tandy+Color+Computer&artistcheck[]=Tangerine+Oric&artistcheck[]=Thomson+MO5&artistcheck[]=Watara+Supervision&artistcheck[]=Retro+-+Other&sizesmall=1"
+          "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc&artistcheck[]=Mac&artistcheck[]=Apple+Bandai+Pippin&artistcheck[]=Apple+II&artistcheck[]=DOS&artistcheck[]=Windows&artistcheck[]=Xbox&artistcheck[]=Xbox+360&artistcheck[]=Game+Boy&artistcheck[]=Game+Boy+Advance&artistcheck[]=Game+Boy+Color&artistcheck[]=NES&artistcheck[]=Nintendo+64&artistcheck[]=Nintendo+3DS&artistcheck[]=New+Nintendo+3DS&artistcheck[]=Nintendo+DS&artistcheck[]=Nintendo+GameCube&artistcheck[]=Pokemon+Mini&artistcheck[]=SNES&artistcheck[]=Switch&artistcheck[]=Switch+2&artistcheck[]=Virtual+Boy&artistcheck[]=Wii&artistcheck[]=Wii+U&artistcheck[]=PlayStation+1&artistcheck[]=PlayStation+2&artistcheck[]=PlayStation+3&artistcheck[]=PlayStation+4&artistcheck[]=PlayStation+Portable&artistcheck[]=PlayStation+Vita&artistcheck[]=Dreamcast&artistcheck[]=Game+Gear&artistcheck[]=Master+System&artistcheck[]=Mega+Drive&artistcheck[]=Pico&artistcheck[]=Saturn&artistcheck[]=SG-1000&artistcheck[]=Atari+2600&artistcheck[]=Atari+5200&artistcheck[]=Atari+7800&artistcheck[]=Atari+Jaguar&artistcheck[]=Atari+Lynx&artistcheck[]=Atari+ST&artistcheck[]=Amstrad+CPC&artistcheck[]=Bandai+WonderSwan&artistcheck[]=Bandai+WonderSwan+Color&artistcheck[]=Commodore+64&artistcheck[]=Commodore+128&artistcheck[]=Commodore+Amiga&artistcheck[]=Amiga+CD32&artistcheck[]=Commodore+Plus-4&artistcheck[]=Commodore+VIC-20&artistcheck[]=NEC+PC-98&artistcheck[]=NEC+PC-FX&artistcheck[]=NEC+SuperGrafx&artistcheck[]=NEC+TurboGrafx-16&artistcheck[]=ZX+Spectrum&artistcheck[]=MSX&artistcheck[]=MSX+2&artistcheck[]=Game.com&artistcheck[]=Gizmondo&artistcheck[]=V.Smile&artistcheck[]=CreatiVision&artistcheck[]=Board+Game&artistcheck[]=Card+Game&artistcheck[]=Miniature+Wargames&artistcheck[]=Pen+and+Paper+RPG&artistcheck[]=3DO&artistcheck[]=Casio+Loopy&artistcheck[]=Casio+PV-1000&artistcheck[]=Colecovision&artistcheck[]=Emerson+Arcadia+2001&artistcheck[]=Entex+Adventure+Vision&artistcheck[]=Epoch+Super+Casette+Vision&artistcheck[]=Fairchild+Channel+F&artistcheck[]=Funtech+Super+Acan&artistcheck[]=GamePark+GP32&artistcheck[]=General+Computer+Vectrex&artistcheck[]=Interactive+DVD&artistcheck[]=Linux&artistcheck[]=Hartung+Game+Master&artistcheck[]=Magnavox-Phillips+Odyssey&artistcheck[]=Mattel+Intellivision&artistcheck[]=Memotech+MTX&artistcheck[]=Miles+Gordon+Sam+Coupe&artistcheck[]=Nokia+N-Gage&artistcheck[]=Oculus+Quest&artistcheck[]=Ouya&artistcheck[]=Philips+Videopac%2B&artistcheck[]=Philips+CD-i&artistcheck[]=Phone%2FPDA&artistcheck[]=RCA+Studio+II&artistcheck[]=Sharp+X1&artistcheck[]=Sharp+X68000&artistcheck[]=SNK+Neo+Geo&artistcheck[]=SNK+Neo+Geo+Pocket&artistcheck[]=Taito+Type+X&artistcheck[]=Tandy+Color+Computer&artistcheck[]=Tangerine+Oric&artistcheck[]=Thomson+MO5&artistcheck[]=Watara+Supervision&artistcheck[]=Retro+-+Other&sizesmall=1"
         },
-        "date": "2026-12-03T06:12:33Z",
+        "date": "2026-12-21T13:26:49Z",
         "eventType": "indexerRss",
         "id": 379757,
         "indexerId": 411,
@@ -78,7 +78,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "5",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "Flight Simulator",
           "queryResults": "2",
@@ -86,7 +86,7 @@
           "source": "Other",
           "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc&searchstr=Flight+Simulator"
         },
-        "date": "2026-12-03T06:12:31Z",
+        "date": "2026-12-21T13:26:47Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 411,
@@ -96,7 +96,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "19",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "5",
@@ -104,7 +104,7 @@
           "source": "Other",
           "url": "https://gazellegames.net/api.php?request=search&search_type=torrents&empty_groups=filled&order_by=time&order_way=desc"
         },
-        "date": "2026-12-03T06:12:29Z",
+        "date": "2026-12-21T13:26:45Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 411,
@@ -4012,7 +4012,7 @@
     "sortKey": "date",
     "totalRecords": 21191
   },
-  "recordedAt": "2026-12-03T06:12:41Z",
+  "recordedAt": "2026-12-21T13:26:57Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

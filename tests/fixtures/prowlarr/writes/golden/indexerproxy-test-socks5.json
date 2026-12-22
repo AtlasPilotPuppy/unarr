@@ -1,13 +1,13 @@
 {
   "body": [
     {
-      "errorMessage": "Unable to connect to proxy: Connection refused (127.0.0.1:9). Check the log surrounding this error for details",
+      "errorMessage": "Unable to connect to proxy: One or more errors occurred. (Connection refused) (127.0.0.1:9). Check the log surrounding this error for details",
       "isWarning": false,
       "propertyName": "Host",
       "severity": "error"
     }
   ],
-  "recordedAt": "2026-12-03T11:13:50Z",
+  "recordedAt": "2026-12-21T13:40:49Z",
   "request": {
     "body": "bodies/indexerproxy-test-socks5.json",
     "method": "POST",

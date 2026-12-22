@@ -5,14 +5,14 @@
     "records": [
       {
         "data": {
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "grabMethod": "Proxy",
           "grabTitle": "The Pitt",
           "host": "localhost",
           "source": "Other",
           "url": "https://broadcasthe.net/torrents.php?action=download&id=900002&authkey=fixture&torrent_pass=fixture-pass"
         },
-        "date": "2026-12-03T06:18:12Z",
+        "date": "2026-12-21T13:25:08Z",
         "eventType": "releaseGrabbed",
         "id": 379761,
         "indexerId": 341,
@@ -22,7 +22,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "10",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "nomatch",
           "queryResults": "0",
@@ -30,7 +30,7 @@
           "source": "Other",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:18:12Z",
+        "date": "2026-12-21T13:25:08Z",
         "eventType": "indexerQuery",
         "id": 379760,
         "indexerId": 341,
@@ -40,7 +40,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "15",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "The Pitt",
           "queryResults": "3",
@@ -48,7 +48,7 @@
           "source": "Other",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:18:07Z",
+        "date": "2026-12-21T13:25:03Z",
         "eventType": "indexerQuery",
         "id": 379759,
         "indexerId": 341,
@@ -58,7 +58,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "7",
+          "elapsedTime": "3",
           "host": "localhost",
           "query": "",
           "queryResults": "2",
@@ -68,9 +68,9 @@
           "tvdbId": "448176",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:18:02Z",
+        "date": "2026-12-21T13:24:58Z",
         "eventType": "indexerQuery",
-        "id": 379758,
+        "id": 379757,
         "indexerId": 341,
         "successful": true
       },
@@ -88,9 +88,9 @@
           "tvdbId": "448176",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:18:02Z",
+        "date": "2026-12-21T13:24:58Z",
         "eventType": "indexerQuery",
-        "id": 379757,
+        "id": 379758,
         "indexerId": 341,
         "successful": true
       },
@@ -98,7 +98,7 @@
         "data": {
           "cached": "0",
           "categories": "5000,5040",
-          "elapsedTime": "5",
+          "elapsedTime": "4",
           "episode": "2",
           "host": "localhost",
           "query": "",
@@ -109,7 +109,7 @@
           "tvdbId": "448176",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:17:52Z",
+        "date": "2026-12-21T13:24:48Z",
         "eventType": "indexerQuery",
         "id": 379756,
         "indexerId": 341,
@@ -119,7 +119,7 @@
         "data": {
           "cached": "0",
           "categories": "",
-          "elapsedTime": "24",
+          "elapsedTime": "6",
           "host": "localhost",
           "query": "",
           "queryResults": "5",
@@ -127,7 +127,7 @@
           "source": "Other",
           "url": "https://api.broadcasthe.net/"
         },
-        "date": "2026-12-03T06:17:47Z",
+        "date": "2026-12-21T13:24:43Z",
         "eventType": "indexerRss",
         "id": 379755,
         "indexerId": 341,
@@ -4015,7 +4015,7 @@
     "sortKey": "date",
     "totalRecords": 21192
   },
-  "recordedAt": "2026-12-03T06:18:24Z",
+  "recordedAt": "2026-12-21T13:25:20Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/history?page=1&pageSize=200&sortKey=date&sortDirection=descending"

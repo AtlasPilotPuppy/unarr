@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 53.8579161315,
-      "ageMinutes": 3231.4749685383335,
+      "age": 20,
+      "ageHours": 499.31862853166666,
+      "ageMinutes": 29959.117712563333,
       "categories": [
         {
           "id": 2000,
@@ -66,7 +66,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/101/download?apikey=0123456789abcdef0123456789abcdef&link=cmpYRHIvYnprUk40RkRLSjlpQmJvL21tYnVZMm1QeG1wdXVZT1lHaGFreCtDWlpHUjJHTm9YLzZLMjJ2SHpBWlJjQTA0VmZSUmhyVFljQjJaeVFLRXc9PQ&file=Nightmare+Alley+%26+Friends+2021+1080p",
+      "downloadUrl": "http://127.0.0.1:9696/101/download?apikey=0123456789abcdef0123456789abcdef&link=dHN1Rkl2UEtiMDFTbkxqdEdYYlM3VUdZRm1VWnI2WkVUdWozckJ2a0NCYU5lbTRFV2ttMXpnTHVIaU1razcwNGNjeW1yZHFxMW9OZzJVQnBDN2FqZ3c9PQ&file=Nightmare+Alley+%26+Friends+2021+1080p",
       "fileName": "Nightmare Alley & Friends 2021 1080p.torrent",
       "guid": "https://engine.test/xml/download.php?id=11",
       "imdbId": 7740496,
@@ -89,9 +89,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 87.35791937769444,
-      "ageMinutes": 5241.475162675,
+      "age": 22,
+      "ageHours": 532.8186304739166,
+      "ageMinutes": 31969.117828445,
       "categories": [
         {
           "id": 5000,
@@ -154,7 +154,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/101/download?apikey=0123456789abcdef0123456789abcdef&link=ZU9xSUpoM24rb1VWWFNnV2Q0dW5VS1NTY2RtVktLeWpPOUtqcVVEc2pzQS9PK2ZDMWJ2S1o1YmFqaXV3OGtXS1lXajFLR3NFZEU0K01iVVUvV2k1L3c9PQ&file=The+Pitt+S01E02+1080p",
+      "downloadUrl": "http://127.0.0.1:9696/101/download?apikey=0123456789abcdef0123456789abcdef&link=NzA1aTJlMndCOC80TC9XL3ByeWFkeENXaGpZR2FLOE04WCtVamJxNHovWVp4Rk9KUXVTenhtYTEzZEQ0b3RhcnI5bTZtK1hya1VxL0ZTQzVaMS9hY1E9PQ&file=The+Pitt+S01E02+1080p",
       "fileName": "The Pitt S01E02 1080p.torrent",
       "guid": "https://engine.test/xml/download.php?id=12",
       "imdbId": 0,
@@ -175,9 +175,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 71.85791939369444,
-      "ageMinutes": 4311.475163623333,
+      "age": 21,
+      "ageHours": 517.3186304834167,
+      "ageMinutes": 31039.117829006667,
       "categories": [
         {
           "id": 2000,
@@ -236,7 +236,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=ZDBEK2JMQ1RJMy9zMW1PdTVXWDY0dUJkd0dwUWgycmYyb3FrZGtRV3Q0RmdPQ0NpUnpOQk1pajV5VUl5RmdaSERRTWl1TDFpM3hDdGc4aTYwRnRBclE9PQ&file=Nightmare+Alley+2021+1080p+BluRay+x264",
+      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=UWpma2ljR25pTVBjR3JtU2Y5WWtqTzFaaDA5THpRM3NFS2lyZktXUGJtdEJHeEpIV2c5RGxKVEpGMDROdGhsQ2FNQTI0TkFlWnN4MGRHMTdnTlptd3c9PQ&file=Nightmare+Alley+2021+1080p+BluRay+x264",
       "fileName": "Nightmare Alley 2021 1080p BluRay x264.torrent",
       "grabs": 1024,
       "guid": "https://engine.test/post/download.php?id=21",
@@ -259,9 +259,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 119.85791940044444,
-      "ageMinutes": 7191.475164028333,
+      "age": 23,
+      "ageHours": 565.3186304886667,
+      "ageMinutes": 33919.117829321665,
       "categories": [
         {
           "id": 3000,
@@ -300,7 +300,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=amRBclhyRXZ3RENmWVJ0V1VtdE5PdER6MDBGRldRUVlzQW0wcDFqQ05tVE5jMVBTODY5dXl2RVlNSTZBWUZjQnpMZFh5Lzl4Vm9sRTVnMkc1blRDM3c9PQ&file=Daft+Punk%3A+Discovery%3F+(2001)+FLAC",
+      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=K2JHS3RSZ0FFb0l0VW04dnZCODFwc2REMW0yeGtiWmxpMVYxVVlPSnN5RVp4R0d3S0hFNFEwNXdjOFIzMnBGcTJBZjI2UWNBNEtTdm5jdnpwNVhuMmc9PQ&file=Daft+Punk%3A+Discovery%3F+(2001)+FLAC",
       "fileName": "Daft Punk: Discovery? (2001) FLAC.torrent",
       "grabs": 88,
       "guid": "https://engine.test/post/download.php?id=22",
@@ -323,9 +323,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 95.85791940708333,
-      "ageMinutes": 5751.475164425,
+      "age": 22,
+      "ageHours": 541.3186304936667,
+      "ageMinutes": 32479.117829621668,
       "categories": [
         {
           "id": 5000,
@@ -384,7 +384,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=WGFsMFZ1YXNIVHlKckN5RzJtbXhoRmxJSndkWGw4WUFUZHZUSVp4a0lUcGJOQlVnRmpMbEkzZ2txamh5cEpZZWtOWDVMTmRqMnZsMkdyTEQ1cmRSdUE9PQ&file=The+Pitt+S01E02+1080p+WEB+H264",
+      "downloadUrl": "http://127.0.0.1:9696/102/download?apikey=0123456789abcdef0123456789abcdef&link=UzhzTkM0ZzRLZlVsc1AwVmJSTWFWT2lZbTF2Y0RhMHNHNkpib2pBWGFWZGFYVmhyd2VPWWtsM1g3bUlRK1hMODNxZStLKzVvUExFUEhXa0ovVGZXdnc9PQ&file=The+Pitt+S01E02+1080p+WEB+H264",
       "fileName": "The Pitt S01E02 1080p WEB H264.torrent",
       "grabs": 3000,
       "guid": "https://engine.test/post/download.php?id=31",
@@ -405,9 +405,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 53.857919415194445,
-      "ageMinutes": 3231.475164913333,
+      "age": 20,
+      "ageHours": 499.3186305002778,
+      "ageMinutes": 29959.11783001667,
       "categories": [
         {
           "id": 2040,
@@ -419,7 +419,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=TDJGRGdTZjlaV1hWK2FXTE5zVXZBcHNNRklJWWNuNTlHbEZNQ25CaDByeEtQVEZiOXJqMENYUlVHZ1RyL2F2RVpDQVhxdlYxZGR3TlpSaXZRb0VxWEE9PQ&file=Nightmare+Alley+2021+1080p+BluRay+x264",
+      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=SXZ5Qm5pSjBVdys5VFNvVzVidmxiWFZFL0tpUWJiUXRnbDVRTDc1aGNEc3FrZnhtbFhubXRpc3Jpd2czMmdMT0piMDVUcXNjR1EwQ0NEUExUVHFRUlE9PQ&file=Nightmare+Alley+2021+1080p+BluRay+x264",
       "fileName": "Nightmare Alley 2021 1080p BluRay x264.torrent",
       "guid": "https://engine.test/json/api/torrent/501",
       "imdbId": 0,
@@ -441,9 +441,9 @@
       "tvdbId": 0
     },
     {
-      "age": 1,
-      "ageHours": 41.599586089333336,
-      "ageMinutes": 2495.9751653616668,
+      "age": 20,
+      "ageHours": 487.060297172,
+      "ageMinutes": 29223.61783032,
       "categories": [
         {
           "id": 2040,
@@ -455,7 +455,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=UWtJNDZ5bDlYMGtFd00zN25pcXduUy9ycEFIajlmdjVxRDlFeHRjTmdEMjUwdXYwQmc4NFVzb1ZyMVFKSmNmMHJ5WkhoRUlMWENOU2IrOXpoMTJKMHc9PQ&file=Nightmare+Alley+2021+2160p+WEB-DL",
+      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=a2N5VWVYbHdjdXp4K0NYbkNQNUkzQ0Q1bUlIRTBaNFVYOWlDVDlqVEtPZVNnWWY5WG5ZcDZSNnBWSkM1eHQvNWovS2JBV3pDcnh4d0RwZ05nRkxxUlE9PQ&file=Nightmare+Alley+2021+2160p+WEB-DL",
       "fileName": "Nightmare Alley 2021 2160p WEB-DL.torrent",
       "guid": "https://engine.test/json/api/torrent/502",
       "imdbId": 0,
@@ -475,9 +475,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 87.35791942841666,
-      "ageMinutes": 5241.475165706666,
+      "age": 22,
+      "ageHours": 532.8186305091389,
+      "ageMinutes": 31969.117830548334,
       "categories": [
         {
           "id": 5040,
@@ -489,7 +489,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=T3hvcUxnZjZxNFJRQlRrMEFGNmpVdWNMUElpT1Jpd0VkTzBabUVqNHpmRXNzSlVtRUN3eFB6Z2xCUG1meTlTUUFaK1YxZzA5amhqNXJSYm5ScXc5UXc9PQ&file=The+Pitt+S01E02+1080p+WEB",
+      "downloadUrl": "http://127.0.0.1:9696/103/download?apikey=0123456789abcdef0123456789abcdef&link=R2hkcytyTVlNZW9TL2xPaUdKM0huZDJuWWduUW8ydzIxa3I1andVYjdWRGI5ZjRhaHNQcHdLL0tZTDJUYVhSdjhmTHpBNk51Qm1QMFhldExXRzFwaWc9PQ&file=The+Pitt+S01E02+1080p+WEB",
       "fileName": "The Pitt S01E02 1080p WEB.torrent",
       "guid": "https://engine.test/json/api/torrent/601",
       "imdbId": 0,
@@ -510,8 +510,8 @@
     },
     {
       "age": 2,
-      "ageHours": 48.00069721138889,
-      "ageMinutes": 2880.041832685,
+      "ageHours": 48.00057495744444,
+      "ageMinutes": 2880.0344974483332,
       "categories": [
         {
           "id": 8000,
@@ -530,7 +530,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/104/download?apikey=0123456789abcdef0123456789abcdef&link=T3ltRjFBeWduRWtCWmJDUXhiNFZkSkZmN3lhSCswaDFuRHl5c3dWYjRPQ1F4eVpkL1VRc2hxSzBsOGpqazZvQ1VSKzlINTN0QWRDM2QvMytCYkNqYXc9PQ&file=Ubuntu+24.04.1+Desktop+amd64",
+      "downloadUrl": "http://127.0.0.1:9696/104/download?apikey=0123456789abcdef0123456789abcdef&link=bTF2YmhyZ1NYeDE5cGo2UmJTMFl6ejM1TTVkNHY0RUNzU3g1WStZVSs5V0FaMndZVzF2SVgyaEJ1MThCUkY5QVovamFqVDRqT1ZGMHFxVENheDFVNHc9PQ&file=Ubuntu+24.04.1+Desktop+amd64",
       "fileName": "Ubuntu 24.04.1 Desktop amd64.torrent",
       "guid": "https://engine.test/form/dl/71.torrent",
       "imdbId": 0,
@@ -540,7 +540,7 @@
       "infoUrl": "https://engine.test/form/dl/71.torrent",
       "leechers": 0,
       "protocol": "torrent",
-      "publishDate": "2026-11-30T23:51:26Z",
+      "publishDate": "2026-12-19T13:19:05Z",
       "seeders": 1,
       "size": 1073741824,
       "sortTitle": "ubuntu 24 04 1 desktop amd64",
@@ -551,8 +551,8 @@
     },
     {
       "age": 21,
-      "ageHours": 504.00069721644445,
-      "ageMinutes": 30240.041833013333,
+      "ageHours": 504.0005749610556,
+      "ageMinutes": 30240.034497671666,
       "categories": [
         {
           "id": 8000,
@@ -571,7 +571,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/104/download?apikey=0123456789abcdef0123456789abcdef&link=R3RMTGo1K2RYQ1g5aUR3eUhuMUc0V2xMQ1hjNXE5K2ErUzhnU0EwVVo0Qjk0VFBuNm5FUVdtSmxqbUJiWXYrNFRrSFM4UkgzcUo2aFhtN24vZFNNQVE9PQ&file=Debian+13+netinst",
+      "downloadUrl": "http://127.0.0.1:9696/104/download?apikey=0123456789abcdef0123456789abcdef&link=bUFHd0ZZVDZyamNRZWdKbk5JdERBQjNIRW9Sa0ZuelNPU1JSMjVkaVVoNEx2WGlyWVVGUEx5SFNGRUI4UWMycXppZWZiNWxYTlRGTGtMRFAwaVltb3c9PQ&file=Debian+13+netinst",
       "fileName": "Debian 13 netinst.torrent",
       "guid": "https://engine.test/form/dl/72.torrent",
       "imdbId": 0,
@@ -581,7 +581,7 @@
       "infoUrl": "https://engine.test/form/dl/72.torrent",
       "leechers": 0,
       "protocol": "torrent",
-      "publishDate": "2026-11-11T23:51:26Z",
+      "publishDate": "2026-11-30T13:19:05Z",
       "seeders": 1,
       "size": 1073741824,
       "sortTitle": "debian 13 netinst",
@@ -591,7 +591,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-02T23:51:28Z",
+  "recordedAt": "2026-12-21T13:19:07Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=101&indexerIds=102&indexerIds=103&indexerIds=104&limit=100&offset=0"

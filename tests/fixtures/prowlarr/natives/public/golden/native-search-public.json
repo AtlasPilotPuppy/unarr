@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 60.16036619283334,
-      "ageMinutes": 3609.621972186667,
+      "age": 20,
+      "ageHours": 499.5568564106111,
+      "ageMinutes": 29973.411385061667,
       "categories": [
         {
           "id": 8000,
@@ -22,7 +22,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=bzJCSzNMd0pEOHE3MFd0NU9sK1c3YUd3NFpvdC9GeittaG1scDdRZXRPbFhKZjh1VEM4bTVrL2hkbmQ4VHAyNGJzdTVFdUVpZ1ZIQVBpU0drWGJiOTJRRnpWbWwyZVlsaXhJS3U2V0hsZDB3SVpyUTUzOTVxYkozYW5DOC9qeVY&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.part01",
+      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=YWtOQWxsZTBqQkZIYWluVWszSHB3bXlJYVR0ZEVQbE1KYU11RHkvWGtNRTVuNWp1V2toak84U29oQVEzVFNOazFkQk1qbEZyV3piU2ZBV20yNmt4cVAwZGdGYUJWV0ZjQkZrcTlEMWtYYTZYSzU5ZStJUEp4NUI5ME9zYkhtYzk&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.part01",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.part01.nzb",
       "files": 42,
       "guid": "https://nzbindex.com/collection/1a2b3c4d-0001-4000-8000-000000000001",
@@ -41,9 +41,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.16036901041667,
-      "ageMinutes": 3969.622140635,
+      "age": 21,
+      "ageHours": 505.55685829305554,
+      "ageMinutes": 30333.411497588335,
       "categories": [
         {
           "id": 8000,
@@ -62,7 +62,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=MXYwQ3Jtd2dqNWhYY2d3dWkxenJnRmI4dk5hVkoxVkZTQnBwZDJzaW9HamFPdXhtckZaWnYxVTVyRTBHeUUzdFdwb1FqNml0U0M3MGxET0ZRdnRtU3pucDVIeGFTeGROUHFaemV4WkZPRnExZHlyQjBWMFcxdXZncTQ2TXA3Mkg&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=bm1odUw3TzNUR1kxV1NtaiswS2NHUkZabThxeTVhODJhaTZoVmM4YmROSjk4SkRlMU9ZL1RwNjVRR1RqdDVwSmU0RERlWjNxcUg2Rmw1QkxKcTdydms1UHEwc0F3RUV3ZTFsaDJoUlNiZ1dPUWxOc2tsNXhpMGVaUVU2SUU0OWc&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
       "fileName": "Nightmare.Alley.2021.1080p.BluRay.x264-GRP.nzb",
       "files": 9,
       "guid": "https://nzbindex.com/collection/1a2b3c4d-0002-4000-8000-000000000002",
@@ -81,9 +81,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 114.16036905016666,
-      "ageMinutes": 6849.622143011667,
+      "age": 23,
+      "ageHours": 553.5568583044444,
+      "ageMinutes": 33213.41149826833,
       "categories": [
         {
           "id": 8000,
@@ -102,7 +102,7 @@
           ]
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=Vk9mSTlaRUtHdG1XQmZaa083SlYxbTZvVGlKOXJtVzFRN0JpOHFEVllqZkVsM1JOSVU4N24yTmhoT0JWR1dUOGVpWjlLZTVQc0JpUUVaa0Q1bmdoYlFtRUI4bmxUUm0wRkUzQjdRWjFvQUdEbzBzdW1QNUJyZEJIZjFFNVd5TTI&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
+      "downloadUrl": "http://127.0.0.1:9696/601/download?apikey=0123456789abcdef0123456789abcdef&link=bWIySHFGdVpKZXdKaHlnVWt2bTVPVUFvald4U1Y0d2tnNnRQSFVKZE5BN1h0SEk4RDl5ZVlKTVlkZWRaZzlmZGZlek1EMGI1MWFPVlIrVEJqcTI2RGV2YTR2NWpmd0JobUFpeU1pQUgrSDBZSzl1Z0M0RVE1VnpMVktscjVrZ2Y&file=Daft.Punk-Random.Access.Memories-2013-FLAC",
       "fileName": "Daft.Punk-Random.Access.Memories-2013-FLAC.nzb",
       "files": 1,
       "guid": "https://nzbindex.com/collection/1a2b3c4d-0004-4000-8000-000000000004",
@@ -121,9 +121,9 @@
       "tvdbId": 0
     },
     {
-      "age": 7,
-      "ageHours": 188.1603690636111,
-      "ageMinutes": 11289.622143818333,
+      "age": 26,
+      "ageHours": 627.5568583111111,
+      "ageMinutes": 37653.41149866667,
       "categories": [
         {
           "id": 8000,
@@ -165,9 +165,9 @@
       "tvdbId": 0
     },
     {
-      "age": 12,
-      "ageHours": 308.1603690655555,
-      "ageMinutes": 18489.622143933335,
+      "age": 31,
+      "ageHours": 747.5568583129444,
+      "ageMinutes": 44853.411498776666,
       "categories": [
         {
           "id": 8000,
@@ -209,7 +209,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:09:37Z",
+  "recordedAt": "2026-12-21T13:33:24Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Ubuntu&type=search&indexerIds=601&indexerIds=602&limit=100&offset=0"

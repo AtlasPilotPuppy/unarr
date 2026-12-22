@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 59.74517007083333,
-      "ageMinutes": 3584.71020469,
+      "age": 20,
+      "ageHours": 499.4437518828889,
+      "ageMinutes": 29966.625113475,
       "categories": [
         {
           "id": 5040,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=aXVQcDZqb1hxYVBsenBVTGM1OEF0U00zR3JRNHpabGxjSk1XRGNiaXhEaXlsR2gvbHorSnkvNUlMOWNmNWhwVnV2RExoMVRUV1RmTGtUS2FmYmUzT3cvQThIc3NZQkhNRnd0UmI3d1JEbTZCdnV1UVFxWWxjeThRSHY4amhaVFU&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
+      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=VFI5QXlEVlk0WkR4UWhrcjFjZjJLczVlZnc0ZHlQM1ppakhxbHM5WUNFR21JenJhWjJMSDk4dVJXdnNaMEVhZXk4Ni9VUmo4eUxPWGw0L1Y3MkpTbkp0b2pNT3BUUGN4QUZaQzFNRlE4Mjh5L3VqcE1xSSthckpMVVJ1QU9rZFE&file=The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab",
       "fileName": "The.Pitt.S01E02.1080p.WEB.H264-SuccessfulCrab.torrent",
       "files": 3,
       "grabs": 12,
@@ -38,9 +38,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 65.74517206633334,
-      "ageMinutes": 3944.710323983333,
+      "age": 21,
+      "ageHours": 505.44375374394446,
+      "ageMinutes": 30326.625224643332,
       "categories": [
         {
           "id": 2045,
@@ -52,7 +52,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=UXhIbUkrRjgzYjM4OGNMWXlrbGNjU1NlV3hyVEZaTkZWM2ZlOG9McTcwZHk4bnp2R2V6UER0UzF3Z3k0Z1RaOVZzQWI5aS9lcjdIQ1c2OGZMcjNFeHExejZBc2VkUEg5ckIwY1BEckJRM1k9&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
+      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=Tk52Qjl4Y0V0c0xhMVg2MkZvalZaYmxkTE5Wc0VnSy9UTEM2TnUxbnphYnBBRXBjNGtpK2pMREQxampqcytscThpRGwxamxvaEU4OXN4Uk4rdkw4ZElVbUNoQTNqblNaTE82L2FLUnhCYTg9&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-B0MBARDiERS.torrent",
       "files": 3,
       "grabs": 12,
@@ -77,9 +77,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 93.24517207491667,
-      "ageMinutes": 5594.710324495,
+      "age": 22,
+      "ageHours": 532.9437537524167,
+      "ageMinutes": 31976.625225146665,
       "categories": [
         {
           "id": 4050,
@@ -91,7 +91,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=R0FmZzVwTHdTNWNDTFZ3bi9zMWNSU3grdGZoaFlTLzZmaG9WcWtGK1ZQMm5yNHhuaVVNQ0ttam1NOG5LU3c5KzUwNzJDb1pkVGdTOXQ0bC9QZll2QldoeDVrOTVSQUF4a0hWOXc3V2ZETjMzRExmajZ3cFVOQ0VheU9Hb3BZZGY&file=Some.Game.2026-RUNE",
+      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=d0d1OW1yT2Z0cFJBSXZGMDFmZXd2dUZjczNYckV0MjRNSmR1Rkx4RmJaUHZYM3Yyek9rcis4YUg4bUFMTHEzT3piMVFKbGJhRk1maHRvZThlRUZ0ZnBWdUU2UkYreTdDOEl3bEt4ZWkvRGFNbVJGMkhvVEhpQmRMZWErV3pwak4&file=Some.Game.2026-RUNE",
       "fileName": "Some.Game.2026-RUNE.torrent",
       "files": 3,
       "grabs": 12,
@@ -113,9 +113,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 117.24517207911111,
-      "ageMinutes": 7034.710324746667,
+      "age": 23,
+      "ageHours": 556.9437537561112,
+      "ageMinutes": 33416.625225368334,
       "categories": [
         {
           "id": 5030,
@@ -127,7 +127,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=S3FiRXJIWElLQ3FyMnd1RVlmNXpFdUdybTVpWktFbnNxSW5WcmZTc3pWWHVobFk3TVlWR0VDWHVjaFZDTkFJVmpTQWcxSVp4K01nVjQwYVkzVVB3M09jMkczMmdUY2pJK1NxbEVhcVZNd1FBQkJrMnlYTHFUdzR0UmF2em9hYnE&file=No.Category.Release-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/201/download?apikey=0123456789abcdef0123456789abcdef&link=anpzOWduSzNkbk1SVWJuSlJoT0Q4YWZ4OUIwMFdVL3JJV1hFd0R0c3dmcmp2ZHdaSzFZNEtCajBLU2xZRmh5a0VBRWlwV2g0emhvNFA5WnlEaVFiSkZhblI0YmhpbHpjaGlNci8xOHVZTWp2Qm5sVjZrQ29PVGN1SFVMWnNJMjc&file=No.Category.Release-GRP",
       "fileName": "No.Category.Release-GRP.torrent",
       "files": 3,
       "grabs": 12,
@@ -149,9 +149,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 64.74517208258334,
-      "ageMinutes": 3884.7103249566667,
+      "age": 21,
+      "ageHours": 504.4437537595278,
+      "ageMinutes": 30266.625225571668,
       "categories": [
         {
           "id": 2000,
@@ -215,7 +215,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=bUMvMGFaeDFweXJ0V21BdTgydWdNaUNOdXg2Q3ZOTXhLVjJSNjhlZXJSWkE1ekpRL2lyUjN0bWg2NnNBd3ZrVUxJOTJ4QmFDMU44RnA2cDUyS0dMQWxaT2lzWUF3ZUMzZmZ4WXZvZmIzMUtvODBGbVNDRitDQnVBakhsa040Nis&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=aXhPU1dnK0JHT3ZrQVQ2aUQ2ektreWJBdk5oOE9PUG5zaVhlQnV3NDZoNGJ6UHVHd1ptK09Xd1hiWGhlVHliYStvVW9Lc2xubFJaYjIwL2x1YkpOOHJHZkRld1JGVWRFdnZndi9tMUpoVGpQckQxUlBKUU1YanZTUmxpT3owaUs&file=Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP",
       "fileName": "Nightmare.Alley.2021.2160p.UHD.BluRay.x265-GRP.torrent",
       "files": 2,
       "grabs": 33,
@@ -241,9 +241,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 65.74517208694445,
-      "ageMinutes": 3944.7103252183333,
+      "age": 21,
+      "ageHours": 505.4437537631944,
+      "ageMinutes": 30326.625225793334,
       "categories": [
         {
           "id": 2000,
@@ -307,7 +307,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=WUY1WnNXWkhtY0dETmVKWDJUckIxbXpnSFpsdndLeHIvVUJ5Q0lidER0ck1WRk9tMjVaRUZralAydVV0L29RVlh0aGpveEdnRE5nakdKeXRYbXFOR1hqdVhPczZNRXFSWXdqYmlzaXFDNTR0OW1qQk9nWHo1NVJXVU00YkJxVTQ&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=cThRbWhwZTFOYUhwUGlweFFQemVxZ3c3YmFKd1haZTJMcmlYZzNibnJPVXdTT2sxSXFycnNZeFZQZWZYUXNWYXl5ZnFjZHpVSEoyOWJrSFVFTVU0TVNYUndUZGxBZkZ1WER4ditlVnFuOWw3d3BiVXAvTkZ6ZDVSTGhOM2JuZlo&file=Nightmare.Alley.2021.1080p.BluRay.x264-GRP",
       "fileName": "Nightmare.Alley.2021.1080p.BluRay.x264-GRP.torrent",
       "files": 2,
       "grabs": 33,
@@ -332,9 +332,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 88.74517209052777,
-      "ageMinutes": 5324.710325433333,
+      "age": 22,
+      "ageHours": 528.4437537665,
+      "ageMinutes": 31706.62522599,
       "categories": [
         {
           "id": 2000,
@@ -398,7 +398,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=blE4SlRqRnUxNzRoNDJpY3JRQnRQMHRBb1FUUE95cXdHYkMwYXU0aWZDNy93b0hLOC8rUHpybEFSaUFuQ0Erakhvc1F0VHI3Wk44UitLOHZvYWVLdis3enQrcTg1SzlmekxCeUcvWWtDTzg9&file=Nightmare.Alley.2021.DVDRip.x264-GRP",
+      "downloadUrl": "http://127.0.0.1:9696/205/download?apikey=0123456789abcdef0123456789abcdef&link=NjVEVytEbHNjdy9JbzhNY3p6TzJxbjdLSkkrV3k2S25NUzBSdkFKMHZ4U3p1aUtVcFNEYm5NOHFGZE5JQmF0WEFYKzJCWW1nWW5GOUxNOGl5NW40dFZjU1ROcGhycVI3TmxzMVFiT0hKZmM9&file=Nightmare.Alley.2021.DVDRip.x264-GRP",
       "fileName": "Nightmare.Alley.2021.DVDRip.x264-GRP.torrent",
       "files": 2,
       "grabs": 33,
@@ -423,7 +423,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T05:44:42Z",
+  "recordedAt": "2026-12-21T13:26:37Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=Nightmare&type=search&indexerIds=201&indexerIds=205&limit=100&offset=0"

@@ -9,6 +9,9 @@ use unarr_api::{AppState, Lifecycle, LogBuffer, LogFiles, ProcessLog, RuntimeInf
 use unarr_core::config::{AuthenticationMethod, AuthenticationRequired, HostConfig, LogLevel};
 use unarr_core::{Db, Personality};
 
+#[cfg(test)]
+#[path = "../../unarr-core/tests/common/callsites.rs"]
+mod callsites;
 mod console;
 
 /// The allocator of the static musl build, the one the image ships. musl's
@@ -1392,6 +1395,17 @@ fn restart_in_place() -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The daemon's, for tests that read back what it logged.
+    fn personality_dispatch(
+        logs: &LogBuffer,
+        files: &LogFiles,
+        filter: tracing_subscriber::EnvFilter,
+        format: unarr_core::config::ConsoleLogFormat,
+    ) -> (tracing::Dispatch, LogControl) {
+        callsites::never_cache_interest();
+        super::personality_dispatch(logs, files, filter, format)
+    }
 
     #[test]
     fn import_source_must_hold_a_database_or_an_import_must_exist() {

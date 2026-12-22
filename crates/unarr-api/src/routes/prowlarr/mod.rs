@@ -21,7 +21,7 @@ use axum::Router;
 
 use crate::http::through_mvc;
 use crate::routes::{
-    backup, catalog as shared_catalog, providers as shared_providers, system as shared_system,
+    backup, by_id, catalog as shared_catalog, providers as shared_providers, system as shared_system,
 };
 use crate::state::AppState;
 
@@ -157,10 +157,10 @@ fn api_routes() -> Router<AppState> {
             get(shared_catalog::tags).post(crate::routes::settings_writes::tag_create),
         )
         .route("/tag/detail", get(system::tag_details))
-        .route("/tag/detail/{id}", get(system::tag_detail))
+        .route("/tag/detail/{id}", by_id(system::tag_detail, "Tag"))
         .route(
             "/tag/{id}",
-            get(shared_catalog::tag)
+            by_id(shared_catalog::tag, "Tag")
                 .put(crate::routes::settings_writes::tag_update)
                 .delete(crate::routes::settings_writes::tag_delete),
         )
@@ -170,7 +170,7 @@ fn api_routes() -> Router<AppState> {
         )
         .route(
             "/customfilter/{id}",
-            get(shared_providers::custom_filter)
+            by_id(shared_providers::custom_filter, "CustomFilter")
                 .put(crate::routes::settings_writes::custom_filter_update)
                 .delete(crate::routes::settings_writes::custom_filter_delete),
         )

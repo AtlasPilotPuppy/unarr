@@ -1421,8 +1421,11 @@ impl CommandBody {
         )
     }
 
-    pub fn is_exclusive(&self) -> bool {
-        false
+    /// `Command.IsExclusive`: nothing else runs beside it. Prowlarr's
+    /// housekeeping alone sets it; Sonarr's, Radarr's and Lidarr's do not
+    /// at their pins.
+    pub fn is_exclusive(&self, personality: crate::Personality) -> bool {
+        personality == crate::Personality::Prowlarr && matches!(self, CommandBody::Housekeeping)
     }
 
     pub fn requires_disk_access(&self) -> bool {
@@ -1830,7 +1833,7 @@ impl CommandModel {
             "requiresDiskAccess".into(),
             json!(self.body.requires_disk_access()),
         );
-        m.insert("isExclusive".into(), json!(self.body.is_exclusive()));
+        m.insert("isExclusive".into(), json!(self.body.is_exclusive(personality)));
         match self.type_exclusive {
             Some(exclusive) => {
                 m.insert("isTypeExclusive".into(), json!(exclusive));
@@ -2046,7 +2049,7 @@ impl CommandQueue {
             .collect();
         let disk_busy = started.iter().any(|b| b.requires_disk_access());
         let long_running = started.iter().any(|b| b.is_long_running());
-        let exclusive_running = started.iter().any(|b| b.is_exclusive());
+        let exclusive_running = started.iter().any(|b| b.is_exclusive(self.personality));
         // `IsTypeExclusive`: Radarr starts no command of a type one of
         // which is running (its import list sync); Sonarr has no such flag.
         let busy_types: Vec<&'static str> = if matches!(
@@ -2073,7 +2076,7 @@ impl CommandQueue {
             .filter(|(_, c)| c.status == CommandStatus::Queued)
             .filter(|(_, c)| !(disk_busy && c.body.requires_disk_access()))
             .filter(|(_, c)| !busy_types.contains(&c.body.name()))
-            .filter(|(_, c)| !(long_running && c.body.is_exclusive()))
+            .filter(|(_, c)| !(long_running && c.body.is_exclusive(self.personality)))
             .max_by(|(ia, a), (ib, b)| {
                 // What a running command waits for, then the highest
                 // priority, then the earliest queued: the reverse of the
@@ -2089,7 +2092,7 @@ impl CommandQueue {
         if exclusive_running {
             return None;
         }
-        if items[candidate].body.is_exclusive() && !started.is_empty() {
+        if items[candidate].body.is_exclusive(self.personality) && !started.is_empty() {
             return None;
         }
         let c = &mut items[candidate];
@@ -2428,6 +2431,62 @@ mod tests {
                     definition_id: Some(2)
                 })
             );
+        }
+    }
+
+    /// Prowlarr's housekeeping is exclusive: queued while another command
+    /// runs, it waits, and nothing starts beside it. Radarr's runs beside
+    /// the others, as its original's at its pin.
+    #[tokio::test]
+    async fn prowlarr_runs_housekeeping_alone() {
+        let now = Utc::now();
+        for (personality, exclusive) in [
+            (crate::Personality::Prowlarr, true),
+            (crate::Personality::Radarr, false),
+        ] {
+            let db = Db::open_in_memory_for(personality).unwrap();
+            let queue = CommandQueue::open_for(db, personality).await.unwrap();
+            for (i, body) in [
+                CommandBody::CheckHealth,
+                CommandBody::Housekeeping,
+                CommandBody::MessagingCleanup,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                queue
+                    .push(
+                        body,
+                        CommandPriority::Normal,
+                        CommandTrigger::Manual,
+                        now + Duration::seconds(i as i64),
+                    )
+                    .await
+                    .unwrap();
+            }
+            let first = queue.try_start(now).unwrap();
+            assert_eq!(first.body, CommandBody::CheckHealth);
+            assert_eq!(
+                first.body_json(personality)["isExclusive"],
+                json!(false),
+                "{personality:?}"
+            );
+            let next = queue.try_start(now);
+            if !exclusive {
+                let next = next.unwrap();
+                assert_eq!(next.body, CommandBody::Housekeeping);
+                assert_eq!(next.body_json(personality)["isExclusive"], json!(false));
+                continue;
+            }
+            assert_eq!(next, None, "housekeeping waits for the health check");
+            queue
+                .end(first.id, CommandStatus::Completed, None, None, now)
+                .await
+                .unwrap();
+            let housekeeping = queue.try_start(now).unwrap();
+            assert_eq!(housekeeping.body, CommandBody::Housekeeping);
+            assert_eq!(housekeeping.body_json(personality)["isExclusive"], json!(true));
+            assert_eq!(queue.try_start(now), None, "nothing starts beside it");
         }
     }
 

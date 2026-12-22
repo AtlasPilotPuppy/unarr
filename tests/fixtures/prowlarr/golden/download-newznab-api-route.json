@@ -2,7 +2,7 @@
   "body": {
     "location": "http://127.0.0.1:18989/newznab/download/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7.nzb"
   },
-  "recordedAt": "2026-12-02T19:23:02Z",
+  "recordedAt": "2026-12-21T20:52:14Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/indexer/3/download?apikey=0123456789abcdef0123456789abcdef&link=QUFFQ0F3UUZCZ2NJQ1FvTERBME9EMG9jZXg5eTRRaC9qOXRVNjNwaTcwL0JwYWc1bDlRV3pFUGRYbnZUc0ZhdXcxby8wdFJILzJtblYreVMvaEhTSFVJc0pFdExIL1d2WTRJbTArMmMzTkxPNGRkeklHU1ptK2hTUThJQW5CQ0w&file=The.Pitt.S01E01.720p.WEB.h264-ETHEL"

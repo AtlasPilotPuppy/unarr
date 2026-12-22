@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 2,
-      "ageHours": 63.39946245452778,
-      "ageMinutes": 3803.967747771667,
+      "age": 20,
+      "ageHours": 502.7876118344167,
+      "ageMinutes": 30167.256710533333,
       "categories": [
         {
           "id": 7020,
@@ -15,7 +15,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=REIvUDR5ZGpMQTZHRXFjM1B4TGtEMjVYNmJzaGJnU3JFem9HdGFkVjdXMHRYZXB3Y2dxNGc5RVZmR2s0V2dEVzRQaEYrcXA2a29YL3lrK3VWWTRoS1ArL24xTCtmbE1FcEJWOXdrVHFxYXRjOHV5S1RPQnhaQ28xVmd1ZzJIWmg&file=Dune+%26+Sons",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=ZHlaYkxmWll1bGVBQUhQVGF0U05WbU5pUmM3aTRLbWFsd3lJclNVRGw0aWdMVm9ySjRHK0x4VUtqL0lUVFo1aUxNcTh2WEN6N2t2OWMzRStRMHpKNXo2NUNSMHY3aWZ3ZmN3dzdzSDQ0U0wzUVpJVU5peElST3VmTHhwY2xGZFg&file=Dune+%26+Sons",
       "fileName": "Dune & Sons.torrent",
       "files": 2,
       "grabs": 3,
@@ -37,9 +37,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 66.17724268733333,
-      "ageMinutes": 3970.63456125,
+      "age": 21,
+      "ageHours": 505.56539169116667,
+      "ageMinutes": 30333.92350148,
       "categories": [
         {
           "id": 3000,
@@ -82,7 +82,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=RWpXYkVYY2dEREhvM09USGk3MjN0aFJtMlNNWFdPVFF1Rkx4MEVnNVZweEVZcjJKYzNMakN6cHRZTzZodkU4dzlsUjQ5U01KNkRxS2tQZVowVmFkemxhMGVJS2VGdFErdDhtS3ZIMWhuUjg9&file=Some+Course",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=WTY1cThmb3c2NW1BNHNGdXlTSTdvU0piMEc0V2R1V2tIRnVnMTY2U3p5QTZ0amRJQzRNdGxJY0ZjZUNzaHdabG5ONGs5dzlldW45d3d0K1ZtUzJRQUVHZG8zTUt1dU9zdDk5amErYXZRRVk9&file=Some+Course",
       "fileName": "Some Course.torrent",
       "files": 2,
       "grabs": 3,
@@ -104,9 +104,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 69.13418714897222,
-      "ageMinutes": 4148.05122894,
+      "age": 21,
+      "ageHours": 508.52233614716664,
+      "ageMinutes": 30511.340168831666,
       "categories": [
         {
           "id": 3000,
@@ -149,7 +149,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=SE1adk92NGNaWVlWaWIrVkkwY28rbUo3OVBBTldrL1JuRXo5Wm8rcXYxNmVBQlI3NEo4TGJLSTRweVBEUGJjZmE1WlN1MDU2aHd0MXVyLzJ5QnJFbHZiY2RYZWJHanZRRWw1SlZSeWJPSC9wd2RLNnMxT2hweGMvOUJER0QwT0E&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BFLAC+Lossless+%2F+CD+%2F+Log+(100%25)+%2F+Cue%5D",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=WFk4L3JSNTRNa3ZOcUE3Tm9maVExWGtIblB2YWYxaERoVWNlbHlNRkpCaDJZZ3dRTTYzN1BqQ0dtWUc4TTNUNVNyenFsdm1kaWxqZnZscitqNUU5cktERnVWaGpGWWtXNXVqSFdjbEFMVjlCU0tqOVJxc0pDUHNjVWdvdDNqNkM&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BFLAC+Lossless+%2F+CD+%2F+Log+(100%25)+%2F+Cue%5D",
       "fileName": "Red Hot Chili Peppers - Californication (1999) [Album] [FLAC Lossless / CD / Log (100%) / Cue].torrent",
       "files": 14,
       "grabs": 9,
@@ -171,9 +171,9 @@
       "tvdbId": 0
     },
     {
-      "age": 2,
-      "ageHours": 70.13418715669444,
-      "ageMinutes": 4208.051229403333,
+      "age": 21,
+      "ageHours": 509.52233615458334,
+      "ageMinutes": 30571.340169276667,
       "categories": [
         {
           "id": 3000,
@@ -216,7 +216,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=Y2wrREJjWm9wRmF4UXdBbFVYeUh0T05GU09SVmZMNE5QbFNJN3FlVVhvVWhLQ0gwS1hKMTBya3lMc0x0Z080d2FjSnQ3cVZTRFBNVXpzWHViaUNnZGtzK1RWSGdmOURIbEIvbEdKZ1pJVW1aRmJmampHbi8yMGJZWVRnQ2dFUks&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BUS+%2F+Reissue+2020%5D+%5BFLAC+24bit+Lossless+%2F+Vinyl%5D",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=ZnlWVGZVVFRhZmE0YkdqZWwzcmRhTXBLakRaVDMxUHB5aVY4Ymp6Y09kWjE1OVNiRmRLQVp0TitUa3FJOWlkRm5ROTlMRnBoZmNWQVhpMmF5QVFxU3VwMXhGVEpYek56ajlMVnNGZ2FEdmhXa2o4Um9vQW1VbS9aU3R4N1VVcno&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BUS+%2F+Reissue+2020%5D+%5BFLAC+24bit+Lossless+%2F+Vinyl%5D",
       "fileName": "Red Hot Chili Peppers - Californication (1999) [Album] [US / Reissue 2020] [FLAC 24bit Lossless / Vinyl].torrent",
       "files": 14,
       "grabs": 9,
@@ -238,9 +238,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 93.13418716347222,
-      "ageMinutes": 5588.05122981,
+      "age": 22,
+      "ageHours": 532.5223361701667,
+      "ageMinutes": 31951.340170211668,
       "categories": [
         {
           "id": 3000,
@@ -283,7 +283,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=VUhiQlFNVWJ6RmNuMVhuWFpLcHFjTTk5MElUcHExZkwycEk5QUhuSExVYWt5dCtYalBCRHhUWFl0MDNMNnFHMTUvWWNnY29sM0tPbVF2WUZvL1pqelA5Nm9kZExHVE96UFRvZWZpWWdqS0U9&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BMP3+V0+(VBR)+%2F+WEB%5D",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=c3kvb2tvVWF6WG1ybmF6VWZSVGw3QjR4TDA1T095QUFwMFpqakVnYnJSSzA3MEJRa2IwMzdyek4xc2FBbzlMRTRoeEpuNldLbTZwUkNJOGZOUnJIV0FYYWVDZW40MDlidURhaUFDeEV5Um89&file=Red+Hot+Chili+Peppers+-+Californication+(1999)+%5BAlbum%5D+%5BMP3+V0+(VBR)+%2F+WEB%5D",
       "fileName": "Red Hot Chili Peppers - Californication (1999) [Album] [MP3 V0 (VBR) / WEB].torrent",
       "files": 14,
       "grabs": 9,
@@ -307,9 +307,9 @@
       "tvdbId": 0
     },
     {
-      "age": 4,
-      "ageHours": 116.17724272475,
-      "ageMinutes": 6970.634563486667,
+      "age": 23,
+      "ageHours": 555.565391734,
+      "ageMinutes": 33333.92350404,
       "categories": [
         {
           "id": 3000,
@@ -352,7 +352,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=MHNoSzhLOVZBRGJRUWxsVFpnREhLdjNoclVIdWo4aDRRVUhONlcvb2U1R1lUdU15SHNKWktqMlN6V0dqRzRBblJTbmh3WjBuV3RZMjlDNmpFMysxZ05LT0lEbURtU1M3SlorQTFTOUlwQXc9&file=Pink+Floyd+%26+Friends+-+The+Wall+(1979)+%5BFLAC+Lossless+%2F+SACD%5D",
+      "downloadUrl": "http://127.0.0.1:9696/401/download?apikey=0123456789abcdef0123456789abcdef&link=YThsMjJaOENxN3FYN3FXK29Zd3ZJS2dHTDVDYjFXSm9NWC85ejNISmVnOUIrNHFDU0Q4NWJ5a2NtZTdpdkpNZkNHSG5uTUZWNmxVejRZR1FoWnlrWVVoNCs1OUhNTnFuTWpTMDBKZjBURW89&file=Pink+Floyd+%26+Friends+-+The+Wall+(1979)+%5BFLAC+Lossless+%2F+SACD%5D",
       "fileName": "Pink Floyd & Friends - The Wall (1979) [FLAC Lossless / SACD].torrent",
       "files": 14,
       "grabs": 9,
@@ -377,9 +377,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 75.0497427313611,
-      "ageMinutes": 4502.984563883333,
+      "age": 21,
+      "ageHours": 514.4378917398611,
+      "ageMinutes": 30866.273504391665,
       "categories": [
         {
           "id": 3000,
@@ -422,7 +422,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=dGYxeHZaUE9QTkNVS1ZoZ0hIOU1QOGMxVVhaMyt0bHpyVnNpRkxpY3pJTnMydFZ5RE1UR2s2ZzBKNndBdHYrNnlUZVB3UGhqMkNUTGpPYXhHc3pnMkllMW9CbWVUZHZLcnkyUnpyQW54K1E9&file=The+Beatles+-+Abbey+Road+(1969)+%5BAlbum%5D+%5BFLAC+Lossless+%2F+CD+%2F+Log+(95%25)%5D",
+      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=Y2c1V1UrdmdrRFhwYnlFS1hWem9jTXBUMnB1TjRjalBNRTExR0NPUnAxeXdpYmoraEhmVHQ3cElUTjkxYlJtNWtjUVlZSGlLRERiMWpFZ0M4SkIzNmNDdkt4aWM5SWNpbFIrTzA3YnF3bWc9&file=The+Beatles+-+Abbey+Road+(1969)+%5BAlbum%5D+%5BFLAC+Lossless+%2F+CD+%2F+Log+(95%25)%5D",
       "fileName": "The Beatles - Abbey Road (1969) [Album] [FLAC Lossless / CD / Log (95%)].torrent",
       "files": 14,
       "grabs": 9,
@@ -444,9 +444,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 76.04974273708333,
-      "ageMinutes": 4562.984564225,
+      "age": 21,
+      "ageHours": 515.4378917450277,
+      "ageMinutes": 30926.273504703335,
       "categories": [
         {
           "id": 3000,
@@ -489,7 +489,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=Y0tzb1hMSDNOdytGY3A0ZnZYQmd1SEVYcDNaZWZFSWphNEEwWktERmd4TUVvazFNZW04WmJjYWxCMjkyMldwaXp0TWYzdDVOcldsVjNBdnExcERiRU1ydFNjVy9kei9qblRkSUpIK0NIL289&file=The+Beatles+-+Abbey+Road+(1969)+%5BAlbum%5D+%5B2.0+Mix+2019%5D+%5BMP3+V2+(VBR)+%2F+BD%5D",
+      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=SVd6QkpIaTJuSHkvZ0RxeUp0STV6eTNLSTFTYUVZZkxJdFFqeHUyVHFyVG9tYkRibmpLZjVFUkxDNVhVblNkb3RUb0hEalRYemNWNG4vdHhIU1lySTR6WEZsUmZFRmIzeHNjMDRBR3NqRk09&file=The+Beatles+-+Abbey+Road+(1969)+%5BAlbum%5D+%5B2.0+Mix+2019%5D+%5BMP3+V2+(VBR)+%2F+BD%5D",
       "fileName": "The Beatles - Abbey Road (1969) [Album] [2.0 Mix 2019] [MP3 V2 (VBR) / BD].torrent",
       "files": 14,
       "grabs": 9,
@@ -511,9 +511,9 @@
       "tvdbId": 0
     },
     {
-      "age": 3,
-      "ageHours": 90.1772427455,
-      "ageMinutes": 5410.634564751666,
+      "age": 22,
+      "ageHours": 529.56539175325,
+      "ageMinutes": 31773.923505196668,
       "categories": [
         {
           "id": 8000,
@@ -536,7 +536,7 @@
           "subCategories": []
         }
       ],
-      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=SDFYaEQzR0JQRVgvbStYU09qdlNjU1dvTlRobFI5ODBmRGlIMlhKNjV1bWUwdEJ5TmhweVF3TnQ0N1V0bUJYVmVjWFlXMXhCcmo3TkZEUURudis0MmkyY2JGRWZ5SGNuejBQRXplYmNKd2c9&file=Learn+Guitar",
+      "downloadUrl": "http://127.0.0.1:9696/402/download?apikey=0123456789abcdef0123456789abcdef&link=blBVaDZWa051blNlMUo5cmRYR1o5R0FFM1BwSGl1ZmlXY3hCMVhlWFpMRjVTdER3UlN2ZGR4TnQ3UW5VcGtiNGxkT1ZCNXhMMHhSU1AveEc2a3A0NGptRzBRU24vRUl0ZFp4VE1VZWJNUzQ9&file=Learn+Guitar",
       "fileName": "Learn Guitar.torrent",
       "files": 2,
       "grabs": 3,
@@ -560,7 +560,7 @@
       "tvdbId": 0
     }
   ],
-  "recordedAt": "2026-12-03T06:10:38Z",
+  "recordedAt": "2026-12-21T13:33:55Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/search?query=&type=search&indexerIds=401&indexerIds=402&limit=100&offset=0"

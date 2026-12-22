@@ -1,6 +1,6 @@
 {
   "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"1.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\" xmlns:torznab=\"http://torznab.com/schemas/2015/feed\">\n  <channel>\n    <atom:link rel=\"self\" type=\"application/rss+xml\" />\n    <title>Prowlarr</title>\n  </channel>\n</rss>",
-  "recordedAt": "2026-12-03T06:54:29Z",
+  "recordedAt": "2026-12-21T13:24:33Z",
   "request": {
     "method": "GET",
     "path": "/871/api?t=search&q=nomatch&apikey=0123456789abcdef0123456789abcdef"
