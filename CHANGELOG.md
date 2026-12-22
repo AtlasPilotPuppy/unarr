@@ -11,6 +11,9 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- A second image, with `-full` at the end of its tags (`latest-full`), adds
+  `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
+  info and Lidarr's fingerprints work without mounting anything (#205).
 - Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
   Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
   NzbIndex have the release's categories; Toloka keeps the session a

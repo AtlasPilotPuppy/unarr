@@ -49,8 +49,13 @@ The workflow is `.github/workflows/ci.yml`, the same as for `main`:
 3. `manifest`: one multi-architecture image under the tags below. For a
    tag it waits for `deny`: a version's tags and `latest` are not
    published over an advisory, a build of `main` is.
-4. `release`, for a tag only: the three static binaries are copied out of the
-   images just published (`unarrd-linux-amd64`, `unarrd-linux-arm64`,
+4. `full`: the full image (below), for the same three architectures, under
+   the same tags with `-full`. Nothing waits for it: if it fails, the run
+   is red, the default image and the release are out all the same, and the
+   `-full` tags stay on the previous build. *Re-run failed jobs* builds it
+   again.
+5. `release`, for a tag only: the three static binaries are copied out of the
+   default images just published (`unarrd-linux-amd64`, `unarrd-linux-arm64`,
    `unarrd-linux-armv7`, the
    same bytes as in the image), with a `SHA256SUMS` file, and a GitHub
    Release named after the tag is created with them and the
@@ -65,6 +70,25 @@ The workflow is `.github/workflows/ci.yml`, the same as for `main`:
 | `main` | every push to `main` | whoever wants every change before it is released |
 | `0.1.0` | that release, never moved | pinning one version; the way back after a bad upgrade |
 | `0.1` | the newest patch of 0.1 | fixes only |
+| `latest-full`, `main-full`, `0.1.0-full`, `0.1-full` | the same, for the full image | whoever wants the tools below in the image |
+
+## The full image
+
+The default image is distroless: Unarr alone, no shell. The full one is the
+same binary on Debian, with `bash`, `curl`, `jq`, `python3`, `ffmpeg`,
+`ffprobe` and `fpcalc` from Debian's packages. User, volume, ports, labels
+and health check are the same, so changing the tag is all it takes to go
+from one to the other. It is the `full` stage of the `Dockerfile`
+(`make docker-full`).
+
+- **The binary** is copied out of the default image just published, by
+  digest, not built again.
+- **Security updates**: CI builds this stage without a layer cache, from the
+  current `debian:trixie-slim` and with an `apt-get upgrade`, so each build
+  has that day's packages. Between builds nothing changes: a published
+  version (`0.1.0-full`) keeps the packages of its release day.
+- **`tini` is PID 1**, not `unarrd`: it reaps the processes a script
+  leaves behind, which would stay as zombies under `unarrd`.
 
 ## Dependencies
 
