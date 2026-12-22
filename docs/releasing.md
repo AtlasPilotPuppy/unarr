@@ -79,7 +79,8 @@ same binary on Debian, with `bash`, `curl`, `jq`, `python3`, `ffmpeg`,
 `ffprobe` and `fpcalc` from Debian's packages. User, volume, ports, labels
 and health check are the same, so changing the tag is all it takes to go
 from one to the other. It is the `full` stage of the `Dockerfile`
-(`make docker-full`).
+(`make docker-full`). On amd64 it is about 240 MB to download, 640 MB
+unpacked, against 26 and 67 for the default one.
 
 - **The binary** is copied out of the default image just published, by
   digest, not built again.
