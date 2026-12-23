@@ -86,6 +86,13 @@ pub enum MovieImportEvent {
     FileDeleted(Box<MovieFileDeleted>),
     DownloadCompleted(Box<MovieDownloadCompleted>),
     ManualInteractionRequired(Box<MovieManualInteractionRequired>),
+    /// The import of a download's folder is done, and the original deletes
+    /// it here if only samples are left: after the notifications of its
+    /// files, before `DownloadCompletedEvent`. The runtime does.
+    FolderImported {
+        folder: String,
+        movie: Box<Movie>,
+    },
     /// A destination that already existed: `RescanMovieCommand` is queued.
     RescanRequested {
         movie_id: i64,

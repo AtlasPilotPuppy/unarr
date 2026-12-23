@@ -33,8 +33,13 @@ an original (issue #9) is an entry of its own. How a version is cut:
   message for an NZBGet it cannot reach is the original's.
 - Sonarr, Radarr and Lidarr send the notifications of an import, custom
   scripts included, before the download is removed from its client, as the
-  originals do: a script that reads the download's own files finds them
-  (#205).
+  originals do: a script that reads the download's own files finds them.
+  The same holds for the download's folder when the import itself deletes
+  it, having moved the files: *On File Import* (*On Release Import* in
+  Lidarr) still finds the subtitles or the `.nfo` left there (#205).
+- Lidarr's manual import marks the download as imported at its client, and
+  removes it, at once, as the original does. It never marked it, and
+  removed it at the next check of the downloads (#205).
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).

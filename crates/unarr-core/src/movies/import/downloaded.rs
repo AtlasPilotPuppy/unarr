@@ -7,6 +7,7 @@ use chrono::{DateTime, Utc};
 
 use super::approve::{self, ImportedMovies};
 use super::decide::{self, MovieEnvironment};
+use super::events::MovieImportEvent;
 use super::local::{
     LocalMovie, MovieImportDecision, MovieImportRejection, MovieImportResult, MovieRejectionReason as R,
 };
@@ -162,6 +163,22 @@ pub fn should_delete_folder(folder: &str, movie: &Movie) -> bool {
     true
 }
 
+/// The folder of an import that is done, deleted if `ShouldDeleteFolder`
+/// says so by now. A failure leaves it there.
+pub async fn delete_imported_folder(folder: String, movie: Box<Movie>) {
+    let deleted = tokio::task::spawn_blocking(move || {
+        if !should_delete_folder(&folder, &movie) {
+            return Ok(());
+        }
+        tracing::debug!("Deleting folder after importing valid files");
+        std::fs::remove_dir_all(&folder)
+    })
+    .await;
+    if let Err(e) = deleted.map_err(std::io::Error::from).and_then(|r| r) {
+        tracing::debug!(error = %e, "Unable to delete folder after importing");
+    }
+}
+
 /// `CheckEmptyResultForIssue`: why a folder gave nothing to import.
 fn check_empty_result_for_issue(folder: &str) -> Option<MovieImportResult> {
     let files = scan::files_in(folder, true);
@@ -288,11 +305,11 @@ fn process_folder(
         .results
         .iter()
         .any(|r| r.result() == ImportResultType::Imported);
-    if mode == ImportMode::Move && any_imported && should_delete_folder(folder, movie) {
-        tracing::debug!("Deleting folder after importing valid files");
-        if let Err(e) = std::fs::remove_dir_all(folder) {
-            tracing::debug!("Unable to delete folder after importing: {e}");
-        }
+    if mode == ImportMode::Move && any_imported {
+        imported.events.push(MovieImportEvent::FolderImported {
+            folder: folder.to_string(),
+            movie: Box::new(movie.clone()),
+        });
     } else if imported.results.is_empty() {
         imported.results.extend(check_empty_result_for_issue(folder));
     }

@@ -7,11 +7,11 @@ use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
+use super::approve;
 use super::decide::{self, DecisionConfig, DecisionEnv, DecisionOverrides, FilterFiles};
 use super::events::MusicImportEvent;
 use super::library::DbLibrary;
 use super::local::{MusicLocalTrack, TrackDecision, TrackImportResult, TrackRejection};
-use super::{approve, completed};
 use crate::downloads::TrackedDownloadState;
 use crate::mediafiles::local::{ImportMode, ImportResultType};
 use crate::model::QualityModel;
@@ -500,10 +500,8 @@ pub fn execute(
             continue;
         };
         let output = t.item.output_path.clone().unwrap_or_default();
-        if completed::should_delete_folder(&output) && t.item.can_move_files {
-            if let Err(e) = std::fs::remove_dir_all(&output) {
-                tracing::warn!("Unable to delete folder {output}: {e}");
-            }
+        if t.item.can_move_files {
+            events.push(MusicImportEvent::FolderImported { folder: output });
         }
         let album_ids = t.remote.as_ref().map(|r| r.album_ids()).unwrap_or_default();
         let expected: i64 = db

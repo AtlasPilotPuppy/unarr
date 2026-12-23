@@ -8,6 +8,7 @@ use chrono::{DateTime, Utc};
 
 use super::approve::{self, Imported};
 use super::decide::{self, Environment, Probes};
+use super::events::ImportEvent;
 use super::local::{
     ImportDecision, ImportMode, ImportRejection, ImportResult, LocalEpisode, RejectionReason as R,
 };
@@ -129,6 +130,22 @@ pub fn should_delete_folder(folder: &str, series: &Series) -> bool {
     true
 }
 
+/// The folder of an import that is done, deleted if `ShouldDeleteFolder`
+/// says so by now. A failure leaves it there.
+pub async fn delete_imported_folder(folder: String, series: Box<Series>) {
+    let deleted = tokio::task::spawn_blocking(move || {
+        if !should_delete_folder(&folder, &series) {
+            return Ok(());
+        }
+        tracing::debug!("Deleting folder after importing valid files");
+        std::fs::remove_dir_all(&folder)
+    })
+    .await;
+    if let Err(e) = deleted.map_err(std::io::Error::from).and_then(|r| r) {
+        tracing::debug!(error = %e, "Unable to delete folder after importing");
+    }
+}
+
 /// `GetCleanedUpFolderName`.
 fn cleaned_up_folder_name(folder: &str) -> String {
     folder.replace("_UNPACK_", "").replace("_FAILED_", "")
@@ -208,11 +225,11 @@ fn process_folder(
         other => other,
     };
     let any_imported = imported.results.iter().any(|r| r.episode_file.is_some());
-    if effective == ImportMode::Move && any_imported && should_delete_folder(folder, &series) {
-        tracing::debug!("Deleting folder after importing valid files");
-        if let Err(e) = std::fs::remove_dir_all(folder) {
-            tracing::debug!(error = %e, "Unable to delete folder after importing: {folder}");
-        }
+    if effective == ImportMode::Move && any_imported {
+        imported.events.push(ImportEvent::FolderImported {
+            folder: folder.to_string(),
+            series: Box::new(series),
+        });
     } else if imported.results.is_empty() {
         if let Some(r) = check_empty_result_for_issue(folder) {
             imported.results.push(r);

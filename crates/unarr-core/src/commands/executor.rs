@@ -1708,8 +1708,24 @@ impl Runtime {
                     crate::music::import::manual::execute(&env, &downloads, &files, mode, replace)
                 })
                 .await?;
-                self.emit_music_import_events(side, events).await;
+                let completed: Vec<_> = events
+                    .iter()
+                    .filter_map(|e| match e {
+                        crate::music::import::events::MusicImportEvent::DownloadCompleted {
+                            download_id,
+                            ..
+                        } => side.downloads.tracked(download_id),
+                        _ => None,
+                    })
+                    .collect();
                 side.downloads.rebuild_queue_now(self.now());
+                self.emit_music_import_events(side, events).await;
+                // `DownloadCompletedEvent`: the client told, the item removed
+                // when its client is set to. Once the notifications are out: a
+                // script may read its files.
+                for t in completed {
+                    crate::music::import::completed::complete(&side.downloads, t, now).await;
+                }
                 self.emit(Event::QueueUpdated);
                 if let Some(failure) = failure {
                     anyhow::bail!(failure);
@@ -1911,10 +1927,17 @@ impl Runtime {
         side: &crate::music::commands::MusicSide,
         events: Vec<crate::music::import::events::MusicImportEvent>,
     ) {
-        if let Some(notifier) = &self.music_notifier {
-            notifier
-                .on_import_events(&events, &side.downloads, self.now())
-                .await;
+        use crate::music::import::{completed, events::MusicImportEvent};
+        // The folder of an import goes once the events before are told.
+        for batch in events.split_inclusive(|e| matches!(e, MusicImportEvent::FolderImported { .. })) {
+            if let Some(notifier) = &self.music_notifier {
+                notifier
+                    .on_import_events(batch, &side.downloads, self.now())
+                    .await;
+            }
+            if let Some(MusicImportEvent::FolderImported { folder }) = batch.last() {
+                completed::delete_imported_folder(folder.clone()).await;
+            }
         }
         for e in events {
             self.emit(Event::MusicImport(Box::new(e)));
@@ -2522,9 +2545,19 @@ impl Runtime {
     ) {
         use crate::movies::import::events::MovieImportEvent;
         use crate::movies::notifications::ConvertedBy;
+        let mut converted = Vec::new();
+        // The folder of an import goes once the events before are told.
+        for batch in events.split_inclusive(|e| matches!(e, MovieImportEvent::FolderImported { .. })) {
+            if let Some(notifier) = &self.movie_notifier {
+                converted.extend(notifier.on_import_events(batch, self.now()).await);
+            }
+            if let Some(MovieImportEvent::FolderImported { folder, movie }) = batch.last() {
+                crate::movies::import::downloaded::delete_imported_folder(folder.clone(), movie.clone())
+                    .await;
+            }
+        }
         if let Some(notifier) = &self.movie_notifier {
             let now = self.now();
-            let converted = notifier.on_import_events(&events, now).await;
             // The movie a webhook payload was built for is, for a tracked
             // download, the one the download holds: its covers carry
             // their local addresses from here on.
@@ -2724,8 +2757,14 @@ impl Runtime {
     /// The importer's events relayed, with the rescans a destination clash
     /// asks for queued.
     async fn emit_import_events(&self, events: Vec<ImportEvent>) {
-        // `NotificationService`'s synchronous handlers, in event order.
-        self.notifier.on_import_events(&events, self.now()).await;
+        // `NotificationService`'s synchronous handlers, in event order, and
+        // the folder of an import once the events before are told.
+        for batch in events.split_inclusive(|e| matches!(e, ImportEvent::FolderImported { .. })) {
+            self.notifier.on_import_events(batch, self.now()).await;
+            if let Some(ImportEvent::FolderImported { folder, series }) = batch.last() {
+                downloaded::delete_imported_folder(folder.clone(), series.clone()).await;
+            }
+        }
         // The health checks an import's outcome triggers, debounced; their
         // completion is what flushes the media servers' update queues.
         self.check_health_after_import(&events);

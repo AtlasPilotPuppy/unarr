@@ -722,6 +722,7 @@ async fn relay_import(
         MovieImportEvent::ImportFailed(_)
         | MovieImportEvent::DownloadCompleted(_)
         | MovieImportEvent::ManualInteractionRequired(_)
+        | MovieImportEvent::FolderImported { .. }
         | MovieImportEvent::RescanRequested { .. }
         | MovieImportEvent::Scanned { .. }
         | MovieImportEvent::ScanSkipped { .. } => {}
