@@ -134,13 +134,13 @@ impl<'a> Nzbget<'a> {
             request = request.basic_auth(&s.username, Some(&s.password));
         }
         // Sonarr's proxy wraps the runtime's `HttpRequestException`;
-        // Radarr's catches the `WebException` of a timeout or of a broken
-        // answer only, so the runtime's own exception gets out.
+        // Radarr's and Lidarr's catch the `WebException` of a timeout or of
+        // a broken answer only, so the runtime's own exception gets out.
         let unavailable = |e: &reqwest::Error| {
             ClientError::Unavailable(format!("Unable to connect to NzbGet. {}", transport_message(e)))
         };
         let response = request.send().await.map_err(|e| {
-            if s.app == super::RADARR {
+            if s.app == super::RADARR || s.app == super::LIDARR {
                 http_request_error(&e, || unavailable(&e))
             } else {
                 unavailable(&e)

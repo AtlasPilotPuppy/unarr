@@ -352,7 +352,7 @@ pub async fn push(State(state): State<AppState>, Json(body): Json<Value>) -> Api
             (Some(s), Some(l)) => Some(s + l),
             _ => None,
         },
-        indexer_flags: body["indexerFlags"].as_i64().unwrap_or(0),
+        // Lidarr leaves the flags of a push out (`golden-script`).
         ..ReleaseInfo::default()
     };
     // `ResolveIndexer`.

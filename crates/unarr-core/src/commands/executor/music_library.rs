@@ -45,10 +45,10 @@ impl Runtime {
                     MusicImportEvent::AlbumUpdated { album_id }
                 }
                 LibraryEvent::AlbumDeleted(album_id) => MusicImportEvent::AlbumDeleted { album_id },
-                LibraryEvent::ArtistDeleted(artist, deleted) => {
+                LibraryEvent::ArtistDeleted(artist, albums, deleted) => {
                     // The handlers of `ArtistsDeletedEvent`, `deleteFiles:
                     // true`: the folder to the recycle bin, then the
-                    // connections told.
+                    // connections told, of its albums too.
                     if let Ok(config) = self
                         .db
                         .call(|c| crate::store::config::MediaManagementConfig::load(c))
@@ -61,6 +61,9 @@ impl Runtime {
                     }
                     if let Some(notifier) = &self.music_notifier {
                         notifier.on_artist_delete(&artist, true, self.now()).await;
+                        for album in &albums {
+                            notifier.on_album_delete(album, &artist, false, self.now()).await;
+                        }
                     }
                     MusicImportEvent::ArtistDeleted { artist_id: artist.id }
                 }

@@ -96,6 +96,15 @@ fn process_rejected(db: &Db, t: &mut TrackedMovieDownload, result: &MovieImportR
     if result.result() != ImportResultType::Rejected {
         return false;
     }
+    // `RemoteMovie.Release == null`: the original knows a release only for
+    // a download its history has. One put in the client by hand is blocked
+    // like any other, and Manual Interaction Required sent.
+    let download_id = t.download_id().to_string();
+    let known =
+        db.call_blocking(move |conn| Ok(!store::history_by_download_id(conn, &download_id)?.is_empty()));
+    if matches!(known, Ok(false)) {
+        return false;
+    }
     let indexer_id = release.indexer_id;
     let settings = db
         .call_blocking(move |conn| {

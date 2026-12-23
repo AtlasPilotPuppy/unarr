@@ -26,10 +26,14 @@ pub enum LibraryEvent {
     ArtistUpdated(i64),
     /// `AlbumUpdatedEvent`.
     AlbumUpdated(i64),
-    /// `ArtistsDeletedEvent` of `DeleteArtist(id, true)`: the artist, read
-    /// before its rows went, was gone from the server and had no file; its
-    /// folder is left to remove.
-    ArtistDeleted(Box<super::store::Artist>, super::manage::Deleted),
+    /// `ArtistsDeletedEvent` of `DeleteArtist(id, true)`: the artist and
+    /// its albums, read before their rows went, was gone from the server
+    /// and had no file; its folder is left to remove.
+    ArtistDeleted(
+        Box<super::store::Artist>,
+        Vec<super::store::Album>,
+        super::manage::Deleted,
+    ),
     /// `AlbumDeletedEvent`.
     AlbumDeleted(i64),
     /// `ArtistRefreshCompleteEvent`: the covers are fetched on it, from the
@@ -992,15 +996,16 @@ pub async fn refresh_artist(
                 .call(move |conn| {
                     let tx = conn.unchecked_transaction()?;
                     let artist = super::store::get_artist(&tx, artist_id)?;
+                    let albums = super::store::albums_of_metadata(&tx, local2.metadata_id)?;
                     let mut deleted = super::manage::Deleted::default();
                     super::manage::delete_artist(&tx, artist_id, true, false, &mut deleted)?;
                     deleted.note_remaining(&tx)?;
                     tx.commit()?;
-                    Ok(artist.map(|a| (a, deleted)))
+                    Ok(artist.map(|a| (a, albums, deleted)))
                 })
                 .await?;
-            if let Some((artist, deleted)) = artist {
-                events.push(LibraryEvent::ArtistDeleted(Box::new(artist), deleted));
+            if let Some((artist, albums, deleted)) = artist {
+                events.push(LibraryEvent::ArtistDeleted(Box::new(artist), albums, deleted));
             }
         }
         return Ok(false);
