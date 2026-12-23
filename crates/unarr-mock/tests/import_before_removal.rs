@@ -254,7 +254,7 @@ impl Stage {
             .unwrap()
     }
 
-    /// A *Custom Script* connection in place of the webhook, running `body`.
+    /// A *Custom Script* connection beside the webhook, running `body`.
     async fn script(&self, body: &str) {
         let (from, to) = (self.root.join("script.text"), self.root.join("script"));
         std::fs::write(&from, format!("#!/bin/sh\n{body}\n")).unwrap();
@@ -271,11 +271,10 @@ impl Stage {
             2,
             "CustomScript",
             json!({"path": to, "arguments": ""}),
-            json!({"onDownload": true, "onUpgrade": true, "onImportComplete": true}),
+            json!({"onDownload": true, "onUpgrade": true, "onImportComplete": true, "onReleaseImport": true}),
         );
         self.db
             .call(move |conn| {
-                conn.execute("DELETE FROM providers WHERE kind = 'notification'", [])?;
                 store::providers::insert_provider(conn, &connection)?;
                 Ok(())
             })
@@ -347,6 +346,9 @@ if [ "$sonarr_eventtype" = Download ] && [ -n "$sonarr_episodefile_sourcepath" ]
 fi
 there downloads/complete/tv/The.Pitt.S01E01.1080p.WEB.H264-GROUP/left.rar folder >> seen
 "#;
+
+/// How many downloads the client still has on disk, as a script sees them.
+const COUNT: &str = r#"cd "$(dirname "$0")" && ls downloads/complete/*/*/left.rar | wc -l >> seen"#;
 
 const PITT: &str = "The.Pitt.S01E01.1080p.WEB.H264-GROUP";
 
@@ -440,6 +442,7 @@ async fn a_slow_script_leaves_the_downloads_in_order() {
 #[tokio::test]
 async fn radarr_notifies_before_it_removes_each_download() {
     let stage = Stage::new(Personality::Radarr, "radarr").await;
+    stage.script(COUNT).await;
     stage.completed("nzo_1", "The.Holdovers.2023.1080p.WEB.H264-GROUP", &[]);
     stage.completed("nzo_2", "Nightmare.Alley.2021.1080p.WEB.H264-GROUP", &[]);
     let (runtime, _) = stage.radarr().await;
@@ -448,12 +451,14 @@ async fn radarr_notifies_before_it_removes_each_download() {
         stage.order(),
         ["nzo_1 sent", "nzo_1 removed", "nzo_2 sent", "nzo_2 removed"]
     );
+    assert_eq!(stage.lines("seen"), ["2", "1"]);
     assert!(stage.held().is_empty());
 }
 
 #[tokio::test]
 async fn radarr_notifies_before_it_removes_a_manual_import() {
     let stage = Stage::new(Personality::Radarr, "radarr-manual").await;
+    stage.script(COUNT).await;
     let title = "The.Holdovers.2023.1080p.WEB.H264-GROUP";
     let folder = stage.completed("nzo_1", title, &[]);
     let (runtime, downloads) = stage.radarr().await;
@@ -464,6 +469,7 @@ async fn radarr_notifies_before_it_removes_a_manual_import() {
     });
     run(&runtime, manual(stage.app, file)).await;
     assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 removed"]);
+    assert_eq!(stage.lines("seen"), ["1"]);
     assert!(stage.held().is_empty());
 }
 
@@ -471,6 +477,7 @@ async fn radarr_notifies_before_it_removes_a_manual_import() {
 #[tokio::test]
 async fn radarr_notifies_before_it_removes_a_download_it_was_told_to_scan() {
     let stage = Stage::new(Personality::Radarr, "radarr-scan").await;
+    stage.script(COUNT).await;
     let folder = stage.completed("nzo_1", "The.Holdovers.2023.1080p.WEB.H264-GROUP", &[]);
     let (runtime, downloads) = stage.radarr().await;
     downloads.refresh(now()).await.unwrap();
@@ -481,11 +488,13 @@ async fn radarr_notifies_before_it_removes_a_download_it_was_told_to_scan() {
     )
     .await;
     assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 removed"]);
+    assert_eq!(stage.lines("seen"), ["1"]);
 }
 
 #[tokio::test]
 async fn lidarr_notifies_before_it_removes_the_download() {
     let stage = Stage::new(Personality::Lidarr, "lidarr").await;
+    stage.script(COUNT).await;
     stage.completed(
         "nzo_1",
         "Franz Ferdinand - Remixes (2006) [MP3]",
@@ -494,6 +503,7 @@ async fn lidarr_notifies_before_it_removes_the_download() {
     let (runtime, _) = stage.lidarr().await;
     run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
     assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 removed"]);
+    assert_eq!(stage.lines("seen"), ["1"]);
     assert!(stage.held().is_empty());
 }
 
@@ -502,6 +512,7 @@ async fn lidarr_notifies_before_it_removes_the_download() {
 #[tokio::test]
 async fn lidarr_notifies_before_it_removes_a_manual_import() {
     let stage = Stage::new(Personality::Lidarr, "lidarr-manual").await;
+    stage.script(COUNT).await;
     let folder = stage.completed(
         "nzo_1",
         "Franz Ferdinand - Remixes (2006) [MP3]",
@@ -519,5 +530,6 @@ async fn lidarr_notifies_before_it_removes_a_manual_import() {
     assert_eq!(stage.held(), ["nzo_1"]);
     run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
     assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 removed"]);
+    assert_eq!(stage.lines("seen"), ["1"]);
     assert!(stage.held().is_empty());
 }
