@@ -220,20 +220,15 @@ database or `config.xml`: they hold credentials.
 
 ## Support
 
-Unarr is free. If it saves you time, you can
-[sponsor it on GitHub](https://github.com/sponsors/bateman),
-[support it on Patreon](https://patreon.com/Unarr) or
-[buy me a coffee](https://buymeacoffee.com/bateman).
+Unarr is free and built on the work of the Sonarr, Radarr, Prowlarr and
+Lidarr teams. If it is useful to you, please donate to them:
 
 <p>
-  <a href="https://github.com/sponsors/bateman"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/support/sponsor-github-dark.png"><img src="docs/support/sponsor-github-light.png" alt="Sponsor on GitHub" height="40"></picture></a>
-  <a href="https://patreon.com/Unarr"><img src="docs/support/patreon.png" alt="Support on Patreon" height="40"></a>
-  <a href="https://buymeacoffee.com/bateman"><img src="docs/support/buy-me-a-coffee.png" alt="Buy me a coffee" height="40"></a>
+  <a href="https://sonarr.tv/donate"><img src="docs/support/sonarr.png" alt="Donate to Sonarr" height="40"></a>
+  <a href="https://radarr.video/donate"><img src="docs/support/radarr.png" alt="Donate to Radarr" height="40"></a>
+  <a href="https://prowlarr.com/donate"><img src="docs/support/prowlarr.png" alt="Donate to Prowlarr" height="40"></a>
+  <a href="https://lidarr.audio/donate"><img src="docs/support/lidarr.png" alt="Donate to Lidarr" height="40"></a>
 </p>
-
-Because Unarr is built on their work, half of every donation goes to the [Sonarr](https://opencollective.com/sonarr),
-[Radarr](https://opencollective.com/radarr), [Prowlarr](https://opencollective.com/prowlarr), and [Lidarr](https://opencollective.com/lidarr)
-teams, in equal parts, through their Open Collective pages. You can also donate to them directly.
 
 ## Development
 
