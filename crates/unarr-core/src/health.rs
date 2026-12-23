@@ -522,8 +522,13 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
         }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
-        // Sonarr alone runs custom scripts so far.
-        _ if source == "CustomScriptCheck" => personality == crate::Personality::Sonarr,
+        // Prowlarr and Lidarr run no custom scripts so far.
+        _ if source == "CustomScriptCheck" => {
+            matches!(
+                personality,
+                crate::Personality::Sonarr | crate::Personality::Radarr
+            )
+        }
         // The definitions are Prowlarr's alone.
         _ if matches!(source, "IndexerNoDefinitionCheck" | "OutdatedDefinitionCheck") => false,
         // Import lists are Radarr's with a later milestone.
@@ -1598,12 +1603,17 @@ async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
 }
 
 fn custom_script_verdict(providers: &[crate::model::Provider]) -> HealthCheck {
+    use crate::movies::notifications::MovieNotificationDefinition;
     use crate::notifications::{custom_script, script, NotificationDefinition};
     const SOURCE: &str = "CustomScriptCheck";
     let missing: Vec<String> = providers
         .iter()
         .filter(|p| p.implementation == "CustomScript")
-        .filter(|p| NotificationDefinition::from_provider(p).enabled())
+        // Each with its own events' names; a stored connection has one's.
+        .filter(|p| {
+            NotificationDefinition::from_provider(p).enabled()
+                || MovieNotificationDefinition::from_provider(p).enabled()
+        })
         .filter_map(|p| {
             let path = custom_script::Settings::from_value(&p.settings).path;
             script::missing_interpreter(&path).map(|program| format!("{} ({program})", p.name))
@@ -2222,7 +2232,8 @@ mod tests {
                 config_contract: "CustomScriptSettings".into(),
                 settings: serde_json::json!({"path": path}),
                 tags: Vec::new(),
-                attributes: serde_json::json!({"onGrab": on}),
+                // An event of Radarr's alone.
+                attributes: serde_json::json!({"onMovieAdded": on}),
             }
         };
         let fine = provider("fine", "#!/bin/sh\n", true);
@@ -2240,13 +2251,10 @@ mod tests {
             "{}",
             verdict.message
         );
-        for other in [
-            crate::Personality::Radarr,
-            crate::Personality::Lidarr,
-            crate::Personality::Prowlarr,
-        ] {
+        for other in [crate::Personality::Lidarr, crate::Personality::Prowlarr] {
             assert!(!runs_for(other, "CustomScriptCheck"));
         }
+        assert!(runs_for(crate::Personality::Radarr, "CustomScriptCheck"));
     }
 
     /// Lidarr's `ImportMechanismCheck`: a setting never saved is on, as

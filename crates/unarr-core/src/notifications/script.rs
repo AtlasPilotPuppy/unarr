@@ -1,7 +1,8 @@
 //! Running a user's script, after the originals'
 //! `ProcessProvider.StartAndCapture`: what the *Custom Script* connections
 //! of every personality share. The variables of each event are its own
-//! (`custom_script` has Sonarr's).
+//! (`custom_script` has Sonarr's, `movies::notifications::custom_script`
+//! Radarr's).
 //!
 //! The script is started by its path, with no arguments and no shell in
 //! between, in the daemon's working directory and with the daemon's
@@ -52,7 +53,8 @@ const OUTPUT_GRACE: Duration = Duration::from_secs(2);
 ///
 /// The originals fill a `StringDictionary`, which lower-cases its keys:
 /// `Sonarr_EventType` in their source is `sonarr_eventtype` to the script.
-/// A null value reaches it as an empty one (.NET 6).
+/// A null value reaches it as an empty one from an original on .NET 6
+/// (Sonarr), and not at all from one on .NET 9 or later (Radarr).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Variables(Vec<(String, String)>);
 
@@ -66,6 +68,15 @@ impl Variables {
             value.truncate(nul);
         }
         self.0.push((name.to_ascii_lowercase(), value));
+        self
+    }
+
+    /// The same for a value the original may have null, on .NET 9 or later:
+    /// the script is then started without the variable.
+    pub fn set_if_some(&mut self, name: &str, value: Option<impl Into<String>>) -> &mut Self {
+        if let Some(value) = value {
+            self.set(name, value);
+        }
         self
     }
 
@@ -310,7 +321,8 @@ pub(super) struct Job {
 struct Waiting {
     job: Job,
     since: Instant,
-    done: oneshot::Sender<()>,
+    /// Told whether it went well.
+    done: oneshot::Sender<bool>,
 }
 
 /// What a connection's script has to do.
@@ -345,8 +357,9 @@ impl Default for Scripts {
 impl Scripts {
     /// Run the script for an event and wait for it, [`WAIT`] at most; past
     /// that it goes on by itself. How it went is recorded when it ends. An
-    /// exit code other than 0 is no failure, as for the originals.
-    pub async fn send(&self, statuses: &Statuses, job: Job) {
+    /// exit code other than 0 is no failure, as for the originals. Gives
+    /// `false` when it is known to have failed by the time this returns.
+    pub async fn send(&self, statuses: &Statuses, job: Job) -> bool {
         let queue = self.queues.lock().recover().entry(job.id).or_default().clone();
         let (id, name, what, now) = (job.id, job.name.clone(), job.what, job.now);
         let (done, ended) = oneshot::channel();
@@ -364,15 +377,17 @@ impl Scripts {
         };
         if full {
             let error = format!("{MAX_WAITING} events already wait for its script to end");
-            return statuses.deliver_to(id, &name, what, now, Err(error)).await;
+            statuses.deliver_to(id, &name, what, now, Err(error)).await;
+            return false;
         }
         if start {
             tokio::spawn(work(queue.clone(), statuses.clone(), self.limit));
         }
         if overdue {
-            return;
+            return true;
         }
-        if tokio::time::timeout(self.wait, ended).await.is_err() {
+        let ended = tokio::time::timeout(self.wait, ended).await;
+        if ended.is_err() {
             let mut q = queue.lock().recover();
             // Unless it ended in this very moment.
             if q.running {
@@ -385,6 +400,7 @@ impl Scripts {
                 );
             }
         }
+        !matches!(ended, Ok(Ok(false)))
     }
 }
 
@@ -407,10 +423,11 @@ async fn work(queue: Arc<Mutex<Queue>>, statuses: Statuses, limit: Duration) {
             .await
             .unwrap_or_else(|panic| Err(panic.to_string()))
             .map(|_| ());
+        let went_well = result.is_ok();
         let now = job.now + chrono::Duration::from_std(since.elapsed()).unwrap_or_default();
         statuses
             .deliver_to(job.id, &job.name, job.what, now, result)
             .await;
-        let _ = done.send(());
+        let _ = done.send(went_well);
     }
 }

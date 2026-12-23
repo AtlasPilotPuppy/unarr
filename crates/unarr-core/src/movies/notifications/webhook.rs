@@ -314,10 +314,10 @@ fn add_method(sent: &str) -> String {
     }
 }
 
-/// `BuildOnMovieAdded`. `movie.AddOptions.AddMethod`: a movie without
-/// options throws, which the handler records as a failure.
-pub(crate) fn movie_added_payload(movie: &Movie, ctx: &Context<'_>) -> Result<Value, String> {
-    let method = movie
+/// `movie.AddOptions.AddMethod`: a movie without options throws, which the
+/// handler records as a failure.
+pub(crate) fn movie_add_method(movie: &Movie) -> Result<String, String> {
+    Ok(movie
         .add_options
         .as_ref()
         .filter(|o| o.is_object())
@@ -325,7 +325,12 @@ pub(crate) fn movie_added_payload(movie: &Movie, ctx: &Context<'_>) -> Result<Va
         .get("addMethod")
         .and_then(Value::as_str)
         .map(add_method)
-        .unwrap_or_else(|| "manual".to_string());
+        .unwrap_or_else(|| "manual".to_string()))
+}
+
+/// `BuildOnMovieAdded`.
+pub(crate) fn movie_added_payload(movie: &Movie, ctx: &Context<'_>) -> Result<Value, String> {
+    let method = movie_add_method(movie)?;
     let mut o = base("MovieAdded", ctx);
     o.set("movie", movie_json(movie, ctx));
     o.set("addMethod", json!(method));
