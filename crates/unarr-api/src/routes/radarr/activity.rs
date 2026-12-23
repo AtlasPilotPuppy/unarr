@@ -8,6 +8,7 @@ use axum::http::Uri;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use chrono::{DateTime, Duration, Utc};
+use futures_util::StreamExt;
 use serde_json::{json, Value};
 use unarr_core::movies::formats as movie_formats;
 use unarr_core::movies::model::{
@@ -268,7 +269,9 @@ pub async fn history_since(State(state): State<AppState>, uri: Uri) -> ApiResult
                 Some((Err(std::io::Error::other(e.to_string())), (since, page)))
             }
         }
-    });
+    })
+    // Compression polls once more after the end, for trailers.
+    .fuse();
     Ok((
         [(
             axum::http::header::CONTENT_TYPE,

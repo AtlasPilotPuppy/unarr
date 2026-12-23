@@ -11,6 +11,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- `history/since` answers a client that asks for a compressed response,
+  with Sonarr and Radarr: the connection was dropped before the end.
 - Sonarr, Radarr, Prowlarr and Lidarr run *Custom Script* connections, for
   every event, with the original's variables (#205). **If you imported one
   of them with such a connection, its script starts running after this

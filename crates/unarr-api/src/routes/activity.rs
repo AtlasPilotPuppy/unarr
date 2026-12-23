@@ -13,6 +13,7 @@ use axum::http::{StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use chrono::{DateTime, Utc};
+use futures_util::StreamExt;
 use serde_json::{json, Value};
 use unarr_core::customformat::{self, Input};
 use unarr_core::model::{BlocklistEntry, Episode, HistoryEntry, HistoryEvent, ReleaseType};
@@ -303,7 +304,9 @@ pub async fn history_since(State(state): State<AppState>, uri: Uri) -> ApiResult
                 }
             }
         },
-    );
+    )
+    // Compression polls once more after the end, for trailers.
+    .fuse();
     Ok((
         [(
             axum::http::header::CONTENT_TYPE,

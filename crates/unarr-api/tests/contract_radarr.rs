@@ -1162,6 +1162,34 @@ async fn history_since_is_one_array_across_pages() {
     assert_eq!((status, body), (StatusCode::OK, serde_json::json!([])));
 }
 
+/// Compression polls the body once more after its last frame, for
+/// trailers: the stream has to answer that it is still over.
+#[tokio::test]
+async fn history_since_can_be_compressed() {
+    let (_dirs, _mock, _state, app) = live_app("history_since_compressed").await;
+    for coding in ["gzip", "br"] {
+        // With rows and without.
+        for date in ["1900-01-01T00:00:00Z", "2100-01-01T00:00:00Z"] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .uri(format!("/api/v3/history/since?date={date}"))
+                        .header("X-Api-Key", API_KEY)
+                        .header("Accept-Encoding", coding)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(response.headers()["content-encoding"], coding);
+            let bytes = response.into_body().collect().await.unwrap().to_bytes();
+            assert!(!bytes.is_empty(), "{coding} from {date}");
+        }
+    }
+}
+
 /// The Discover add leaves out a movie that does not validate, so the
 /// movies it answers with no longer pair with the request by position:
 /// each takes its own entry's root folder, found by its TMDB id.
