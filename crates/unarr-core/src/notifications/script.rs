@@ -1,8 +1,7 @@
 //! Running a user's script, after the originals'
 //! `ProcessProvider.StartAndCapture`: what the *Custom Script* connections
 //! of every personality share. The variables of each event are its own
-//! (`custom_script` has Sonarr's, `movies::notifications::custom_script`
-//! Radarr's).
+//! (`custom_script` has Sonarr's and says where the others are).
 //!
 //! The script is started by its path, with no arguments and no shell in
 //! between, in the daemon's working directory and with the daemon's
@@ -54,7 +53,8 @@ const OUTPUT_GRACE: Duration = Duration::from_secs(2);
 /// The originals fill a `StringDictionary`, which lower-cases its keys:
 /// `Sonarr_EventType` in their source is `sonarr_eventtype` to the script.
 /// A null value reaches it as an empty one from an original on .NET 6
-/// (Sonarr), and not at all from one on .NET 9 or later (Radarr).
+/// (Sonarr) or 8 (Lidarr), and not at all from one on .NET 10 (Radarr and
+/// Prowlarr, whose own values are never null).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Variables(Vec<(String, String)>);
 
@@ -71,7 +71,7 @@ impl Variables {
         self
     }
 
-    /// The same for a value the original may have null, on .NET 9 or later:
+    /// The same for a value the original may have null, on .NET 10:
     /// the script is then started without the variable.
     pub fn set_if_some(&mut self, name: &str, value: Option<impl Into<String>>) -> &mut Self {
         if let Some(value) = value {
@@ -360,6 +360,18 @@ impl Scripts {
     /// exit code other than 0 is no failure, as for the originals. Gives
     /// `false` when it is known to have failed by the time this returns.
     pub async fn send(&self, statuses: &Statuses, job: Job) -> bool {
+        self.queue(statuses, job, true).await
+    }
+
+    /// The same for an event a request waits for: it waits for its own
+    /// script alone. Behind another event's it goes on at once, and the
+    /// script runs in its turn. The original runs the scripts of two
+    /// requests side by side, so neither waits for the other's.
+    pub async fn send_in_request(&self, statuses: &Statuses, job: Job) {
+        self.queue(statuses, job, false).await;
+    }
+
+    async fn queue(&self, statuses: &Statuses, job: Job, behind_others: bool) -> bool {
         let queue = self.queues.lock().recover().entry(job.id).or_default().clone();
         let (id, name, what, now) = (job.id, job.name.clone(), job.what, job.now);
         let (done, ended) = oneshot::channel();
@@ -383,7 +395,7 @@ impl Scripts {
         if start {
             tokio::spawn(work(queue.clone(), statuses.clone(), self.limit));
         }
-        if overdue {
+        if overdue || !(start || behind_others) {
             return true;
         }
         let ended = tokio::time::timeout(self.wait, ended).await;

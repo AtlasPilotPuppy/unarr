@@ -191,6 +191,99 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// A grab runs the *Custom Script* connections before the download is
+/// answered, and a client that gives up on a slow script does not keep the
+/// grab from the connection that follows.
+#[tokio::test]
+async fn a_download_runs_the_scripts_even_when_its_client_gives_up() {
+    use std::time::Duration;
+    use unarr_core::model::{Provider, ProviderKind};
+    let root = std::env::temp_dir().join(format!("unarr-prowlarr-scripts-{}", std::process::id()));
+    let mock = unarr_mock::Mock::start(unarr_mock::fixtures_dir(), 0)
+        .await
+        .expect("mock");
+    let (state, address) = prowlarr(&root, &mock).await;
+    state.start_runtime().await.expect("the command runtime");
+    state.commands().expect("the runtime").hold_scheduler();
+    let (out, go) = (root.join("out"), root.join("go"));
+    let mut connections = Vec::new();
+    for (id, name, body) in [
+        (
+            901,
+            "slow",
+            format!("while [ ! -e '{}' ]; do sleep 0.05; done", go.display()),
+        ),
+        (902, "next", String::new()),
+    ] {
+        // Copied by another process, which leaves no writer open here.
+        let (text, path) = (root.join(format!("{name}.text")), root.join(name));
+        let script = format!(
+            "#!/bin/sh\necho \"{name} $prowlarr_source $prowlarr_redirect\" >> '{}'\n{body}\n",
+            out.display()
+        );
+        std::fs::write(&text, script).expect("the script");
+        let installed = std::process::Command::new("install")
+            .args(["-m", "755"])
+            .args([&text, &path])
+            .status()
+            .expect("install");
+        assert!(installed.success());
+        connections.push(Provider {
+            kind: ProviderKind::Notification,
+            id,
+            name: name.into(),
+            implementation: "CustomScript".into(),
+            config_contract: "CustomScriptSettings".into(),
+            settings: serde_json::json!({"path": path}),
+            tags: Vec::new(),
+            attributes: serde_json::json!({"onGrab": true}),
+        });
+    }
+    state
+        .db()
+        .call(move |c| {
+            c.execute("DELETE FROM providers WHERE kind = 'notification'", [])?;
+            for one in &connections {
+                unarr_core::store::providers::insert_provider(c, one)?;
+            }
+            Ok(())
+        })
+        .await
+        .expect("the connections");
+
+    let http = unarr_core::http::Clients::new(Personality::Sonarr).client;
+    let sonarr = IndexerClient::for_personality(http.clone(), Personality::Sonarr);
+    let rss = sonarr
+        .fetch_recent(&through(IndexerKind::Newznab, address, 1, &[5030, 5040]), None)
+        .await
+        .expect("the RSS");
+    let link = rss.releases[0].download_url.clone().expect("a download link");
+    let lines = || std::fs::read_to_string(&out).unwrap_or_default();
+    let wait_for = |expected: &'static str| async move {
+        for _ in 0..1000 {
+            if lines() == expected {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("{:?} is not {expected:?}", lines());
+    };
+    let request = tokio::spawn({
+        let (http, link) = (http.clone(), link.clone());
+        async move { http.get(&link).send().await.map(|r| r.status()) }
+    });
+    wait_for("slow Sonarr True\n").await;
+    assert!(!request.is_finished(), "answered before the script ended");
+    request.abort();
+    let _ = request.await;
+    // Time for the server to see the client gone.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    std::fs::write(&go, "").expect("go");
+    wait_for("slow Sonarr True\nnext Sonarr True\n").await;
+    drop(mock);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[tokio::test]
 async fn a_limit_of_zero_is_refused_on_save() {
     // `IndexerCommonSettingsValidator`: a query or grab limit, when set,

@@ -505,6 +505,7 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
                 | "ApiKeyValidationCheck"
                 | "AllowedHostsCheck"
                 | "SystemTimeCheck"
+                | "CustomScriptCheck"
         ),
         // The rest of Prowlarr's are its alone.
         _ if matches!(
@@ -522,8 +523,6 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
         }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
-        // Prowlarr runs no custom scripts so far.
-        _ if source == "CustomScriptCheck" => personality != crate::Personality::Prowlarr,
         // The definitions are Prowlarr's alone.
         _ if matches!(source, "IndexerNoDefinitionCheck" | "OutdatedDefinitionCheck") => false,
         // Import lists are Radarr's with a later milestone.
@@ -2262,10 +2261,9 @@ mod tests {
             "{}",
             verdict.message
         );
-        for one in [sonarr, radarr, lidarr] {
+        for one in [sonarr, radarr, lidarr, crate::Personality::Prowlarr] {
             assert!(runs_for(one, "CustomScriptCheck"));
         }
-        assert!(!runs_for(crate::Personality::Prowlarr, "CustomScriptCheck"));
     }
 
     /// Lidarr's `ImportMechanismCheck`: a setting never saved is on, as

@@ -1,8 +1,11 @@
 //! Sonarr's *Custom Script* connection, after its `CustomScript` and
 //! `CustomScriptSettings`: the environment variables of each event, the
 //! rules of the settings and the test. `script` runs it. The settings, the
-//! test and the events with no media in them are Lidarr's too
-//! (`crate::music::custom_script` has the others).
+//! test and the events with no media in them are the same in the four
+//! applications, each variable named after its own (`sonarr_`, `radarr_`);
+//! the other events of Radarr, Prowlarr and Lidarr are in
+//! `movies::notifications::custom_script`, `prowlarr::notifications` and
+//! `music::custom_script`.
 //!
 //! Existing scripts read these variables, so each has the original's name
 //! and form: enumerations by name, booleans `True` and `False`, dates as
@@ -511,13 +514,11 @@ pub fn series_delete(series: &Series, deleted_files: bool, ctx: &Context<'_>) ->
     Ok(v)
 }
 
-/// `OnHealthIssue`, and `OnHealthRestored` with the check that failed: the
-/// same variables in Sonarr and in Radarr.
+/// `OnHealthIssue`, and `OnHealthRestored` with the check that failed.
 pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variables {
-    let name = if restored { "HealthRestored" } else { "HealthIssue" };
     let what = if restored { "Restored" } else { "Issue" };
     let prefix = format!("{}_Health_{what}", ctx.identity.app_name);
-    let mut v = event(name, ctx);
+    let mut v = event(&format!("Health{what}"), ctx);
     v.set(&format!("{prefix}_Level"), pascal(check.kind.as_str()))
         .set(&format!("{prefix}_Message"), &check.message)
         .set(&format!("{prefix}_Type"), check.source)
@@ -525,10 +526,10 @@ pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variabl
     v
 }
 
-/// `OnApplicationUpdate`, the same in Sonarr and in Radarr.
+/// `OnApplicationUpdate`.
 pub fn application_update(update: &ApplicationUpdateMessage, ctx: &Context<'_>) -> Variables {
-    let mut v = event("ApplicationUpdate", ctx);
     let app = &ctx.identity.app_name;
+    let mut v = event("ApplicationUpdate", ctx);
     v.set(&format!("{app}_Update_Message"), &update.message)
         .set(&format!("{app}_Update_NewVersion"), &update.new_version)
         .set(&format!("{app}_Update_PreviousVersion"), &update.previous_version);
