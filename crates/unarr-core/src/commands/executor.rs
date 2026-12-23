@@ -1682,10 +1682,12 @@ impl Runtime {
             }
             CommandBody::ProcessMonitoredDownloads => {
                 let env = self.music_decision_env(side).await?;
-                let events =
-                    crate::music::import::completed::process_monitored_downloads(&side.downloads, env)
-                        .await?;
-                self.emit_music_import_events(side, events).await;
+                crate::music::import::completed::process_monitored_downloads(
+                    &side.downloads,
+                    env,
+                    |events| self.emit_music_import_events(side, events),
+                )
+                .await?;
                 // `DownloadsProcessedEvent` -> the queue.
                 self.emit(Event::QueueUpdated);
                 return Ok(());
@@ -1968,12 +1970,14 @@ impl Runtime {
                 // Failed downloads are dealt with as the refresh finds
                 // them; the completed ones are imported here.
                 // What a refresh outside a command raised goes first.
-                let mut events = side.downloads.take_raised_events();
-                events.extend(
-                    crate::movies::import::completed::process_monitored_downloads(&side.downloads, now)
-                        .await?,
-                );
-                self.emit_movie_import_events(side, events).await;
+                self.emit_movie_import_events(side, side.downloads.take_raised_events())
+                    .await;
+                crate::movies::import::completed::process_monitored_downloads(
+                    &side.downloads,
+                    now,
+                    |events| self.emit_movie_import_events(side, events),
+                )
+                .await?;
                 // `DownloadsProcessedEvent` -> the queue, and the
                 // notifications perform what they queued.
                 self.emit(Event::QueueUpdated);
@@ -2236,9 +2240,11 @@ impl Runtime {
     /// `DownloadProcessingService.Execute(ProcessMonitoredDownloadsCommand)`.
     async fn process_monitored_downloads(&self) -> anyhow::Result<()> {
         // What a refresh outside a command raised goes first.
-        let mut events = self.downloads.take_raised_events();
-        events.extend(completed::process_monitored_downloads(&self.downloads, self.now()).await?);
-        self.emit_import_events(events).await;
+        self.emit_import_events(self.downloads.take_raised_events()).await;
+        completed::process_monitored_downloads(&self.downloads, self.now(), |events| {
+            self.emit_import_events(events)
+        })
+        .await?;
         // `DownloadsProcessedEvent` -> `TrackedDownloadRefreshedEvent` -> the
         // queue, and the notifications flush what they queued.
         self.emit(Event::QueueUpdated);
@@ -2407,15 +2413,15 @@ impl Runtime {
                 (imported, tracked, events)
             })
             .await?;
-            if let Some(mut t) = updated {
-                if verify_events.0.iter().any(|e| {
+            let completed_download = updated.clone().filter(|_| {
+                verify_events.0.iter().any(|e| {
                     matches!(
                         e,
                         crate::movies::import::events::MovieImportEvent::DownloadCompleted(_)
                     )
-                }) {
-                    completed::download_completed(&side.downloads, &mut t, now).await;
-                }
+                })
+            });
+            if let Some(t) = updated {
                 side.downloads.update_tracked(t);
                 side.downloads.rebuild_queue_now(now);
                 self.emit(Event::QueueUpdated);
@@ -2426,6 +2432,10 @@ impl Runtime {
             let events = events.into_vec();
             let imported = imports_a_movie(&events);
             self.emit_movie_import_events(side, events).await;
+            // Once the notifications are out: a script may read its files.
+            if let Some(t) = completed_download {
+                completed::complete(&side.downloads, t, now).await;
+            }
             if imported {
                 self.refresh_downloads_after_import().await;
             }
@@ -2470,17 +2480,20 @@ impl Runtime {
             self.progress(id, m);
         }
         let outcome = outcome.map_err(|e| anyhow::anyhow!("{e}"))?;
-        // `DownloadCompletedEvent`: the client told, the item removed when
-        // its client is set to, and the download out of the queue.
-        for mut t in outcome.completed {
-            completed::download_completed(&side.downloads, &mut t, now).await;
-            side.downloads.update_tracked(t);
+        for t in &outcome.completed {
+            side.downloads.update_tracked(t.clone());
         }
         side.downloads.rebuild_queue_now(now);
         // The movie of a manual import is the one the request names, read
         // anew: not the object the tracked download holds.
         self.emit_movie_events(side, outcome.events.into_vec(), false)
             .await;
+        // `DownloadCompletedEvent`: the client told, the item removed when
+        // its client is set to. Once the notifications are out: a script
+        // may read its files.
+        for t in outcome.completed {
+            completed::complete(&side.downloads, t, now).await;
+        }
         self.emit(Event::QueueUpdated);
         Ok(())
     }
@@ -2627,12 +2640,15 @@ impl Runtime {
             self.progress(id, m);
         }
         let outcome = outcome.map_err(|e| anyhow::anyhow!("{e}"))?;
-        for mut t in outcome.completed {
-            completed::download_completed(&self.downloads, &mut t, now).await;
-            self.downloads.update_tracked(t);
+        for t in &outcome.completed {
+            self.downloads.update_tracked(t.clone());
         }
         self.downloads.rebuild_queue_now(now);
         self.emit_import_events(outcome.events.into_vec()).await;
+        // Once the notifications are out: a script may read its files.
+        for t in outcome.completed {
+            completed::complete(&self.downloads, t, now).await;
+        }
         self.emit(Event::QueueUpdated);
         Ok(())
     }

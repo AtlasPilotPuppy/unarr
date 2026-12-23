@@ -3397,6 +3397,19 @@ for ever if it does not.
   client, files included. A script that reads
   `sonarr_episodefile_sourcepath` finds them in Sonarr because the import
   waits. Running every script apart, without waiting, would break those.
+- **What comes before the removal.** Each download's notifications, scripts
+  and the others, go out before that download is marked as imported at its
+  client and removed from it, in the automatic and in the manual import of
+  the three applications. Meanwhile the queue and the history already have
+  it as imported, so a stop in between leaves it to be removed at the next
+  run. *On Import Complete* is included: in Sonarr it is handled on the
+  same event as the removal (`DownloadCompletedEvent`, by
+  `NotificationService` and `DownloadEventHub`), with no order declared
+  between the two, so the safe one is taken. Not covered: a file the import
+  moved is no longer at its source, in Sonarr too; and a download folder
+  the import itself deletes, once nothing but samples is left in it, is
+  gone before the script starts, where in Sonarr it is still there for *On
+  File Import*.
 - **Why not without a limit.** One script that hangs would stop every
   import. The only scripts that see a difference are those that need the
   download's files for longer than 5 minutes.
