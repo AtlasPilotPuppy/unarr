@@ -1597,22 +1597,30 @@ async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
     Ok(tokio::task::spawn_blocking(move || custom_script_verdict(personality, &providers)).await?)
 }
 
+/// `NotificationDefinition.Enable`, by the application's own events.
+/// Prowlarr's are all among Sonarr's, under the same names.
+fn notification_enabled(personality: crate::Personality, p: &crate::model::Provider) -> bool {
+    use crate::movies::notifications::MovieNotificationDefinition;
+    use crate::music::notifications::MusicNotificationDefinition;
+    use crate::notifications::NotificationDefinition;
+    use crate::Personality::*;
+    match personality {
+        Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
+        Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
+        Sonarr | Prowlarr => NotificationDefinition::from_provider(p).enabled(),
+    }
+}
+
 fn custom_script_verdict(
     personality: crate::Personality,
     providers: &[crate::model::Provider],
 ) -> HealthCheck {
-    use crate::movies::notifications::MovieNotificationDefinition;
-    use crate::music::notifications::MusicNotificationDefinition;
-    use crate::notifications::{custom_script, script, NotificationDefinition};
+    use crate::notifications::{custom_script, script};
     const SOURCE: &str = "CustomScriptCheck";
     let missing: Vec<String> = providers
         .iter()
         .filter(|p| p.implementation == "CustomScript")
-        .filter(|p| match personality {
-            crate::Personality::Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
-            crate::Personality::Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
-            _ => NotificationDefinition::from_provider(p).enabled(),
-        })
+        .filter(|p| notification_enabled(personality, p))
         .filter_map(|p| {
             let path = custom_script::Settings::from_value(&p.settings).path;
             script::missing_interpreter(&path).map(|program| format!("{} ({program})", p.name))
@@ -2047,15 +2055,8 @@ fn notification_status_verdict(
 ) -> anyhow::Result<HealthCheck> {
     let enabled: Vec<(i64, String)> = store::providers::list_providers(conn, ProviderKind::Notification)?
         .iter()
-        .filter_map(|p| {
-            let enabled = match personality {
-                crate::Personality::Radarr => {
-                    crate::movies::notifications::MovieNotificationDefinition::from_provider(p).enabled()
-                }
-                _ => crate::notifications::NotificationDefinition::from_provider(p).enabled(),
-            };
-            enabled.then(|| (p.id, p.name.clone()))
-        })
+        .filter(|p| notification_enabled(personality, p))
+        .map(|p| (p.id, p.name.clone()))
         .collect();
     let statuses = store::provider_status::provider_statuses(conn, ProviderKind::Notification)?;
     Ok(back_off_verdict(
@@ -2656,12 +2657,14 @@ mod tests {
         use serde_json::json;
         const KIND: ProviderKind = ProviderKind::Notification;
         let now = Utc::now();
-        for p in [Sonarr, Radarr] {
+        for p in [Sonarr, Radarr, Lidarr, Prowlarr] {
             let db = crate::db::Db::open_in_memory_for(p).unwrap();
             db.call_blocking(move |conn| {
                 let added = match p {
+                    Sonarr => "onSeriesAdd",
                     Radarr => "onMovieAdded",
-                    _ => "onSeriesAdd",
+                    Lidarr => "onReleaseImport",
+                    Prowlarr => "onApplicationUpdate",
                 };
                 store::providers::insert_provider(
                     conn,
