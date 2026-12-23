@@ -3434,6 +3434,12 @@ impl Runtime {
                 (imported, tracked, events)
             })
             .await?;
+            let completed_download = updated.clone().filter(|_| {
+                verify_events
+                    .0
+                    .iter()
+                    .any(|e| matches!(e, ImportEvent::DownloadCompleted(_)))
+            });
             if let Some(t) = updated {
                 self.downloads.update_tracked(t);
                 self.downloads.rebuild_queue_now(now);
@@ -3447,6 +3453,10 @@ impl Runtime {
             let events = events.into_vec();
             let imported = imports_an_episode(&events);
             self.emit_import_events(events).await;
+            // Once the notifications are out: a script may read its files.
+            if let Some(t) = completed_download {
+                completed::complete(&self.downloads, t, now).await;
+            }
             if imported {
                 self.refresh_downloads_after_import().await;
             }

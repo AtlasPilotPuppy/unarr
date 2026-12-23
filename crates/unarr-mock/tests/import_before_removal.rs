@@ -536,6 +536,30 @@ async fn radarr_notifies_before_it_removes_a_download_it_was_told_to_scan() {
     assert_eq!(stage.lines("seen"), ["1"]);
 }
 
+/// `DownloadedEpisodesScan`, likewise: On File Import and On Import
+/// Complete, then the removal, without waiting for the next check.
+#[tokio::test]
+async fn sonarr_notifies_before_it_removes_a_download_it_was_told_to_scan() {
+    let stage = Stage::new(Personality::Sonarr, "sonarr-scan").await;
+    stage.script(COUNT).await;
+    let folder = stage.completed("nzo_1", PITT, &[]);
+    let (runtime, downloads) = stage.sonarr().await;
+    downloads.refresh(now()).await.unwrap();
+    let body = json!({"path": folder, "downloadClientId": "nzo_1"});
+    // The scan alone: not the check of the downloads it queues after it.
+    let scan = CommandBody::parse_for(stage.app, "DownloadedEpisodesScan", &body).unwrap();
+    runtime
+        .queue()
+        .push(scan, CommandPriority::Normal, CommandTrigger::Manual, now())
+        .await
+        .unwrap();
+    let started = runtime.queue().try_start(now()).unwrap();
+    runtime.execute(started).await;
+    assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 sent", "nzo_1 removed"]);
+    assert_eq!(stage.lines("seen"), ["1", "1"]);
+    assert!(stage.held().is_empty(), "the client dropped it");
+}
+
 #[tokio::test]
 async fn lidarr_notifies_before_it_removes_the_download() {
     let stage = Stage::new(Personality::Lidarr, "lidarr").await;
