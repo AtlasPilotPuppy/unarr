@@ -22,6 +22,13 @@ an original (issue #9) is an entry of its own. How a version is cut:
   on while the script keeps running; a script is stopped after 24 hours; at
   most 256 KB of what it prints is logged; arguments left in an old
   connection are not passed (`docs/DESIGN.md`, section 21.22).
+- What a script receives was compared with the four originals, and these
+  follow them now (#205): deleting a Lidarr artist also sends
+  *On Album Delete* for each of its albums; a release pushed to Lidarr
+  loses its indexer flags, and a torrent pushed to Radarr keeps them;
+  Sonarr and Radarr send *On Manual Interaction Required* for a finished
+  download they did not grab and whose only file is rejected; Lidarr's
+  message for an NZBGet it cannot reach is the original's.
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).

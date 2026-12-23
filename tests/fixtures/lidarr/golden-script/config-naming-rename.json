@@ -1,0 +1,22 @@
+{
+  "body": {
+    "artistFolderFormat": "{Artist Name}",
+    "colonReplacementFormat": 4,
+    "id": 1,
+    "includeAlbumTitle": false,
+    "includeArtistName": false,
+    "includeQuality": false,
+    "multiDiscTrackFormat": "{Album Title} ({Release Year})/{Medium Format} {medium:00}/{Artist Name} - {Album Title} - {track:00} - {Track Title}",
+    "renameTracks": true,
+    "replaceIllegalCharacters": true,
+    "replaceSpaces": false,
+    "standardTrackFormat": "{Album Title} ({Release Year})/{Artist Name} - {Album Title} - {track:00} - {Track Title}"
+  },
+  "recordedAt": "2026-12-23T01:59:48Z",
+  "request": {
+    "body": "bodies/config-naming-rename.json",
+    "method": "PUT",
+    "path": "/api/v1/config/naming"
+  },
+  "status": 202
+}

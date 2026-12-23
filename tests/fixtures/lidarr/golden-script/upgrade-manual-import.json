@@ -1,0 +1,59 @@
+{
+  "body": {
+    "body": {
+      "files": [
+        {
+          "albumId": 1344,
+          "albumReleaseId": 13520,
+          "artistId": 27,
+          "disableReleaseSwitching": false,
+          "downloadId": "4097B07ADB2EED7375E506280C19DDC24503CE6F",
+          "indexerFlags": 0,
+          "path": "/downloads/music/remixes-flac/01.flac",
+          "quality": {
+            "quality": {
+              "id": 21,
+              "name": "FLAC 24bit"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "trackIds": [
+            229235
+          ]
+        }
+      ],
+      "importMode": "auto",
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "name": "ManualImport",
+      "replaceExistingFiles": true,
+      "requiresDiskAccess": true,
+      "sendUpdatesToClient": true,
+      "suppressMessages": false,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Manual Import",
+    "id": 522749,
+    "name": "ManualImport",
+    "priority": "high",
+    "queued": "2026-12-23T01:59:12Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "status": "queued",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T01:59:12Z",
+  "request": {
+    "body": "bodies/command-manual-import-upgrade.json",
+    "method": "POST",
+    "path": "/api/v1/command"
+  },
+  "status": 201
+}

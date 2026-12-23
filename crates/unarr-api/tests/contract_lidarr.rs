@@ -611,36 +611,6 @@ fn import_mode(name: &str) -> Mode {
     }
 }
 
-/// A stand-in `fpcalc` answering as the original's does for the clips,
-/// by the track number in the file's name (`tests/fixtures/music/fingerprints.json`).
-fn fpcalc_stand_in(dir: &Path) -> PathBuf {
-    let known: Value = serde_json::from_str(
-        &std::fs::read_to_string(fixture_dir().join("../music/fingerprints.json"))
-            .expect("the clips' fingerprints"),
-    )
-    .expect("fingerprints.json");
-    let mut cases = String::new();
-    for n in ["01", "02", "03", "04"] {
-        let fp = &known[n];
-        cases.push_str(&format!(
-            "  *{n}*) echo '{{\"duration\": {}, \"fingerprint\": \"{}\"}}' ;;\n",
-            fp["duration"],
-            fp["fingerprint"].as_str().expect("a fingerprint")
-        ));
-    }
-    let script = dir.join("fpcalc");
-    std::fs::write(
-        &script,
-        format!(
-            "#!/bin/sh\nif [ \"$1\" = -version ]; then echo 'fpcalc version 1.6.0'; exit 0; fi\nfor f; do :; done\ncase \"$(basename \"$f\")\" in\n{cases}  *) exit 2 ;;\nesac\n"
-        ),
-    )
-    .expect("the stand-in");
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).expect("executable");
-    script
-}
-
 /// A hub message's key: the name, the action and the resource's id; a
 /// command by its name and last message once it ended; `None` for the
 /// rest.

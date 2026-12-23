@@ -1,0 +1,90 @@
+{
+  "body": [
+    {
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 53,
+          "name": "AAC"
+        },
+        {
+          "id": 58,
+          "name": "Language not Italian"
+        }
+      ],
+      "dateAdded": "2026-12-23T01:59:14Z",
+      "edition": "",
+      "id": 407,
+      "indexerFlags": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mediaInfo": {
+        "audioBitrate": 0,
+        "audioChannels": 1,
+        "audioCodec": "AAC",
+        "audioLanguages": "eng",
+        "audioStreamCount": 1,
+        "audioStreams": [
+          {
+            "bitrate": 0,
+            "channelPositions": "mono",
+            "channels": 1,
+            "codec": "AAC",
+            "language": "eng",
+            "profile": "LC"
+          }
+        ],
+        "resolution": "64x64",
+        "runTime": "10:10",
+        "scanType": "Progressive",
+        "subtitleStreams": [
+          {
+            "forced": false,
+            "format": "subrip",
+            "hearingImpaired": false,
+            "language": "eng"
+          }
+        ],
+        "subtitles": "eng",
+        "videoBitDepth": 8,
+        "videoBitrate": 0,
+        "videoCodec": "x264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": "",
+        "videoFps": 2
+      },
+      "movieId": 10,
+      "originalFilePath": "Backcountry.2015.1080p.BluRay.x264-GRP/Backcountry.2015.1080p.BluRay.x264-GRP.mkv",
+      "path": "/movies/Backcountry (2015)/Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "quality": {
+        "quality": {
+          "id": 7,
+          "modifier": "none",
+          "name": "Bluray-1080p",
+          "resolution": 1080,
+          "source": "bluray"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityCutoffNotMet": false,
+      "relativePath": "Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "releaseGroup": "GRP",
+      "sceneName": "Backcountry.2015.1080p.BluRay.x264-GRP",
+      "size": 119980
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:22Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/moviefile?movieId=10"
+  },
+  "status": 200
+}

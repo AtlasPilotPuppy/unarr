@@ -1,0 +1,44 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_episodefile_deletereason": "Manual",
+      "sonarr_episodefile_episodeairdates": "2025-01-30,2025-02-06",
+      "sonarr_episodefile_episodeairdatesutc": "01/31/2025 02:00:00,02/07/2025 02:00:00",
+      "sonarr_episodefile_episodecount": "2",
+      "sonarr_episodefile_episodeids": "5,6",
+      "sonarr_episodefile_episodenumbers": "5,6",
+      "sonarr_episodefile_episodeoverviews": "Santos and Collins each deal with moral quandaries. Samira’s careful approach earns praise from patients – and reproach from Robby.|While Robby handles an ultimatum from the hospital, Mel, Javadi, and Collins each handle unique mother-daughter dynamics.",
+      "sonarr_episodefile_episodetitles": "11:00 A.M.|12:00 P.M.",
+      "sonarr_episodefile_id": "1075",
+      "sonarr_episodefile_path": "/tv/The Pitt/Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-720p Proper][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_episodefile_quality": "WEBDL-720p",
+      "sonarr_episodefile_qualityversion": "2",
+      "sonarr_episodefile_relativepath": "Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-720p Proper][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_episodefile_releasegroup": "Fixture",
+      "sonarr_episodefile_scenename": "The.Pitt.S01E05E06.1080p.WEB.H264-Fixture",
+      "sonarr_episodefile_seasonnumber": "1",
+      "sonarr_eventtype": "EpisodeFileDelete",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_series_genres": "Drama",
+      "sonarr_series_id": "1",
+      "sonarr_series_imdbid": "tt31938062",
+      "sonarr_series_originallanguage": "eng",
+      "sonarr_series_path": "/tv/The Pitt",
+      "sonarr_series_tags": "ita|usenet-only",
+      "sonarr_series_title": "The Pitt",
+      "sonarr_series_titleslug": "the-pitt",
+      "sonarr_series_tmdbid": "250307",
+      "sonarr_series_tvdbid": "448176",
+      "sonarr_series_tvmazeid": "75632",
+      "sonarr_series_type": "Standard",
+      "sonarr_series_year": "2025"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:03:30Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

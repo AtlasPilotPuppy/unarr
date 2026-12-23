@@ -1,0 +1,6 @@
+{
+ "$from": "config-naming",
+ "$set": {
+  "renameTracks": true
+ }
+}

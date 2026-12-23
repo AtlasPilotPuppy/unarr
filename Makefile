@@ -4,7 +4,7 @@ NAME  ?= unarr
 IMAGE ?= ghcr.io/unarr-hq/unarr
 TAG   ?= dev
 
-.PHONY: help build run run-both test panic-test fmt lint check deny release-notes clean docker docker-full check-name golden golden-radarr golden-lidarr golden-lidarr-acquisition golden-lidarr-import golden-lidarr-rename golden-lidarr-settings golden-lidarr-library golden-lidarr-manualimport golden-lidarr-retag golden-lidarr-trackfile golden-lidarr-clients golden-lidarr-pending golden-lidarr-prowlarr-sync golden-prowlarr golden-prowlarr-engine golden-prowlarr-natives golden-prowlarr-sync golden-prowlarr-writes sonarr radarr lidarr prowlarr ui ui-sonarr ui-radarr ui-lidarr ui-prowlarr prowlarr-definitions ui-present bazarr bazarr-radarr prowlarr-sync prowlarr-sync-radarr recyclarr recyclarr-radarr http-audit anonymize scale-fixture compare-originals compare-prowlarr memory-peak route-percentiles test-scripts upstream-sonarr upstream-radarr upstream-prowlarr upstream-lidarr bump-sonarr bump-radarr bump-prowlarr bump-lidarr ui-smoke \
+.PHONY: help build run run-both test panic-test fmt lint check deny release-notes clean docker docker-full check-name golden golden-radarr golden-lidarr golden-lidarr-acquisition golden-lidarr-import golden-lidarr-rename golden-lidarr-settings golden-lidarr-library golden-lidarr-manualimport golden-lidarr-retag golden-lidarr-trackfile golden-lidarr-clients golden-lidarr-pending golden-lidarr-prowlarr-sync golden-prowlarr golden-prowlarr-engine golden-prowlarr-natives golden-prowlarr-sync golden-prowlarr-writes golden-script sonarr radarr lidarr prowlarr ui ui-sonarr ui-radarr ui-lidarr ui-prowlarr prowlarr-definitions ui-present bazarr bazarr-radarr prowlarr-sync prowlarr-sync-radarr recyclarr recyclarr-radarr http-audit anonymize scale-fixture compare-originals compare-prowlarr memory-peak route-percentiles test-scripts upstream-sonarr upstream-radarr upstream-prowlarr upstream-lidarr bump-sonarr bump-radarr bump-prowlarr bump-lidarr ui-smoke \
 	upstream-plan-sonarr upstream-plan-radarr upstream-plan-prowlarr upstream-plan-lidarr upstream-announce-sonarr upstream-announce-radarr upstream-announce-prowlarr upstream-announce-lidarr \
 	upstream-assemble-sonarr upstream-assemble-radarr upstream-assemble-prowlarr upstream-assemble-lidarr upstream-pr-sonarr upstream-pr-radarr upstream-pr-prowlarr upstream-pr-lidarr \
 	upstream-apply-sonarr upstream-apply-radarr upstream-apply-prowlarr upstream-apply-lidarr upstream-prowlarr-definitions upstream-prowlarr-definitions-issue \
@@ -17,6 +17,7 @@ LIDARR_URL ?= http://127.0.0.1:8686
 UNARR_API_KEY ?= 0123456789abcdef0123456789abcdef
 OUT ?= .cache/anonymized
 APP ?= sonarr
+SCRIPT_LIST ?= golden-script
 # http-audit: Radarr unless AUDIT_APP=sonarr (asks UNARR_URL), prowlarr
 # (asks PROWLARR_URL) or lidarr (asks LIDARR_URL), each replaying its own list.
 AUDIT_APP ?= radarr
@@ -191,6 +192,11 @@ golden-lidarr-clients: ## Re-record tests/fixtures/lidarr/golden-clients (the ho
 golden-lidarr-pending: ## Re-record tests/fixtures/lidarr/golden-pending (releases a delay profile holds, in the queue, grabbed and removed from it) from the real Lidarr on the fixture
 	@GOLDEN_REQUESTS=tests/fixtures/lidarr/golden-pending/requests.txt \
 		GOLDEN_OUT=tests/fixtures/lidarr/golden-pending scripts/lidarr-fixture.sh golden
+
+golden-script: ## Re-record what a Custom Script connection of the real APP=sonarr|radarr|lidarr|prowlarr gives its script (SCRIPT_LIST=golden-script-health: the health events, 16 minutes)
+	@GOLDEN_SETUP=tests/fixtures/custom-script/setup.sh GOLDEN_REQUESTS=tests/fixtures/$(APP)/$(SCRIPT_LIST)/requests.txt \
+		GOLDEN_OUT=tests/fixtures/$(APP)/$(SCRIPT_LIST) scripts/$(APP)-fixture.sh golden
+	@rm -f tests/fixtures/$(APP)/$(SCRIPT_LIST)/signalr.json # not compared
 
 golden-lidarr-prowlarr-sync: ## Re-record tests/fixtures/lidarr/golden-prowlarr-sync: the original Prowlarr syncing its indexers into the real Lidarr (beside it, on the Lidarr fixture)
 	@GOLDEN_LIDARR=1 GOLDEN_SETUP=tests/fixtures/lidarr/golden-prowlarr-sync/setup.sh GOLDEN_REQUESTS=tests/fixtures/lidarr/golden-prowlarr-sync/requests.txt \

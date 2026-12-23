@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "HealthRestored",
+      "lidarr_health_restored_level": "Error",
+      "lidarr_health_restored_message": "All download clients are unavailable due to failures",
+      "lidarr_health_restored_type": "DownloadClientStatusCheck",
+      "lidarr_health_restored_wiki": "https://wiki.servarr.com/lidarr/system#download-clients-are-unavailable-due-to-failures",
+      "lidarr_instancename": "Lidarr"
+    },
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "HealthIssue",
+      "lidarr_health_issue_level": "Warning",
+      "lidarr_health_issue_message": "Indexers with invalid download clients: Newznab 1, Newznab 2, Newznab 3, Torznab 6, Torznab 8, Torznab 9, Torznab 12, Torznab 15, Torznab 17, Newznab 19, Newznab 20, Newznab 21, Torznab 24.",
+      "lidarr_health_issue_type": "IndexerDownloadClientCheck",
+      "lidarr_health_issue_wiki": "https://wiki.servarr.com/lidarr/system#invalid-indexer-download-client-setting",
+      "lidarr_instancename": "Lidarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:44Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

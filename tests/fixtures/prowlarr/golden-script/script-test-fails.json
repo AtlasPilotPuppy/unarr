@@ -1,0 +1,17 @@
+{
+  "body": [
+    {
+      "errorMessage": "Script exited with code: 3",
+      "isWarning": false,
+      "propertyName": "",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:31Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-fails.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

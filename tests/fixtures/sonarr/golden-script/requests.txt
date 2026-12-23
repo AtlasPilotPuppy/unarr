@@ -1,0 +1,92 @@
+# What a Custom Script connection of the real Sonarr gives its script
+# (issue #205): the script of tests/fixtures/custom-script, which setup.sh
+# puts in the data directory, writes the variables it finds, and each
+# `script` line keeps those of the runs since the last one. Replayed by
+# crates/unarr-api/tests/custom_script_goldens.rs. `make golden-script
+# APP=sonarr`; same format as ../golden/requests.txt.
+
+# A grab is followed by a refresh of its own five seconds later: the pause
+# after one is longer.
+
+# *Test*, and what it says of a path or a script that is not right.
+script-test POST /api/v3/notification/test ../../custom-script/bodies/create.json
+script-test-empty POST /api/v3/notification/test ../../custom-script/bodies/test-empty.json
+script-test-relative POST /api/v3/notification/test ../../custom-script/bodies/test-relative.json
+script-test-missing POST /api/v3/notification/test ../../custom-script/bodies/test-missing.json
+script-test-folder POST /api/v3/notification/test ../../custom-script/bodies/test-folder.json
+script-test-not-executable POST /api/v3/notification/test ../../custom-script/bodies/test-not-executable.json
+script-test-no-interpreter POST /api/v3/notification/test ../../custom-script/bodies/test-no-interpreter.json
+script-test-no-shebang POST /api/v3/notification/test ../../custom-script/bodies/test-no-shebang.json
+script-test-fails POST /api/v3/notification/test ../../custom-script/bodies/test-fails.json
+script-test-system POST /api/v3/notification/test ../../custom-script/bodies/test-system.json
+script-test-arguments POST /api/v3/notification/test ../../custom-script/bodies/test-arguments.json
+script-create POST /api/v3/notification ../../custom-script/bodies/create.json
+script script-tests
+
+# A grab, its import, and an upgrade of it.
+downloadclient-delete DELETE /api/v3/downloadclient/bulk ../golden-script-health/bodies/downloadclient-delete.json
+indexer-create POST /api/v3/indexer ../golden/bodies/indexer-create.json
+downloadclient-create-sabnzbd POST /api/v3/downloadclient ../golden/bodies/downloadclient-create-sabnzbd.json
+release-episode GET /api/v3/release?episodeId=1
+grab POST /api/v3/release ../golden/bodies/import-grab-720.json
+sleep 8
+script script-grab
+mock - POST /mock/sabnzbd/complete?title=The.Pitt.S01E01.720p.WEB.h264-ETHEL&clip=episode-dual
+import-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 12
+script script-import
+release-episode-again GET /api/v3/release?episodeId=1
+upgrade-grab POST /api/v3/release ../golden/bodies/import-grab-1080.json
+sleep 8
+script script-upgrade-grab
+mock - POST /mock/sabnzbd/complete?title=The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX&clip=episode-1080
+upgrade-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 12
+script script-upgrade
+
+# A file of two episodes no download client knows, imported by hand.
+mock - POST /mock/fs/write?path=/downloads/manual/The.Pitt.S01E05E06.1080p.WEB.H264-Fixture/The.Pitt.S01E05E06.1080p.WEB.H264-Fixture.mkv&clip=episode
+command-manual-import POST /api/v3/command bodies/command-manual-import.json
+sleep 8
+script script-manual-import
+
+# A torrent pushed with two indexer flags.
+downloadclient-create-qbittorrent POST /api/v3/downloadclient ../golden/bodies/downloadclient-create-qbittorrent.json
+flags-push POST /api/v3/release/push bodies/flags-push.json
+sleep 8
+script script-grab-flags
+
+# The two files renamed, once their quality is another; one deleted.
+episodefile-editor PUT /api/v3/episodefile/editor bodies/episodefile-editor.json
+command-rename-files POST /api/v3/command bodies/command-rename-files.json
+sleep 8
+script script-rename
+episodefile-delete DELETE /api/v3/episodefile/1075
+sleep 3
+script script-file-delete
+
+# A series added and deleted with its files; one whose original language is
+# unknown (setup.sql), which starts no script.
+series-add POST /api/v3/series ../golden/bodies/series-add-frieren.json
+sleep 10
+script script-series-add
+series-delete DELETE /api/v3/series/{id:series-add}?deleteFiles=true
+sleep 4
+script script-series-delete
+series-delete-unknown-language DELETE /api/v3/series/8?deleteFiles=false
+sleep 3
+script script-unknown-language
+
+# Manual Interaction Required: a download put in the client by hand that
+# matches no series, which starts no script, then one whose file cannot be
+# imported.
+mock - GET /sabnzbd/api?mode=addurl&name=http://127.0.0.1:18989/x/Unknown.Show.S01E01.720p.WEB.h264-GRP.nzb&cat=tv&apikey=0123456789abcdef0123456789abcdef
+mock - POST /mock/sabnzbd/complete?title=Unknown.Show.S01E01.720p.WEB.h264-GRP&clip=episode
+unknown-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 8
+script script-manual-interaction-unknown
+mock - GET /sabnzbd/api?mode=addurl&name=http://127.0.0.1:18989/x/The.Pitt.S01E01.480p.WEB.h264-GRP.nzb&cat=tv&apikey=0123456789abcdef0123456789abcdef
+mock - POST /mock/sabnzbd/complete?title=The.Pitt.S01E01.480p.WEB.h264-GRP&clip=episode
+known-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 8
+script script-manual-interaction

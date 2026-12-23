@@ -1,0 +1,133 @@
+{
+  "body": [
+    {
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 16,
+          "name": "AMZN"
+        },
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        },
+        {
+          "id": 11,
+          "name": "WEB Tier 01"
+        }
+      ],
+      "dateAdded": "2026-12-23T02:02:51Z",
+      "id": 1074,
+      "indexerFlags": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mediaInfo": {
+        "audioBitrate": 0,
+        "audioChannels": 1,
+        "audioCodec": "AAC",
+        "audioLanguages": "eng",
+        "audioStreamCount": 1,
+        "resolution": "1920x1080",
+        "runTime": "10:10",
+        "scanType": "Progressive",
+        "subtitles": "eng",
+        "videoBitDepth": 8,
+        "videoBitrate": 0,
+        "videoCodec": "h264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": "",
+        "videoFps": 1000
+      },
+      "path": "/tv/The Pitt/Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-1080p][AAC 1.0][h264]-FLUX.mkv",
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "resolution": 720,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 2
+        }
+      },
+      "qualityCutoffNotMet": true,
+      "relativePath": "Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-1080p][AAC 1.0][h264]-FLUX.mkv",
+      "releaseGroup": "FLUX",
+      "releaseType": "singleEpisode",
+      "sceneName": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "seasonNumber": 1,
+      "seriesId": 1,
+      "size": 1106640
+    },
+    {
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        }
+      ],
+      "dateAdded": "2026-12-23T02:03:03Z",
+      "id": 1075,
+      "indexerFlags": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mediaInfo": {
+        "audioBitrate": 0,
+        "audioChannels": 1,
+        "audioCodec": "AAC",
+        "audioLanguages": "eng",
+        "audioStreamCount": 1,
+        "resolution": "64x64",
+        "runTime": "10:10",
+        "scanType": "Progressive",
+        "subtitles": "eng",
+        "videoBitDepth": 8,
+        "videoBitrate": 0,
+        "videoCodec": "x264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": "",
+        "videoFps": 2
+      },
+      "path": "/tv/The Pitt/Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-1080p][AAC 1.0][x264]-Fixture.mkv",
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "resolution": 720,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 2
+        }
+      },
+      "qualityCutoffNotMet": true,
+      "relativePath": "Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-1080p][AAC 1.0][x264]-Fixture.mkv",
+      "releaseGroup": "Fixture",
+      "releaseType": "multiEpisode",
+      "sceneName": "The.Pitt.S01E05E06.1080p.WEB.H264-Fixture",
+      "seasonNumber": 1,
+      "seriesId": 1,
+      "size": 119980
+    }
+  ],
+  "recordedAt": "2026-12-23T02:03:19Z",
+  "request": {
+    "body": "bodies/episodefile-editor.json",
+    "method": "PUT",
+    "path": "/api/v3/episodefile/editor"
+  },
+  "status": 202
+}

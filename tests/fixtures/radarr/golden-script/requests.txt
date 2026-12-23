@@ -1,0 +1,98 @@
+# What a Custom Script connection of the real Radarr gives its script
+# (issue #205): the script of tests/fixtures/custom-script, which setup.sh
+# puts in the data directory, writes the variables it finds, and each
+# `script` line keeps those of the runs since the last one. Replayed by
+# crates/unarr-api/tests/custom_script_goldens.rs. `make golden-script
+# APP=radarr`; same format as ../golden/requests.txt.
+
+# A grab is followed by a refresh of its own five seconds later: the pause
+# after one is longer.
+
+# *Test*, and what it says of a path or a script that is not right.
+script-test POST /api/v3/notification/test ../../custom-script/bodies/create.json
+script-test-empty POST /api/v3/notification/test ../../custom-script/bodies/test-empty.json
+script-test-relative POST /api/v3/notification/test ../../custom-script/bodies/test-relative.json
+script-test-missing POST /api/v3/notification/test ../../custom-script/bodies/test-missing.json
+script-test-folder POST /api/v3/notification/test ../../custom-script/bodies/test-folder.json
+script-test-not-executable POST /api/v3/notification/test ../../custom-script/bodies/test-not-executable.json
+script-test-no-interpreter POST /api/v3/notification/test ../../custom-script/bodies/test-no-interpreter.json
+script-test-no-shebang POST /api/v3/notification/test ../../custom-script/bodies/test-no-shebang.json
+script-test-fails POST /api/v3/notification/test ../../custom-script/bodies/test-fails.json
+script-test-system POST /api/v3/notification/test ../../custom-script/bodies/test-system.json
+script-test-arguments POST /api/v3/notification/test ../../custom-script/bodies/test-arguments.json
+script-create POST /api/v3/notification ../../custom-script/bodies/create.json
+script script-tests
+
+# A torrent pushed with two indexer flags, its import, and an upgrade.
+downloadclient-delete DELETE /api/v3/downloadclient/bulk ../golden-script-health/bodies/downloadclient-delete.json
+indexer-create POST /api/v3/indexer ../golden/bodies/indexer-create.json
+downloadclient-create-sabnzbd POST /api/v3/downloadclient ../golden/bodies/downloadclient-create-sabnzbd.json
+downloadclient-create-qbittorrent POST /api/v3/downloadclient ../golden/bodies/downloadclient-create-qbittorrent.json
+push POST /api/v3/release/push bodies/push.json
+sleep 8
+script script-grab
+mock - POST /mock/qbittorrent/complete?title=Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM&clip=episode-dual
+import-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 12
+script script-import
+upgrade-push POST /api/v3/release/push ../golden/bodies/import-push-upgrade.json
+sleep 8
+script script-upgrade-grab
+mock - POST /mock/sabnzbd/complete?title=Candyman.1992.iTA.ENG.1080p.BluRay.x264-MIRCrew&clip=episode-1080
+upgrade-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 12
+script script-upgrade
+
+# A file no download client knows, imported by hand for a movie without
+# overview, dates, IMDb id and genres (setup.sql); renamed once its quality
+# is another; deleted.
+mock - POST /mock/fs/write?path=/downloads/manual/Backcountry.2015.1080p.BluRay.x264-GRP/Backcountry.2015.1080p.BluRay.x264-GRP.mkv&clip=episode
+command-manual-import POST /api/v3/command bodies/command-manual-import.json
+sleep 8
+script script-manual-import
+moviefile-10 GET /api/v3/moviefile?movieId=10
+moviefile-editor PUT /api/v3/moviefile/editor bodies/moviefile-editor.json
+command-rename-files POST /api/v3/command bodies/command-rename-files.json
+sleep 8
+script script-rename
+moviefile-delete DELETE /api/v3/moviefile/{id:moviefile-10}
+sleep 3
+script script-file-delete
+
+# Movies added, one without its add options, which starts no script; and
+# deleted: with its file, without, and with an original language that has no
+# code (Unknown, Flemish: no script) or an empty one (Brazilian Portuguese).
+movie-lookup-route-tmdb GET /api/v3/movie/lookup/tmdb?tmdbId=438631
+movie-add POST /api/v3/movie ../golden-notifications/bodies/movie-add.json
+sleep 5
+script script-movie-add
+movie-lookup-bare GET /api/v3/movie/lookup/tmdb?tmdbId=335984
+movie-add-bare POST /api/v3/movie ../golden-notifications/bodies/movie-add-bare.json
+sleep 5
+script script-movie-add-bare
+movie-delete DELETE /api/v3/movie/20?deleteFiles=true
+sleep 4
+script script-movie-delete
+movie-delete-kept DELETE /api/v3/movie/10?deleteFiles=false
+sleep 4
+script script-movie-delete-kept
+movie-delete-unknown DELETE /api/v3/movie/14?deleteFiles=false
+movie-delete-flemish DELETE /api/v3/movie/15?deleteFiles=false
+sleep 4
+script script-no-language-code
+movie-delete-brazilian DELETE /api/v3/movie/16?deleteFiles=false
+sleep 4
+script script-empty-language-code
+
+# Manual Interaction Required: a download put in the client by hand that
+# matches no movie, then one whose file cannot be imported.
+mock - GET /sabnzbd/api?mode=addurl&name=http://127.0.0.1:18989/x/Unknown.Movie.1987.720p.WEB.h264-GRP.nzb&cat=movies&apikey=0123456789abcdef0123456789abcdef
+mock - POST /mock/sabnzbd/complete?title=Unknown.Movie.1987.720p.WEB.h264-GRP&clip=episode
+unknown-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 8
+script script-manual-interaction-unknown
+mock - GET /sabnzbd/api?mode=addurl&name=http://127.0.0.1:18989/x/Batman.Begins.2005.480p.WEB.h264-GRP.nzb&cat=movies&apikey=0123456789abcdef0123456789abcdef
+mock - POST /mock/sabnzbd/complete?title=Batman.Begins.2005.480p.WEB.h264-GRP&clip=episode
+known-refresh POST /api/v3/command ../golden/bodies/command-refresh-downloads.json
+sleep 8
+script script-manual-interaction

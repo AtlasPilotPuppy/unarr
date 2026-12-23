@@ -1,0 +1,48 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_download_client": "Mock SABnzbd",
+      "sonarr_download_client_type": "SABnzbd",
+      "sonarr_download_id": "SABnzbd_nzo_mock2",
+      "sonarr_eventtype": "Grab",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_release_absoluteepisodenumbers": "1",
+      "sonarr_release_customformat": "AMZN|Language not Italian|WEB Tier 01",
+      "sonarr_release_customformatscore": "-10000",
+      "sonarr_release_episodeairdates": "2025-01-09",
+      "sonarr_release_episodeairdatesutc": "01/10/2025 02:00:00",
+      "sonarr_release_episodecount": "1",
+      "sonarr_release_episodenumbers": "1",
+      "sonarr_release_episodeoverviews": "While attempting to distract himself from the anniversary of his mentor’s death, Dr. Robby introduces a fresh batch of interns to life in the ER.",
+      "sonarr_release_episodetitles": "7:00 A.M.",
+      "sonarr_release_indexer": "Mock Newznab (Prowlarr)",
+      "sonarr_release_indexerflags": "0",
+      "sonarr_release_quality": "WEBDL-1080p",
+      "sonarr_release_qualityversion": "1",
+      "sonarr_release_releasegroup": "FLUX",
+      "sonarr_release_releasetype": "SingleEpisode",
+      "sonarr_release_seasonnumber": "1",
+      "sonarr_release_size": "2684354560",
+      "sonarr_release_title": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "sonarr_series_genres": "Drama",
+      "sonarr_series_id": "1",
+      "sonarr_series_imdbid": "tt31938062",
+      "sonarr_series_originallanguage": "eng",
+      "sonarr_series_tags": "ita|usenet-only",
+      "sonarr_series_title": "The Pitt",
+      "sonarr_series_titleslug": "the-pitt",
+      "sonarr_series_tmdbid": "250307",
+      "sonarr_series_tvdbid": "448176",
+      "sonarr_series_tvmazeid": "75632",
+      "sonarr_series_type": "Standard",
+      "sonarr_series_year": "2025"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:02:50Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

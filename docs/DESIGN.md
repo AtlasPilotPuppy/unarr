@@ -3412,9 +3412,11 @@ for ever if it does not.
   Sonarr fails and does not start the script. Arguments left in the
   settings of an old connection are not passed, with a warning: Sonarr
   refuses to save them and still passes the stored ones. Dates are always
-  written as Sonarr's container writes them (`12/21/2026 09:00:00`),
-  whatever the locale. A path that is not absolute is refused with a 400
-  that says so.
+  written as the original writes them without a locale
+  (`12/21/2026 09:00:00`). With one it follows it: `12/21/2026 9:00:00 AM`
+  with `LANG=en_US.UTF-8` (Sonarr without the last space, Lidarr with a
+  narrow no-break one), `21.12.2026 09:00:00` with `LANG=de_DE.UTF-8`. A path that is not absolute is refused with a 400
+  that says so, and so is an empty one, where the originals answer 500.
 - **Kept as Sonarr's.** Variable names reach the script in lower case, and
   a missing value as an empty one. An exit code other than 0 is a failure
   in *Test* only. Manual Interaction Required for a download that matches
@@ -3431,7 +3433,9 @@ for ever if it does not.
   whose original language is unknown or Flemish fails before the script
   starts, and so does Movie Added for a movie without its add options. A
   list of movies added together stops, for a connection, at the first one
-  its script cannot start for.
+  its script cannot start for. Health Issue says "All download clients are
+  unavailable due to failures" where Radarr 7, which lost that text, gives
+  its key, `DownloadClientStatusCheckAllClientMessage`.
 - **Prowlarr.** The same runner, limits, settings and *Test*, with the
   variables of its own `CustomScript`. Its original runs a grab's script
   inside the application's download request, which is answered when the
@@ -3455,6 +3459,15 @@ for ever if it does not.
   `lidarr_release_customformat` is empty, since Unarr's Lidarr matches no
   custom format. *On Track Retag* reaches the scripts alone, and an import
   tells it after the files are stored, before *On Release Import*.
+  An artist deleted sends *On Artist Delete*, then *On Album Delete* for
+  each of its albums.
+- **Checked against the originals.** `tests/fixtures/<app>/golden-script`
+  holds what a script received from each pinned original, event by event,
+  and `golden-script-health` the health events, which the originals send
+  only after 15 minutes. `make golden-script APP=<app>` records them;
+  `crates/unarr-api/tests/custom_script_goldens.rs` gives Unarr the same
+  requests and compares every variable. Its exceptions are the differences
+  above. Application Update was not recorded.
 - **How it is done.** `notifications/script.rs` is the part the four
   personalities share (`run`, `Variables`, `Scripts`).
   `notifications/custom_script.rs` has Sonarr's variables, and what the

@@ -1,0 +1,130 @@
+{
+  "body": {
+    "body": {
+      "files": [
+        {
+          "albumId": 471,
+          "albumReleaseId": 6240,
+          "artistId": 27,
+          "disableReleaseSwitching": false,
+          "downloadId": "1E80FC7CE25682AF0F763F00935EB1F31570F6C3",
+          "indexerFlags": 0,
+          "path": "/downloads/music/ascending-untagged/track01.mp3",
+          "quality": {
+            "quality": {
+              "id": 22,
+              "name": "MP3-128"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "trackIds": [
+            87636
+          ]
+        },
+        {
+          "albumId": 471,
+          "albumReleaseId": 6240,
+          "artistId": 27,
+          "disableReleaseSwitching": false,
+          "downloadId": "1E80FC7CE25682AF0F763F00935EB1F31570F6C3",
+          "indexerFlags": 0,
+          "path": "/downloads/music/ascending-untagged/track02.mp3",
+          "quality": {
+            "quality": {
+              "id": 22,
+              "name": "MP3-128"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "trackIds": [
+            87637
+          ]
+        },
+        {
+          "albumId": 471,
+          "albumReleaseId": 6240,
+          "artistId": 27,
+          "disableReleaseSwitching": false,
+          "downloadId": "1E80FC7CE25682AF0F763F00935EB1F31570F6C3",
+          "indexerFlags": 0,
+          "path": "/downloads/music/ascending-untagged/track03.mp3",
+          "quality": {
+            "quality": {
+              "id": 22,
+              "name": "MP3-128"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "trackIds": [
+            87638
+          ]
+        },
+        {
+          "albumId": 471,
+          "albumReleaseId": 6240,
+          "artistId": 27,
+          "disableReleaseSwitching": false,
+          "downloadId": "1E80FC7CE25682AF0F763F00935EB1F31570F6C3",
+          "indexerFlags": 0,
+          "path": "/downloads/music/ascending-untagged/track04.mp3",
+          "quality": {
+            "quality": {
+              "id": 22,
+              "name": "MP3-128"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "trackIds": [
+            87639
+          ]
+        }
+      ],
+      "importMode": "auto",
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "name": "ManualImport",
+      "replaceExistingFiles": false,
+      "requiresDiskAccess": true,
+      "sendUpdatesToClient": true,
+      "suppressMessages": false,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Manual Import",
+    "id": 522756,
+    "name": "ManualImport",
+    "priority": "high",
+    "queued": "2026-12-23T01:59:38Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "started": "2026-12-23T01:59:38Z",
+    "stateChangeTime": "2026-12-23T01:59:38Z",
+    "status": "started",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T01:59:38Z",
+  "request": {
+    "body": "../golden-import/bodies/command-manual-import.json",
+    "method": "POST",
+    "path": "/api/v1/command"
+  },
+  "status": 201
+}

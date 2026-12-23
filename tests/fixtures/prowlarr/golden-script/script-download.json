@@ -1,0 +1,64 @@
+{
+  "body": [
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_download_client": "",
+      "prowlarr_download_client_type": "",
+      "prowlarr_download_id": "",
+      "prowlarr_eventtype": "Grab",
+      "prowlarr_host": "localhost",
+      "prowlarr_instancename": "Prowlarr",
+      "prowlarr_redirect": "True",
+      "prowlarr_release_categories": "",
+      "prowlarr_release_genres": "",
+      "prowlarr_release_indexer": "NZBgeek",
+      "prowlarr_release_indexerflags": "",
+      "prowlarr_release_publishdate": "0001-01-01T00:00:00Z",
+      "prowlarr_release_size": "",
+      "prowlarr_release_title": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "prowlarr_source": "Other"
+    },
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_download_client": "",
+      "prowlarr_download_client_type": "",
+      "prowlarr_download_id": "",
+      "prowlarr_eventtype": "Grab",
+      "prowlarr_host": "localhost",
+      "prowlarr_instancename": "Prowlarr",
+      "prowlarr_redirect": "False",
+      "prowlarr_release_categories": "",
+      "prowlarr_release_genres": "",
+      "prowlarr_release_indexer": "TheRarBg",
+      "prowlarr_release_indexerflags": "",
+      "prowlarr_release_publishdate": "0001-01-01T00:00:00Z",
+      "prowlarr_release_size": "",
+      "prowlarr_release_title": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "prowlarr_source": "Other"
+    },
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_download_client": "",
+      "prowlarr_download_client_type": "",
+      "prowlarr_download_id": "",
+      "prowlarr_eventtype": "Grab",
+      "prowlarr_host": "localhost",
+      "prowlarr_instancename": "Prowlarr",
+      "prowlarr_redirect": "False",
+      "prowlarr_release_categories": "",
+      "prowlarr_release_genres": "",
+      "prowlarr_release_indexer": "TheRarBg",
+      "prowlarr_release_indexerflags": "",
+      "prowlarr_release_publishdate": "0001-01-01T00:00:00Z",
+      "prowlarr_release_size": "",
+      "prowlarr_release_title": "The.Pitt",
+      "prowlarr_source": "Other"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:34Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

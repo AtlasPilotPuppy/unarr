@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "HealthIssue",
+      "radarr_health_issue_level": "Error",
+      "radarr_health_issue_message": "DownloadClientStatusCheckAllClientMessage",
+      "radarr_health_issue_type": "DownloadClientStatusCheck",
+      "radarr_health_issue_wiki": "https://wiki.servarr.com/radarr/system#download-clients-are-unavailable-due-to-failures",
+      "radarr_instancename": "Radarr"
+    },
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "HealthIssue",
+      "radarr_health_issue_level": "Error",
+      "radarr_health_issue_message": "Unable to communicate with Nzbget 1. Name or service not known (nzbget.invalid:6789)",
+      "radarr_health_issue_type": "DownloadClientCheck",
+      "radarr_health_issue_wiki": "https://wiki.servarr.com/radarr/system#unable-to-communicate-with-download-client",
+      "radarr_instancename": "Radarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:25Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

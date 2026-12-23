@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_eventtype": "HealthRestored",
+      "sonarr_health_restored_level": "Error",
+      "sonarr_health_restored_message": "All download clients are unavailable due to failures",
+      "sonarr_health_restored_type": "DownloadClientStatusCheck",
+      "sonarr_health_restored_wiki": "https://wiki.servarr.com/sonarr/system#download-clients-are-unavailable-due-to-failures",
+      "sonarr_instancename": "Sonarr"
+    },
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_eventtype": "HealthIssue",
+      "sonarr_health_issue_level": "Warning",
+      "sonarr_health_issue_message": "Indexers with invalid download clients: Torznab 14.",
+      "sonarr_health_issue_type": "IndexerDownloadClientCheck",
+      "sonarr_health_issue_wiki": "https://wiki.servarr.com/sonarr/system#invalid-indexer-download-client-setting",
+      "sonarr_instancename": "Sonarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:46Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

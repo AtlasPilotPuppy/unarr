@@ -1,0 +1,24 @@
+{
+  "body": {
+    "age": 0,
+    "ageHours": 0,
+    "ageMinutes": 0,
+    "fileName": "",
+    "guid": "http://127.0.0.1:18989/torznab/details/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6",
+    "imdbId": 0,
+    "indexerId": 23,
+    "protocol": "unknown",
+    "publishDate": "0001-01-01T00:00:00Z",
+    "size": 0,
+    "tmdbId": 0,
+    "tvMazeId": 0,
+    "tvdbId": 0
+  },
+  "recordedAt": "2026-12-23T01:58:37Z",
+  "request": {
+    "body": "../golden/bodies/search-grab-torrent.json",
+    "method": "POST",
+    "path": "/api/v1/search"
+  },
+  "status": 200
+}

@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "HealthIssue",
+      "lidarr_health_issue_level": "Error",
+      "lidarr_health_issue_message": "All download clients are unavailable due to failures",
+      "lidarr_health_issue_type": "DownloadClientStatusCheck",
+      "lidarr_health_issue_wiki": "https://wiki.servarr.com/lidarr/system#download-clients-are-unavailable-due-to-failures",
+      "lidarr_instancename": "Lidarr"
+    },
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "HealthIssue",
+      "lidarr_health_issue_level": "Error",
+      "lidarr_health_issue_message": "Unable to communicate with Nzbget 1. Name or service not known (nzbget.invalid:6789)",
+      "lidarr_health_issue_type": "DownloadClientCheck",
+      "lidarr_health_issue_wiki": "https://wiki.servarr.com/lidarr/system#unable-to-communicate-with-download-client",
+      "lidarr_instancename": "Lidarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:24Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

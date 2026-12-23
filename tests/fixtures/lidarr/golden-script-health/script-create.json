@@ -1,0 +1,73 @@
+{
+  "body": {
+    "configContract": "CustomScriptSettings",
+    "fields": [
+      {
+        "advanced": false,
+        "isFloat": false,
+        "label": "Path",
+        "name": "path",
+        "order": 0,
+        "privacy": "normal",
+        "type": "filePath",
+        "value": "/config/scripts/record.py"
+      },
+      {
+        "advanced": false,
+        "helpText": "Arguments to pass to the script",
+        "hidden": "hiddenIfNotSet",
+        "isFloat": false,
+        "label": "Arguments",
+        "name": "arguments",
+        "order": 1,
+        "privacy": "normal",
+        "type": "textbox",
+        "value": ""
+      }
+    ],
+    "id": 3,
+    "implementation": "CustomScript",
+    "implementationName": "Custom Script",
+    "includeHealthWarnings": true,
+    "infoLink": "https://wiki.servarr.com/lidarr/supported#customscript",
+    "message": {
+      "message": "Testing will execute the script with the EventType set to Test, ensure your script handles this correctly",
+      "type": "warning"
+    },
+    "name": "Recorder",
+    "onAlbumDelete": true,
+    "onApplicationUpdate": true,
+    "onArtistAdd": true,
+    "onArtistDelete": true,
+    "onDownloadFailure": false,
+    "onGrab": true,
+    "onHealthIssue": true,
+    "onHealthRestored": true,
+    "onImportFailure": false,
+    "onReleaseImport": true,
+    "onRename": true,
+    "onTrackRetag": true,
+    "onUpgrade": true,
+    "supportsOnAlbumDelete": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnArtistAdd": true,
+    "supportsOnArtistDelete": true,
+    "supportsOnDownloadFailure": false,
+    "supportsOnGrab": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnImportFailure": false,
+    "supportsOnReleaseImport": true,
+    "supportsOnRename": true,
+    "supportsOnTrackRetag": true,
+    "supportsOnUpgrade": true,
+    "tags": []
+  },
+  "recordedAt": "2026-12-23T01:43:49Z",
+  "request": {
+    "body": "../../custom-script/bodies/create.json",
+    "method": "POST",
+    "path": "/api/v1/notification"
+  },
+  "status": 201
+}

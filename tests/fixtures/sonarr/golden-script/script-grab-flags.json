@@ -1,0 +1,48 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_download_client": "Mock qBittorrent",
+      "sonarr_download_client_type": "qBittorrent",
+      "sonarr_download_id": "ABCB8F8AC2F2BDCB5DD1E346470E4370770656D1",
+      "sonarr_eventtype": "Grab",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_release_absoluteepisodenumbers": ",",
+      "sonarr_release_customformat": "Language not Italian",
+      "sonarr_release_customformatscore": "-10000",
+      "sonarr_release_episodeairdates": "2025-03-04,2025-03-04",
+      "sonarr_release_episodeairdatesutc": "03/05/2025 02:00:00,03/05/2025 02:48:00",
+      "sonarr_release_episodecount": "2",
+      "sonarr_release_episodenumbers": "1,2",
+      "sonarr_release_episodeoverviews": "Longtime rivals Matt Murdock and Wilson Fisk attempt to move past their darker personas to serve New York, but their pasts resurface, reintroducing the world of Daredevil.|Matt Murdock takes on a new client, Hector Ayala. But this local hero from the Heights is more than he claims to be. Fisk learns the power of optics in his new and very public role.",
+      "sonarr_release_episodetitles": "Heaven's Half Hour|Optics",
+      "sonarr_release_indexer": "Pushed",
+      "sonarr_release_indexerflags": "Freeleech, Internal",
+      "sonarr_release_quality": "WEBDL-1080p",
+      "sonarr_release_qualityversion": "1",
+      "sonarr_release_releasegroup": "GRP",
+      "sonarr_release_releasetype": "MultiEpisode",
+      "sonarr_release_seasonnumber": "1",
+      "sonarr_release_size": "2684354560",
+      "sonarr_release_title": "Daredevil.Born.Again.S01E01E02.1080p.WEB.H264-GRP",
+      "sonarr_series_genres": "Action|Drama",
+      "sonarr_series_id": "2",
+      "sonarr_series_imdbid": "tt18923754",
+      "sonarr_series_originallanguage": "eng",
+      "sonarr_series_tags": "",
+      "sonarr_series_title": "Daredevil: Born Again",
+      "sonarr_series_titleslug": "daredevil-born-again",
+      "sonarr_series_tmdbid": "202555",
+      "sonarr_series_tvdbid": "422712",
+      "sonarr_series_tvmazeid": "63234",
+      "sonarr_series_type": "Standard",
+      "sonarr_series_year": "2025"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:03:19Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

@@ -1,0 +1,18 @@
+{
+  "body": [
+    {
+      "attemptedValue": "one two",
+      "errorMessage": "Arguments are no longer supported for custom scripts",
+      "isWarning": false,
+      "propertyName": "Arguments",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:30Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-arguments.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

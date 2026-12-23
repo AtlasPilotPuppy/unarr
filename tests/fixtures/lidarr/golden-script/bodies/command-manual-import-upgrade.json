@@ -1,0 +1,30 @@
+{
+ "name": "ManualImport",
+ "importMode": "auto",
+ "replaceExistingFiles": true,
+ "files": [
+  {
+   "path": "/downloads/music/remixes-flac/01.flac",
+   "artistId": 27,
+   "albumId": 1344,
+   "albumReleaseId": 13520,
+   "trackIds": [
+    229235
+   ],
+   "quality": {
+    "quality": {
+     "id": 21,
+     "name": "FLAC 24bit"
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "indexerFlags": 0,
+   "downloadId": "4097B07ADB2EED7375E506280C19DDC24503CE6F",
+   "disableReleaseSwitching": false
+  }
+ ]
+}

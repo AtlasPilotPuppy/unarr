@@ -1,0 +1,50 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_download_client": "",
+      "radarr_download_client_type": "",
+      "radarr_download_id": "",
+      "radarr_eventtype": "Download",
+      "radarr_instancename": "Radarr",
+      "radarr_isupgrade": "False",
+      "radarr_movie_genres": "",
+      "radarr_movie_id": "10",
+      "radarr_movie_imdbid": "",
+      "radarr_movie_in_cinemas_date": "",
+      "radarr_movie_originallanguage": "eng",
+      "radarr_movie_path": "/movies/Backcountry (2015)",
+      "radarr_movie_physical_release_date": "",
+      "radarr_movie_tags": "ita",
+      "radarr_movie_title": "Backcountry",
+      "radarr_movie_tmdbid": "228973",
+      "radarr_movie_year": "2015",
+      "radarr_moviefile_customformat": "AAC|Language not Italian",
+      "radarr_moviefile_customformatscore": "-10000",
+      "radarr_moviefile_id": "407",
+      "radarr_moviefile_mediainfo_audiochannels": "1",
+      "radarr_moviefile_mediainfo_audiocodec": "AAC",
+      "radarr_moviefile_mediainfo_audiolanguages": "eng",
+      "radarr_moviefile_mediainfo_height": "64",
+      "radarr_moviefile_mediainfo_languages": "eng",
+      "radarr_moviefile_mediainfo_subtitles": "eng",
+      "radarr_moviefile_mediainfo_videocodec": "x264",
+      "radarr_moviefile_mediainfo_videodynamicrangetype": "",
+      "radarr_moviefile_mediainfo_width": "64",
+      "radarr_moviefile_path": "/movies/Backcountry (2015)/Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "radarr_moviefile_quality": "Bluray-1080p",
+      "radarr_moviefile_qualityversion": "1",
+      "radarr_moviefile_relativepath": "Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "radarr_moviefile_releasegroup": "GRP",
+      "radarr_moviefile_scenename": "Backcountry.2015.1080p.BluRay.x264-GRP",
+      "radarr_moviefile_sourcefolder": "/downloads/manual/Backcountry.2015.1080p.BluRay.x264-GRP",
+      "radarr_moviefile_sourcepath": "/downloads/manual/Backcountry.2015.1080p.BluRay.x264-GRP/Backcountry.2015.1080p.BluRay.x264-GRP.mkv"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:22Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

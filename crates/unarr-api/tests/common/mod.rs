@@ -375,6 +375,13 @@ pub fn load_goldens(golden_dir: &std::path::Path) -> Vec<Golden> {
             });
             continue;
         }
+        // `script <name>`: the environments a *Custom Script* was started
+        // with since the last such line (`custom_script_goldens.rs`).
+        let line = match line.strip_prefix("script ") {
+            Some(name) => format!("{} script runs", name.trim()),
+            None => line.to_string(),
+        };
+        let line = line.as_str();
         // `mock <name> METHOD path [body]`: for the mock services; `-` as
         // the name means the answer was not recorded.
         let (to_mock, line) = match line.strip_prefix("mock ") {
@@ -941,6 +948,39 @@ pub async fn plex_actions_answer_as_the_originals(app: &axum::Router, product: &
             "{name}"
         );
     }
+}
+
+/// A stand-in `fpcalc` answering as the original's does for the clips,
+/// by the track number in the file's name (`tests/fixtures/music/fingerprints.json`).
+pub fn fpcalc_stand_in(dir: &std::path::Path) -> std::path::PathBuf {
+    let known: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tests/fixtures/music/fingerprints.json"),
+        )
+        .expect("the clips' fingerprints"),
+    )
+    .expect("fingerprints.json");
+    let mut cases = String::new();
+    for n in ["01", "02", "03", "04"] {
+        let fp = &known[n];
+        cases.push_str(&format!(
+            "  *{n}*) echo '{{\"duration\": {}, \"fingerprint\": \"{}\"}}' ;;\n",
+            fp["duration"],
+            fp["fingerprint"].as_str().expect("a fingerprint")
+        ));
+    }
+    let script = dir.join("fpcalc");
+    std::fs::write(
+        &script,
+        format!(
+            "#!/bin/sh\nif [ \"$1\" = -version ]; then echo 'fpcalc version 1.6.0'; exit 0; fi\nfor f; do :; done\ncase \"$(basename \"$f\")\" in\n{cases}  *) exit 2 ;;\nesac\n"
+        ),
+    )
+    .expect("the stand-in");
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).expect("executable");
+    script
 }
 
 /// The goldens with media info or a file name in them say `x264` where the

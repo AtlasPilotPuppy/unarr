@@ -1,0 +1,32 @@
+{
+  "body": [
+    {
+      "lidarr_addedtrackpaths": "/music/Franz Ferdinand/Franz Ferdinand - Remixes - 01 - The Fallen (Ruined by Justice).mp3|/music/Franz Ferdinand/Franz Ferdinand - Remixes - 02 - I’m Your Villain (Remixed by Lindstrom).mp3|/music/Franz Ferdinand/Franz Ferdinand - Remixes - 03 - Do You Want To (Erol Alkan’s Glam Racket).mp3|/music/Franz Ferdinand/Franz Ferdinand - Remixes - 04 - Outsiders (Remixed by Isolée).mp3",
+      "lidarr_album_id": "1344",
+      "lidarr_album_mbid": "9c03cd1a-4bde-30ca-b06a-e62dfc066b11",
+      "lidarr_album_overview": "",
+      "lidarr_album_releasedate": "",
+      "lidarr_album_title": "Remixes",
+      "lidarr_albumrelease_mbid": "6157b318-0987-4f51-8d5c-b301b6fd6998",
+      "lidarr_applicationurl": "",
+      "lidarr_artist_genres": "Indie Rock|Post-Punk Revival|Dance-Punk|Art Rock|Alternative Dance|Alternative Rock|Post-Punk|New Wave|Rock|Indietronica|Dance-Rock|Indie Pop|Britpop|Pop",
+      "lidarr_artist_id": "27",
+      "lidarr_artist_mbid": "aa7a2827-f74b-473c-bd79-03d065835cf7",
+      "lidarr_artist_name": "Franz Ferdinand",
+      "lidarr_artist_path": "/music/Franz Ferdinand",
+      "lidarr_artist_tags": "ita|usenet-only",
+      "lidarr_artist_type": "Group",
+      "lidarr_download_client": "Mock qBittorrent",
+      "lidarr_download_client_type": "qBittorrent",
+      "lidarr_download_id": "BF427C385D8B89824CACC3FE082DC783FF2A18B9",
+      "lidarr_eventtype": "AlbumDownload",
+      "lidarr_instancename": "Lidarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:52Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

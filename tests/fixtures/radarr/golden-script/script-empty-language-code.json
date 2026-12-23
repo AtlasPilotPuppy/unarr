@@ -1,0 +1,26 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "MovieDelete",
+      "radarr_instancename": "Radarr",
+      "radarr_movie_deletedfiles": "False",
+      "radarr_movie_genres": "Comedy",
+      "radarr_movie_id": "16",
+      "radarr_movie_imdbid": "tt1489887",
+      "radarr_movie_originallanguage": "",
+      "radarr_movie_overview": "Two academic teenage superstars realize, on the eve of their high school graduation, that they should have worked less and played more. Determined to never fall short of their peers, the girls set out on a mission to cram four years of fun into one night.",
+      "radarr_movie_path": "/movies/Booksmart (2019)",
+      "radarr_movie_tags": "",
+      "radarr_movie_title": "Booksmart",
+      "radarr_movie_tmdbid": "505600",
+      "radarr_movie_year": "2019"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:00:00Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

@@ -1,0 +1,40 @@
+{
+ "onGrab": true,
+ "onDownload": true,
+ "onUpgrade": true,
+ "onRename": true,
+ "onSeriesAdd": true,
+ "onSeriesDelete": true,
+ "onEpisodeFileDelete": true,
+ "onEpisodeFileDeleteForUpgrade": true,
+ "onImportComplete": true,
+ "onManualInteractionRequired": true,
+ "onMovieAdded": true,
+ "onMovieDelete": true,
+ "onMovieFileDelete": true,
+ "onMovieFileDeleteForUpgrade": true,
+ "onReleaseImport": true,
+ "onArtistAdd": true,
+ "onArtistDelete": true,
+ "onAlbumDelete": true,
+ "onTrackRetag": true,
+ "includeManualGrabs": true,
+ "onHealthIssue": true,
+ "onHealthRestored": true,
+ "includeHealthWarnings": true,
+ "onApplicationUpdate": true,
+ "tags": [],
+ "name": "Recorder",
+ "implementation": "CustomScript",
+ "configContract": "CustomScriptSettings",
+ "fields": [
+  {
+   "name": "path",
+   "value": "scripts/record.py"
+  },
+  {
+   "name": "arguments",
+   "value": ""
+  }
+ ]
+}
