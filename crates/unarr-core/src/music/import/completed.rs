@@ -119,7 +119,7 @@ fn empty_result_issue(folder: &str) -> Option<TrackImportResult> {
 }
 
 /// `ShouldDeleteFolder`: no audio file and no large archive left.
-pub(crate) fn should_delete_folder(folder: &str) -> bool {
+fn should_delete_folder(folder: &str) -> bool {
     if !Path::new(folder).is_dir() {
         return false;
     }
@@ -140,6 +140,22 @@ pub(crate) fn should_delete_folder(folder: &str) -> bool {
         return false;
     }
     true
+}
+
+/// The folder of an import that is done, deleted if `ShouldDeleteFolder`
+/// says so by now. A failure leaves it there.
+pub async fn delete_imported_folder(folder: String) {
+    let deleted = tokio::task::spawn_blocking(move || {
+        if !should_delete_folder(&folder) {
+            return Ok(());
+        }
+        tracing::debug!("Deleting folder after importing valid files");
+        std::fs::remove_dir_all(&folder)
+    })
+    .await;
+    if let Err(e) = deleted.map_err(std::io::Error::from).and_then(|r| r) {
+        tracing::debug!(error = %e, "Unable to delete folder after importing");
+    }
 }
 
 /// `ProcessPath(path, importMode, artist, downloadClientItem)` for a
@@ -173,20 +189,16 @@ pub fn process_path(
         let folder_info = crate::music::parser::parse_album_title(crate::mediafiles::file_name(path));
         let files = decide::filter_files(path, decide::audio_files(Path::new(path), true));
         let decisions = decide::import_decisions(env, files, &overrides, item, folder_info.as_ref(), &config);
-        let (mut results, events) = approve::import(env, decisions, true, item, mode);
+        let (mut results, mut events) = approve::import(env, decisions, true, item, mode);
         let mode = match mode {
             ImportMode::Auto if item.is_none_or(|i| i.can_move_files) => ImportMode::Move,
             ImportMode::Auto => ImportMode::Copy,
             m => m,
         };
-        if mode == ImportMode::Move
-            && results.iter().any(|r| r.result() == ImportResultType::Imported)
-            && should_delete_folder(path)
-        {
-            tracing::debug!("Deleting folder after importing valid files");
-            if let Err(e) = std::fs::remove_dir_all(path) {
-                tracing::debug!(error = %e, "Unable to delete folder after importing");
-            }
+        if mode == ImportMode::Move && results.iter().any(|r| r.result() == ImportResultType::Imported) {
+            events.push(MusicImportEvent::FolderImported {
+                folder: path.to_string(),
+            });
         } else if results.is_empty() {
             results.extend(empty_result_issue(path));
         }
@@ -560,7 +572,7 @@ async fn download_completed(
 /// whose notifications are out: the client told, the item removed when its
 /// client is set to. A script may have held them for minutes: the item is
 /// the one a refresh read last.
-async fn complete(downloads: &MusicDownloads, t: TrackedAlbumDownload, now: DateTime<Utc>) {
+pub async fn complete(downloads: &MusicDownloads, t: TrackedAlbumDownload, now: DateTime<Utc>) {
     let state = t.state;
     let mut t = downloads.tracked(t.download_id()).unwrap_or(t);
     t.state = state;

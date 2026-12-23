@@ -10,7 +10,6 @@ use rusqlite::Connection;
 use super::aggregate;
 use super::approve;
 use super::decide::{self, Environment, Probes};
-use super::downloaded;
 use super::events::{self, DownloadCompleted, Events, ImportEvent, UntrackedDownloadCompleted};
 use super::local::{
     ImportDecision, ImportMode, ImportRejection, ImportResultType, LocalEpisode, RejectionReason,
@@ -785,13 +784,11 @@ pub fn execute(
             .or(Some(&tracked.item))
             .and_then(|i| i.output_path.clone())
             .unwrap_or_default();
-        if Path::new(&output_path).is_dir()
-            && downloaded::should_delete_folder(&output_path, &imported_series)
-            && tracked.item.can_move_files
-        {
-            if let Err(e) = std::fs::remove_dir_all(&output_path) {
-                tracing::debug!(error = %e, "unable to remove the download folder {output_path}");
-            }
+        if Path::new(&output_path).is_dir() && tracked.item.can_move_files {
+            outcome.events.push(ImportEvent::FolderImported {
+                folder: output_path,
+                series: Box::new(imported_series.clone()),
+            });
         }
         let imported_results: Vec<&super::local::ImportResult> = results
             .iter()

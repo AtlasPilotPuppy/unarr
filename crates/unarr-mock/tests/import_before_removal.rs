@@ -1,7 +1,8 @@
 //! A completed download leaves its client only once the notifications of its
 //! import are out, scripts included, as in the originals: a script may read
-//! the download's own files. The three applications, the automatic import
-//! and the manual one, on the fixture libraries and the mock clients.
+//! the download's own files. Nor does the import delete the download's
+//! folder before. The three applications, the automatic import and the
+//! manual one, on the fixture libraries and the mock clients.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt;
@@ -26,7 +27,7 @@ use unarr_core::music::commands::MusicSide;
 use unarr_core::music::downloads::MusicDownloads;
 use unarr_core::music::search::MusicSearchService;
 use unarr_core::{store, Personality};
-use unarr_mock::clients::{Item, ItemState};
+use unarr_mock::clients::{Item, ItemState, MOCK_PASSWORD, MOCK_USER};
 use unarr_mock::{fixtures_dir, Mock, MockDirs, API_KEY};
 
 fn now() -> DateTime<Utc> {
@@ -131,8 +132,16 @@ impl Stage {
     /// A download its client has finished. An archive stays in its folder
     /// after the import, so the folder is there until the client drops it.
     fn completed(&self, id: &str, title: &str, files: &[(&str, &str)]) -> PathBuf {
+        self.completed_in("sabnzbd", id, title, files)
+    }
+
+    fn completed_in(&self, client: &str, id: &str, title: &str, files: &[(&str, &str)]) -> PathBuf {
         let mut clients = self.mock.clients();
-        clients.sabnzbd.push(Item {
+        let items = match client {
+            "sabnzbd" => &mut clients.sabnzbd,
+            _ => &mut clients.qbittorrent,
+        };
+        let item = Item {
             id: id.into(),
             number: 1,
             title: title.into(),
@@ -145,17 +154,14 @@ impl Stage {
             state: ItemState::Downloading,
             paused: false,
             added_with: BTreeMap::new(),
-        });
+        };
+        items.push(item.clone());
         let query = files
             .iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect();
-        assert!(clients.advance_with("sabnzbd", id, ItemState::Completed, &query));
-        let folder = self
-            .root
-            .join("downloads/complete")
-            .join(self.category)
-            .join(title);
+        assert!(clients.advance_with(client, id, ItemState::Completed, &query));
+        let folder = PathBuf::from(clients.complete_dir(client, &item));
         // A `.flv` is never a sample, so its length is not asked of ffprobe,
         // which the machine may not have.
         let clip = folder.join(format!("{title}.mkv"));
@@ -164,6 +170,27 @@ impl Stage {
         }
         let archive = std::fs::File::create(folder.join("left.rar")).unwrap();
         archive.set_len(11 * 1024 * 1024).unwrap();
+        folder
+    }
+
+    /// A finished download with an `.nfo` beside its files and no archive:
+    /// the import deletes its folder, and the client, told to keep what it
+    /// has, does not.
+    async fn completed_with_nfo(&self, title: &str, files: &[(&str, &str)]) -> PathBuf {
+        let folder = self.completed("nzo_1", title, files);
+        std::fs::remove_file(folder.join("left.rar")).unwrap();
+        std::fs::write(folder.join("left.nfo"), "x").unwrap();
+        self.db
+            .call(|conn| {
+                conn.execute(
+                    "UPDATE providers SET attributes = json_set(attributes, '$.removeCompletedDownloads', json('false'))
+                     WHERE kind = 'downloadClient'",
+                    [],
+                )?;
+                Ok(())
+            })
+            .await
+            .unwrap();
         folder
     }
 
@@ -334,11 +361,15 @@ async fn run(runtime: &Runtime, body: CommandBody) -> CommandModel {
 }
 
 fn manual(app: Personality, file: Value) -> CommandBody {
+    manual_in(app, "copy", file)
+}
+
+fn manual_in(app: Personality, mode: &str, file: Value) -> CommandBody {
     CommandBody::parse_for(
         app,
         "ManualImport",
         // Lidarr notifies of a manual import only when it replaces.
-        &json!({"importMode": "copy", "replaceExistingFiles": true, "files": [file]}),
+        &json!({"importMode": mode, "replaceExistingFiles": true, "files": [file]}),
     )
     .unwrap()
 }
@@ -355,6 +386,10 @@ there downloads/complete/tv/The.Pitt.S01E01.1080p.WEB.H264-GROUP/left.rar folder
 
 /// How many downloads the client still has on disk, as a script sees them.
 const COUNT: &str = r#"cd "$(dirname "$0")" && ls downloads/complete/*/*/left.rar | wc -l >> seen"#;
+
+/// Whether the `.nfo` the import leaves is in the download's folder.
+const NFO: &str = r#"cd "$(dirname "$0")"
+if ls downloads/complete/*/*/left.nfo; then echo there >> seen; else echo gone >> seen; fi"#;
 
 const PITT: &str = "The.Pitt.S01E01.1080p.WEB.H264-GROUP";
 
@@ -403,7 +438,9 @@ async fn a_slow_script_leaves_the_downloads_in_order() {
     stage
         .script("cd \"$(dirname \"$0\")\"\necho x >> started\nwhile [ ! -e go ]; do sleep 0.05; done")
         .await;
-    stage.completed("nzo_1", PITT, &[]);
+    let folder = stage.completed("nzo_1", PITT, &[]);
+    // Without its archive, the import deletes the folder.
+    std::fs::remove_file(folder.join("left.rar")).unwrap();
     let (runtime, downloads) = stage.sonarr().await;
     downloads.refresh(now()).await.unwrap();
     runtime
@@ -429,6 +466,7 @@ async fn a_slow_script_leaves_the_downloads_in_order() {
         );
         assert!(downloads.queue().is_empty());
         assert_eq!(stage.held(), ["nzo_1"]);
+        assert!(folder.exists());
         downloads.refresh(now()).await.unwrap();
     }
 
@@ -440,6 +478,7 @@ async fn a_slow_script_leaves_the_downloads_in_order() {
     let (runtime, _) = stage.sonarr().await;
     run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
     assert!(stage.held().is_empty(), "removed at the next run");
+    assert!(!folder.exists());
     assert_eq!(stage.imports("nzo_1").await, 1);
 }
 
@@ -513,29 +552,141 @@ async fn lidarr_notifies_before_it_removes_the_download() {
     assert!(stage.held().is_empty());
 }
 
-/// Lidarr's manual import leaves the removal to the next processing of the
-/// downloads.
 #[tokio::test]
 async fn lidarr_notifies_before_it_removes_a_manual_import() {
     let stage = Stage::new(Personality::Lidarr, "lidarr-manual").await;
     stage.script(COUNT).await;
-    let folder = stage.completed(
-        "nzo_1",
-        "Franz Ferdinand - Remixes (2006) [MP3]",
-        &[("music", "formats/01.flac")],
-    );
+    let folder = stage.completed("nzo_1", FRANZ, &[("music", "formats/01.flac")]);
     let (runtime, downloads) = stage.lidarr().await;
     downloads.refresh(now()).await.unwrap();
-    let file = json!({
-        "path": folder.join("01.flac"), "artistId": 27, "albumId": 1344, "albumReleaseId": 13520,
-        "trackIds": [229235], "downloadId": "nzo_1",
-        "quality": {"quality": {"id": 6}, "revision": {"version": 1}},
-    });
-    run(&runtime, manual(stage.app, file)).await;
-    assert_eq!(stage.order(), ["nzo_1 sent"]);
-    assert_eq!(stage.held(), ["nzo_1"]);
-    run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
+    run(&runtime, manual(stage.app, track(&folder, "nzo_1"))).await;
     assert_eq!(stage.order(), ["nzo_1 sent", "nzo_1 removed"]);
     assert_eq!(stage.lines("seen"), ["1"]);
     assert!(stage.held().is_empty());
+}
+
+/// A torrent stays in its client until it has seeded, in the category of
+/// the imported ones.
+#[tokio::test]
+async fn lidarrs_manual_import_marks_the_download_as_imported() {
+    let stage = Stage::new(Personality::Lidarr, "lidarr-mark").await;
+    let port = stage.mock.port();
+    stage
+        .db
+        .call(move |conn| {
+            store::providers::insert_provider(
+                conn,
+                &provider(
+                    ProviderKind::DownloadClient,
+                    5,
+                    ClientKind::QBittorrent.implementation(),
+                    json!({"host": "127.0.0.1", "port": port, "urlBase": "/qbittorrent", "username": MOCK_USER,
+                        "password": MOCK_PASSWORD, "musicCategory": "music", "musicImportedCategory": "imported"}),
+                    json!({"enable": true, "priority": 1, "removeCompletedDownloads": true, "removeFailedDownloads": true}),
+                ),
+            )?;
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let id = "0123456789ABCDEF0123456789ABCDEF01234567";
+    let folder = stage.completed_in("qbittorrent", id, FRANZ, &[("music", "formats/01.flac")]);
+    let (runtime, downloads) = stage.lidarr().await;
+    downloads.refresh(now()).await.unwrap();
+    run(&runtime, manual(stage.app, track(&folder, id))).await;
+    assert_eq!(stage.mock.clients().qbittorrent[0].category, "imported");
+}
+
+const HOLDOVERS: &str = "The.Holdovers.2023.1080p.WEB.H264-GROUP";
+const FRANZ: &str = "Franz Ferdinand - Remixes (2006) [MP3]";
+
+fn track(folder: &std::path::Path, download: &str) -> Value {
+    json!({
+        "path": folder.join("01.flac"), "artistId": 27, "albumId": 1344, "albumReleaseId": 13520,
+        "trackIds": [229235], "downloadId": download,
+        "quality": {"quality": {"id": 6}, "revision": {"version": 1}},
+    })
+}
+
+/// On File Import finds the folder; On Import Complete, which the original
+/// sends once it is deleted, does not.
+#[tokio::test]
+async fn sonarrs_import_deletes_the_folder_after_on_file_import() {
+    let stage = Stage::new(Personality::Sonarr, "sonarr-nfo").await;
+    stage.script(NFO).await;
+    let folder = stage.completed_with_nfo(PITT, &[]).await;
+    let (runtime, _) = stage.sonarr().await;
+    run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
+    assert_eq!(stage.lines("seen"), ["there", "gone"]);
+    assert!(!folder.exists());
+}
+
+#[tokio::test]
+async fn sonarrs_manual_import_deletes_the_folder_after_on_file_import() {
+    let stage = Stage::new(Personality::Sonarr, "sonarr-nfo-manual").await;
+    stage.script(NFO).await;
+    let folder = stage.completed_with_nfo(PITT, &[]).await;
+    let (runtime, downloads) = stage.sonarr().await;
+    downloads.refresh(now()).await.unwrap();
+    let file = json!({
+        "path": folder.join(format!("{PITT}.flv")), "seriesId": 1, "episodeIds": [1], "downloadId": "nzo_1",
+        "quality": {"quality": {"id": 3}, "revision": {"version": 1}}, "languages": [{"id": 1}],
+    });
+    run(&runtime, manual_in(stage.app, "move", file)).await;
+    // On Import Complete goes out twice (see above), the first before the
+    // folder is deleted.
+    assert_eq!(stage.lines("seen"), ["there", "there", "gone"]);
+    assert!(!folder.exists());
+}
+
+#[tokio::test]
+async fn radarrs_import_deletes_the_folder_after_the_notifications() {
+    let stage = Stage::new(Personality::Radarr, "radarr-nfo").await;
+    stage.script(NFO).await;
+    let folder = stage.completed_with_nfo(HOLDOVERS, &[]).await;
+    let (runtime, _) = stage.radarr().await;
+    run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
+    assert_eq!(stage.lines("seen"), ["there"]);
+    assert!(!folder.exists());
+}
+
+#[tokio::test]
+async fn radarrs_manual_import_deletes_the_folder_after_the_notifications() {
+    let stage = Stage::new(Personality::Radarr, "radarr-nfo-manual").await;
+    stage.script(NFO).await;
+    let folder = stage.completed_with_nfo(HOLDOVERS, &[]).await;
+    let (runtime, downloads) = stage.radarr().await;
+    downloads.refresh(now()).await.unwrap();
+    let file = json!({
+        "path": folder.join(format!("{HOLDOVERS}.flv")), "movieId": 116, "downloadId": "nzo_1",
+        "quality": {"quality": {"id": 3}, "revision": {"version": 1}}, "languages": [{"id": 1}],
+    });
+    run(&runtime, manual_in(stage.app, "move", file)).await;
+    assert_eq!(stage.lines("seen"), ["there"]);
+    assert!(!folder.exists());
+}
+
+#[tokio::test]
+async fn lidarrs_import_deletes_the_folder_after_the_notifications() {
+    let stage = Stage::new(Personality::Lidarr, "lidarr-nfo").await;
+    stage.script(NFO).await;
+    let folder = stage.completed_with_nfo(FRANZ, &[("music", "tagged")]).await;
+    let (runtime, _) = stage.lidarr().await;
+    run(&runtime, CommandBody::RefreshMonitoredDownloads).await;
+    assert_eq!(stage.lines("seen"), ["there"]);
+    assert!(!folder.exists());
+}
+
+#[tokio::test]
+async fn lidarrs_manual_import_deletes_the_folder_after_the_notifications() {
+    let stage = Stage::new(Personality::Lidarr, "lidarr-nfo-manual").await;
+    stage.script(NFO).await;
+    let folder = stage
+        .completed_with_nfo(FRANZ, &[("music", "formats/01.flac")])
+        .await;
+    let (runtime, downloads) = stage.lidarr().await;
+    downloads.refresh(now()).await.unwrap();
+    run(&runtime, manual_in(stage.app, "move", track(&folder, "nzo_1"))).await;
+    assert_eq!(stage.lines("seen"), ["there"]);
+    assert!(!folder.exists());
 }

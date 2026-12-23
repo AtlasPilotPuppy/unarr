@@ -82,6 +82,12 @@ pub enum MusicImportEvent {
         track_ids: Vec<i64>,
     },
     AlbumImported(Box<AlbumImported>),
+    /// The import of a download's folder is done, and the original deletes
+    /// it here if no music is left: after the notifications of its files,
+    /// before `DownloadCompletedEvent`. The runtime does.
+    FolderImported {
+        folder: String,
+    },
     /// `DownloadCompletedEvent`.
     DownloadCompleted {
         artist_id: i64,

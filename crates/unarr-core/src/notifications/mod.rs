@@ -882,6 +882,7 @@ impl Notifier {
                 | ImportEvent::EpisodeFileRenamed(_)
                 | ImportEvent::SeriesScanned { .. }
                 | ImportEvent::SeriesScanSkipped { .. }
+                | ImportEvent::FolderImported { .. }
                 | ImportEvent::RescanRequested { .. } => {}
             }
         }
