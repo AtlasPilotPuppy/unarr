@@ -1,0 +1,39 @@
+# What a Custom Script connection of the real Prowlarr gives its script
+# (issue #205): the script of tests/fixtures/custom-script, which setup.sh
+# puts in the data directory, writes the variables it finds, and each
+# `script` line keeps those of the runs since the last one. Replayed by
+# crates/unarr-api/tests/custom_script_goldens.rs. `make golden-script
+# APP=prowlarr`; same format as ../golden/requests.txt.
+
+# *Test*, and what it says of a path or a script that is not right.
+script-test POST /api/v1/notification/test ../../custom-script/bodies/create.json
+script-test-empty POST /api/v1/notification/test ../../custom-script/bodies/test-empty.json
+script-test-relative POST /api/v1/notification/test ../../custom-script/bodies/test-relative.json
+script-test-missing POST /api/v1/notification/test ../../custom-script/bodies/test-missing.json
+script-test-folder POST /api/v1/notification/test ../../custom-script/bodies/test-folder.json
+script-test-not-executable POST /api/v1/notification/test ../../custom-script/bodies/test-not-executable.json
+script-test-no-interpreter POST /api/v1/notification/test ../../custom-script/bodies/test-no-interpreter.json
+script-test-no-shebang POST /api/v1/notification/test ../../custom-script/bodies/test-no-shebang.json
+script-test-fails POST /api/v1/notification/test ../../custom-script/bodies/test-fails.json
+script-test-system POST /api/v1/notification/test ../../custom-script/bodies/test-system.json
+script-test-arguments POST /api/v1/notification/test ../../custom-script/bodies/test-arguments.json
+script-create POST /api/v1/notification ../../custom-script/bodies/create.json
+script script-tests
+
+# An application's downloads: a redirect to the indexer, a torrent that goes
+# through, a magnet.
+download-newznab GET /1/download?apikey=0123456789abcdef0123456789abcdef&link=QUFFQ0F3UUZCZ2NJQ1FvTERBME9EMG9jZXg5eTRRaC9qOXRVNjNwaTcwL0JwYWc1bDlRV3pFUGRYbnZUc0ZhdUlodUwxQkhjRzM3LzRiSjZuNTF0NzkyUDhjR0kyUGdXRTlrOHQvRnVYdHZwZERSelN0ZGxaOW9EYVNIeWNyQkk&file=The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX
+download-torznab GET /23/download?apikey=0123456789abcdef0123456789abcdef&link=QUFFQ0F3UUZCZ2NJQ1FvTERBME9EMG9jZXg5eTRRaC9qOXRVNjNwaTcwOUROQXpYVVVTRWtSd1EzZTZuVC9idk5SazNobzg0K2l5bktuMi9LNTRBYUpDYi9ZcXdIOCtLcE5kdUIreDExdXNhbVpsaE5Fb1BpdHZyakRxSWpZYzZtZjUvb0NCeEZkK1pVTHN3UFlLNEpRPT0&file=The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX
+download-magnet GET /23/download?apikey=0123456789abcdef0123456789abcdef&link=QUFFQ0F3UUZCZ2NJQ1FvTERBME9EODFLMWQ3VmVLSWQvWWY2UmVHTEhFRGpPQ1d6M0FuZXYwcHNrNWRraFN3ZUNWUkRYdU9wSG9NWkREb0JieWxzZmZSLzQ1ZjZ4YUVpa2NGdW54eElXMkpQc1E3Ri95SWQ0dGkzOTV2N3puSkM&file=The.Pitt
+sleep 3
+script script-download
+
+# Grabs from Prowlarr's own search, sent to a client: categories of the
+# indexer's own.
+search-tvsearch GET /api/v1/search?query=%7Btvdbid:448176%7D%7Bseason:1%7D%7Bepisode:1%7D&type=tvsearch&indexerIds=1&indexerIds=23
+search-grab POST /api/v1/search ../golden/bodies/search-grab.json
+sleep 2
+script script-search-grab
+search-grab-torrent POST /api/v1/search ../golden/bodies/search-grab-torrent.json
+sleep 2
+script script-search-grab-torrent

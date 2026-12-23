@@ -1,0 +1,20 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "Test",
+      "radarr_instancename": "Radarr"
+    },
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "Test",
+      "radarr_instancename": "Radarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:31Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

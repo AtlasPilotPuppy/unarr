@@ -32,6 +32,12 @@ as ``<name>.json`` like any other, unless ``<name>`` is ``-``.
 Each golden file is ``<name>.json`` holding ``{"request": {...}, "status": N,
 "body": <json or null>}``. Pretty-printed with sorted keys so diffs stay readable.
 
+``script <name>`` records what the *Custom Script* of a `golden-script` list
+(``tests/fixtures/custom-script``) was started with since the last such line:
+a list of environments, in the order of the runs, the moment of the recording
+written as its format (``without_moment``). ``{data}`` in a body is the data
+directory, where that script is.
+
 ``--signalr`` also listens to the application's SignalR hub for the whole
 recording, as the UI does, and writes ``signalr.json`` next to the goldens:
 the messages the hub sent, grouped under the name of the request (or of the
@@ -268,6 +274,45 @@ class SignalrTap(threading.Thread):
         print(f"[golden] signalr: {total} messages after {len(steps)} steps -> signalr.json", file=sys.stderr)
 
 
+# The forms a date has in a script's environment: as `strptime` reads it, and
+# as the recording names it.
+MOMENTS = [
+    (re.compile(r"\b\d\d/\d\d/\d{4} \d\d:\d\d:\d\d\b"), "%m/%d/%Y %H:%M:%S", "<now MM/dd/yyyy HH:mm:ss>"),
+    (re.compile(r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"), "%Y-%m-%dT%H:%M:%SZ", "<now yyyy-MM-ddTHH:mm:ssZ>"),
+]
+# NZBGet's download ids, which the application makes up.
+NEW_ID = re.compile(r"[0-9a-f]{32}")
+
+
+def without_moment(value: str, start: datetime.datetime, end: datetime.datetime) -> str:
+    """A script's variable with every date between `start` and `end`, the time
+    the recording ran, given as its format (a file is deleted "now"), and an
+    id made up for the run as `<new id>`. Any other value stays."""
+
+    def named(found: re.Match, form: str, name: str) -> str:
+        try:
+            at = datetime.datetime.strptime(found.group(0), form).replace(tzinfo=datetime.timezone.utc)
+        except ValueError:
+            return found.group(0)
+        return name if start <= at <= end else found.group(0)
+
+    if NEW_ID.fullmatch(value):
+        return "<new id>"
+    for pattern, form, name in MOMENTS:
+        value = pattern.sub(lambda found: named(found, form, name), value)
+    return value
+
+
+def script_runs(runs: Path, start: datetime.datetime) -> list[dict[str, str]]:
+    """The environments `record.py` wrote, the oldest first, and forgotten."""
+    files = sorted(runs.glob("*.json"))
+    now = datetime.datetime.now(datetime.timezone.utc)
+    seen = [{k: without_moment(v, start, now) for k, v in json.loads(f.read_text(encoding="utf-8")).items()} for f in files]
+    for f in files:
+        f.unlink()
+    return seen
+
+
 def as_root(body, user: str):
     """An answer with the user the original runs as, where it names it (a
     folder it cannot write to), given as `root`: the name in the goldens,
@@ -305,6 +350,10 @@ def main():
     data_dir = str(Path(args.data_dir).resolve()) if args.data_dir else None
 
     def scrub(text: str) -> str:
+        # .NET's error for a program that does not start names it.
+        text = re.sub(r"with working directory '[^']*'", "with working directory '<cwd>'", text)
+        # A stack's compiled lambdas, numbered as they were made.
+        text = re.sub(r"\blambda_method\d+", "lambda_method<n>", text)
         if not data_dir:
             return text
         return text.replace(json.dumps(data_dir)[1:-1], "/config").replace(data_dir, "/config")
@@ -343,6 +392,8 @@ def main():
     count = 0
     # A step of the list by its position, for the lines that have no name.
     position = 0
+    # A second early: what a script is told has whole seconds.
+    started = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(seconds=1)
     # Ids the responses carried, for `{id:name}` in later paths.
     ids: dict[str, str] = {}
     for line in args.requests.read_text().splitlines():
@@ -363,6 +414,18 @@ def main():
                       "recordedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
             (args.out / f"{name}.json").write_text(json.dumps(golden, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
             print(f"[golden] sql -> {name}.json ({len(rows)} rows)", file=sys.stderr)
+            count += 1
+            continue
+        if line.startswith("script "):
+            name = line.split()[1]
+            position += 1
+            if data_dir is None:
+                sys.exit(f"[golden] {line}: no --data-dir")
+            runs = script_runs(Path(data_dir) / "scripts" / "runs", started)
+            golden = {"request": {"method": "SCRIPT", "path": "scripts/record.py"}, "status": 0, "body": runs,
+                      "recordedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+            (args.out / f"{name}.json").write_text(scrub(json.dumps(golden, indent=2, sort_keys=True, ensure_ascii=False)) + "\n")
+            print(f"[golden] script -> {name}.json ({len(runs)} runs)", file=sys.stderr)
             count += 1
             continue
         if line.startswith("wait "):
@@ -400,6 +463,8 @@ def main():
         data = None
         if rest:
             data = derive_body((args.requests.parent / rest[0]).read_bytes(), args.out)
+            if data_dir:
+                data = data.replace(b"{data}", json.dumps(data_dir)[1:-1].encode())
             # `"{id:name}"` in a body is that id, as a number.
             data = re.sub(rb'"\{id:([^}]+)\}"', lambda m: ids[m.group(1).decode()].encode(), data)
         path = substitute_ids(path, ids)

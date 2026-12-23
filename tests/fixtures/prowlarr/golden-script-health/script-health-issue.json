@@ -1,0 +1,19 @@
+{
+  "body": [
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_eventtype": "HealthIssue",
+      "prowlarr_health_issue_level": "Error",
+      "prowlarr_health_issue_message": "Indexer VIP benefits have expired: Treasure Maps",
+      "prowlarr_health_issue_type": "IndexerVIPExpiredCheck",
+      "prowlarr_health_issue_wiki": "https://wiki.servarr.com/prowlarr/system#indexer-vip-expired",
+      "prowlarr_instancename": "Prowlarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:25Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

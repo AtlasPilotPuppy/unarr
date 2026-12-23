@@ -1,0 +1,25 @@
+{
+ "movieFileIds": [
+  "{id:moviefile-10}"
+ ],
+ "quality": {
+  "quality": {
+   "id": 7,
+   "name": "Bluray-1080p",
+   "source": "bluray",
+   "resolution": 1080,
+   "modifier": "none"
+  },
+  "revision": {
+   "version": 2,
+   "real": 0,
+   "isRepack": false
+  }
+ },
+ "languages": [
+  {
+   "id": 1,
+   "name": "English"
+  }
+ ]
+}

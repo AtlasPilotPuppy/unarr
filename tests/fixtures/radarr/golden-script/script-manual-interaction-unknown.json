@@ -1,0 +1,23 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_download_client": "Mock SABnzbd",
+      "radarr_download_client_type": "SABnzbd",
+      "radarr_download_id": "SABnzbd_nzo_mock2",
+      "radarr_download_size": "768000",
+      "radarr_download_title": "Unknown.Movie.1987.720p.WEB.h264-GRP",
+      "radarr_eventtype": "ManualInteractionRequired",
+      "radarr_instancename": "Radarr",
+      "radarr_movie_genres": "",
+      "radarr_movie_imdbid": "",
+      "radarr_movie_tags": ""
+    }
+  ],
+  "recordedAt": "2026-12-23T02:00:08Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

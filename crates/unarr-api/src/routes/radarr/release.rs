@@ -342,6 +342,8 @@ pub async fn push(State(state): State<AppState>, Json(body): Json<Value>) -> Api
             (Some(s), Some(l)) => Some(s + l),
             _ => None,
         };
+        // Sent as a number, and answered as the flags' names.
+        info.indexer_flags = body["indexerFlags"].as_i64().unwrap_or(0);
     }
     // `ResolveIndexer`: a name finds the id and the other way round.
     let (indexers, clients) = state

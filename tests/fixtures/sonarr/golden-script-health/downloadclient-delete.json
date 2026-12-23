@@ -1,0 +1,10 @@
+{
+  "body": {},
+  "recordedAt": "2026-12-23T01:59:26Z",
+  "request": {
+    "body": "bodies/downloadclient-delete.json",
+    "method": "DELETE",
+    "path": "/api/v3/downloadclient/bulk"
+  },
+  "status": 200
+}

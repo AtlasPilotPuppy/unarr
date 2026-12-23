@@ -1,0 +1,17 @@
+{
+  "body": [
+    {
+      "errorMessage": "An error occurred trying to start process '/config/scripts/not-executable.sh' with working directory '<cwd>'. Permission denied",
+      "isWarning": false,
+      "propertyName": "",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:23:26Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-not-executable.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

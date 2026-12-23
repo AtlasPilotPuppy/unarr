@@ -669,7 +669,7 @@ make bump-prowlarr-definitions             # STEPS=fetch,record,apply,test,summa
 | Step | What it does |
 |---|---|
 | `fetch` | the pinned original's tarball (`make ui` fetched it; checked against `upstream/prowlarr.pin`) and the definitions at the target and at the pin, into `.cache/bump/prowlarr-definitions`: the record step has no network |
-| `record` | the pinned original, the goldens' own binary, records the request lists of `make bump-prowlarr` twice, reading the copy at the target, then the pinned copy (the baseline): `golden`, `engine`, `writes`. Not the native indexers' (`natives-*`), which read no definition, nor `sync`, which needs the real Sonarr and Radarr beside it |
+| `record` | the pinned original, the goldens' own binary, records the request lists of `make bump-prowlarr` twice, reading the copy at the target, then the pinned copy (the baseline): `golden`, `engine`, `writes`. Not the native indexers' (`natives-*`) and the custom scripts' (`golden-script*`), which read no definition, nor `sync`, which needs the real Sonarr and Radarr beside it |
 | `apply` | the recordings compared with HEAD's, read as untrusted; the copy at the target fetched where the tests read it; then the new `commit` and `date` in the pin, and only the recordings and schemas the new copy changed: changed beyond the instants with it and not with the pinned copy |
 | `test` | `cargo test --workspace` and the scripts' tests, as `make bump-<app>`'s |
 | `summary` | `summary.md`: the definitions, what was written, the tests, and what is left to check by hand |

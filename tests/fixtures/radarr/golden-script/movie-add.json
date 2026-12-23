@@ -1,0 +1,143 @@
+{
+  "body": {
+    "addOptions": {
+      "addMethod": "manual",
+      "ignoreEpisodesWithFiles": false,
+      "ignoreEpisodesWithoutFiles": false,
+      "monitor": "movieOnly",
+      "searchForMovie": false
+    },
+    "added": "2026-12-23T01:59:33Z",
+    "alternateTitles": [],
+    "certification": "PG-13",
+    "cleanTitle": "dune",
+    "collection": {
+      "title": "Dune Collection",
+      "tmdbId": 726871
+    },
+    "digitalRelease": "2021-10-21T00:00:00Z",
+    "folderName": "/movies/Dune (2021) {tmdb-438631}",
+    "genres": [
+      "Science Fiction",
+      "Adventure"
+    ],
+    "hasFile": false,
+    "id": 328,
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://image.tmdb.org/t/p/original/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+        "url": "/MediaCover/328/poster.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://image.tmdb.org/t/p/original/qVgZu5BTx6pu4owCvVOm4zjTfOi.jpg",
+        "url": "/MediaCover/328/fanart.jpg"
+      }
+    ],
+    "imdbId": "tt1160419",
+    "inCinemas": "2021-09-15T00:00:00Z",
+    "isAvailable": true,
+    "keywords": [
+      "army",
+      "baron",
+      "based on novel or book",
+      "betrayal",
+      "chosen one",
+      "complex",
+      "creature",
+      "desert",
+      "destiny",
+      "dystopia",
+      "emperor",
+      "empire",
+      "future",
+      "giant creature",
+      "giant worm",
+      "hallucinogen",
+      "knife fight",
+      "messiah",
+      "mother son relationship",
+      "premonition",
+      "prophecy",
+      "revenge",
+      "sand",
+      "sand dune",
+      "space",
+      "space opera",
+      "spice",
+      "treason",
+      "water shortage"
+    ],
+    "minimumAvailability": "released",
+    "monitored": true,
+    "movieFileId": 0,
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "originalTitle": "Dune",
+    "overview": "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe to ensure the future of his family and his people. As malevolent forces explode into conflict over the planet's exclusive supply of the most precious resource in existence - a commodity capable of unlocking humanity's greatest potential - only those who can conquer their fear will survive.",
+    "path": "/movies/Dune (2021) {tmdb-438631}",
+    "physicalRelease": "2021-12-22T00:00:00Z",
+    "popularity": 40.3549,
+    "qualityProfileId": 4,
+    "ratings": {
+      "imdb": {
+        "type": "user",
+        "value": 8,
+        "votes": 1101251
+      },
+      "metacritic": {
+        "type": "user",
+        "value": 74,
+        "votes": 0
+      },
+      "rottenTomatoes": {
+        "type": "user",
+        "value": 83,
+        "votes": 0
+      },
+      "tmdb": {
+        "type": "user",
+        "value": 7.8,
+        "votes": 15942
+      },
+      "trakt": {
+        "type": "user",
+        "value": 8.14492,
+        "votes": 57693
+      }
+    },
+    "releaseDate": "2021-10-21T00:00:00Z",
+    "rootFolderPath": "/movies",
+    "runtime": 155,
+    "secondaryYearSourceId": 0,
+    "sizeOnDisk": 0,
+    "sortTitle": "dune",
+    "statistics": {
+      "movieFileCount": 0,
+      "movieFileQualities": [],
+      "releaseGroups": [],
+      "sizeOnDisk": 0
+    },
+    "status": "released",
+    "studio": "Legendary Pictures",
+    "tags": [
+      1
+    ],
+    "title": "Dune",
+    "titleSlug": "438631",
+    "tmdbId": 438631,
+    "website": "https://www.warnerbros.com/movies/dune",
+    "year": 2021,
+    "youTubeTrailerId": "w0HgHet0sxg"
+  },
+  "recordedAt": "2026-12-23T01:59:33Z",
+  "request": {
+    "body": "../golden-notifications/bodies/movie-add.json",
+    "method": "POST",
+    "path": "/api/v3/movie"
+  },
+  "status": 201
+}

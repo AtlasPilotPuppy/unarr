@@ -1,0 +1,62 @@
+{
+  "body": {
+    "body": {
+      "files": [
+        {
+          "folderName": "Backcountry.2015.1080p.BluRay.x264-GRP",
+          "indexerFlags": 0,
+          "languages": [
+            {
+              "id": 1,
+              "name": "English"
+            }
+          ],
+          "movieId": 10,
+          "path": "/downloads/manual/Backcountry.2015.1080p.BluRay.x264-GRP/Backcountry.2015.1080p.BluRay.x264-GRP.mkv",
+          "quality": {
+            "quality": {
+              "id": 7,
+              "modifier": "none",
+              "name": "Bluray-1080p",
+              "resolution": 1080,
+              "source": "bluray"
+            },
+            "revision": {
+              "isRepack": false,
+              "real": 0,
+              "version": 1
+            }
+          },
+          "releaseGroup": "GRP"
+        }
+      ],
+      "importMode": "auto",
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "name": "ManualImport",
+      "requiresDiskAccess": true,
+      "sendUpdatesToClient": true,
+      "suppressMessages": false,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Manual Import",
+    "id": 472967,
+    "name": "ManualImport",
+    "priority": "high",
+    "queued": "2026-12-23T01:59:14Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "status": "queued",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T01:59:14Z",
+  "request": {
+    "body": "bodies/command-manual-import.json",
+    "method": "POST",
+    "path": "/api/v3/command"
+  },
+  "status": 201
+}

@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_download_client": "NZBGet",
+      "prowlarr_download_client_type": "NZBGet",
+      "prowlarr_download_id": "<new id>",
+      "prowlarr_eventtype": "Grab",
+      "prowlarr_host": "localhost",
+      "prowlarr_instancename": "Prowlarr",
+      "prowlarr_redirect": "True",
+      "prowlarr_release_categories": "TV||TV/HD|",
+      "prowlarr_release_genres": "",
+      "prowlarr_release_indexer": "NZBgeek",
+      "prowlarr_release_indexerflags": "",
+      "prowlarr_release_publishdate": "2025-01-10T03:12:00Z",
+      "prowlarr_release_size": "2684354560",
+      "prowlarr_release_title": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "prowlarr_source": "Other"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:37Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

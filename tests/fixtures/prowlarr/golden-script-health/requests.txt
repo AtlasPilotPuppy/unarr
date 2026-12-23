@@ -1,0 +1,15 @@
+# The health events of ../golden-script, apart: Prowlarr tells its
+# connections of the health only once it has run for fifteen minutes.
+# `make golden-script APP=prowlarr SCRIPT_LIST=golden-script-health`.
+script-create POST /api/v1/notification ../../custom-script/bodies/create.json
+script script-created
+sleep 905
+check-health POST /api/v1/command ../../custom-script/bodies/check-health.json
+sleep 30
+script script-health-issue
+
+# The download clients that cannot be reached deleted: what they caused is
+# restored.
+downloadclient-delete DELETE /api/v1/downloadclient/bulk bodies/downloadclient-delete.json
+sleep 20
+script script-health-restored

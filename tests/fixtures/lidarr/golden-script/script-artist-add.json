@@ -1,0 +1,22 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_artist_genres": "Jangle Pop|Indie Rock|Britpop|Indie Pop|Rock|Skiffle|Merseybeat",
+      "lidarr_artist_id": "97",
+      "lidarr_artist_mbid": "ff3e88b3-7354-4f30-967c-1a61ebc8c642",
+      "lidarr_artist_path": "/music/The La’s",
+      "lidarr_artist_tags": "",
+      "lidarr_artist_title": "The La’s",
+      "lidarr_artist_type": "Group",
+      "lidarr_eventtype": "ArtistAdd",
+      "lidarr_instancename": "Lidarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:25:11Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

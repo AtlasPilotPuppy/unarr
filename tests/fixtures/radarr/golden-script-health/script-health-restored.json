@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "HealthRestored",
+      "radarr_health_restored_level": "Error",
+      "radarr_health_restored_message": "DownloadClientStatusCheckAllClientMessage",
+      "radarr_health_restored_type": "DownloadClientStatusCheck",
+      "radarr_health_restored_wiki": "https://wiki.servarr.com/radarr/system#download-clients-are-unavailable-due-to-failures",
+      "radarr_instancename": "Radarr"
+    },
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "HealthIssue",
+      "radarr_health_issue_level": "Warning",
+      "radarr_health_issue_message": "Indexers with invalid download clients: Newznab 1, Newznab 2, Newznab 3, Torznab 6, Torznab 7, Torznab 9, Torznab 12, Torznab 14, Torznab 15, Torznab 17.",
+      "radarr_health_issue_type": "IndexerDownloadClientCheck",
+      "radarr_health_issue_wiki": "https://wiki.servarr.com/radarr/system#invalid-indexer-download-client-setting",
+      "radarr_instancename": "Radarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:45Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

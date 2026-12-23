@@ -12,6 +12,8 @@ into Unarr and replay the same requests against it.
 | `golden/requests.txt` | The requests replayed, one per line: `name METHOD path [body file]`, as for Sonarr and Radarr; the bodies in `golden/bodies/`. |
 | `golden/setup.sql` | Applied to the copy the original records on and to the one the contract test imports: the download clients at the mock. |
 | `golden/*.json` | `{"request", "recordedAt", "status", "body"}` as recorded by `scripts/record-golden.py` against the real Prowlarr. |
+| `golden-script/` | What a *Custom Script* connection's script receives from the original, event by event (`script-*.json`, a list of runs), and what *Test* answers to a path it refuses. The script is `tests/fixtures/custom-script/record.py`, which writes only the variables named after the application. `setup.sql` is applied to the copy first. The moment of the recording and made-up ids are replaced (`<now ...>`, `<new id>`). Recorded with `make golden-script APP=prowlarr`, replayed by `prowlarrs_scripts_receive_what_the_originals_do`. |
+| `golden-script-health/` | The same for the health events, which the original sends only 15 minutes after its start: `make golden-script APP=prowlarr SCRIPT_LIST=golden-script-health`. Replayed by `the_health_reaches_the_scripts_as_the_originals`. |
 
 The installation: 20 indexers (10 Newznab, 2 Torznab, Knaben, 7 Cardigann
 definitions of which Il Corsaro Blu logs in), the FlareSolverr proxy

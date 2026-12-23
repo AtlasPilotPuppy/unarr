@@ -1,0 +1,32 @@
+{
+  "body": {
+    "body": {
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "name": "RefreshMonitoredDownloads",
+      "requiresDiskAccess": false,
+      "sendUpdatesToClient": true,
+      "suppressMessages": true,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Refresh Monitored Downloads",
+    "id": 522754,
+    "name": "RefreshMonitoredDownloads",
+    "priority": "normal",
+    "queued": "2026-12-23T03:24:23Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "status": "queued",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T03:24:23Z",
+  "request": {
+    "body": "../golden-import/bodies/command-refresh-downloads.json",
+    "method": "POST",
+    "path": "/api/v1/command"
+  },
+  "status": 201
+}

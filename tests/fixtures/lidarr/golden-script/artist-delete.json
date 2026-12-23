@@ -1,0 +1,9 @@
+{
+  "body": null,
+  "recordedAt": "2026-12-23T03:25:12Z",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/artist/97?deleteFiles=true"
+  },
+  "status": 200
+}

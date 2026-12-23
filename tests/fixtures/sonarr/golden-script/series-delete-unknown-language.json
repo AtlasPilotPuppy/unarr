@@ -1,0 +1,9 @@
+{
+  "body": null,
+  "recordedAt": "2026-12-23T02:03:44Z",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v3/series/8?deleteFiles=false"
+  },
+  "status": 200
+}

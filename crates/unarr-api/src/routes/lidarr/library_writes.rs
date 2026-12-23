@@ -967,14 +967,18 @@ fn emit_deleted(state: &AppState, deleted: &Deleted) {
     state.check_health_after(unarr_core::health::CheckSet::RootFolders);
 }
 
-/// The artists as they were before a deletion, for its notifications.
-async fn artists_before(state: &AppState, ids: Vec<i64>) -> Vec<Artist> {
+/// The artists and their albums as they were before a deletion, for its
+/// notifications.
+async fn artists_before(state: &AppState, ids: Vec<i64>) -> Vec<(Artist, Vec<Album>)> {
     state
         .db()
         .call(move |conn| {
             let mut out = Vec::new();
             for id in ids {
-                out.extend(store::get_artist(conn, id)?);
+                if let Some(artist) = store::get_artist(conn, id)? {
+                    let albums = store::albums_of_metadata(conn, artist.metadata.id)?;
+                    out.push((artist, albums));
+                }
             }
             Ok(out)
         })
@@ -982,14 +986,26 @@ async fn artists_before(state: &AppState, ids: Vec<i64>) -> Vec<Artist> {
         .unwrap_or_default()
 }
 
-/// `NotificationService.Handle(ArtistsDeletedEvent)`.
-async fn notify_artists_deleted(state: &AppState, artists: &[Artist], delete_files: bool) {
+/// `NotificationService.Handle(ArtistsDeletedEvent)`, then what
+/// `AlbumService.HandleAsync(ArtistsDeletedEvent)` raises: *On Album
+/// Delete* for each album, its files not deleted whatever the request said.
+/// The request does not wait for the albums, as the original's does not.
+async fn notify_artists_deleted(state: &AppState, artists: Vec<(Artist, Vec<Album>)>, delete_files: bool) {
     let Ok(runtime) = state.commands() else { return };
-    if let Some(notifier) = runtime.music_notifier() {
-        for a in artists {
-            notifier.on_artist_delete(a, delete_files, state.now()).await;
-        }
+    let Some(notifier) = runtime.music_notifier().cloned() else {
+        return;
+    };
+    let now = state.now();
+    for (artist, _) in &artists {
+        notifier.on_artist_delete(artist, delete_files, now).await;
     }
+    tokio::spawn(async move {
+        for (artist, albums) in &artists {
+            for album in albums {
+                notifier.on_album_delete(album, artist, false, now).await;
+            }
+        }
+    });
 }
 
 /// `DELETE /artist/{id}?deleteFiles=&addImportListExclusion=`.
@@ -1021,7 +1037,7 @@ pub async fn artist_delete(
         )));
     };
     after_deletion(&state, deleted).await;
-    notify_artists_deleted(&state, &before, delete_files).await;
+    notify_artists_deleted(&state, before, delete_files).await;
     Ok(StatusCode::OK.into_response())
 }
 
@@ -1191,7 +1207,7 @@ pub async fn artist_editor_delete(
         })
         .await?;
     after_deletion(&state, deleted).await;
-    notify_artists_deleted(&state, &before, delete_files).await;
+    notify_artists_deleted(&state, before, delete_files).await;
     Ok(Json(json!({})).into_response())
 }
 

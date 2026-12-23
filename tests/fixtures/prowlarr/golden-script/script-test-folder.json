@@ -1,0 +1,17 @@
+{
+  "body": [
+    {
+      "errorMessage": "File does not exist",
+      "isWarning": false,
+      "propertyName": "Path",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:31Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-folder.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

@@ -1,0 +1,10 @@
+{
+  "body": {},
+  "recordedAt": "2026-12-23T02:02:17Z",
+  "request": {
+    "body": "../../custom-script/bodies/create.json",
+    "method": "POST",
+    "path": "/api/v3/notification/test"
+  },
+  "status": 200
+}

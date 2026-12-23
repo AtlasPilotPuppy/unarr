@@ -1,0 +1,38 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_download_client": "Mock SABnzbd",
+      "radarr_download_client_type": "SABnzbd",
+      "radarr_download_id": "SABnzbd_nzo_mock1",
+      "radarr_eventtype": "Grab",
+      "radarr_indexerflags": "0",
+      "radarr_instancename": "Radarr",
+      "radarr_movie_genres": "Drama|Horror|Thriller",
+      "radarr_movie_id": "20",
+      "radarr_movie_imdbid": "tt0103919",
+      "radarr_movie_in_cinemas_date": "10/16/1992 00:00:00",
+      "radarr_movie_originallanguage": "eng",
+      "radarr_movie_overview": "The Candyman, a murderous soul with a hook for a hand, is accidentally summoned to reality by a skeptic grad student researching the monster's myth.",
+      "radarr_movie_physical_release_date": "07/06/1993 00:00:00",
+      "radarr_movie_tags": "ita|usenet-only",
+      "radarr_movie_title": "Candyman",
+      "radarr_movie_tmdbid": "9529",
+      "radarr_movie_year": "1992",
+      "radarr_release_customformat": "",
+      "radarr_release_customformatscore": "0",
+      "radarr_release_indexer": "Mock Newznab (Prowlarr)",
+      "radarr_release_quality": "Bluray-1080p",
+      "radarr_release_qualityversion": "1",
+      "radarr_release_releasegroup": "MIRCrew",
+      "radarr_release_size": "7979321856",
+      "radarr_release_title": "Candyman.1992.iTA.ENG.1080p.BluRay.x264-MIRCrew"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:02Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

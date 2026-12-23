@@ -1,0 +1,17 @@
+{
+  "body": [
+    {
+      "errorMessage": "An error occurred trying to start process '/config/scripts/no-shebang.sh' with working directory '<cwd>'. Exec format error",
+      "isWarning": false,
+      "propertyName": "",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:23:26Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-no-shebang.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

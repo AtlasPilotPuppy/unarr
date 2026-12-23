@@ -1,0 +1,169 @@
+{
+  "body": {
+    "addOptions": {
+      "albumsToMonitor": [],
+      "monitor": "latest",
+      "monitored": false,
+      "searchForMissingAlbums": false
+    },
+    "added": "2026-12-23T03:24:59Z",
+    "artistName": "The La’s",
+    "artistType": "Group",
+    "cleanName": "thelas",
+    "disambiguation": "",
+    "discogsId": 0,
+    "ended": true,
+    "foreignArtistId": "ff3e88b3-7354-4f30-967c-1a61ebc8c642",
+    "genres": [
+      "Jangle Pop",
+      "Indie Rock",
+      "Britpop",
+      "Indie Pop",
+      "Rock",
+      "Skiffle",
+      "Merseybeat"
+    ],
+    "id": 97,
+    "images": [
+      {
+        "coverType": "clearlogo",
+        "extension": ".png",
+        "remoteUrl": "https://images.lidarr.audio/cache/https://assets.fanart.tv/fanart/las-the-623363dfbf3c9.png",
+        "url": "/MediaCover/97/clearlogo.png"
+      },
+      {
+        "coverType": "fanart",
+        "extension": ".jpg",
+        "remoteUrl": "https://images.lidarr.audio/cache/https://assets.fanart.tv/fanart/las-the-5038dd767c6e3.jpg",
+        "url": "/MediaCover/97/fanart.jpg"
+      },
+      {
+        "coverType": "poster",
+        "extension": ".jpg",
+        "remoteUrl": "https://images.lidarr.audio/cache/https://r2.theaudiodb.com/images/media/artist/thumb/ustvtv1369655648.jpg",
+        "url": "/MediaCover/97/poster.jpg"
+      }
+    ],
+    "lastAlbum": null,
+    "links": [
+      {
+        "name": "discogs",
+        "url": "https://www.discogs.com/artist/107074"
+      },
+      {
+        "name": "bbc",
+        "url": "https://www.bbc.co.uk/music/artists/ff3e88b3-7354-4f30-967c-1a61ebc8c642"
+      },
+      {
+        "name": "imdb",
+        "url": "https://www.imdb.com/name/nm3082462/"
+      },
+      {
+        "name": "wikidata",
+        "url": "https://www.wikidata.org/wiki/Q1860769"
+      },
+      {
+        "name": "allmusic",
+        "url": "https://www.allmusic.com/artist/mn0000104455"
+      },
+      {
+        "name": "rateyourmusic",
+        "url": "https://rateyourmusic.com/artist/the_las"
+      },
+      {
+        "name": "songkick",
+        "url": "https://www.songkick.com/artists/86292"
+      },
+      {
+        "name": "spotify",
+        "url": "https://open.spotify.com/artist/47Z8LEl3LnQkcpva0xSthT"
+      },
+      {
+        "name": "deezer",
+        "url": "https://www.deezer.com/artist/7570"
+      },
+      {
+        "name": "archive",
+        "url": "https://web.archive.org/web/20010428064808/http://www.geocities.com/the_las/"
+      },
+      {
+        "name": "setlist",
+        "url": "https://www.setlist.fm/setlists/the-las-3d6bddf.html"
+      },
+      {
+        "name": "tidal",
+        "url": "https://tidal.com/artist/27561"
+      },
+      {
+        "name": "youtube",
+        "url": "https://music.youtube.com/channel/UCb3W8Vtown7Y7n5pf5JxBwA"
+      },
+      {
+        "name": "apple",
+        "url": "https://music.apple.com/de/artist/343575"
+      },
+      {
+        "name": "apple",
+        "url": "https://music.apple.com/de/artist/343575"
+      },
+      {
+        "name": "qobuz",
+        "url": "https://www.qobuz.com/de-de/interpreter/-/62496"
+      },
+      {
+        "name": "qobuz",
+        "url": "https://www.qobuz.com/de-de/interpreter/-/62496"
+      },
+      {
+        "name": "ototoy",
+        "url": "https://ototoy.jp/_/default/a/680444"
+      },
+      {
+        "name": "apple",
+        "url": "https://music.apple.com/gb/artist/343575"
+      },
+      {
+        "name": "soundcloud",
+        "url": "https://soundcloud.com/the-las"
+      },
+      {
+        "name": "last",
+        "url": "https://www.last.fm/music/+noredirect/The+La%E2%80%99s"
+      },
+      {
+        "name": "qobuz",
+        "url": "https://open.qobuz.com/artist/62496"
+      }
+    ],
+    "metadataProfileId": 1,
+    "monitorNewItems": "new",
+    "monitored": true,
+    "nextAlbum": null,
+    "path": "/music/The La’s",
+    "qualityProfileId": 1,
+    "ratings": {
+      "value": 7.0,
+      "votes": 2
+    },
+    "rootFolderPath": "/music",
+    "sortName": "las",
+    "statistics": {
+      "albumCount": 0,
+      "percentOfTracks": 0,
+      "sizeOnDisk": 0,
+      "totalTrackCount": 0,
+      "trackCount": 0,
+      "trackFileCount": 0
+    },
+    "status": "ended",
+    "tadbId": 0,
+    "tags": []
+  },
+  "recordedAt": "2026-12-23T03:24:59Z",
+  "request": {
+    "body": "../golden-library/bodies/artist-add.json",
+    "method": "POST",
+    "path": "/api/v1/artist"
+  },
+  "status": 201
+}

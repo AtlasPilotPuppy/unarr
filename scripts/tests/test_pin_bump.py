@@ -94,8 +94,8 @@ class PinAndCursor(Temp):
 class RequestLists(Temp):
     def test_names_recorded_by_a_list(self):
         text = "# header\n\nsystem-status GET /api/v3/system/status\nsleep 5\nmock - POST /control/x\n" \
-               "mock mock-sent GET /control/sent\nmovie-add POST /api/v3/movie bodies/movie.json\n"
-        self.assertEqual(bump.parse_requests(text), ["system-status", "mock-sent", "movie-add"])
+               "mock mock-sent GET /control/sent\nmovie-add POST /api/v3/movie bodies/movie.json\nscript script-add\n"
+        self.assertEqual(bump.parse_requests(text), ["system-status", "mock-sent", "movie-add", "script-add"])
         with self.assertRaises(SystemExit):
             bump.parse_requests("../escape GET /x\n")
 
@@ -118,6 +118,18 @@ class RequestLists(Temp):
         legacy = next(g for g in bump.golden_lists(RADARR) if g.key == "golden-legacy-user")
         self.assertIn("config-after.xml", legacy.outputs(RADARR))
         self.assertTrue(legacy.env["GOLDEN_SETUP"].endswith("golden-legacy-user/setup.sh"))
+
+    def test_the_custom_scripts_lists_are_recorded_as_their_make_target_does(self):
+        recipe = (REPO / "Makefile").read_text().split("\ngolden-script:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn(f"GOLDEN_SETUP={bump.SCRIPT_SETUP}", recipe)
+        self.assertTrue((REPO / bump.SCRIPT_SETUP).is_file())
+        for app in (SONARR, RADARR, LIDARR, PROWLARR):
+            lists = [g for g in bump.golden_lists(app) if g.key.startswith(bump.SCRIPT_LISTS)]
+            self.assertEqual([g.key for g in lists], ["golden-script", "golden-script-health"])
+            for g in lists:
+                with self.subTest(app=app.key, list=g.key):
+                    self.assertEqual(g.env, {"GOLDEN_SETUP": bump.SCRIPT_SETUP})
+                    self.assertEqual(sorted(g.outputs(app)), sorted(p.name for p in g.dir.glob("*.json")))
 
     def test_a_header_the_bump_cannot_follow_is_refused(self):
         d = "tests/fixtures/radarr/golden-x"
@@ -521,7 +533,7 @@ class Steps(Temp):
 
 class Prowlarr(Temp):
     def test_its_lists_below_the_suites_with_their_variables(self):
-        lists = {g.key: g for g in bump.golden_lists(PROWLARR)}
+        lists = {g.key: g for g in bump.golden_lists(PROWLARR) if not g.key.startswith(bump.SCRIPT_LISTS)}
         self.assertEqual(next(iter(lists)), "golden")
         self.assertEqual(lists["golden"].env, {})
         self.assertEqual(lists["engine"].env, {"GOLDEN_SETUP": "tests/fixtures/prowlarr/engine/setup.sh"})
@@ -574,13 +586,14 @@ class Prowlarr(Temp):
 
 class Lidarr(Temp):
     def test_its_lists_with_their_own_setup(self):
-        lists = {g.key: g for g in bump.golden_lists(LIDARR)}
+        lists = {g.key: g for g in bump.golden_lists(LIDARR) if not g.key.startswith(bump.SCRIPT_LISTS)}
         self.assertEqual(next(iter(lists)), "golden")
         self.assertFalse(LIDARR.nested_lists)
         # Every list of the repository but Prowlarr's side of the sync.
         found = {p.parent for p in LIDARR.fixtures.glob("golden*/requests.txt")}
         self.assertEqual({g.dir for g in lists.values()},
-                         found - {LIDARR.fixtures / "golden-prowlarr-sync"})
+                         {d for d in found if not d.name.startswith(bump.SCRIPT_LISTS)}
+                         - {LIDARR.fixtures / "golden-prowlarr-sync"})
         setups = {k: g.env.get("GOLDEN_SETUP") for k, g in lists.items() if "GOLDEN_SETUP" in g.env}
         self.assertEqual(setups, {k: f"tests/fixtures/lidarr/{k}/setup.sh"
                                   for k in ("golden-rename", "golden-retag", "golden-settings", "golden-trackfile")})
