@@ -224,10 +224,10 @@ Unarr is free and built on the work of the Sonarr, Radarr, Prowlarr and
 Lidarr teams. If it is useful to you, please donate to them:
 
 <p>
-  <a href="https://sonarr.tv/donate"><img src="docs/support/sonarr.png" alt="Donate to Sonarr" height="40"></a>
-  <a href="https://radarr.video/donate"><img src="docs/support/radarr.png" alt="Donate to Radarr" height="40"></a>
-  <a href="https://prowlarr.com/donate"><img src="docs/support/prowlarr.png" alt="Donate to Prowlarr" height="40"></a>
-  <a href="https://lidarr.audio/donate"><img src="docs/support/lidarr.png" alt="Donate to Lidarr" height="40"></a>
+  <a href="https://sonarr.tv/donate"><img src="docs/support/donate-sonarr.png" alt="Donate to Sonarr" height="40"></a>
+  <a href="https://radarr.video/donate"><img src="docs/support/donate-radarr.png" alt="Donate to Radarr" height="40"></a>
+  <a href="https://prowlarr.com/donate"><img src="docs/support/donate-prowlarr.png" alt="Donate to Prowlarr" height="40"></a>
+  <a href="https://lidarr.audio/donate"><img src="docs/support/donate-lidarr.png" alt="Donate to Lidarr" height="40"></a>
 </p>
 
 ## Development
