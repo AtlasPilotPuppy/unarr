@@ -4,6 +4,7 @@
 //! imported or blocked, marked imported at the client and removed from it
 //! when its settings say so.
 
+use std::future::Future;
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
@@ -291,7 +292,7 @@ pub fn import(db: &Db, env: &Environment, t: &mut TrackedDownload, now: DateTime
 
 /// `DownloadEventHub.Handle(DownloadCompletedEvent)`: the item marked
 /// imported at the client, and removed when the client's settings say so.
-pub async fn download_completed(downloads: &Downloads, t: &mut TrackedDownload, now: DateTime<Utc>) {
+async fn download_completed(downloads: &Downloads, t: &mut TrackedDownload, now: DateTime<Utc>) {
     let Ok(Some(definition)) = downloads.clients().find(t.download_client).await else {
         return;
     };
@@ -348,23 +349,41 @@ async fn remove_from_client(client: &Client<'_>, t: &mut TrackedDownload) {
     }
 }
 
+/// `DownloadCompletedEvent` as `DownloadEventHub` handles it, for a download
+/// whose notifications are out: the client told, the item removed when its
+/// client is set to. A script may have held them for minutes: the item is
+/// the one a refresh read last.
+pub async fn complete(downloads: &Downloads, t: TrackedDownload, now: DateTime<Utc>) {
+    let state = t.state;
+    let mut t = downloads.tracked(t.download_id()).unwrap_or(t);
+    t.state = state;
+    download_completed(downloads, &mut t, now).await;
+    downloads.update_tracked(t);
+}
+
 /// `DownloadProcessingService.Execute(ProcessMonitoredDownloadsCommand)`:
 /// the pending imports, then the failures, then the imported downloads the
-/// clients may drop. Returns the events for the relays.
-pub async fn process_monitored_downloads(
+/// clients may drop. `emit` hands a download's events to the notifications
+/// and the relays, before that download leaves its client.
+pub async fn process_monitored_downloads<F: Future<Output = ()>>(
     downloads: &Arc<Downloads>,
     now: DateTime<Utc>,
-) -> anyhow::Result<Vec<ImportEvent>> {
+    emit: impl Fn(Vec<ImportEvent>) -> F,
+) -> anyhow::Result<()> {
     let db = downloads.db().clone();
     let env = db.call(move |conn| Environment::load(conn, now)).await?;
     let enabled = env.config.enable_completed_download_handling;
-    let mut events: Vec<ImportEvent> = Vec::new();
     let tracked: Vec<TrackedDownload> = downloads
         .tracked_downloads()
         .into_iter()
         .filter(|t| t.is_trackable)
         .collect();
-    for mut t in tracked {
+    for t in tracked {
+        // As it is by now: the scripts of the ones before may have taken
+        // minutes.
+        let Some(mut t) = downloads.tracked(t.download_id()) else {
+            continue;
+        };
         if enabled && t.state == TrackedDownloadState::ImportPending {
             let (db2, env2) = (db.clone(), env.clone());
             let title = t.item.title.clone();
@@ -385,13 +404,18 @@ pub async fn process_monitored_downloads(
                 }
             };
             t = updated;
-            for e in &ev.0 {
-                if matches!(e, ImportEvent::DownloadCompleted(_)) {
-                    download_completed(downloads, &mut t, now).await;
-                }
-            }
-            events.extend(ev.0);
+            let completed =
+                ev.0.iter()
+                    .any(|e| matches!(e, ImportEvent::DownloadCompleted(_)));
             downloads.update_tracked(t.clone());
+            downloads.rebuild_queue_now(now);
+            if let Err(e) = crate::panics::catch(emit(ev.0)).await {
+                tracing::error!(error = %e, "Couldn't notify of the import of '{}'", t.item.title);
+            }
+            if completed {
+                complete(downloads, t, now).await;
+                continue;
+            }
         }
         if t.state == TrackedDownloadState::FailedPending {
             if let Err(e) = failed::process_failed(downloads, &mut t, now).await {
@@ -409,5 +433,5 @@ pub async fn process_monitored_downloads(
         }
     }
     downloads.rebuild_queue_now(now);
-    Ok(events)
+    Ok(())
 }

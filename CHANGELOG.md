@@ -22,6 +22,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
   on while the script keeps running; a script is stopped after 24 hours; at
   most 256 KB of what it prints is logged; arguments left in an old
   connection are not passed (`docs/DESIGN.md`, section 21.22).
+- Sonarr, Radarr and Lidarr send the notifications of an import, custom
+  scripts included, before the download is removed from its client, as the
+  originals do: a script that reads the download's own files finds them
+  (#205).
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).
