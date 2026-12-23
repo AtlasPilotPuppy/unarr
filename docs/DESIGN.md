@@ -3445,12 +3445,38 @@ for ever if it does not.
   starts, and so does Movie Added for a movie without its add options. A
   list of movies added together stops, for a connection, at the first one
   its script cannot start for.
+- **Prowlarr.** The same runner, limits, settings and *Test*, with the
+  variables of its own `CustomScript`. Its original runs a grab's script
+  inside the application's download request, which is answered when the
+  script ends; so does Unarr, 5 minutes at most. The original runs the
+  scripts of two requests side by side, Unarr one at a time: a grab that
+  finds its connection busy is answered without waiting, and its script
+  runs in its turn. A client that gives up does not stop the connections
+  that follow. A category of the indexer's own has no name, and is an empty
+  item of `prowlarr_release_categories`. An application's download has no
+  size and the date `0001-01-01T00:00:00Z`, which the original shifts in a
+  time zone west of Greenwich. Prowlarr runs on .NET 10 too, but none of
+  its values can be null: a missing one is empty. No event of Prowlarr's is
+  known to throw before the script starts.
+- **Lidarr.** Its settings, its test and what it makes of an exit code are
+  Sonarr's, so what is said of Sonarr holds, a missing value given as an
+  empty one included: Lidarr runs on .NET 8, which does as .NET 6. The
+  variables are its own. A grab that was not parsed and an import with no
+  release picked fail before the script starts, as in Lidarr. Two values
+  differ: `lidarr_trackfile_id` when an import writes a file's tags is the
+  file's id, where Lidarr, which has not stored it yet, gives 0; and
+  `lidarr_release_customformat` is empty, since Unarr's Lidarr matches no
+  custom format. *On Track Retag* reaches the scripts alone, and an import
+  tells it after the files are stored, before *On Release Import*.
 - **How it is done.** `notifications/script.rs` is the part the four
-  personalities will share (`run`, `Variables`, `Scripts`);
-  `notifications/custom_script.rs` has Sonarr's variables, and the
-  settings and the test that Radarr shares;
-  `movies/notifications/custom_script.rs` has Radarr's variables. `CustomScriptCheck` is a health check of Unarr's own: it warns
-  when a script's interpreter is not there, as in the default image.
+  personalities share (`run`, `Variables`, `Scripts`).
+  `notifications/custom_script.rs` has Sonarr's variables, and what the
+  four share: the settings, the test, and the variables of the health and
+  update events. Radarr's other variables are in
+  `movies/notifications/custom_script.rs`, Prowlarr's in
+  `prowlarr/notifications.rs`, Lidarr's in `music/custom_script.rs`.
+  `CustomScriptCheck` is a health check of Unarr's own: it warns when a
+  script's interpreter is not there, as in the default image.
 
 ## 22. The server outside the API, as the originals' pipeline
 

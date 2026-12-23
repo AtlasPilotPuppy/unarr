@@ -505,6 +505,7 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
                 | "ApiKeyValidationCheck"
                 | "AllowedHostsCheck"
                 | "SystemTimeCheck"
+                | "CustomScriptCheck"
         ),
         // The rest of Prowlarr's are its alone.
         _ if matches!(
@@ -522,13 +523,6 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
         }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
-        // Prowlarr and Lidarr run no custom scripts so far.
-        _ if source == "CustomScriptCheck" => {
-            matches!(
-                personality,
-                crate::Personality::Sonarr | crate::Personality::Radarr
-            )
-        }
         // The definitions are Prowlarr's alone.
         _ if matches!(source, "IndexerNoDefinitionCheck" | "OutdatedDefinitionCheck") => false,
         // Import lists are Radarr's with a later milestone.
@@ -1599,20 +1593,25 @@ async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
         .call(|conn| store::providers::list_providers(conn, ProviderKind::Notification))
         .await?;
     // The scripts may be on a disk that does not answer.
-    Ok(tokio::task::spawn_blocking(move || custom_script_verdict(&providers)).await?)
+    let personality = ctx.personality;
+    Ok(tokio::task::spawn_blocking(move || custom_script_verdict(personality, &providers)).await?)
 }
 
-fn custom_script_verdict(providers: &[crate::model::Provider]) -> HealthCheck {
+fn custom_script_verdict(
+    personality: crate::Personality,
+    providers: &[crate::model::Provider],
+) -> HealthCheck {
     use crate::movies::notifications::MovieNotificationDefinition;
+    use crate::music::notifications::MusicNotificationDefinition;
     use crate::notifications::{custom_script, script, NotificationDefinition};
     const SOURCE: &str = "CustomScriptCheck";
     let missing: Vec<String> = providers
         .iter()
         .filter(|p| p.implementation == "CustomScript")
-        // Each with its own events' names; a stored connection has one's.
-        .filter(|p| {
-            NotificationDefinition::from_provider(p).enabled()
-                || MovieNotificationDefinition::from_provider(p).enabled()
+        .filter(|p| match personality {
+            crate::Personality::Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
+            crate::Personality::Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
+            _ => NotificationDefinition::from_provider(p).enabled(),
         })
         .filter_map(|p| {
             let path = custom_script::Settings::from_value(&p.settings).path;
@@ -2232,15 +2231,26 @@ mod tests {
                 config_contract: "CustomScriptSettings".into(),
                 settings: serde_json::json!({"path": path}),
                 tags: Vec::new(),
-                // An event of Radarr's alone.
-                attributes: serde_json::json!({"onMovieAdded": on}),
+                attributes: serde_json::json!({"onGrab": on}),
             }
         };
         let fine = provider("fine", "#!/bin/sh\n", true);
         let off = provider("off", "#!/nowhere/python3\n", false);
-        assert!(custom_script_verdict(&[fine.clone(), off.clone()]).is_ok());
+        let sonarr = crate::Personality::Sonarr;
+        assert!(custom_script_verdict(sonarr, &[fine.clone(), off.clone()]).is_ok());
         let broken = provider("broken", "#!/nowhere/python3\n", true);
-        let verdict = custom_script_verdict(&[fine, off, broken]);
+        let verdict = custom_script_verdict(sonarr, &[fine, off, broken.clone()]);
+        // Each application by its own events.
+        let (radarr, lidarr) = (crate::Personality::Radarr, crate::Personality::Lidarr);
+        let mut own = broken;
+        for (event, its, other) in [
+            ("onMovieAdded", radarr, lidarr),
+            ("onReleaseImport", lidarr, radarr),
+        ] {
+            own.attributes = serde_json::json!({event: true});
+            assert!(!custom_script_verdict(its, &[own.clone()]).is_ok());
+            assert!(custom_script_verdict(other, &[own.clone()]).is_ok());
+        }
         std::fs::remove_dir_all(&folder).unwrap();
         assert_eq!(
             (verdict.source, verdict.kind),
@@ -2251,10 +2261,9 @@ mod tests {
             "{}",
             verdict.message
         );
-        for other in [crate::Personality::Lidarr, crate::Personality::Prowlarr] {
-            assert!(!runs_for(other, "CustomScriptCheck"));
+        for one in [sonarr, radarr, lidarr, crate::Personality::Prowlarr] {
+            assert!(runs_for(one, "CustomScriptCheck"));
         }
-        assert!(runs_for(crate::Personality::Radarr, "CustomScriptCheck"));
     }
 
     /// Lidarr's `ImportMechanismCheck`: a setting never saved is on, as

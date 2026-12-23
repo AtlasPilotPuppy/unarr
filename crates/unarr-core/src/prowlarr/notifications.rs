@@ -4,13 +4,16 @@
 //! through the shared notifier, which words them as Prowlarr's when the
 //! identity is Prowlarr's; the grab, which only Prowlarr has, is here
 //! (`NotificationService.Handle(IndexerDownloadEvent)`, `Discord.OnGrab`,
-//! `WebhookBase.BuildGrabPayload`).
+//! `WebhookBase.BuildGrabPayload`, `CustomScript.OnGrab`).
 
 use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
 
 use crate::model::Provider;
-use crate::notifications::{discord, webhook, Kind, NotificationDefinition, Notifier, TestOutcome};
+use crate::notifications::script::Variables;
+use crate::notifications::{
+    custom_script, discord, webhook, Context, Kind, NotificationDefinition, Notifier, TestOutcome,
+};
 use crate::validation::ValidationFailure;
 
 /// `definition.Settings.Validate()`: the connection's own validator.
@@ -70,7 +73,8 @@ pub struct GrabEvent {
     pub title: String,
     pub indexer: String,
     pub size: Option<i64>,
-    pub categories: Vec<String>,
+    /// By name; an indexer's own category has none.
+    pub categories: Vec<Option<String>>,
     pub genres: Vec<String>,
     pub flags: Vec<String>,
     pub publish_date: Option<DateTime<Utc>>,
@@ -139,6 +143,43 @@ fn discord_payload(
     discord::payload(settings, None, Some(vec![Value::Object(embed)]))
 }
 
+/// `DateTime.MinValue`.
+const MIN_DATE: &str = "0001-01-01T00:00:00Z";
+
+/// `CustomScript.OnGrab`. An application's download knows a title and an
+/// indexer: the rest is empty, its date `DateTime.MinValue`.
+pub(crate) fn script_variables(grab: &GrabEvent, ctx: &Context<'_>) -> Variables {
+    let names: Vec<&str> = grab
+        .categories
+        .iter()
+        .map(|name| name.as_deref().unwrap_or(""))
+        .collect();
+    let text = |value: &Option<String>| value.clone().unwrap_or_default();
+    let mut v = custom_script::event("Grab", ctx);
+    v.set("Prowlarr_Release_Title", &grab.title)
+        .set("Prowlarr_Release_Indexer", &grab.indexer)
+        .set(
+            "Prowlarr_Release_Size",
+            grab.size.map(|size| size.to_string()).unwrap_or_default(),
+        )
+        .set("Prowlarr_Release_Genres", grab.genres.join("|"))
+        .set("Prowlarr_Release_Categories", names.join("|"))
+        .set("Prowlarr_Release_IndexerFlags", grab.flags.join("|"))
+        .set(
+            "Prowlarr_Release_PublishDate",
+            grab.publish_date
+                .map(|d| d.format("%Y-%m-%dT%H:%M:%SZ").to_string())
+                .unwrap_or_else(|| MIN_DATE.into()),
+        )
+        .set("Prowlarr_Download_Client", text(&grab.download_client))
+        .set("Prowlarr_Download_Client_Type", text(&grab.download_client_type))
+        .set("Prowlarr_Download_Id", text(&grab.download_id))
+        .set("Prowlarr_Source", &grab.source)
+        .set("Prowlarr_Host", &grab.host)
+        .set("Prowlarr_Redirect", custom_script::boolean(grab.redirect));
+    v
+}
+
 /// `WebhookBase.BuildGrabPayload`.
 fn webhook_payload(grab: &GrabEvent, instance_name: &str, application_url: &str) -> Value {
     let mut release = Map::new();
@@ -147,7 +188,8 @@ fn webhook_payload(grab: &GrabEvent, instance_name: &str, application_url: &str)
     if let Some(size) = grab.size {
         release.insert("size".into(), json!(size));
     }
-    release.insert("categories".into(), json!(grab.categories));
+    let categories: Vec<_> = grab.categories.iter().flatten().collect();
+    release.insert("categories".into(), json!(categories));
     release.insert("genres".into(), json!(grab.genres));
     release.insert("indexerFlags".into(), json!(grab.flags));
     // `ReleaseInfo.PublishDate` is never null: an application's download
@@ -157,7 +199,7 @@ fn webhook_payload(grab: &GrabEvent, instance_name: &str, application_url: &str)
         json!(grab
             .publish_date
             .map(crate::time::format_utc)
-            .unwrap_or_else(|| "0001-01-01T00:00:00Z".into())),
+            .unwrap_or_else(|| MIN_DATE.into())),
     );
     let mut o = Map::new();
     o.insert("eventType".into(), json!("Grab"));
@@ -191,12 +233,25 @@ impl Notifier {
     /// includes them.
     pub async fn on_prowlarr_grab(&self, grab: &GrabEvent, now: DateTime<Utc>) {
         let identity = self.identity();
-        let (application_url, _) = self.context_parts().await;
+        let (application_url, tags) = self.context_parts().await;
         for def in self.available(now, true).await {
             if !def.on_grab || !handles_indexer(&def, &grab.indexer_tags) {
                 continue;
             }
             if grab.trigger == GrabTrigger::Manual && !def.include_manual_grabs {
+                continue;
+            }
+            if def.is_script() {
+                let ctx = Context {
+                    identity: &identity,
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                // The original's runs in the request that grabs, which is
+                // answered once it ends.
+                self.run_script_in_request(&def, "OnGrab", script_variables(grab, &ctx), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -248,7 +303,7 @@ mod tests {
             title: "Show.S01E01.1080p".into(),
             indexer: "NZBgeek".into(),
             size: Some(1024),
-            categories: vec!["TV/HD".into()],
+            categories: vec![Some("TV/HD".into()), None],
             genres: Vec::new(),
             flags: Vec::new(),
             publish_date: None,

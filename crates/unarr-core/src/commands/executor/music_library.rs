@@ -612,7 +612,12 @@ impl Runtime {
             })
             .await;
             match written {
-                Ok(Ok(_)) => {}
+                Ok(Ok(None)) => {}
+                Ok(Ok(Some(retagged))) => {
+                    if let Some(notifier) = &self.music_notifier {
+                        notifier.on_track_retag(&retagged, self.now()).await;
+                    }
+                }
                 Ok(Err(e)) => tracing::error!(error = %e, file_id, "Failed to write tags"),
                 Err(e) => tracing::error!(error = %e, file_id, "Failed to write tags"),
             }

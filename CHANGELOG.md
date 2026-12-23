@@ -11,18 +11,17 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
-- Sonarr and Radarr run *Custom Script* connections, for every event, with
-  the original's variables (#205). **If you imported a Sonarr or a Radarr
-  with such a connection, its script starts running after this upgrade**:
-  until now it was kept and did nothing. Turn the connection off first if
-  you do not want that. The default image has no shell, so a shell script
-  needs the full image (tags ending in `-full`); *Test*, the log and a new
-  health warning say so when the script cannot start. *Differs* from the
-  originals: an event waits for its script 5 minutes at most, then goes on
-  while the script keeps running; a script is stopped after 24 hours; at
+- Sonarr, Radarr, Prowlarr and Lidarr run *Custom Script* connections, for
+  every event, with the original's variables (#205). **If you imported one
+  of them with such a connection, its script starts running after this
+  upgrade**: until now it was kept and did nothing. Turn the connection off
+  first if you do not want that. The default image has no shell, so a shell
+  script needs the full image (tags ending in `-full`); *Test*, the log and
+  a new health warning say so when the script cannot start. *Differs* from
+  the originals: an event waits for its script 5 minutes at most, then goes
+  on while the script keeps running; a script is stopped after 24 hours; at
   most 256 KB of what it prints is logged; arguments left in an old
-  connection are not passed (`docs/DESIGN.md`, section 21.22). Prowlarr and
-  Lidarr still keep these connections without running them.
+  connection are not passed (`docs/DESIGN.md`, section 21.22).
 - Sonarr, Radarr and Lidarr send the notifications of an import, custom
   scripts included, before the download is removed from its client, as the
   originals do: a script that reads the download's own files finds them

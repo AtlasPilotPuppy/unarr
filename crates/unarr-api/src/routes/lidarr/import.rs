@@ -97,7 +97,8 @@ pub async fn broadcast_import(state: &AppState, e: &MusicImportEvent) {
         }
         MusicImportEvent::DownloadCompleted { .. }
         | MusicImportEvent::AlbumImportIncomplete(_)
-        | MusicImportEvent::TrackFileRenamed { .. } => {}
+        | MusicImportEvent::TrackFileRenamed { .. }
+        | MusicImportEvent::TrackFileRetagged(_) => {}
     }
 }
 
