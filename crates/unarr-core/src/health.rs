@@ -522,11 +522,8 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
         }
         // Fingerprinting is Lidarr's alone.
         _ if source == "FpcalcCheck" => personality == crate::Personality::Lidarr,
-        // Those that run custom scripts so far.
-        _ if source == "CustomScriptCheck" => matches!(
-            personality,
-            crate::Personality::Sonarr | crate::Personality::Lidarr
-        ),
+        // Prowlarr runs no custom scripts so far.
+        _ if source == "CustomScriptCheck" => personality != crate::Personality::Prowlarr,
         // The definitions are Prowlarr's alone.
         _ if matches!(source, "IndexerNoDefinitionCheck" | "OutdatedDefinitionCheck") => false,
         // Import lists are Radarr's with a later milestone.
@@ -1605,6 +1602,7 @@ fn custom_script_verdict(
     personality: crate::Personality,
     providers: &[crate::model::Provider],
 ) -> HealthCheck {
+    use crate::movies::notifications::MovieNotificationDefinition;
     use crate::music::notifications::MusicNotificationDefinition;
     use crate::notifications::{custom_script, script, NotificationDefinition};
     const SOURCE: &str = "CustomScriptCheck";
@@ -1612,6 +1610,7 @@ fn custom_script_verdict(
         .iter()
         .filter(|p| p.implementation == "CustomScript")
         .filter(|p| match personality {
+            crate::Personality::Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
             crate::Personality::Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
             _ => NotificationDefinition::from_provider(p).enabled(),
         })
@@ -2243,10 +2242,16 @@ mod tests {
         let broken = provider("broken", "#!/nowhere/python3\n", true);
         let verdict = custom_script_verdict(sonarr, &[fine, off, broken.clone()]);
         // Each application by its own events.
-        let mut lidarr = broken;
-        assert!(runs_for(crate::Personality::Lidarr, "CustomScriptCheck"));
-        lidarr.attributes = serde_json::json!({"onReleaseImport": true});
-        assert!(!custom_script_verdict(crate::Personality::Lidarr, &[lidarr]).is_ok());
+        let (radarr, lidarr) = (crate::Personality::Radarr, crate::Personality::Lidarr);
+        let mut own = broken;
+        for (event, its, other) in [
+            ("onMovieAdded", radarr, lidarr),
+            ("onReleaseImport", lidarr, radarr),
+        ] {
+            own.attributes = serde_json::json!({event: true});
+            assert!(!custom_script_verdict(its, &[own.clone()]).is_ok());
+            assert!(custom_script_verdict(other, &[own.clone()]).is_ok());
+        }
         std::fs::remove_dir_all(&folder).unwrap();
         assert_eq!(
             (verdict.source, verdict.kind),
@@ -2257,9 +2262,10 @@ mod tests {
             "{}",
             verdict.message
         );
-        for other in [crate::Personality::Radarr, crate::Personality::Prowlarr] {
-            assert!(!runs_for(other, "CustomScriptCheck"));
+        for one in [sonarr, radarr, lidarr] {
+            assert!(runs_for(one, "CustomScriptCheck"));
         }
+        assert!(!runs_for(crate::Personality::Prowlarr, "CustomScriptCheck"));
     }
 
     /// Lidarr's `ImportMechanismCheck`: a setting never saved is on, as

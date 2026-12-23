@@ -3429,10 +3429,23 @@ for ever if it does not.
   `lidarr_release_customformat` is empty, since Unarr's Lidarr matches no
   custom format. *On Track Retag* reaches the scripts alone, and an import
   tells it after the files are stored, before *On Release Import*.
+- **Radarr.** The same runner, waits, settings and test, and the same
+  differences, with the variables of Radarr's `CustomScript`. Radarr 7
+  runs on .NET 10, which starts a program without the variables whose
+  value is null, where Sonarr's .NET 6 gives them empty. So a missing
+  `radarr_movie_overview`, the `radarr_release_*` of an import Radarr did
+  not grab, and what Manual Interaction Required cannot say of a movie are
+  not set. Kept as Radarr's: Manual Interaction Required runs the script
+  also for a download that matches no movie; every other event of a movie
+  whose original language is unknown or Flemish fails before the script
+  starts, and so does Movie Added for a movie without its add options. A
+  list of movies added together stops, for a connection, at the first one
+  its script cannot start for.
 - **How it is done.** `notifications/script.rs` is the part the four
   personalities will share (`run`, `Variables`, `Scripts`);
-  `notifications/custom_script.rs` has Sonarr's variables, settings and
-  test. `CustomScriptCheck` is a health check of Unarr's own: it warns
+  `notifications/custom_script.rs` has Sonarr's variables, and the
+  settings and the test that Radarr shares;
+  `movies/notifications/custom_script.rs` has Radarr's variables. `CustomScriptCheck` is a health check of Unarr's own: it warns
   when a script's interpreter is not there, as in the default image.
 
 ## 22. The server outside the API, as the originals' pipeline

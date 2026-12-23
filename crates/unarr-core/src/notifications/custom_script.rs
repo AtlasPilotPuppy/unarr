@@ -97,7 +97,7 @@ pub(crate) fn joined<T>(separator: &str, items: &[T], text: impl Fn(&T) -> Strin
 }
 
 /// `Path.GetDirectoryName`, empty where it is null.
-fn directory_name(path: &str) -> String {
+pub(crate) fn directory_name(path: &str) -> String {
     let Some(slash) = path.rfind('/') else {
         return String::new();
     };
@@ -126,7 +126,8 @@ fn three_letter_code(language: i64) -> Option<&'static str> {
         .copied()
 }
 
-/// What every event has, each name after the application's.
+/// What every event of every personality has, each name after the
+/// application's.
 pub(crate) fn event(event_type: &str, ctx: &Context<'_>) -> Variables {
     let app = &ctx.identity.app_name;
     let mut v = Variables::default();
@@ -217,13 +218,22 @@ fn set_file(v: &mut Variables, series: &Series, file: &EpisodeFile, episodes: &[
         );
 }
 
-fn set_client(v: &mut Variables, client: Option<&ItemClientInfo>, download_id: Option<&str>) {
-    v.set("Sonarr_Download_Client", client.map_or("", |c| c.name.as_str()))
-        .set(
-            "Sonarr_Download_Client_Type",
-            client.map_or("", |c| c.kind.display_name()),
-        )
-        .set("Sonarr_Download_Id", download_id.unwrap_or(""));
+/// The client a download came from, for the application `app`.
+pub(crate) fn set_client(
+    v: &mut Variables,
+    app: &str,
+    client: Option<&ItemClientInfo>,
+    download_id: Option<&str>,
+) {
+    v.set(
+        &format!("{app}_Download_Client"),
+        client.map_or("", |c| c.name.as_str()),
+    )
+    .set(
+        &format!("{app}_Download_Client_Type"),
+        client.map_or("", |c| c.kind.display_name()),
+    )
+    .set(&format!("{app}_Download_Id"), download_id.unwrap_or(""));
 }
 
 /// `OnGrab`.
@@ -275,15 +285,17 @@ pub fn grab(m: &GrabMessage<'_>, ctx: &Context<'_>) -> Result<Variables, String>
     Ok(v)
 }
 
-/// The media info of an imported file. Without any, the variables are
-/// empty: the original, which always has its ffprobe, throws then.
-fn set_media_info(v: &mut Variables, file: &EpisodeFile) {
-    let raw = file.media_info.as_ref();
+/// The media info of an imported file, each variable's name after
+/// `prefix`. Without any, the variables are empty: the originals, which
+/// always have their ffprobe, throw then.
+pub(crate) fn set_media_info(
+    v: &mut Variables,
+    prefix: &str,
+    raw: Option<&Value>,
+    personality: crate::Personality,
+) {
     let mut set = |name: &str, value: Option<String>| {
-        v.set(
-            &format!("Sonarr_EpisodeFile_MediaInfo_{name}"),
-            value.unwrap_or_default(),
-        );
+        v.set(&format!("{prefix}_MediaInfo_{name}"), value.unwrap_or_default());
     };
     let languages = raw.map(format::audio_languages).unwrap_or_default();
     let mut distinct: Vec<String> = Vec::new();
@@ -295,7 +307,7 @@ fn set_media_info(v: &mut Variables, file: &EpisodeFile) {
     set("AudioChannels", raw.map(format::audio_channels_text));
     set(
         "AudioCodec",
-        raw.and_then(|r| format::primary_audio(r).codec_for(crate::Personality::Sonarr)),
+        raw.and_then(|r| format::primary_audio(r).codec_for(personality)),
     );
     set("AudioLanguages", Some(distinct.join(" / ")));
     set("Languages", Some(languages.join(" / ")));
@@ -330,8 +342,13 @@ pub fn download(m: &DownloadMessage<'_>, ctx: &Context<'_>) -> Result<Variables,
     set_file(&mut v, m.series, m.file, m.episodes);
     v.set("Sonarr_EpisodeFile_SourcePath", m.source_path)
         .set("Sonarr_EpisodeFile_SourceFolder", directory_name(m.source_path));
-    set_client(&mut v, m.client, m.download_id);
-    set_media_info(&mut v, m.file);
+    set_client(&mut v, "Sonarr", m.client, m.download_id);
+    set_media_info(
+        &mut v,
+        "Sonarr_EpisodeFile",
+        m.file.media_info.as_ref(),
+        crate::Personality::Sonarr,
+    );
     v.set(
         "Sonarr_EpisodeFile_CustomFormat",
         joined("|", m.custom_formats, |f| f.name.clone()),
@@ -418,7 +435,7 @@ pub fn import_complete(m: &ImportCompleteMessage<'_>, ctx: &Context<'_>) -> Resu
         "Sonarr_EpisodeFile_SceneNames",
         joined("|", m.files, |f| f.scene_name.clone().unwrap_or_default()),
     );
-    set_client(&mut v, m.client, m.download_id);
+    set_client(&mut v, "Sonarr", m.client, m.download_id);
     v.set("Sonarr_Release_Group", m.release_group.unwrap_or(""))
         .set("Sonarr_Release_Quality", quality_name(&m.release_quality))
         .set(
@@ -494,13 +511,11 @@ pub fn series_delete(series: &Series, deleted_files: bool, ctx: &Context<'_>) ->
     Ok(v)
 }
 
-/// `OnHealthIssue`, and `OnHealthRestored` with the check that failed.
+/// `OnHealthIssue`, and `OnHealthRestored` with the check that failed: the
+/// same variables in Sonarr and in Radarr.
 pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variables {
-    let (name, what) = if restored {
-        ("HealthRestored", "Restored")
-    } else {
-        ("HealthIssue", "Issue")
-    };
+    let name = if restored { "HealthRestored" } else { "HealthIssue" };
+    let what = if restored { "Restored" } else { "Issue" };
     let prefix = format!("{}_Health_{what}", ctx.identity.app_name);
     let mut v = event(name, ctx);
     v.set(&format!("{prefix}_Level"), pascal(check.kind.as_str()))
@@ -510,13 +525,13 @@ pub fn health(check: &HealthCheck, restored: bool, ctx: &Context<'_>) -> Variabl
     v
 }
 
-/// `OnApplicationUpdate`.
+/// `OnApplicationUpdate`, the same in Sonarr and in Radarr.
 pub fn application_update(update: &ApplicationUpdateMessage, ctx: &Context<'_>) -> Variables {
     let mut v = event("ApplicationUpdate", ctx);
-    let prefix = format!("{}_Update", ctx.identity.app_name);
-    v.set(&format!("{prefix}_Message"), &update.message)
-        .set(&format!("{prefix}_NewVersion"), &update.new_version)
-        .set(&format!("{prefix}_PreviousVersion"), &update.previous_version);
+    let app = &ctx.identity.app_name;
+    v.set(&format!("{app}_Update_Message"), &update.message)
+        .set(&format!("{app}_Update_NewVersion"), &update.new_version)
+        .set(&format!("{app}_Update_PreviousVersion"), &update.previous_version);
     v
 }
 
@@ -530,7 +545,7 @@ pub fn manual_interaction_required(
     let series = m.series.ok_or("Value cannot be null. (Parameter 'values')")?;
     let item = &m.tracked.item;
     let mut v = series_event("ManualInteractionRequired", series, ctx)?;
-    set_client(&mut v, Some(&item.client), Some(&item.download_id));
+    set_client(&mut v, "Sonarr", Some(&item.client), Some(&item.download_id));
     v.set("Sonarr_Download_Size", item.total_size.to_string())
         .set("Sonarr_Download_Title", &item.title);
     Ok(v)

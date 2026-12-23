@@ -11,19 +11,18 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
-- Sonarr and Lidarr run *Custom Script* connections, for every event, with
-  the variables of the original (#205). **If you imported a Sonarr or a
-  Lidarr with such a connection, its script starts running after this
-  upgrade**: until now it was kept and did nothing. Turn the connection
-  off first if you do not want that. The default image has no shell, so a
-  shell script needs the full image (tags ending in `-full`); *Test*, the
-  log and a new health warning say so when the script cannot start.
-  *Differs* from the originals: an event waits for its script 5 minutes at
-  most, then goes on while the script keeps running; a script is stopped
-  after 24 hours; at most 256 KB of what it prints is logged; arguments
-  left in an old connection are not passed (`docs/DESIGN.md`, section
-  21.22). Radarr and Prowlarr still keep these connections without running
-  them.
+- Sonarr, Radarr and Lidarr run *Custom Script* connections, for every event,
+  with the original's variables (#205). **If you imported one of them with
+  such a connection, its script starts running after this upgrade**: until
+  now it was kept and did nothing. Turn the connection off first if you do
+  not want that. The default image has no shell, so a shell script needs the
+  full image (tags ending in `-full`); *Test*, the log and a new health
+  warning say so when the script cannot start. *Differs* from the originals:
+  an event waits for its script 5 minutes at most, then goes on while the
+  script keeps running; a script is stopped after 24 hours; at most 256 KB
+  of what it prints is logged; arguments left in an old connection are not
+  passed (`docs/DESIGN.md`, section 21.22). Prowlarr still keeps these
+  connections without running them.
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).

@@ -165,6 +165,15 @@ const ISO_LANGUAGES: &[(&str, &str, &str, i64)] = &[
     ("ga", "", "gle", 58),
 ];
 
+/// `IsoLanguages.Get(language)?.ThreeLetterCode`: empty for Brazilian
+/// Portuguese, none for a language without an entry (`Unknown`, `Flemish`).
+pub fn three_letter_code(language: i64) -> Option<&'static str> {
+    ISO_LANGUAGES
+        .iter()
+        .find(|(.., id)| *id == language)
+        .map(|(_, _, code, _)| *code)
+}
+
 /// `Iso639BTMap`: the bibliographic three-letter codes, as terminologic.
 const ISO_639_BT: &[(&str, &str)] = &[
     ("alb", "sqi"),

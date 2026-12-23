@@ -3,7 +3,7 @@
 //! connections of kind Notification, which of them a given event reaches
 //! (its `on*` flag, its tags against the series', the back-off of one that
 //! keeps failing) and the implementations Unarr drives: Discord, a generic
-//! webhook, a Plex Media Server and, for Sonarr and Lidarr, a custom script. Other
+//! webhook, a Plex Media Server and, but for Prowlarr, a custom script. Other
 //! implementations are stored and listed as the originals would, but send
 //! nothing.
 //!
@@ -617,8 +617,8 @@ impl Notifier {
         self.statuses.deliver_to(id, name, what, now, result).await;
     }
 
-    /// Whether `def` runs a script. Sonarr's and Lidarr's do: the other
-    /// personalities keep theirs and run nothing.
+    /// Whether `def` runs a script from here. Sonarr's and Lidarr's do: Radarr's
+    /// are `MovieNotifier`'s, and Prowlarr runs none.
     fn is_script(&self, def: &NotificationDefinition) -> bool {
         def.implementation == "CustomScript"
             && matches!(
@@ -637,23 +637,41 @@ impl Notifier {
         variables: Result<script::Variables, String>,
         now: DateTime<Utc>,
     ) {
-        let settings = custom_script::Settings::from_value(&def.settings);
+        self.run_script_of(def.id, &def.name, &def.settings, what, variables, now)
+            .await;
+    }
+
+    /// The same for a connection known by its id, name and settings.
+    /// Gives `false` when it is known to have failed.
+    pub(crate) async fn run_script_of(
+        &self,
+        id: i64,
+        name: &str,
+        settings: &Value,
+        what: &'static str,
+        variables: Result<script::Variables, String>,
+        now: DateTime<Utc>,
+    ) -> bool {
+        let settings = custom_script::Settings::from_value(settings);
         if !settings.arguments.trim().is_empty() {
-            tracing::warn!(notification = %def.name, "the script runs without the arguments its connection still has: they are no longer supported");
+            tracing::warn!(notification = %name, "the script runs without the arguments its connection still has: they are no longer supported");
         }
         match variables {
             Ok(variables) => {
                 let job = script::Job {
-                    id: def.id,
-                    name: def.name.clone(),
+                    id,
+                    name: name.to_string(),
                     path: settings.path,
                     what,
                     variables,
                     now,
                 };
-                self.scripts.send(&self.statuses, job).await;
+                self.scripts.send(&self.statuses, job).await
             }
-            Err(e) => self.deliver(def, what, now, Err(e)).await,
+            Err(e) => {
+                self.deliver_to(id, name, what, now, Err(e)).await;
+                false
+            }
         }
     }
 
@@ -1544,7 +1562,7 @@ pub(crate) fn transport_message(e: &reqwest::Error) -> String {
 }
 
 #[cfg(test)]
-mod custom_script_tests;
+pub(crate) mod custom_script_tests;
 
 #[cfg(test)]
 mod parity_tests;
