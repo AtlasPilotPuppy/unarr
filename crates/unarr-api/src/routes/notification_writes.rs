@@ -19,7 +19,7 @@ use axum::Json;
 use serde_json::{json, Map, Value};
 use unarr_core::model::{Provider, ProviderKind};
 use unarr_core::movies::notifications::{self as movie_notifications, MovieNotificationDefinition};
-use unarr_core::notifications::{self, custom_script, NotificationDefinition, TestOutcome};
+use unarr_core::notifications::{self, NotificationDefinition, TestOutcome};
 use unarr_core::store;
 use unarr_core::validation::{self, ValidationFailure};
 use unarr_core::Personality;
@@ -163,11 +163,6 @@ fn definition(personality: Personality, p: &Provider) -> Definition {
                 settings_failures: NotificationDefinition::from_provider(p).validate_settings(),
             }
         }
-        // Radarr's are checked by its own definition, above.
-        Personality::Sonarr if p.implementation == "CustomScript" => Definition {
-            enabled: NotificationDefinition::from_provider(p).enabled(),
-            settings_failures: custom_script::Settings::from_value(&p.settings).validate(),
-        },
         _ => {
             let def = NotificationDefinition::from_provider(p);
             Definition {

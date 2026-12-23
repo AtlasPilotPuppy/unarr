@@ -440,7 +440,15 @@ impl AppState {
             self.prowlarr().set_grab_listener(Arc::new(move |grab| {
                 let notifier = notifier.clone();
                 let now = state.now();
-                Box::pin(async move { notifier.on_prowlarr_grab(&grab, now).await })
+                Box::pin(async move {
+                    // On a task of its own: a client that gives up while a
+                    // script runs must not keep the grab from the
+                    // connections that follow.
+                    let told = tokio::spawn(async move { notifier.on_prowlarr_grab(&grab, now).await });
+                    if let Err(e) = told.await {
+                        tracing::error!(error = %e, "the notifications of a grab failed");
+                    }
+                })
             }));
         }
         runtime.start();

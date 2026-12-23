@@ -10,8 +10,9 @@
 //! behind (`AlbumImportIncompleteEvent`) and the rename
 //! (`ArtistRenamedEvent`), the failed download (`DownloadFailedEvent`), the
 //! artist added (`ArtistAddCompletedEvent`) and the artist or album deleted
-//! (`ArtistsDeletedEvent`, `AlbumDeletedEvent`). A Plex update is queued per
-//! server and sent on `ProcessQueue`.
+//! (`ArtistsDeletedEvent`, `AlbumDeletedEvent`); a file re-tagged
+//! (`TrackFileRetaggedEvent`) reaches the custom scripts alone. A Plex
+//! update is queued per server and sent on `ProcessQueue`.
 
 use crate::sync::Recover;
 use std::collections::HashMap;
@@ -21,8 +22,10 @@ use chrono::{DateTime, Utc};
 use serde_json::{json, Map, Value};
 
 use crate::model::{Provider, QualityModel};
+use crate::music::custom_script;
 use crate::music::decision::RemoteAlbum;
 use crate::music::import::events::MusicImportEvent;
+use crate::music::import::retag::Retagged;
 use crate::music::store::{self, Album, Artist, TrackFile};
 use crate::notifications::discord::{self as base_discord, payload, send, send_error_message};
 use crate::notifications::plex::{
@@ -30,7 +33,8 @@ use crate::notifications::plex::{
     Settings as PlexSettings,
 };
 use crate::notifications::{
-    bytes_to_string, timestamp, webhook as base_webhook, Kind, Notifier, TestOutcome,
+    bytes_to_string, script::Variables, timestamp, webhook as base_webhook, Context, Identity, Kind,
+    NotificationDefinition, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -96,6 +100,11 @@ impl MusicNotificationDefinition {
         Kind::from_implementation(&self.implementation)
     }
 
+    /// A *Custom Script*, which the series side runs.
+    fn is_script(&self) -> bool {
+        self.implementation == "CustomScript"
+    }
+
     /// `NotificationDefinition.Enable`.
     pub fn enabled(&self) -> bool {
         FLAGS
@@ -132,10 +141,10 @@ pub fn supports(kind: Kind, name: &str) -> Option<bool> {
 
 /// What a message reads of the library: the artist and the albums with
 /// their tags' labels.
-struct Library {
-    artist: Artist,
-    albums: Vec<Album>,
-    tag_labels: Vec<String>,
+pub(super) struct Library {
+    pub artist: Artist,
+    pub albums: Vec<Album>,
+    pub tag_labels: Vec<String>,
 }
 
 /// The labels of an artist's tags, sorted.
@@ -547,6 +556,27 @@ impl MusicNotifier {
         self.base.context_parts().await.0
     }
 
+    /// `Notifier::run_script`, with the variables `build` gives.
+    async fn run_script(
+        &self,
+        def: &MusicNotificationDefinition,
+        what: &'static str,
+        application_url: &str,
+        build: impl FnOnce(&Context<'_>) -> Result<Variables, String>,
+        now: DateTime<Utc>,
+    ) {
+        let identity: Identity = self.base.identity();
+        let variables = build(&Context {
+            identity: &identity,
+            application_url,
+            // The artist's labels come with it.
+            tags: &[],
+            now,
+        });
+        let def = NotificationDefinition::from_provider(&def.provider);
+        self.base.run_script(&def, what, variables, now).await;
+    }
+
     /// `Handle(AlbumGrabbedEvent)`.
     pub async fn on_grab(&self, grab: &GrabInfo<'_>, now: DateTime<Utc>) {
         let Some(artist) = grab.remote.artist.as_ref() else {
@@ -561,6 +591,17 @@ impl MusicNotifier {
         let quality_name = crate::music::quality::by_id(quality.quality_id).name;
         for def in self.available(now).await {
             if !def.flag("onGrab") || !def.handles(&lib.artist) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnGrab",
+                    &application_url,
+                    |ctx| custom_script::grab(&lib, grab, ctx),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -683,6 +724,7 @@ impl MusicNotifier {
                 MusicImportEvent::ArtistRenamed { artist_id, renamed } => {
                     self.on_rename(*artist_id, renamed, now).await;
                 }
+                MusicImportEvent::TrackFileRetagged(ev) => self.on_track_retag(ev, now).await,
                 _ => {}
             }
         }
@@ -706,7 +748,8 @@ impl MusicNotifier {
         let is_upgrade = !ev.old_files.is_empty();
         let application_url = self.application_url().await;
         let file_ids: Vec<i64> = ev.imported.iter().map(|f| f.id).collect();
-        let tracks: Vec<(i64, String, String)> = self
+        let release_id = ev.release_id;
+        let (tracks, release): (Vec<(i64, String, String)>, Option<store::AlbumRelease>) = self
             .base
             .db()
             .call(move |conn| {
@@ -724,7 +767,7 @@ impl MusicNotifier {
                             }),
                     );
                 }
-                Ok(out)
+                Ok((out, store::get_release(conn, release_id)?))
             })
             .await
             .unwrap_or_default();
@@ -733,6 +776,17 @@ impl MusicNotifier {
                 continue;
             }
             if is_upgrade && !def.flag("onUpgrade") {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnReleaseImport",
+                    &application_url,
+                    |ctx| custom_script::release_import(&lib, album, release.as_ref(), ev, ctx),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -912,6 +966,17 @@ impl MusicNotifier {
             if !def.flag("onRename") || !def.handles(&lib.artist) {
                 continue;
             }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnRename",
+                    &application_url,
+                    |ctx| Ok(custom_script::rename(&lib, renamed, ctx)),
+                    now,
+                )
+                .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
                     let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
@@ -955,6 +1020,61 @@ impl MusicNotifier {
             };
             self.base
                 .deliver_to(def.id, &def.name, "OnRename", now, result)
+                .await;
+        }
+    }
+
+    /// `Handle(TrackFileRetaggedEvent)`, for the custom scripts alone: the
+    /// other connections are not told yet (`upstream/lidarr-wontport.md`).
+    pub async fn on_track_retag(&self, ev: &Retagged, now: DateTime<Utc>) {
+        let defs: Vec<_> = self
+            .available(now)
+            .await
+            .into_iter()
+            .filter(|d| d.is_script() && d.flag("onTrackRetag"))
+            .collect();
+        if defs.is_empty() {
+            return;
+        }
+        let file_id = ev.track_file_id;
+        let loaded = self
+            .base
+            .db()
+            .call(move |conn| {
+                let Some(file) = store::track_files_where(conn, "WHERE f.id = ?1", [file_id])?.pop() else {
+                    return Ok(None);
+                };
+                let tracks =
+                    store::tracks_where(conn, "WHERE t.track_file_id = ?1 ORDER BY t.id", [file_id])?;
+                let release = match tracks.first() {
+                    Some(t) => store::get_release(conn, t.album_release_id)?,
+                    None => None,
+                };
+                Ok(release.map(|release| (file, tracks, release)))
+            })
+            .await
+            .unwrap_or_else(|e| {
+                tracing::error!(error = %e, file_id, "failed to load the re-tagged file");
+                None
+            });
+        let Some((file, tracks, release)) = loaded else {
+            return;
+        };
+        let Some(lib) = load(&self.base, ev.artist_id, vec![file.album_id]).await else {
+            return;
+        };
+        let Some(album) = lib.albums.first() else { return };
+        let application_url = self.application_url().await;
+        for def in defs {
+            if !def.handles(&lib.artist) {
+                continue;
+            }
+            let build = |ctx: &Context<'_>| {
+                Ok(custom_script::track_retag(
+                    &lib, album, &release, &file, &tracks, ev, ctx,
+                ))
+            };
+            self.run_script(&def, "OnTrackRetag", &application_url, build, now)
                 .await;
         }
     }
@@ -1105,7 +1225,7 @@ impl MusicNotifier {
         &self,
         lib: &Library,
         flag: &str,
-        event: &str,
+        event: &'static str,
         content: &str,
         message: &str,
         deleted: Option<(Option<&Album>, bool)>,
@@ -1117,6 +1237,17 @@ impl MusicNotifier {
                 continue;
             }
             let album = deleted.and_then(|(a, _)| a);
+            if def.is_script() {
+                let build = |ctx: &Context<'_>| {
+                    Ok(match (deleted, album) {
+                        (None, _) => custom_script::artist_add(lib, ctx),
+                        (Some((_, files)), None) => custom_script::artist_delete(lib, files, ctx),
+                        (Some((_, files)), Some(a)) => custom_script::album_delete(lib, a, files, ctx),
+                    })
+                };
+                self.run_script(&def, event, &application_url, build, now).await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
                     let settings = base_discord::Settings::for_app(&def.settings, crate::Personality::Lidarr);
@@ -1203,6 +1334,10 @@ impl MusicNotifier {
 
     /// `NotificationFactory.Test(definition)`.
     pub async fn test(&self, def: &MusicNotificationDefinition, now: DateTime<Utc>) -> TestOutcome {
+        if def.is_script() {
+            let def = NotificationDefinition::from_provider(&def.provider);
+            return self.base.test(&def, now).await;
+        }
         let outcome = match def.kind() {
             Some(Kind::Discord) => {
                 let base = crate::notifications::NotificationDefinition::from_provider(&def.provider);

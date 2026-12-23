@@ -4,6 +4,7 @@
 
 pub mod commands;
 pub mod countries;
+pub mod custom_script;
 pub mod decision;
 pub mod defaults;
 pub mod downloads;
