@@ -222,6 +222,11 @@ SUITE_VARIABLES = {"NATIVES_GROUP", "GOLDEN_APPS"}
 # Files a header says were copied by hand after the recording, and how
 # the record step makes them.
 HAND_COPIED = ("db-after.json", "config-after.xml")
+# What a custom script receives (golden-script, golden-script-health): the
+# lists of every personality share a setup, and the hub's messages of the
+# recording are not kept, as `make golden-script` does it.
+SCRIPT_LISTS = "golden-script"
+SCRIPT_SETUP = "tests/fixtures/custom-script/setup.sh"
 
 MAX_FILE = 64 * 1024 * 1024
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -365,7 +370,8 @@ class GoldenList:
     def outputs(self, app: App) -> list[str]:
         """The files a recording of this list writes, as named by the list."""
         out = [f"{n}.json" for n in self.names]
-        if app.always_hub or self.env.get("GOLDEN_SIGNALR") == "1":
+        script_list = self.dir.name.startswith(SCRIPT_LISTS)
+        if (app.always_hub and not script_list) or self.env.get("GOLDEN_SIGNALR") == "1":
             out.append("signalr.json")
         out += [f for f in HAND_COPIED if (self.dir / f).exists()]
         return out
@@ -373,7 +379,8 @@ class GoldenList:
 
 def parse_requests(text: str) -> list[str]:
     """The names a request list records, in order (record-golden.py's format):
-    `sleep N` and `mock - ...` record nothing."""
+    `sleep N` and `mock - ...` record nothing, `script NAME` the runs of
+    the custom script."""
     names = []
     for line in text.splitlines():
         line = line.strip()
@@ -382,7 +389,7 @@ def parse_requests(text: str) -> list[str]:
         parts = line.split()
         if parts[0] == "sleep":
             continue
-        name = parts[1] if parts[0] == "mock" and len(parts) > 1 else parts[0]
+        name = parts[1] if parts[0] in ("mock", "script") and len(parts) > 1 else parts[0]
         if name == "-":
             continue
         if not NAME.match(name):
@@ -464,6 +471,8 @@ def golden_lists(app: App, only: list[str] | None = None) -> list[GoldenList]:
         env = parse_header(text, rel) if d.name != "golden" else {}
         if app.setup_beside and "GOLDEN_SETUP" not in env and (d / "setup.sh").is_file():
             env["GOLDEN_SETUP"] = f"{rel}/setup.sh"
+        if d.name.startswith(SCRIPT_LISTS):
+            env["GOLDEN_SETUP"] = SCRIPT_SETUP
         out.append(GoldenList(d, env, parse_requests(text)))
     out.sort(key=lambda g: (g.key != "golden", g.key))
     if only:
