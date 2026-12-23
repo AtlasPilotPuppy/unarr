@@ -15,6 +15,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
   not be reached) are held back after the import too: they were imported in
   a shape Unarr could not read, and skipped. A database imported before
   this version keeps the unreadable rows.
+- `history/since` answers a client that asks for a compressed response,
+  with Sonarr and Radarr: the connection was dropped before the end.
 - Sonarr, Radarr, Prowlarr and Lidarr run *Custom Script* connections, for
   every event, with the original's variables (#205). **If you imported one
   of them with such a connection, its script starts running after this
