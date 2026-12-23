@@ -156,6 +156,12 @@ impl Stage {
             .join("downloads/complete")
             .join(self.category)
             .join(title);
+        // A `.flv` is never a sample, so its length is not asked of ffprobe,
+        // which the machine may not have.
+        let clip = folder.join(format!("{title}.mkv"));
+        if clip.exists() {
+            std::fs::rename(&clip, folder.join(format!("{title}.flv"))).unwrap();
+        }
         let archive = std::fs::File::create(folder.join("left.rar")).unwrap();
         archive.set_len(11 * 1024 * 1024).unwrap();
         folder
@@ -374,7 +380,7 @@ async fn sonarrs_script_finds_the_files_of_a_manual_import() {
     let (runtime, downloads) = stage.sonarr().await;
     downloads.refresh(now()).await.unwrap();
     let file = json!({
-        "path": folder.join(format!("{PITT}.mkv")), "seriesId": 1, "episodeIds": [1], "downloadId": "nzo_1",
+        "path": folder.join(format!("{PITT}.flv")), "seriesId": 1, "episodeIds": [1], "downloadId": "nzo_1",
         "quality": {"quality": {"id": 3}, "revision": {"version": 1}}, "languages": [{"id": 1}],
     });
     run(&runtime, manual(stage.app, file)).await;
@@ -464,7 +470,7 @@ async fn radarr_notifies_before_it_removes_a_manual_import() {
     let (runtime, downloads) = stage.radarr().await;
     downloads.refresh(now()).await.unwrap();
     let file = json!({
-        "path": folder.join(format!("{title}.mkv")), "movieId": 116, "downloadId": "nzo_1",
+        "path": folder.join(format!("{title}.flv")), "movieId": 116, "downloadId": "nzo_1",
         "quality": {"quality": {"id": 3}, "revision": {"version": 1}}, "languages": [{"id": 1}],
     });
     run(&runtime, manual(stage.app, file)).await;
