@@ -163,7 +163,7 @@ fn definition(personality: Personality, p: &Provider) -> Definition {
                 settings_failures: NotificationDefinition::from_provider(p).validate_settings(),
             }
         }
-        // Sonarr alone runs custom scripts so far.
+        // Radarr's are checked by its own definition, above.
         Personality::Sonarr if p.implementation == "CustomScript" => Definition {
             enabled: NotificationDefinition::from_provider(p).enabled(),
             settings_failures: custom_script::Settings::from_value(&p.settings).validate(),

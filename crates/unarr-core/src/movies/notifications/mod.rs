@@ -19,6 +19,7 @@
 //! `UpdateInstalledEvent` comes from the start that finds another version
 //! than the last one recorded (`store::update_history`).
 
+pub mod custom_script;
 pub mod discord;
 pub mod plex;
 pub mod webhook;
@@ -40,8 +41,8 @@ use crate::movies::import::events::{MovieFileRenamed, MovieImportEvent};
 use crate::movies::import::local::{DeletedMovieFile, GrabbedMovieRelease};
 use crate::movies::model::{Movie, MovieFile};
 use crate::notifications::{
-    discord as base_discord, plex as base_plex, webhook as base_webhook, ApplicationUpdateMessage, Context,
-    Kind, Notifier, TestOutcome,
+    custom_script as base_script, discord as base_discord, plex as base_plex, script::Variables,
+    webhook as base_webhook, ApplicationUpdateMessage, Context, Kind, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -190,9 +191,17 @@ impl MovieNotificationDefinition {
         Kind::from_implementation(&self.implementation)
     }
 
+    /// Whether the connection runs a script.
+    fn is_script(&self) -> bool {
+        self.implementation == "CustomScript"
+    }
+
     /// The `SupportsOn*` of the implementation; nothing for one Unarr does
-    /// not drive.
+    /// not drive. A script is told of every event, as a webhook is.
     pub fn supports(&self) -> Supports {
+        if self.is_script() {
+            return Supports::of(Kind::Webhook);
+        }
         self.kind().map(Supports::of).unwrap_or_default()
     }
 
@@ -220,6 +229,7 @@ impl MovieNotificationDefinition {
             Some(Kind::Discord) => base_discord::Settings::from_value(&self.settings).validate(),
             Some(Kind::Webhook) => base_webhook::Settings::from_value(&self.settings).validate(),
             Some(Kind::PlexServer) => base_plex::Settings::from_value(&self.settings).validate(),
+            None if self.is_script() => base_script::Settings::from_value(&self.settings).validate(),
             None => Vec::new(),
         }
     }
@@ -469,6 +479,20 @@ impl MovieNotifier {
         self.base.deliver_to(def.id, &def.name, what, now, result).await;
     }
 
+    /// Run a connection's script for an event; `false` when it is known to
+    /// have failed.
+    async fn run_script(
+        &self,
+        def: &MovieNotificationDefinition,
+        what: &'static str,
+        variables: Result<Variables, String>,
+        now: DateTime<Utc>,
+    ) -> bool {
+        self.base
+            .run_script_of(def.id, &def.name, &def.settings, what, variables, now)
+            .await
+    }
+
     /// `Handle(MovieGrabbedEvent)`.
     pub async fn on_grab(
         &self,
@@ -499,6 +523,11 @@ impl MovieNotifier {
         };
         for def in self.available(now, true).await {
             if !def.on_grab || !def.handles(movie) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(&def, "OnGrab", custom_script::grab(&message, &ctx), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -604,6 +633,11 @@ impl MovieNotifier {
             if !message.old_files.is_empty() && !def.on_upgrade {
                 continue;
             }
+            if def.is_script() {
+                self.run_script(&def, "OnDownload", custom_script::download(message, &ctx), now)
+                    .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_download(self.base.http(), &def, message, &ctx).await,
                 Some(Kind::Webhook) => {
@@ -638,6 +672,16 @@ impl MovieNotifier {
                 continue;
             }
             if !def.handles(message.movie) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnMovieFileDelete",
+                    custom_script::movie_file_delete(message, &ctx),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -681,6 +725,13 @@ impl MovieNotifier {
             }
             for movie in movies {
                 if !def.handles(movie) {
+                    continue;
+                }
+                if def.is_script() {
+                    let variables = custom_script::movie_added(movie, &ctx);
+                    if !self.run_script(&def, "OnMovieAdded", variables, now).await {
+                        break;
+                    }
                     continue;
                 }
                 let result = match def.kind() {
@@ -727,6 +778,16 @@ impl MovieNotifier {
                 if !def.on_movie_delete || !def.handles(movie) {
                     continue;
                 }
+                if def.is_script() {
+                    self.run_script(
+                        &def,
+                        "OnMovieDelete",
+                        custom_script::movie_delete(&message, &ctx),
+                        now,
+                    )
+                    .await;
+                    continue;
+                }
                 let result = match def.kind() {
                     Some(Kind::Discord) => {
                         discord::on_movie_delete(self.base.http(), &def, &message, &ctx).await
@@ -758,6 +819,11 @@ impl MovieNotifier {
         };
         for def in self.available(now, true).await {
             if !def.on_rename || !def.handles(movie) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(&def, "OnRename", custom_script::rename(movie, renamed, &ctx), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -827,6 +893,16 @@ impl MovieNotifier {
                 tracked,
                 release,
             };
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnManualInteractionRequired",
+                    Ok(custom_script::manual_interaction_required(&message, &ctx)),
+                    now,
+                )
+                .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
                     discord::on_manual_interaction_required(self.base.http(), &def, &message, &ctx).await
@@ -848,6 +924,18 @@ impl MovieNotifier {
         let (application_url, _) = self.base.context_parts().await;
         for def in self.available(now, true).await {
             if !def.on_health_issue || !def.handles_health(check) {
+                continue;
+            }
+            if def.is_script() {
+                let (application_url, tags) = self.base.context_parts().await;
+                let ctx = Context {
+                    identity: &self.base.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                let variables = base_script::health(check, false, &ctx);
+                self.run_script(&def, "OnHealthIssue", Ok(variables), now).await;
                 continue;
             }
             let result = match def.kind() {
@@ -874,6 +962,19 @@ impl MovieNotifier {
     pub async fn on_health_restored(&self, previous: &HealthCheck, now: DateTime<Utc>) {
         for def in self.available(now, true).await {
             if !def.on_health_restored || !def.handles_health(previous) {
+                continue;
+            }
+            if def.is_script() {
+                let (application_url, tags) = self.base.context_parts().await;
+                let ctx = Context {
+                    identity: &self.base.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                let variables = base_script::health(previous, true, &ctx);
+                self.run_script(&def, "OnHealthRestored", Ok(variables), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -903,6 +1004,16 @@ impl MovieNotifier {
         };
         for def in self.available(now, true).await {
             if !def.on_application_update {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnApplicationUpdate",
+                    Ok(base_script::application_update(update, &ctx)),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -992,6 +1103,16 @@ impl MovieNotifier {
             Some(Kind::PlexServer) => {
                 plex::test(&self.base, &base_plex::Settings::from_value(&def.settings)).await
             }
+            None if def.is_script() => {
+                let (application_url, tags) = self.base.context_parts().await;
+                let ctx = Context {
+                    identity: &self.base.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                base_script::test(&base_script::Settings::from_value(&def.settings), &ctx).await
+            }
             None => TestOutcome::Failures(vec![ValidationFailure::error(
                 "",
                 &format!(
@@ -1001,11 +1122,13 @@ impl MovieNotifier {
             )]),
         };
         self.base
-            .record_test(def.id, def.kind().is_some(), &outcome, now)
+            .record_test(def.id, def.kind().is_some() || def.is_script(), &outcome, now)
             .await;
         outcome
     }
 }
 
+#[cfg(test)]
+mod custom_script_tests;
 #[cfg(test)]
 mod tests;
