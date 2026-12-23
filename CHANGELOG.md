@@ -31,6 +31,9 @@ an original (issue #9) is an entry of its own. How a version is cut:
 - Lidarr's manual import marks the download as imported at its client, and
   removes it, at once, as the original does. It never marked it, and
   removed it at the next check of the downloads (#205).
+- Sonarr's `DownloadedEpisodesScan` for a download it tracks marks it as
+  imported at its client, and removes it, at once, as the original does. It
+  left both to the next check of the downloads (#205).
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).
