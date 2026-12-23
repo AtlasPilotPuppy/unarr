@@ -24,8 +24,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
   connection are not passed (`docs/DESIGN.md`, section 21.22).
 - What a script receives was compared with the four originals, and these
   follow them now (#205): deleting a Lidarr artist also sends
-  *On Album Delete* for each of its albums; a release pushed to Lidarr
-  loses its indexer flags, and a torrent pushed to Radarr keeps them;
+  *On Album Delete* for each of its albums, and so does a metadata refresh
+  for an album it removes or merges into another; a release pushed to
+  Lidarr with `"protocol": "torrent"` loses its indexer flags (with
+  `"TorrentDownloadProtocol"` it keeps them), and a torrent pushed to Radarr keeps them;
   Sonarr and Radarr send *On Manual Interaction Required* for a finished
   download they did not grab and whose only file is rejected; Lidarr's
   message for an NZBGet it cannot reach is the original's.

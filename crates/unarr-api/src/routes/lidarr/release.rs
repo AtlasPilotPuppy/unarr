@@ -352,7 +352,15 @@ pub async fn push(State(state): State<AppState>, Json(body): Json<Value>) -> Api
             (Some(s), Some(l)) => Some(s + l),
             _ => None,
         },
-        // Lidarr leaves the flags of a push out (`golden-script`).
+        // `ReleaseResource.ToModel` makes a `TorrentInfo`, which has the
+        // flags, only of the protocol under its own name: "torrent" loses
+        // them (`golden-script`). The magnet link, the hash and the peers,
+        // lost with them there, are kept here: a magnet alone would fail.
+        indexer_flags: if body["protocol"] == "TorrentDownloadProtocol" {
+            body["indexerFlags"].as_i64().unwrap_or(0)
+        } else {
+            0
+        },
         ..ReleaseInfo::default()
     };
     // `ResolveIndexer`.

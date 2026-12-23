@@ -3473,7 +3473,11 @@ for ever if it does not.
   custom format. *On Track Retag* reaches the scripts alone, and an import
   tells it after the files are stored, before *On Release Import*.
   An artist deleted sends *On Artist Delete*, then *On Album Delete* for
-  each of its albums.
+  each of its albums; an album a metadata refresh removes sends it with its
+  files deleted, one it merges into another with its files kept. A push
+  with `"protocol": "torrent"` loses its indexer flags, as in Lidarr, but
+  not its magnet link, hash, seeders and peers, which Lidarr drops too: a
+  push of a magnet alone works.
 - **Checked against the originals.** `tests/fixtures/<app>/golden-script`
   holds what a script received from each pinned original, event by event,
   and `golden-script-health` the health events, which the originals send

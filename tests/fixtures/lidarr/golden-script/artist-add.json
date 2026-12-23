@@ -6,7 +6,7 @@
       "monitored": false,
       "searchForMissingAlbums": false
     },
-    "added": "2026-12-23T01:59:56Z",
+    "added": "2026-12-23T03:24:59Z",
     "artistName": "The La’s",
     "artistType": "Group",
     "cleanName": "thelas",
@@ -159,7 +159,7 @@
     "tadbId": 0,
     "tags": []
   },
-  "recordedAt": "2026-12-23T01:59:56Z",
+  "recordedAt": "2026-12-23T03:24:59Z",
   "request": {
     "body": "../golden-library/bodies/artist-add.json",
     "method": "POST",

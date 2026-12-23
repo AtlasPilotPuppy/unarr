@@ -1,6 +1,6 @@
 {
   "body": null,
-  "recordedAt": "2026-12-23T02:00:14Z",
+  "recordedAt": "2026-12-23T03:25:17Z",
   "request": {
     "method": "DELETE",
     "path": "/api/v1/album/1344?deleteFiles=true"

@@ -35,7 +35,7 @@ pub enum LibraryEvent {
         super::manage::Deleted,
     ),
     /// `AlbumDeletedEvent`.
-    AlbumDeleted(i64),
+    AlbumDeleted(DeletedAlbum),
     /// `ArtistRefreshCompleteEvent`: the covers are fetched on it, from the
     /// images the server gave the artist (the row may have lost them to
     /// the album credits' metadata since).
@@ -289,6 +289,40 @@ fn files_of_album(conn: &Connection, album_id: i64) -> anyhow::Result<i64> {
 
 // --- deletions
 
+/// An album a refresh deleted, for its *On Album Delete*.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DeletedAlbum {
+    pub id: i64,
+    /// The album and its artist, read before the rows went.
+    pub read: Option<Box<(super::store::Album, super::store::Artist)>>,
+    /// `AlbumDeletedEvent.DeleteFiles`.
+    pub delete_files: bool,
+}
+
+impl DeletedAlbum {
+    /// To call before the album's rows go.
+    fn read(conn: &Connection, id: i64, delete_files: bool) -> anyhow::Result<Self> {
+        let artist: Option<i64> = conn
+            .query_row(
+                "SELECT a.id FROM artists a JOIN albums b ON b.artist_metadata_id = a.artist_metadata_id
+                  WHERE b.id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let artist = match artist {
+            Some(artist) => super::store::get_artist(conn, artist)?,
+            None => None,
+        };
+        let read = super::store::get_album(conn, id)?.zip(artist).map(Box::new);
+        Ok(Self {
+            id,
+            read,
+            delete_files,
+        })
+    }
+}
+
 /// `AlbumService.DeleteAlbum` with its handlers: the album, its releases
 /// and their tracks; its files' rows when `delete_files` (the files
 /// themselves stay: what was imported is the user's), the history kept.
@@ -300,6 +334,18 @@ pub fn delete_album_rows(conn: &Connection, album_id: i64) -> anyhow::Result<()>
     conn.execute("DELETE FROM album_releases WHERE album_id = ?1", [album_id])?;
     conn.execute("DELETE FROM albums WHERE id = ?1", [album_id])?;
     Ok(())
+}
+
+/// `RefreshAlbumService.DeleteEntity`: `DeleteAlbum(id, true)`.
+async fn delete_album(db: &Db, album_id: i64) -> anyhow::Result<LibraryEvent> {
+    db.call(move |conn| {
+        let tx = conn.unchecked_transaction()?;
+        let deleted = DeletedAlbum::read(&tx, album_id, true)?;
+        delete_album_rows(&tx, album_id)?;
+        tx.commit()?;
+        Ok(LibraryEvent::AlbumDeleted(deleted))
+    })
+    .await
 }
 
 fn delete_release_rows(conn: &Connection, release_id: i64) -> anyhow::Result<()> {
@@ -745,14 +791,7 @@ pub async fn refresh_album(
         });
         if !named && should_delete(env.db).await? {
             tracing::warn!("Album {} not found in metadata and is being deleted", local.title);
-            env.db
-                .call(move |conn| {
-                    let tx = conn.unchecked_transaction()?;
-                    delete_album_rows(&tx, album_id)?;
-                    Ok(tx.commit()?)
-                })
-                .await?;
-            events.push(LibraryEvent::AlbumDeleted(album_id));
+            events.push(delete_album(env.db, album_id).await?);
             return Ok(false);
         }
     }
@@ -764,14 +803,7 @@ pub async fn refresh_album(
     let Some(info) = info else {
         if should_delete(env.db).await? {
             tracing::warn!("Album {} not found in metadata and is being deleted", local.title);
-            env.db
-                .call(move |conn| {
-                    let tx = conn.unchecked_transaction()?;
-                    delete_album_rows(&tx, album_id)?;
-                    Ok(tx.commit()?)
-                })
-                .await?;
-            events.push(LibraryEvent::AlbumDeleted(album_id));
+            events.push(delete_album(env.db, album_id).await?);
         } else {
             tracing::error!(
                 "Album {} was not found, it may have been removed from Metadata sources.",
@@ -781,10 +813,12 @@ pub async fn refresh_album(
         return Ok(false);
     };
     let now = env.now;
-    let id = env
+    let (id, merged) = env
         .db
         .call(move |conn| {
             let tx = conn.unchecked_transaction()?;
+            // `DeleteMany` raises the event with the files not deleted.
+            let mut merged = None;
             upsert_metadata(&tx, &info.artists)?;
             let artist_metadata = metadata_id(&tx, &info.album.artist_foreign_id)?.unwrap_or(0);
             // `IsMerge`: the server answers under another id. The album
@@ -804,6 +838,7 @@ pub async fn refresh_album(
                 Some(target) => {
                     // `MergeEntity`: the releases, files and history go to
                     // the album that has the id; this one is deleted.
+                    merged = Some(DeletedAlbum::read(&tx, album_id, false)?);
                     tx.execute(
                         "UPDATE album_releases SET album_id = ?1 WHERE album_id = ?2",
                         [target, album_id],
@@ -824,9 +859,10 @@ pub async fn refresh_album(
             update_album_metadata(&tx, id, artist_metadata, &info.album, now)?;
             refresh_releases(&tx, id, &info.album.releases)?;
             tx.commit()?;
-            Ok(id)
+            Ok((id, merged))
         })
         .await?;
+    events.extend(merged.map(LibraryEvent::AlbumDeleted));
     // `UpdateEntity`'s memberwise comparison never finds the album the
     // server answered equal to the stored one (their lazy-loaded members
     // differ): a refreshed album is always updated.

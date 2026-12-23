@@ -44,7 +44,16 @@ impl Runtime {
                     self.ensure_album_covers(album_id).await;
                     MusicImportEvent::AlbumUpdated { album_id }
                 }
-                LibraryEvent::AlbumDeleted(album_id) => MusicImportEvent::AlbumDeleted { album_id },
+                LibraryEvent::AlbumDeleted(deleted) => {
+                    // `NotificationService.Handle(AlbumDeletedEvent)`.
+                    if let (Some(notifier), Some(read)) = (&self.music_notifier, &deleted.read) {
+                        let (album, artist) = read.as_ref();
+                        notifier
+                            .on_album_delete(album, artist, deleted.delete_files, self.now())
+                            .await;
+                    }
+                    MusicImportEvent::AlbumDeleted { album_id: deleted.id }
+                }
                 LibraryEvent::ArtistDeleted(artist, albums, deleted) => {
                     // The handlers of `ArtistsDeletedEvent`, `deleteFiles:
                     // true`: the folder to the recycle bin, then the

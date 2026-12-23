@@ -16,7 +16,7 @@
       "lidarr_trackfile_previouspaths": "/music/Franz Ferdinand/01.flac|/music/Franz Ferdinand/track01.mp3|/music/Franz Ferdinand/track02.mp3|/music/Franz Ferdinand/track03.mp3|/music/Franz Ferdinand/track04.mp3"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:56Z",
+  "recordedAt": "2026-12-23T03:24:51Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

@@ -12,7 +12,7 @@
     "replaceSpaces": false,
     "standardTrackFormat": "{Album Title} ({Release Year})/{Artist Name} - {Album Title} - {track:00} - {Track Title}"
   },
-  "recordedAt": "2026-12-23T01:59:48Z",
+  "recordedAt": "2026-12-23T03:24:43Z",
   "request": {
     "method": "GET",
     "path": "/api/v1/config/naming"

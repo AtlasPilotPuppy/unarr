@@ -29,7 +29,7 @@
       "lidarr_release_title": "Franz Ferdinand - Remixes (2006) [FLAC 24bit]"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:00Z",
+  "recordedAt": "2026-12-23T03:23:55Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

@@ -121,7 +121,7 @@
       "lidarr_trackfile_tracktitles": "Finally"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:48Z",
+  "recordedAt": "2026-12-23T03:24:43Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

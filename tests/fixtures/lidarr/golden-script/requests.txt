@@ -23,7 +23,8 @@ script-test-arguments POST /api/v1/notification/test ../../custom-script/bodies/
 script-create POST /api/v1/notification ../../custom-script/bodies/create.json
 script script-tests
 
-# A torrent pushed with two indexer flags, for an album without a date
+# A torrent pushed with two indexer flags, which "protocol": "torrent"
+# loses (named-protocol-push keeps them), for an album without a date
 # (setup.sql), its import, and an upgrade, refused as it lacks tracks and
 # imported by hand in place of the album's files.
 downloadclient-delete DELETE /api/v1/downloadclient/bulk ../golden-script-health/bodies/downloadclient-delete.json
@@ -62,6 +63,11 @@ config-naming-rename PUT /api/v1/config/naming bodies/config-naming-rename.json
 command-rename-artist POST /api/v1/command bodies/command-rename-artist.json
 sleep 8
 script script-rename
+
+# Two indexer flags pushed with the protocol under Lidarr's own name.
+named-protocol-push POST /api/v1/release/push bodies/named-protocol-push.json
+sleep 8
+script script-named-protocol-grab
 
 # An artist and an album added and deleted.
 artist-add POST /api/v1/artist ../golden-library/bodies/artist-add.json

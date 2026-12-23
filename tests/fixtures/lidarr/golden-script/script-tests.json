@@ -11,7 +11,7 @@
       "lidarr_instancename": "Lidarr"
     }
   ],
-  "recordedAt": "2026-12-23T01:58:31Z",
+  "recordedAt": "2026-12-23T03:23:26Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"
