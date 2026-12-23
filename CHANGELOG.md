@@ -29,6 +29,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
   Sonarr and Radarr send *On Manual Interaction Required* for a finished
   download they did not grab and whose only file is rejected; Lidarr's
   message for an NZBGet it cannot reach is the original's.
+- Sonarr, Radarr and Lidarr send the notifications of an import, custom
+  scripts included, before the download is removed from its client, as the
+  originals do: a script that reads the download's own files finds them
+  (#205).
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
   info and Lidarr's fingerprints work without mounting anything (#205).
@@ -43,6 +47,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
   an id in the path for applications, app profiles and indexer proxies too.
   For every personality, the `Allow` of a 405 on a resource's path lists that
   `PUT`, as the originals' does.
+- Lidarr's *System > Health* reports a failing connection that has only
+  events of Lidarr's own on, such as *On Release Import*.
 
 ## 0.2.1 — 2026-12-21
 
