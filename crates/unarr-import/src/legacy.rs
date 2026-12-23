@@ -79,7 +79,12 @@ pub(crate) fn legacy_release(v: &Value) -> ReleaseInfo {
         },
         tvdb_id: int("tvdbId"),
         tv_rage_id: int("tvRageId"),
-        imdb_id: text("imdbId"),
+        // Sonarr stores the id as text, Radarr its number.
+        imdb_id: text("imdbId").or_else(|| {
+            Some(int("imdbId"))
+                .filter(|n| *n > 0)
+                .map(|n| format!("tt{n:07}"))
+        }),
         tmdb_id: int("tmdbId"),
         publish_date: text("publishDate")
             .and_then(|s| time::parse_utc(&s))
