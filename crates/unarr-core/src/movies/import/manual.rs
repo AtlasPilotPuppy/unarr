@@ -11,7 +11,6 @@ use super::aggregate;
 use super::approve;
 use super::completed;
 use super::decide::{self, MovieEnvironment};
-use super::downloaded;
 use super::events::{self, MovieDownloadCompleted, MovieEvents, MovieImportEvent};
 use super::local::{
     LocalMovie, MovieImportDecision, MovieImportRejection, MovieImportResult, MovieRejectionReason,
@@ -840,13 +839,11 @@ pub fn execute(
             continue;
         };
         let output = output_path(&tracked);
-        if Path::new(&output).is_dir()
-            && downloaded::should_delete_folder(&output, &import_movie)
-            && tracked.item.can_move_files
-        {
-            if let Err(e) = std::fs::remove_dir_all(&output) {
-                tracing::debug!(error = %e, "unable to remove the download folder {output}");
-            }
+        if Path::new(&output).is_dir() && tracked.item.can_move_files {
+            outcome.events.push(MovieImportEvent::FolderImported {
+                folder: output,
+                movie: Box::new(import_movie.clone()),
+            });
         }
         let any_imported = tracked_results
             .iter()

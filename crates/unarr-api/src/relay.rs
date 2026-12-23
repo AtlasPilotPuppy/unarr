@@ -47,6 +47,7 @@ pub async fn relay_import(state: &AppState, e: &ImportEvent) {
         | ImportEvent::SeriesScanned { .. }
         | ImportEvent::SeriesScanSkipped { .. }
         | ImportEvent::DeleteCompleted
+        | ImportEvent::FolderImported { .. }
         | ImportEvent::RescanRequested { .. } => {}
     }
 }

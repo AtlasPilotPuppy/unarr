@@ -3405,11 +3405,18 @@ for ever if it does not.
   run. *On Import Complete* is included: in Sonarr it is handled on the
   same event as the removal (`DownloadCompletedEvent`, by
   `NotificationService` and `DownloadEventHub`), with no order declared
-  between the two, so the safe one is taken. Not covered: a file the import
-  moved is no longer at its source, in Sonarr too; and a download folder
-  the import itself deletes, once nothing but samples is left in it, is
-  gone before the script starts, where in Sonarr it is still there for *On
-  File Import*.
+  between the two, so the safe one is taken. A file the import moved is no
+  longer at its source, in the originals too.
+- **The folder the import itself deletes.** When the files were moved and
+  nothing but samples is left (in Lidarr, no music), the import deletes the
+  download's folder where the originals do: after *On File Import* (*On
+  Release Import* in Lidarr) of every file, before `DownloadCompletedEvent`.
+  So a script finds there the subtitles or the `.nfo` on the first, and not
+  on *On Import Complete*, which Sonarr sends on that event. The one *On
+  Import Complete* that comes before is the one a manual import sends for
+  files it counts as of no tracked download. The import leaves an event at
+  that point (`FolderImported`) and the runtime decides and deletes when it
+  gets there; a stop before leaves the folder, as in the originals.
 - **Why not without a limit.** One script that hangs would stop every
   import. The only scripts that see a difference are those that need the
   download's files for longer than 5 minutes.

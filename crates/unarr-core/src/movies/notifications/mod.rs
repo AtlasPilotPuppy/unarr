@@ -609,6 +609,7 @@ impl MovieNotifier {
                 | MovieImportEvent::FileRenamed(_)
                 | MovieImportEvent::Scanned { .. }
                 | MovieImportEvent::ScanSkipped { .. }
+                | MovieImportEvent::FolderImported { .. }
                 | MovieImportEvent::RescanRequested { .. } => {}
             }
         }
