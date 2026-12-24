@@ -96,6 +96,7 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
     // Sonarr, over its own HTTP client and under its own name.
     let http = unarr_core::http::Clients::new(Personality::Sonarr).client;
     let sonarr = IndexerClient::for_personality(http.clone(), Personality::Sonarr);
+    sonarr.set_rate_limit(std::time::Duration::ZERO);
     let nzbgeek = through(IndexerKind::Newznab, address, 1, &[5030, 5040]);
     let rss = sonarr
         .fetch_recent(&nzbgeek, None)
@@ -159,6 +160,7 @@ async fn sonarr_and_radarr_search_and_grab_through_prowlarr() {
         unarr_core::http::Clients::new(Personality::Radarr).client,
         Personality::Radarr,
     );
+    radarr.set_rate_limit(std::time::Duration::ZERO);
     let movies = through(IndexerKind::Newznab, address, 1, &[2000, 2040]);
     let criteria = unarr_core::movies::request::MovieSearchCriteria {
         tmdb_id: 840430,
@@ -253,6 +255,7 @@ async fn a_download_runs_the_scripts_even_when_its_client_gives_up() {
 
     let http = unarr_core::http::Clients::new(Personality::Sonarr).client;
     let sonarr = IndexerClient::for_personality(http.clone(), Personality::Sonarr);
+    sonarr.set_rate_limit(std::time::Duration::ZERO);
     let rss = sonarr
         .fetch_recent(&through(IndexerKind::Newznab, address, 1, &[5030, 5040]), None)
         .await

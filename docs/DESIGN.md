@@ -3504,6 +3504,21 @@ for ever if it does not.
   `CustomScriptCheck` is a health check of Unarr's own: it warns when a
   script's interpreter is not there, as in the default image.
 
+### 21.23 Two seconds between two requests to an indexer
+
+- **As the originals.** Sonarr, Radarr and Lidarr space the requests to one
+  indexer by two seconds (`HttpIndexerBase.RateLimit`), counted by the
+  indexer's id: two indexers do not wait for each other, on one host
+  either. Only the feed and the searches wait, not the capabilities.
+- **Not for Unarr's own Prowlarr.** An indexer that carries the API key of a
+  Prowlarr of this process is not waited for. That Prowlarr spaces the
+  requests to each site itself (section 24), and an answer from its search
+  cache costs the site nothing: the wait would only slow a search that
+  asks for several titles. The original Prowlarr is waited for, as by the
+  originals.
+- **Not for the connection test.** It knows the settings, not the indexer's
+  id, and sends one request to the feed.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

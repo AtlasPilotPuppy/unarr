@@ -288,8 +288,9 @@ impl IndexerService {
 
     /// One indexer's RSS feed (`criteria` `None`) or search, with the status
     /// bookkeeping of `HttpIndexerBase.FetchReleases`: success steps the
-    /// back-off down, a failure steps it up (a request limit by an hour at
-    /// least), and the RSS sync remembers the newest release it saw.
+    /// back-off down, a failure steps it up (a request limit by what the
+    /// indexer asks for, an hour when it does not say), and the RSS sync
+    /// remembers the newest release it saw.
     pub async fn fetch_one(
         &self,
         definition: &IndexerDefinition,
@@ -362,7 +363,11 @@ impl IndexerService {
             Err(e) => {
                 let minimum = match &e {
                     IndexerError::RequestLimit(_) => Duration::hours(1),
-                    IndexerError::Http { status: 429, .. } => Duration::hours(1),
+                    IndexerError::Http {
+                        status: 429,
+                        retry_after,
+                        ..
+                    } => retry_after.unwrap_or(Duration::hours(1)),
                     _ => Duration::zero(),
                 };
                 match &e {
@@ -504,6 +509,36 @@ mod tests {
             .to_value(),
             tags: vec![],
             attributes: json!({"enableRss": enable_rss, "enableAutomaticSearch": true, "enableInteractiveSearch": false, "priority": 25}),
+        }
+    }
+
+    /// A request limit blocks for what the indexer asks, at least the first
+    /// level's minute, and for an hour when it does not say.
+    #[tokio::test]
+    async fn a_request_limit_blocks_for_what_it_asks() {
+        for (retry_after, minutes) in [(Some("6"), 1), (Some("240"), 5), (None, 60)] {
+            let app = axum::Router::new().fallback(move || async move {
+                let mut headers = axum::http::HeaderMap::new();
+                if let Some(seconds) = retry_after {
+                    headers.insert("retry-after", seconds.parse().unwrap());
+                }
+                (axum::http::StatusCode::TOO_MANY_REQUESTS, headers)
+            });
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let port = listener.local_addr().unwrap().port();
+            tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+            let db = Db::open_in_memory().unwrap();
+            db.call(move |conn| store::providers::insert_provider(conn, &indexer(1, "A", port, true)))
+                .await
+                .unwrap();
+            let service = IndexerService::new(db);
+            let now = Utc.with_ymd_and_hms(2026, 11, 7, 12, 0, 0).unwrap();
+            assert!(service.fetch_recent(now).await.unwrap().is_empty());
+            assert_eq!(
+                service.status(1).await.unwrap().disabled_till,
+                Some(now + Duration::minutes(minutes)),
+                "{retry_after:?}"
+            );
         }
     }
 

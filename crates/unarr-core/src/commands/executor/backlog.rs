@@ -233,7 +233,7 @@ impl Runtime {
     /// One unit searched through its application's bulk search, as a
     /// scheduled search, never a user-invoked one.
     async fn backlog_search_unit(&self, id: i64, unit: &Unit) -> anyhow::Result<()> {
-        let now = self.now();
+        let clock = || self.now();
         let progress = |message: String| self.progress(id, message);
         let ids = unit.ids.clone();
         if let Some(side) = &self.movies {
@@ -241,7 +241,8 @@ impl Runtime {
                 .db
                 .call(move |conn| crate::movies::store::movies_by_ids(conn, &ids))
                 .await?;
-            let outcome = crate::movies::commands::search_bulk(side, movies, false, now, &progress).await?;
+            let outcome =
+                crate::movies::commands::search_bulk(side, movies, false, &clock, &progress).await?;
             if outcome.pending_changed {
                 self.emit(Event::QueueUpdated);
             }
@@ -250,7 +251,7 @@ impl Runtime {
                 .db
                 .call(move |conn| crate::music::store::albums_by_ids(conn, &ids))
                 .await?;
-            let outcome = crate::music::commands::search_bulk(side, albums, false, now, &progress).await?;
+            let outcome = crate::music::commands::search_bulk(side, albums, false, &clock, &progress).await?;
             if outcome.pending_changed {
                 self.emit(Event::QueueUpdated);
             }

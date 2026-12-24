@@ -105,11 +105,21 @@ async fn runtime(db: &Db) -> (Arc<Runtime>, Arc<MovieDownloads>) {
 
 /// The runtime, with Radarr's own HTTP client when `own` is one.
 async fn runtime_with(db: &Db, own: Option<reqwest::Client>) -> (Arc<Runtime>, Arc<MovieDownloads>) {
+    runtime_at(db, own, Arc::new(now)).await
+}
+
+/// The runtime on a clock of the test's.
+async fn runtime_at(
+    db: &Db,
+    own: Option<reqwest::Client>,
+    clock: unarr_core::commands::executor::Clock,
+) -> (Arc<Runtime>, Arc<MovieDownloads>) {
     let http = unarr_core::http::build(std::time::Duration::from_secs(10));
     let indexers: &'static IndexerClient = Box::leak(Box::new(IndexerClient::for_personality(
         http.clone(),
         Personality::Radarr,
     )));
+    indexers.set_rate_limit(std::time::Duration::ZERO);
     let downloads = Arc::new(MovieDownloads::new(
         db.clone(),
         DownloadClientService::with_client(db.clone(), http, RADARR),
@@ -122,7 +132,7 @@ async fn runtime_with(db: &Db, own: Option<reqwest::Client>) -> (Arc<Runtime>, A
         http: own,
         notification_http: None,
     };
-    let runtime = Runtime::new_radarr(db.clone(), side, Arc::new(now), Default::default())
+    let runtime = Runtime::new_radarr(db.clone(), side, clock, Default::default())
         .await
         .unwrap();
     (runtime, downloads)
@@ -234,6 +244,54 @@ async fn a_missing_movies_search_grabs_what_is_wanted_and_leaves_the_queue_alone
     );
     let asked = searched(&mock);
     assert!(!asked.iter().any(|a| a == "tmdb 840430"), "{asked:?}");
+}
+
+/// An indexer that asks for a short break in a long search is asked again
+/// when it is over: each movie is searched at its own time.
+#[tokio::test]
+async fn a_missing_movies_search_comes_back_to_an_indexer_after_its_break() {
+    use axum::extract::Query;
+    use axum::response::IntoResponse;
+    use std::collections::{BTreeSet, HashMap};
+    use std::sync::atomic::{AtomicI32, Ordering};
+    const CAPS: &str = r#"<caps><searching><search available="yes" supportedParams="q"/><movie-search available="yes" supportedParams="q,tmdbid"/></searching></caps>"#;
+    const EMPTY: &str = r#"<rss version="2.0"><channel></channel></rss>"#;
+    // Two minutes go by with each request; the first one is refused.
+    let asked = Arc::new(AtomicI32::new(0));
+    let movies: Arc<std::sync::Mutex<BTreeSet<String>>> = Arc::default();
+    let (count, seen) = (asked.clone(), movies.clone());
+    let app = axum::Router::new().fallback(move |Query(query): Query<HashMap<String, String>>| {
+        let (count, seen) = (count.clone(), seen.clone());
+        async move {
+            let xml = [("content-type", "application/xml")];
+            if query.get("t").is_some_and(|t| t == "caps") {
+                return (xml, CAPS).into_response();
+            }
+            seen.lock().unwrap().extend(query.get("tmdbid").cloned());
+            if count.fetch_add(1, Ordering::SeqCst) == 0 {
+                return (axum::http::StatusCode::TOO_MANY_REQUESTS, [("retry-after", "6")]).into_response();
+            }
+            (xml, EMPTY).into_response()
+        }
+    });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let mock = Mock::start(fixtures_dir(), 0).await.unwrap();
+    let db = fixture_db(&mock).await;
+    db.call(move |conn| {
+        conn.execute("DELETE FROM providers WHERE kind = 'indexer'", [])?;
+        store::providers::insert_provider(conn, &indexer(20, "Newznab", &url))
+    })
+    .await
+    .unwrap();
+    let minutes = asked.clone();
+    let clock = Arc::new(move || now() + chrono::Duration::minutes(2) * minutes.load(Ordering::SeqCst));
+    let (runtime, _) = runtime_at(&db, None, clock).await;
+    let body = CommandBody::parse_for(Personality::Radarr, "MissingMoviesSearch", &json!({})).unwrap();
+    let search = run(&runtime, body, CommandTrigger::Manual).await;
+    assert_eq!(search.status, CommandStatus::Completed, "{:?}", search.exception);
+    assert_eq!(movies.lock().unwrap().len(), 4, "every movie was asked for");
 }
 
 #[tokio::test]
