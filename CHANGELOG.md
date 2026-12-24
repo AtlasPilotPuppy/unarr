@@ -68,11 +68,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
 - With Radarr, as in 7.1: housekeeping runs alone; H.266 (VVC), the *Encore*
   and *Redux* editions and a year inside a movie's title are recognised in
   release names, and VVC in media info; commentary tracks do not count among
-  a file's languages; ffprobe is stopped after five minutes on a file; a
-  rescan that finds a movie's file gone no longer removes the movie's folder
-  with it; TMDb user lists are read newest first; virtiofs mounts are
-  shown in disk space; Slack webhook URLs and the keys in JSON-escaped
-  queries are hidden in the logs.
+  a file's languages; ffprobe is stopped after five minutes on a file; TMDb
+  user lists are read newest first; virtiofs mounts are shown in disk space;
+  Slack webhook URLs and the keys in JSON-escaped queries are hidden in the
+  logs.
 - In file names, Norwegian Nynorsk is `NN`, for Sonarr too, as the originals
   name it.
 - Prowlarr answers a command, tag, custom filter or app profile that does not
