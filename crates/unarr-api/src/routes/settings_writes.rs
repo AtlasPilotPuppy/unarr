@@ -1808,7 +1808,14 @@ pub async fn root_folder_delete(State(state): State<AppState>, Path(id): Path<i6
 
 // remote path mappings
 
-async fn remote_path_mapping_failures(body: &Value) -> Vec<ValidationFailure> {
+/// `RemotePathMappingController`'s rules. Radarr's and Lidarr's refuse a
+/// system folder as the local path, Sonarr's does not; Prowlarr has no
+/// mappings.
+fn remote_path_mapping_failures(
+    personality: unarr_core::Personality,
+    body: &Value,
+) -> Vec<ValidationFailure> {
+    use unarr_core::Personality::{Lidarr, Radarr};
     let mut failures = Vec::new();
     let host = text(body, "host");
     if host.trim().is_empty() {
@@ -1831,6 +1838,17 @@ async fn remote_path_mapping_failures(body: &Value) -> Vec<ValidationFailure> {
             "PathExistsValidator",
             format!("Path '{local}' does not exist"),
         ));
+    } else if let Some((relationship, system)) = matches!(personality, Radarr | Lidarr)
+        .then(|| unarr_core::mediafiles::system_folder_of(personality, &local))
+        .flatten()
+    {
+        let mut f = with(
+            "SystemFolderValidator",
+            format!("Path '{local}' is {relationship} system folder {system}"),
+        );
+        f.placeholders.push(("systemFolder".into(), json!(system)));
+        f.placeholders.push(("relationship".into(), json!(relationship)));
+        failures.push(f);
     }
     failures
 }
@@ -1882,7 +1900,7 @@ pub async fn remote_path_mapping_create(
     State(state): State<AppState>,
     Json(body): Json<Value>,
 ) -> ApiResult<Response> {
-    check(remote_path_mapping_failures(&body).await)?;
+    check(remote_path_mapping_failures(state.personality(), &body))?;
     let row = remote_path_mapping(&body, 0);
     remote_path_mapping_unique(&state, &row).await?;
     let id = insert_new(
@@ -1904,7 +1922,7 @@ pub async fn remote_path_mapping_update(
     Path(id): Path<i64>,
     Json(body): Json<Value>,
 ) -> ApiResult<Response> {
-    check(remote_path_mapping_failures(&body).await)?;
+    check(remote_path_mapping_failures(state.personality(), &body))?;
     let row = remote_path_mapping(&body, id);
     remote_path_mapping_unique(&state, &row).await?;
     if !replace(&state, "remote_path_mappings", id, row, |c, r| {
@@ -3427,5 +3445,50 @@ mod tests {
             .iter()
             .any(|f| f.error_message == "Path '/usr/bin' is set to system folder /usr/bin"));
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// The failures of a remote path mapping to `local`.
+    fn local_path(personality: unarr_core::Personality, local: &str) -> Vec<String> {
+        let body = json!({"host": "nzbget", "remotePath": "/remote/", "localPath": local});
+        remote_path_mapping_failures(personality, &body)
+            .into_iter()
+            .map(|f| f.error_message)
+            .collect()
+    }
+
+    /// `SystemFolderValidatorFixture`'s, on the local path of a remote path
+    /// mapping.
+    #[test]
+    fn should_not_be_valid_if_set_to_bin_folder() {
+        use unarr_core::Personality::{Lidarr, Radarr, Sonarr};
+        for personality in [Radarr, Lidarr] {
+            assert_eq!(
+                local_path(personality, "/bin/"),
+                ["Path '/bin/' is set to system folder /bin"]
+            );
+        }
+        // Each by its own list, and Sonarr's controller has no such rule.
+        assert_eq!(
+            local_path(Radarr, "/usr/local/bin"),
+            ["Path '/usr/local/bin' is set to system folder /usr/local/bin"]
+        );
+        assert!(local_path(Lidarr, "/usr/local/bin").is_empty());
+        assert!(local_path(Sonarr, "/bin/").is_empty());
+    }
+
+    #[test]
+    fn should_not_be_valid_if_child_of_bin_folder() {
+        use unarr_core::Personality::{Lidarr, Radarr};
+        for personality in [Radarr, Lidarr] {
+            assert_eq!(
+                local_path(personality, "/proc/sys"),
+                ["Path '/proc/sys' is child of system folder /proc"]
+            );
+            // The rules stop at the first that fails.
+            assert_eq!(
+                local_path(personality, "/bin/not there"),
+                ["Path '/bin/not there' does not exist"]
+            );
+        }
     }
 }
