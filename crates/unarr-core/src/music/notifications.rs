@@ -113,6 +113,22 @@ impl MusicNotificationDefinition {
             .any(|f| self.flag(f))
     }
 
+    /// `definition.Settings.Validate()`: the classes and their rules are
+    /// the series side's.
+    pub fn validate_settings(&self) -> Vec<ValidationFailure> {
+        crate::notifications::validate_settings(
+            crate::Personality::Lidarr,
+            &self.implementation,
+            &self.settings,
+        )
+    }
+
+    /// `ProviderFactory.Active()` and `NotificationFactory`'s: on, with
+    /// valid settings.
+    fn active(&self) -> bool {
+        self.enabled() && crate::notifications::is_active(&self.name, &self.validate_settings())
+    }
+
     /// `ShouldHandleArtist`.
     pub fn handles(&self, artist: &Artist) -> bool {
         self.tags.is_empty() || self.tags.iter().any(|t| artist.tags.contains(t))
@@ -548,7 +564,7 @@ impl MusicNotifier {
         let defs = self.definitions().await.unwrap_or_default();
         let blocked = self.base.blocked(now).await;
         defs.into_iter()
-            .filter(|d| d.enabled() && !blocked.contains(&d.id))
+            .filter(|d| d.active() && !blocked.contains(&d.id))
             .collect()
     }
 
@@ -1313,7 +1329,7 @@ impl MusicNotifier {
     pub async fn process_queue(&self, now: DateTime<Utc>) {
         let _one = self.flushing.lock().await;
         for def in self.definitions().await.unwrap_or_default() {
-            if def.kind() != Some(Kind::PlexServer) || !def.enabled() {
+            if def.kind() != Some(Kind::PlexServer) || !def.active() {
                 continue;
             }
             let settings = PlexSettings::from_value(&def.settings);

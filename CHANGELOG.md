@@ -11,6 +11,12 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- A connection whose settings are not valid is no longer used, as in the
+  four originals: for example a *Custom Script* that still has arguments,
+  or a webhook with a space in its URL. It stays in the list, and *Test*
+  says what is wrong. **With Radarr, a script in `/usr/local/bin` stops
+  running**: move it, for example under `/config`. Radarr and Lidarr also
+  refuse a system folder as the local path of a remote path mapping.
 - Releases Radarr held back (a delay profile, a download client that could
   not be reached) are held back after the import too: they were imported in
   a shape Unarr could not read, and skipped. A database imported before
@@ -26,8 +32,7 @@ an original (issue #9) is an entry of its own. How a version is cut:
   a new health warning say so when the script cannot start. *Differs* from
   the originals: an event waits for its script 5 minutes at most, then goes
   on while the script keeps running; a script is stopped after 24 hours; at
-  most 256 KB of what it prints is logged; arguments left in an old
-  connection are not passed (`docs/DESIGN.md`, section 21.22).
+  most 256 KB of what it prints is logged (`docs/DESIGN.md`, section 21.22).
 - What a script receives was compared with the four originals, and these
   follow them now (#205): deleting a Lidarr artist also sends
   *On Album Delete* for each of its albums, and so does a metadata refresh
@@ -62,9 +67,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
   **`/usr/sbin`, `/usr/local/bin` and `/usr/local/sbin` are system folders
   now**: Radarr refuses them for a root folder, a movie, the recycling bin
   and the script of a *Custom Script* connection. A connection whose script
-  is already there keeps running it, but can no longer be tested or saved:
+  is already there no longer runs it, and can no longer be tested or saved:
   move the script, for example under `/config`.
-  *Differs*: the original no longer runs such a script at all.
 - With Radarr, as in 7.1: housekeeping runs alone; H.266 (VVC), the *Encore*
   and *Redux* editions and a year inside a movie's title are recognised in
   release names, and VVC in media info; commentary tracks do not count among

@@ -927,6 +927,37 @@ async fn escalation(notifier: &Notifier, id: i64) -> i64 {
         .escalation_level
 }
 
+/// `ProviderFactory.Active()`: a stored connection whose settings break
+/// their own rules is not used, and counts no failure.
+#[tokio::test]
+async fn a_connection_with_invalid_settings_is_not_used() {
+    for app in ["Sonarr", "Prowlarr", "Lidarr"] {
+        let folder = Folder::new(&format!("invalid-{app}"));
+        let script = |name: &str| folder.script(name, &format!("echo {name} >> '{}'", folder.path("out")));
+        let mut arguments = connection(1, &script("arguments"), vec![]);
+        arguments.settings["arguments"] = json!("-v");
+        let system = connection(2, "/bin/unarr-not-there", vec![]);
+        let mut url = connection(3, "", vec![]);
+        url.implementation = "Webhook".into();
+        url.settings = json!({"url": "http://127.0.0.1:1/a b"});
+        let valid = connection(4, &script("valid"), vec![]);
+        let notifier = notifier(app, vec![arguments, system, url, valid]);
+        let check = HealthCheck {
+            source: "IndexerStatusCheck",
+            kind: crate::health::HealthType::Error,
+            message: "down".into(),
+            wiki_url: String::new(),
+        };
+        notifier.on_health_issue(&check, now()).await;
+        assert_eq!(folder.lines("out"), ["valid"], "{app}");
+        for id in 1..=4 {
+            assert_eq!(escalation(&notifier, id).await, 0, "{app} {id}");
+        }
+        // They are stored as they were.
+        assert_eq!(notifier.definitions().await.unwrap().len(), 4);
+    }
+}
+
 /// The connections whose tags the series has, each waited for; an exit
 /// code is no failure, a script that is not there is one, and backs off.
 #[tokio::test]

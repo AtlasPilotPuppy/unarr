@@ -159,8 +159,7 @@ fn definition(personality: Personality, p: &Provider) -> Definition {
             let def = unarr_core::music::notifications::MusicNotificationDefinition::from_provider(p);
             Definition {
                 enabled: def.enabled(),
-                // The settings classes and their rules are the series side's.
-                settings_failures: NotificationDefinition::from_provider(p).validate_settings(),
+                settings_failures: def.validate_settings(),
             }
         }
         _ => {

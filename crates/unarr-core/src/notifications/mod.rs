@@ -162,18 +162,10 @@ impl NotificationDefinition {
         self.implementation == "CustomScript"
     }
 
-    /// `definition.Settings.Validate()` for the implementations driven
-    /// here; the others' settings are stored as given.
+    /// [`validate_settings`], by the rules Sonarr, Prowlarr and Lidarr
+    /// share.
     pub fn validate_settings(&self) -> Vec<ValidationFailure> {
-        match self.kind() {
-            Some(Kind::Discord) => discord::Settings::from_value(&self.settings).validate(),
-            Some(Kind::Webhook) => webhook::Settings::from_value(&self.settings).validate(),
-            Some(Kind::PlexServer) => plex::Settings::from_value(&self.settings).validate(),
-            None if self.is_script() => {
-                custom_script::Settings::from_value(&self.settings).validate(crate::Personality::Sonarr)
-            }
-            None => Vec::new(),
-        }
+        validate_settings(crate::Personality::Sonarr, &self.implementation, &self.settings)
     }
 
     /// `ShouldHandleSeries`: no tags, or one in common with the series.
@@ -185,6 +177,37 @@ impl NotificationDefinition {
     fn handles_health(&self, check: &HealthCheck) -> bool {
         check.kind == HealthType::Error || (check.kind == HealthType::Warning && self.include_health_warnings)
     }
+}
+
+/// `definition.Settings.Validate()` for the implementations driven here;
+/// the others' settings are stored as given.
+pub(crate) fn validate_settings(
+    personality: crate::Personality,
+    implementation: &str,
+    settings: &Value,
+) -> Vec<ValidationFailure> {
+    match Kind::from_implementation(implementation) {
+        Some(Kind::Discord) => discord::Settings::from_value(settings).validate(),
+        Some(Kind::Webhook) => webhook::Settings::from_value(settings).validate(),
+        Some(Kind::PlexServer) => plex::Settings::from_value(settings).validate(),
+        None if implementation == "CustomScript" => {
+            custom_script::Settings::from_value(settings).validate(personality)
+        }
+        None => Vec::new(),
+    }
+}
+
+/// `ProviderFactory.Active()`: a connection whose settings have errors
+/// (`failures`, from `validate_settings`) is not used, for any event. The
+/// originals say nothing of it. *Differs*: with a script's path empty or
+/// not absolute, their validator throws, and no connection at all is used.
+pub(crate) fn is_active(name: &str, failures: &[ValidationFailure]) -> bool {
+    let Some(error) = failures.iter().find(|f| !f.is_warning) else {
+        return true;
+    };
+    // The property alone: a message can hold a webhook's secret URL.
+    tracing::debug!(notification = %name, setting = %error.property_name, "ignoring a notification with invalid settings");
+    false
 }
 
 /// The originals' `ApplicationUpdateMessage`, built by their
@@ -554,7 +577,8 @@ impl Notifier {
     }
 
     /// `GetAvailableProviders` through `FilterBlockedNotifications`: the
-    /// enabled ones not in back-off, when `filter_blocked`.
+    /// enabled ones with valid settings, not in back-off when
+    /// `filter_blocked`.
     pub(crate) async fn available(
         &self,
         now: DateTime<Utc>,
@@ -573,7 +597,7 @@ impl Notifier {
             Vec::new()
         };
         defs.into_iter()
-            .filter(|d| d.enabled())
+            .filter(|d| d.enabled() && is_active(&d.name, &d.validate_settings()))
             .filter(|d| {
                 if blocked.contains(&d.id) {
                     tracing::debug!(notification = %d.name, "temporarily ignoring notification due to recent failures");
@@ -690,14 +714,10 @@ impl Notifier {
         variables: script::Variables,
         now: DateTime<Utc>,
     ) -> script::Job {
-        let settings = custom_script::Settings::from_value(settings);
-        if !settings.arguments.trim().is_empty() {
-            tracing::warn!(notification = %name, "the script runs without the arguments its connection still has: they are no longer supported");
-        }
         script::Job {
             id,
             name: name.to_string(),
-            path: settings.path,
+            path: custom_script::Settings::from_value(settings).path,
             what,
             variables,
             now,
@@ -1483,14 +1503,78 @@ pub fn format_number(x: f64) -> String {
     }
 }
 
+/// `UrlExtensions.IsValidUrl`: no surrounding spaces, absolute, and what
+/// .NET's `Uri.IsWellFormedOriginalString` takes, as measured with .NET 8:
+/// nothing left to escape (a space, `{`, `|`, a `%` alone), brackets only
+/// around an IPv6 host.
+fn is_valid_url(url: &str) -> bool {
+    if url.starts_with(' ') || url.ends_with(' ') {
+        return false;
+    }
+    // `Uri` drops the other white space around it.
+    let Some((scheme, rest)) = url.trim_matches(['\t', '\r', '\n', ' ']).split_once(':') else {
+        return false;
+    };
+    let scheme_ok = scheme.len() > 1
+        && scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+        && scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c));
+    let (rest, fragment) = rest.split_once('#').unwrap_or((rest, ""));
+    let Some(after) = rest.strip_prefix("//") else {
+        // `localhost:9000` is a URL whose scheme is `localhost`.
+        let web = ["http", "https", "ftp", "ws", "wss"]
+            .iter()
+            .any(|s| scheme.eq_ignore_ascii_case(s));
+        return scheme_ok && !web && is_escaped(rest) && is_escaped(fragment);
+    };
+    let (authority, path) = after.split_at(after.find(['/', '?']).unwrap_or(after.len()));
+    let (user, host) = authority.split_once('@').unwrap_or(("", authority));
+    scheme_ok && is_escaped(user) && is_url_host(host) && is_escaped(path) && is_escaped(fragment)
+}
+
+/// Whether a part of a URL has only what may stand there unescaped:
+/// letters and symbols beyond ASCII may.
+fn is_escaped(part: &str) -> bool {
+    let bytes = part.as_bytes();
+    bytes.iter().enumerate().all(|(i, b)| match b {
+        b'%' => bytes
+            .get(i + 1..i + 3)
+            .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit)),
+        _ => b.is_ascii_alphanumeric() || !b.is_ascii() || b"-._~:/?@!$&'()*+,;=".contains(b),
+    })
+}
+
+/// The host of a URL, with its port when it has one.
+fn is_url_host(host: &str) -> bool {
+    let (name_ok, port) =
+        if let Some((address, after)) = host.strip_prefix('[').and_then(|h| h.split_once(']')) {
+            let port = after.strip_prefix(':').or(after.is_empty().then_some(""));
+            (ipv6(address).is_some(), port)
+        } else {
+            let (name, port) = host.split_once(':').unwrap_or((host, ""));
+            let labels_ok = name.strip_suffix('.').unwrap_or(name).split('.').all(|label| {
+                !label.is_empty()
+                    && label
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || !c.is_ascii() || "-_".contains(c))
+            });
+            (labels_ok, Some(port))
+        };
+    let port_ok = port
+        .is_some_and(|p| p.is_empty() || (p.bytes().all(|b| b.is_ascii_digit()) && p.parse::<u16>().is_ok()));
+    name_ok && port_ok
+}
+
+/// An IPv6 address, with or without its zone (`fe80::1%eth0`).
+fn ipv6(address: &str) -> Option<std::net::Ipv6Addr> {
+    address.split('%').next()?.parse().ok()
+}
+
 /// `IsValidUrl` as a settings rule: `Invalid Url: '{url}'` unless the
 /// value is an absolute, well-formed URL without surrounding spaces.
 pub fn valid_url(property: &str, url: &str) -> Option<ValidationFailure> {
-    let ok = !url.trim().is_empty()
-        && !url.starts_with(' ')
-        && !url.ends_with(' ')
-        && reqwest::Url::parse(url).is_ok_and(|u| u.host_str().is_some());
-    (!ok).then(|| {
+    (!is_valid_url(url)).then(|| {
         ValidationFailure::setting(property, &format!("Invalid Url: '{url}'"), serde_json::json!(url))
     })
 }
@@ -1600,6 +1684,84 @@ mod parity_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `UrlExtensionsFixture`'s cases, and others as .NET 8 answers them.
+    #[test]
+    fn should_report_as_valid_url() {
+        for url in [
+            "http://my.local/url",
+            "https://my.local/url",
+            "https://discord.com/api/webhooks/1/a-_B",
+            "HTTP://webhook:8080",
+            "http://a_b/x",
+            "http://a.b./x?q=1&r=a,b#top",
+            "http://a.b:/x",
+            "http://user:p%40ss@a.b/x",
+            "http://192.168.1.2:9000/a/../b",
+            "http://1.2.3.400/x",
+            "http://[::1]:80/x",
+            "http://[fe80::1%25eth0]/x",
+            "http://münchen.de/é?q=日本",
+            "http://a.b/x%20y",
+            "http://a.b/x\n",
+            "ftp://a.b/x",
+            "localhost:9000/hook",
+        ] {
+            assert!(is_valid_url(url), "{url:?}");
+        }
+    }
+
+    #[test]
+    fn should_report_as_invalid_url() {
+        for url in [
+            "",
+            " ",
+            " http://my.local/url",
+            "http://my.local/url ",
+            "my.local/url",
+            "//my.local/url",
+            "C:\\url",
+            "http://",
+            "http:/a.b/x",
+            "http:a.b/x",
+            "http:///a.b/x",
+            "http://a b/x",
+            "http://a..b/x",
+            "http://a+b/x",
+            "http://a.b:99999/x",
+            "http://a.b:+80/x",
+            "http://::1/x",
+            "http://[zz]/x",
+            "http://u:p@q@a.b/x",
+            "http://a.b/x y",
+            "http://a.b/{x}",
+            "http://a.b/x|y",
+            "http://a.b/x[1]",
+            "http://a.b/x\\y",
+            "http://a.b/100%",
+            "http://a.b/%2g",
+            "http://a.b/%é",
+            "http://a.b/x#f#g",
+        ] {
+            assert!(!is_valid_url(url), "{url:?}");
+        }
+    }
+
+    /// `ValidHost`, as .NET 8 answers.
+    #[test]
+    fn a_plex_host_is_a_name_or_an_address() {
+        let ok = |host: &str| {
+            plex::Settings::from_value(&serde_json::json!({"host": host}))
+                .validate()
+                .is_empty()
+        };
+        for host in ["plex", "a_b.c", "1.2.3.4", "::1", "[::1]", "fe80::1%eth0"] {
+            assert!(ok(host), "{host}");
+        }
+        for host in ["", "http://plex", "plex:32400", "pl ex", "ff02::1", "[1.2.3.4]"] {
+            assert!(!ok(host), "{host}");
+        }
+    }
 
     #[test]
     fn sizes_read_like_the_originals() {
