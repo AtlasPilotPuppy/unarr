@@ -662,12 +662,20 @@ async fn every_event_runs_the_script() {
             .collect(),
     };
     // One that runs, one for other artists (and for no artist: health and
-    // updates look at no tag), one that asks for an event with no script.
+    // updates look at no tag), one that asks for an event with no script,
+    // one whose settings are invalid (`ProviderFactory.Active()`).
     let mut other = connection(2, vec![2], true);
     for flag in ["onHealthIssue", "onHealthRestored", "onApplicationUpdate"] {
         other.attributes[flag] = json!(false);
     }
-    let connections = [connection(1, vec![1], true), other, connection(3, vec![], false)];
+    let mut invalid = connection(4, vec![], true);
+    invalid.settings["arguments"] = json!("-v");
+    let connections = [
+        connection(1, vec![1], true),
+        other,
+        connection(3, vec![], false),
+        invalid,
+    ];
     let test = MusicNotificationDefinition::from_provider(&connections[0]);
     let db = Db::open_in_memory_for(crate::Personality::Lidarr).unwrap();
     db.call_blocking(move |conn| {

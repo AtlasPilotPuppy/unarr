@@ -1584,7 +1584,7 @@ fn script_import_verdict(conn: &rusqlite::Connection) -> anyhow::Result<HealthCh
     })
 }
 
-/// Unarr's own check: a *Custom Script* connection that is on, and whose
+/// Unarr's own check: a *Custom Script* connection that is used, and whose
 /// script needs a program that is not there, as in the default image,
 /// which has no shell.
 async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
@@ -1597,18 +1597,24 @@ async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
     Ok(tokio::task::spawn_blocking(move || custom_script_verdict(personality, &providers)).await?)
 }
 
-/// `NotificationDefinition.Enable`, by the application's own events.
-/// Prowlarr's are all among Sonarr's, under the same names.
-fn notification_enabled(personality: crate::Personality, p: &crate::model::Provider) -> bool {
+/// `NotificationFactory.Active()`: the connections with valid settings and
+/// an event on, by the application's own events. Prowlarr's are all among
+/// Sonarr's, under the same names.
+fn notification_active(personality: crate::Personality, p: &crate::model::Provider) -> bool {
     use crate::movies::notifications::MovieNotificationDefinition;
     use crate::music::notifications::MusicNotificationDefinition;
-    use crate::notifications::NotificationDefinition;
+    use crate::notifications::{is_active, validate_settings, NotificationDefinition};
     use crate::Personality::*;
-    match personality {
+    let enabled = match personality {
         Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
         Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
         Sonarr | Prowlarr => NotificationDefinition::from_provider(p).enabled(),
-    }
+    };
+    enabled
+        && is_active(
+            &p.name,
+            &validate_settings(personality, &p.implementation, &p.settings),
+        )
 }
 
 fn custom_script_verdict(
@@ -1620,7 +1626,7 @@ fn custom_script_verdict(
     let missing: Vec<String> = providers
         .iter()
         .filter(|p| p.implementation == "CustomScript")
-        .filter(|p| notification_enabled(personality, p))
+        .filter(|p| notification_active(personality, p))
         .filter_map(|p| {
             let path = custom_script::Settings::from_value(&p.settings).path;
             script::missing_interpreter(&path).map(|program| format!("{} ({program})", p.name))
@@ -2039,8 +2045,8 @@ fn import_list_status_verdict(
     ))
 }
 
-/// `NotificationStatusCheck`: the enabled connections (any event on)
-/// whose sends failed and are in back-off.
+/// `NotificationStatusCheck`: the active connections (any event on, valid
+/// settings) whose sends failed and are in back-off.
 async fn notification_status(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
     let (personality, now) = (ctx.personality, ctx.now);
     ctx.db
@@ -2055,7 +2061,7 @@ fn notification_status_verdict(
 ) -> anyhow::Result<HealthCheck> {
     let enabled: Vec<(i64, String)> = store::providers::list_providers(conn, ProviderKind::Notification)?
         .iter()
-        .filter(|p| notification_enabled(personality, p))
+        .filter(|p| notification_active(personality, p))
         .map(|p| (p.id, p.name.clone()))
         .collect();
     let statuses = store::provider_status::provider_statuses(conn, ProviderKind::Notification)?;
@@ -2214,6 +2220,40 @@ mod tests {
             Ok(())
         })
         .unwrap();
+    }
+
+    /// A connection with invalid settings is not among those the checks
+    /// look at (`GetAvailableProviders`).
+    #[test]
+    fn a_connection_with_invalid_settings_is_not_checked() {
+        let now = Utc::now();
+        let verdict = |url: &str| {
+            let p = crate::model::Provider {
+                kind: ProviderKind::Notification,
+                id: 1,
+                name: "Hook".into(),
+                implementation: "Webhook".into(),
+                config_contract: "WebhookSettings".into(),
+                settings: serde_json::json!({"url": url}),
+                tags: Vec::new(),
+                attributes: serde_json::json!({"onHealthIssue": true}),
+            };
+            crate::Db::open_in_memory()
+                .unwrap()
+                .call_blocking(move |conn| {
+                    store::providers::insert_provider(conn, &p)?;
+                    let failed = ProviderStatus {
+                        escalation_level: 3,
+                        disabled_till: Some(now + chrono::Duration::hours(1)),
+                        ..ProviderStatus::default()
+                    };
+                    store::provider_status::upsert_provider_status(conn, p.kind, p.id, &failed)?;
+                    notification_status_verdict(conn, crate::Personality::Sonarr, now)
+                })
+                .unwrap()
+        };
+        assert_eq!(verdict("http://hook.test/x").kind, HealthType::Error);
+        assert!(verdict("http://hook.test/{x}").is_ok());
     }
 
     /// A connection that is on, whose script's interpreter is not there.

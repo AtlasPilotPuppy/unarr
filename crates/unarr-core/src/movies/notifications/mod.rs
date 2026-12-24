@@ -41,8 +41,8 @@ use crate::movies::import::events::{MovieFileRenamed, MovieImportEvent};
 use crate::movies::import::local::{DeletedMovieFile, GrabbedMovieRelease};
 use crate::movies::model::{Movie, MovieFile};
 use crate::notifications::{
-    custom_script as base_script, discord as base_discord, plex as base_plex, script::Variables,
-    webhook as base_webhook, ApplicationUpdateMessage, Context, Kind, Notifier, TestOutcome,
+    custom_script as base_script, plex as base_plex, script::Variables, ApplicationUpdateMessage, Context,
+    Kind, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -222,18 +222,14 @@ impl MovieNotificationDefinition {
     }
 
     /// `definition.Settings.Validate()` for the implementations driven
-    /// here, whose settings and rules are the series side's; the others'
-    /// settings are stored as given.
+    /// here, whose settings and rules are the series side's, but for
+    /// Radarr's own system folders.
     pub fn validate_settings(&self) -> Vec<ValidationFailure> {
-        match self.kind() {
-            Some(Kind::Discord) => base_discord::Settings::from_value(&self.settings).validate(),
-            Some(Kind::Webhook) => base_webhook::Settings::from_value(&self.settings).validate(),
-            Some(Kind::PlexServer) => base_plex::Settings::from_value(&self.settings).validate(),
-            None if self.is_script() => {
-                base_script::Settings::from_value(&self.settings).validate(crate::Personality::Radarr)
-            }
-            None => Vec::new(),
-        }
+        crate::notifications::validate_settings(
+            crate::Personality::Radarr,
+            &self.implementation,
+            &self.settings,
+        )
     }
 
     /// `ShouldHandleMovie`: no tags, or one in common with the movie.
@@ -444,7 +440,8 @@ impl MovieNotifier {
     }
 
     /// `GetAvailableProviders` through `FilterBlockedNotifications`: the
-    /// enabled ones, without those in back-off when `filter_blocked`.
+    /// enabled ones with valid settings, without those in back-off when
+    /// `filter_blocked`.
     async fn available(&self, now: DateTime<Utc>, filter_blocked: bool) -> Vec<MovieNotificationDefinition> {
         let defs = match self.definitions().await {
             Ok(defs) => defs,
@@ -459,7 +456,7 @@ impl MovieNotifier {
             Vec::new()
         };
         defs.into_iter()
-            .filter(|d| d.enabled())
+            .filter(|d| d.enabled() && crate::notifications::is_active(&d.name, &d.validate_settings()))
             .filter(|d| {
                 if blocked.contains(&d.id) {
                     tracing::debug!(notification = %d.name, "temporarily ignoring notification due to recent failures");

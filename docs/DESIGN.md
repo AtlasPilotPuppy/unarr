@@ -3429,9 +3429,11 @@ for ever if it does not.
   where Sonarr's never ends and a script that reads it hangs. A program
   the script leaves in the background is not waited for. A file without
   media info gives empty `sonarr_episodefile_mediainfo_*` variables, where
-  Sonarr fails and does not start the script. Arguments left in the
-  settings of an old connection are not passed, with a warning: Sonarr
-  refuses to save them and still passes the stored ones. Dates are always
+  Sonarr fails and does not start the script. A connection
+  whose settings are not valid, arguments left in them included, is not
+  used, as in the originals (`ProviderFactory.Active()`). With an empty or
+  relative path their validator throws, and they use none of the
+  connections; Unarr leaves out that one alone. Dates are always
   written as the original writes them without a locale
   (`12/21/2026 09:00:00`). With one it follows it: `12/21/2026 9:00:00 AM`
   with `LANG=en_US.UTF-8` (Sonarr without the last space, Lidarr with a

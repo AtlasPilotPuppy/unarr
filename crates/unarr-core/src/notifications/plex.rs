@@ -58,7 +58,10 @@ impl Settings {
                 .host
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.');
-        let ip_ok = self.host.parse::<std::net::IpAddr>().is_ok();
+        // `IPAddress.TryParse`, which takes brackets and a zone. An IPv4
+        // address passes as a name.
+        let bare = self.host.strip_prefix('[').and_then(|h| h.strip_suffix(']'));
+        let ip_ok = super::ipv6(bare.unwrap_or(&self.host)).is_some_and(|ip| !ip.is_multicast());
         if !name_ok && !ip_ok {
             f.push(ValidationFailure::setting(
                 "Host",

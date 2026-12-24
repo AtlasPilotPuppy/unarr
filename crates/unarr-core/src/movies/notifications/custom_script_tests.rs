@@ -765,6 +765,32 @@ async fn an_added_movie_runs_the_script_with_its_variables() {
     );
 }
 
+/// `ProviderFactory.Active()`: a connection whose settings break their own
+/// rules is not used, a script in one of Radarr's system folders included,
+/// and counts no failure.
+#[tokio::test]
+async fn a_connection_with_invalid_settings_is_not_used() {
+    let folder = Folder::new("radarr-invalid");
+    let script = |name: &str| folder.script(name, &format!("echo {name} >> '{}'", folder.path("out")));
+    let mut arguments = connection(1, &script("arguments"));
+    arguments.settings["arguments"] = json!("-v");
+    let system = connection(2, "/usr/local/bin/unarr-not-there");
+    let n = notifier(vec![arguments, system, connection(3, &script("valid"))]);
+    n.on_movies_added(&[bare_movie()], now()).await;
+    assert_eq!(folder.lines("out"), ["valid"]);
+    assert_eq!(n.definitions().await.unwrap().len(), 3);
+    let statuses = n
+        .base()
+        .db()
+        .call(|conn| store::provider_status::provider_statuses(conn, ProviderKind::Notification))
+        .await
+        .unwrap();
+    assert!(
+        statuses.iter().all(|(_, s)| s.escalation_level == 0),
+        "{statuses:?}"
+    );
+}
+
 #[tokio::test]
 async fn every_event_runs_the_script() {
     let folder = Folder::new("radarr-events");
