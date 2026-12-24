@@ -109,6 +109,7 @@ Custom formats: every specification type is implemented.
 Route audit on `v7.0.3.10918`: 259 declared, 226 served, 31 missing, 3 of
 Unarr's own. Per `docs/audit/8-radarr.md`, made on 6.4.4, the interface
 calls none of the missing ones; that check was not repeated on 7.0.3.
+The audit gives the same counts on `v7.1.2.11103` (2026-12-21, #192).
 
 - **Id-less `DELETE`** on twenty resources: the original routes them and
   answers 404, Unarr answers 405. **Still being considered**: open in

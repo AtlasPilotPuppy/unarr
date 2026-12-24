@@ -58,6 +58,23 @@ an original (issue #9) is an entry of its own. How a version is cut:
   search brings; Slack webhook URLs are hidden in the logs. HD-Torrents
   and Secret Cinema can no longer be added as native indexers: stored ones
   still run, and a health warning asks to add them again.
+- Radarr answers as 7.1.2.11103, with that release's web UI (#192).
+  **`/usr/sbin`, `/usr/local/bin` and `/usr/local/sbin` are system folders
+  now**: Radarr refuses them for a root folder, a movie, the recycling bin
+  and the script of a *Custom Script* connection. A connection whose script
+  is already there keeps running it, but can no longer be tested or saved:
+  move the script, for example under `/config`.
+  *Differs*: the original no longer runs such a script at all.
+- With Radarr, as in 7.1: housekeeping runs alone; H.266 (VVC), the *Encore*
+  and *Redux* editions and a year inside a movie's title are recognised in
+  release names, and VVC in media info; commentary tracks do not count among
+  a file's languages; ffprobe is stopped after five minutes on a file; a
+  rescan that finds a movie's file gone no longer removes the movie's folder
+  with it; TMDb user lists are read newest first; virtiofs mounts are
+  shown in disk space; Slack webhook URLs and the keys in JSON-escaped
+  queries are hidden in the logs.
+- In file names, Norwegian Nynorsk is `NN`, for Sonarr too, as the originals
+  name it.
 - Prowlarr answers a command, tag, custom filter or app profile that does not
   exist with the original's error body and headers, and takes a `PUT` without
   an id in the path for applications, app profiles and indexer proxies too.
