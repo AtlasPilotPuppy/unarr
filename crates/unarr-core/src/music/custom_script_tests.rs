@@ -79,6 +79,10 @@ const ALBUM: &[(&str, &str)] = &[
 ];
 const RELEASE: &[(&str, &str)] = &[("lidarr_albumrelease_mbid", "release-mbid")];
 
+pub(crate) fn artist() -> Artist {
+    library().artist
+}
+
 fn library() -> Library {
     Library {
         artist: Artist {
@@ -140,7 +144,7 @@ fn bare_album(id: i64, title: &str) -> Album {
     }
 }
 
-fn album() -> Album {
+pub(crate) fn album() -> Album {
     Album {
         overview: Some("The third one.".into()),
         release_date: Some("2009-01-26 00:00:00Z".into()),
@@ -166,7 +170,7 @@ fn release() -> AlbumRelease {
     }
 }
 
-fn file(id: i64, path: &str) -> TrackFile {
+pub(crate) fn file(id: i64, path: &str) -> TrackFile {
     TrackFile {
         id,
         album_id: 11,
@@ -202,7 +206,7 @@ fn track(id: i64, number: Option<&str>, title: Option<&str>) -> Track {
     }
 }
 
-fn remote(title: &str, albums: Vec<Album>) -> RemoteAlbum {
+pub(crate) fn remote(title: &str, albums: Vec<Album>) -> RemoteAlbum {
     let mut remote = RemoteAlbum::new(crate::indexers::rss::ReleaseInfo {
         title: title.into(),
         ..Default::default()
@@ -220,7 +224,7 @@ fn remote(title: &str, albums: Vec<Album>) -> RemoteAlbum {
     remote
 }
 
-fn grab_info<'a>(remote: &'a RemoteAlbum, download_id: Option<&'a str>) -> GrabInfo<'a> {
+pub(crate) fn grab_info<'a>(remote: &'a RemoteAlbum, download_id: Option<&'a str>) -> GrabInfo<'a> {
     GrabInfo {
         remote,
         client_name: "My SAB",
@@ -229,7 +233,7 @@ fn grab_info<'a>(remote: &'a RemoteAlbum, download_id: Option<&'a str>) -> GrabI
     }
 }
 
-fn import(imported: Vec<TrackFile>, old_files: Vec<TrackFile>, downloaded: bool) -> AlbumImported {
+pub(crate) fn import(imported: Vec<TrackFile>, old_files: Vec<TrackFile>, downloaded: bool) -> AlbumImported {
     AlbumImported {
         artist_id: 7,
         album_id: 11,
@@ -251,7 +255,10 @@ fn import(imported: Vec<TrackFile>, old_files: Vec<TrackFile>, downloaded: bool)
     }
 }
 
-fn retagged(scrubbed: bool, changes: Vec<(&'static str, Option<String>, Option<String>)>) -> Retagged {
+pub(crate) fn retagged(
+    scrubbed: bool,
+    changes: Vec<(&'static str, Option<String>, Option<String>)>,
+) -> Retagged {
     Retagged {
         artist_id: 7,
         track_file_id: 31,
@@ -626,6 +633,33 @@ fn application_update_gives_the_originals_variables() {
 
 /// Every event reaches the script of the connections that ask for it, whose
 /// tags the artist has, and *Test* runs it too.
+/// An artist of the library, with an album, its file and `connections`.
+pub(crate) fn library_with(connections: Vec<Provider>) -> Db {
+    let db = Db::open_in_memory_for(crate::Personality::Lidarr).unwrap();
+    db.call_blocking(move |conn| {
+        conn.execute_batch(
+            "INSERT INTO tags (id, label) VALUES (1, 'rock'), (2, 'jazz');
+             INSERT INTO artist_metadata (id, foreign_artist_id, name) VALUES (1, 'a', 'Artist');
+             INSERT INTO artists (id, artist_metadata_id, clean_name, path, tags) VALUES (7, 1, 'artist', '/music', '[1]');
+             INSERT INTO albums (id, foreign_album_id, artist_metadata_id, title, clean_title, album_type)
+               VALUES (11, 'b', 1, 'Album', 'album', 'Album');
+             INSERT INTO album_releases (id, foreign_release_id, album_id, title, status, track_count, monitored)
+               VALUES (5, 'r', 11, 'Album', 'Official', 1, 1);
+             INSERT INTO track_files (id, album_id, path, size, quality, date_added, modified)
+               VALUES (31, 11, '/music/a.flac', 3, '{\"quality\": 6}', '2020-01-01T00:00:00Z', '2020-01-01T00:00:00Z');
+             INSERT INTO tracks (id, foreign_track_id, foreign_recording_id, album_release_id, artist_metadata_id,
+                                 title, track_file_id, medium_number, absolute_track_number)
+               VALUES (41, 't', 't', 5, 1, 'Track', 31, 1, 1);",
+        )?;
+        for c in &connections {
+            crate::store::providers::insert_provider(conn, c)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    db
+}
+
 #[tokio::test]
 async fn every_event_runs_the_script() {
     let folder = std::env::temp_dir().join(format!("unarr-lidarr-script-{}", std::process::id()));
@@ -677,28 +711,7 @@ async fn every_event_runs_the_script() {
         invalid,
     ];
     let test = MusicNotificationDefinition::from_provider(&connections[0]);
-    let db = Db::open_in_memory_for(crate::Personality::Lidarr).unwrap();
-    db.call_blocking(move |conn| {
-        conn.execute_batch(
-            "INSERT INTO tags (id, label) VALUES (1, 'rock'), (2, 'jazz');
-             INSERT INTO artist_metadata (id, foreign_artist_id, name) VALUES (1, 'a', 'Artist');
-             INSERT INTO artists (id, artist_metadata_id, clean_name, path, tags) VALUES (7, 1, 'artist', '/music', '[1]');
-             INSERT INTO albums (id, foreign_album_id, artist_metadata_id, title, clean_title, album_type)
-               VALUES (11, 'b', 1, 'Album', 'album', 'Album');
-             INSERT INTO album_releases (id, foreign_release_id, album_id, title, status, track_count, monitored)
-               VALUES (5, 'r', 11, 'Album', 'Official', 1, 1);
-             INSERT INTO track_files (id, album_id, path, size, quality, date_added, modified)
-               VALUES (31, 11, '/music/a.flac', 3, '{\"quality\": 6}', '2020-01-01T00:00:00Z', '2020-01-01T00:00:00Z');
-             INSERT INTO tracks (id, foreign_track_id, foreign_recording_id, album_release_id, artist_metadata_id,
-                                 title, track_file_id, medium_number, absolute_track_number)
-               VALUES (41, 't', 't', 5, 1, 'Track', 31, 1, 1);",
-        )?;
-        for c in &connections {
-            crate::store::providers::insert_provider(conn, c)?;
-        }
-        Ok(())
-    })
-    .unwrap();
+    let db = library_with(connections.to_vec());
     let base = Arc::new(Notifier::new(db.clone(), identity(), now()));
     let notifier = MusicNotifier::new(base.clone());
 

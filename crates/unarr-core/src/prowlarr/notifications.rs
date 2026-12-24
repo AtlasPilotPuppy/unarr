@@ -12,7 +12,7 @@ use serde_json::{json, Map, Value};
 use crate::model::Provider;
 use crate::notifications::script::Variables;
 use crate::notifications::{
-    custom_script, discord, webhook, Context, Kind, NotificationDefinition, Notifier, TestOutcome,
+    custom_script, discord, telegram, webhook, Context, Kind, NotificationDefinition, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -268,6 +268,9 @@ impl Notifier {
                     webhook::send(self.http(), &settings, &payload)
                         .await
                         .map_err(discord::send_error_message)
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send(self, &def.settings, "Release Grabbed", &grab.message()).await
                 }
                 _ => Ok(()),
             };

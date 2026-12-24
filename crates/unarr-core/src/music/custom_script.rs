@@ -279,4 +279,4 @@ pub(super) fn album_delete(
 
 #[cfg(test)]
 #[path = "custom_script_tests.rs"]
-mod tests;
+pub(crate) mod tests;

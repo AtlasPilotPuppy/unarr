@@ -2,7 +2,8 @@
 //! `NotificationFactory` and `NotificationDefinition`: what
 //! `crate::notifications` is to Sonarr, for movies. The stored connections,
 //! their status and back-off, and the transports (Discord's webhook, the
-//! generic webhook, the Plex proxy) are the series side's; the event flags,
+//! generic webhook, Telegram, the proxies of Plex and of Emby and Jellyfin)
+//! are the series side's; the event flags,
 //! the messages, the embeds, the payloads and the library update are
 //! Radarr's and live here.
 //!
@@ -11,7 +12,7 @@
 //! `MovieFileDeletedEvent`, `MovieRenamedEvent`,
 //! `ManualInteractionRequiredEvent`), the library's (`MovieAddedEvent`,
 //! `MoviesImportedEvent`, `MoviesDeletedEvent`) and the health verdicts.
-//! A Plex update is queued per server and performed on `ProcessQueue`,
+//! An update of Plex, Emby or Jellyfin is queued per server and performed on `ProcessQueue`,
 //! which the original runs on `DownloadsProcessedEvent`,
 //! `DeleteCompletedEvent`, `RenameCompletedEvent` and
 //! `HealthCheckCompleteEvent`.
@@ -41,8 +42,9 @@ use crate::movies::import::events::{MovieFileRenamed, MovieImportEvent};
 use crate::movies::import::local::{DeletedMovieFile, GrabbedMovieRelease};
 use crate::movies::model::{Movie, MovieFile};
 use crate::notifications::{
-    custom_script as base_script, plex as base_plex, script::Variables, ApplicationUpdateMessage, Context,
-    Kind, Notifier, TestOutcome,
+    custom_script as base_script, media_browser, media_browser::UpdateType, plex as base_plex,
+    restored_message, script::Variables, telegram, ApplicationUpdateMessage, Context, Kind, Notifier,
+    TestOutcome, APPLICATION_UPDATE_TITLE, HEALTH_ISSUE_TITLE, HEALTH_RESTORED_TITLE,
 };
 use crate::validation::ValidationFailure;
 
@@ -107,8 +109,10 @@ pub struct Supports {
 }
 
 impl Supports {
-    /// What Radarr's `Discord`, `Webhook` and `PlexServer` declare:
-    /// everything for the first two; for Plex the events that change the
+    /// What Radarr's `Discord`, `Webhook`, `Telegram`, `MediaBrowser` and
+    /// `PlexServer` declare: everything for the first two, all but the
+    /// rename for Telegram, all but the movie added and the manual
+    /// interaction for Emby and Jellyfin; for Plex the events that change the
     /// library's files (`OnDownload`, `OnMovieRename`, `OnMovieFileDelete`,
     /// `OnMovieDelete`), with `SupportsOnUpgrade` and
     /// `SupportsOnMovieFileDeleteForUpgrade` following `OnDownload` and
@@ -128,6 +132,15 @@ impl Supports {
                 on_health_restored: true,
                 on_application_update: true,
                 on_manual_interaction_required: true,
+            },
+            Kind::Telegram => Supports {
+                on_rename: false,
+                ..Supports::of(Kind::Webhook)
+            },
+            Kind::MediaBrowser => Supports {
+                on_movie_added: false,
+                on_manual_interaction_required: false,
+                ..Supports::of(Kind::Webhook)
             },
             Kind::PlexServer => Supports {
                 on_download: true,
@@ -302,6 +315,19 @@ pub struct ManualInteractionMessage<'a> {
     pub quality: Option<QualityModel>,
     pub tracked: &'a TrackedMovieDownload,
     pub release: Option<&'a GrabbedMovieRelease>,
+}
+
+/// `NotificationService.GetMessage`: the text of an event for the
+/// connections that send one, `{Title} ({Year}) [{quality}] {IMDb's page}`.
+fn movie_message(movie: &Movie, quality: &QualityModel) -> String {
+    format!(
+        "{} ({}) [{}{}] https://www.imdb.com/title/{}/",
+        movie.metadata.title,
+        movie.metadata.year,
+        quality_name(quality),
+        if quality.version > 1 { " Proper" } else { "" },
+        movie.metadata.imdb_id.as_deref().unwrap_or("")
+    )
 }
 
 /// `GetTagLabels`: the labels of a movie's tags, sorted.
@@ -520,6 +546,7 @@ impl MovieNotifier {
             tags: &tags,
             now,
         };
+        let text = movie_message(movie, &message.quality);
         for def in self.available(now, true).await {
             if !def.on_grab || !def.handles(movie) {
                 continue;
@@ -532,6 +559,12 @@ impl MovieNotifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_grab(self.base.http(), &def, &message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_grab(self.base.http(), &def, &message, &ctx).await,
+                Some(Kind::Telegram) => {
+                    telegram::send_movie(&self.base, &def.settings, "Movie Grabbed", &text, movie).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(&self.base, &def.settings, "Movie Grabbed", &text, None).await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnGrab", now, result).await;
@@ -625,6 +658,7 @@ impl MovieNotifier {
             tags: &tags,
             now,
         };
+        let text = movie_message(message.movie, &message.file.quality);
         let mut webhook_built = false;
         for def in self.available(now, true).await {
             if !def.on_download || !def.handles(message.movie) {
@@ -643,6 +677,19 @@ impl MovieNotifier {
                 Some(Kind::Webhook) => {
                     webhook_built = true;
                     webhook::on_download(self.base.http(), &def, message, &ctx).await
+                }
+                Some(Kind::Telegram) => {
+                    let title = if message.old_files.is_empty() {
+                        "Movie Downloaded"
+                    } else {
+                        "Movie Upgraded"
+                    };
+                    telegram::send_movie(&self.base, &def.settings, title, &text, message.movie).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((message.movie.into(), UpdateType::Created));
+                    media_browser::on_event(&self.base, &def.settings, "Movie Downloaded", &text, update)
+                        .await
                 }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, message.movie).await;
@@ -664,6 +711,7 @@ impl MovieNotifier {
             tags: &tags,
             now,
         };
+        let text = movie_message(message.movie, &message.file.quality);
         for def in self.available(now, true).await {
             if !def.on_movie_file_delete {
                 continue;
@@ -690,6 +738,21 @@ impl MovieNotifier {
                 }
                 Some(Kind::Webhook) => {
                     webhook::on_movie_file_delete(self.base.http(), &def, message, &ctx).await
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send_movie(
+                        &self.base,
+                        &def.settings,
+                        "Movie File Deleted",
+                        &text,
+                        message.movie,
+                    )
+                    .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((message.movie.into(), UpdateType::Deleted));
+                    media_browser::on_event(&self.base, &def.settings, "Movie File Deleted", &text, update)
+                        .await
                 }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, message.movie).await;
@@ -737,6 +800,10 @@ impl MovieNotifier {
                 let result = match def.kind() {
                     Some(Kind::Discord) => discord::on_movie_added(self.base.http(), &def, movie, &ctx).await,
                     Some(Kind::Webhook) => webhook::on_movie_added(self.base.http(), &def, movie, &ctx).await,
+                    Some(Kind::Telegram) => {
+                        let text = format!("{} added to library", movie.metadata.title);
+                        telegram::send_movie(&self.base, &def.settings, "Movie Added", &text, movie).await
+                    }
                     _ => Ok(()),
                 };
                 let failed = result.is_err();
@@ -774,6 +841,7 @@ impl MovieNotifier {
                 deleted_files,
                 file_size: file_sizes.get(&movie.id).copied(),
             };
+            let text = format!("{} - {}", movie.metadata.title, message.deleted_files_message());
             for def in self.available(now, true).await {
                 if !def.on_movie_delete || !def.handles(movie) {
                     continue;
@@ -794,6 +862,16 @@ impl MovieNotifier {
                     }
                     Some(Kind::Webhook) => {
                         webhook::on_movie_delete(self.base.http(), &def, &message, &ctx).await
+                    }
+                    Some(Kind::Telegram) => {
+                        telegram::send_movie(&self.base, &def.settings, "Movie Deleted", &text, movie).await
+                    }
+                    // Nothing at all, the message included, when the files stay.
+                    Some(Kind::MediaBrowser) if !deleted_files => Ok(()),
+                    Some(Kind::MediaBrowser) => {
+                        let update = Some((movie.into(), UpdateType::Deleted));
+                        media_browser::on_event(&self.base, &def.settings, "Movie Deleted", &text, update)
+                            .await
                     }
                     Some(Kind::PlexServer) => {
                         if deleted_files {
@@ -829,11 +907,21 @@ impl MovieNotifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_rename(self.base.http(), &def, movie, renamed).await,
                 Some(Kind::Webhook) => webhook::on_rename(self.base.http(), &def, movie, renamed, &ctx).await,
+                Some(Kind::MediaBrowser) => {
+                    media_browser::update_if_enabled(
+                        &self.base,
+                        &def.settings,
+                        movie.into(),
+                        UpdateType::Modified,
+                    );
+                    Ok(())
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, movie).await;
                     Ok(())
                 }
-                None => Ok(()),
+                // Telegram is not told of a rename.
+                Some(Kind::Telegram) | None => Ok(()),
             };
             self.deliver(&def, "OnRename", now, result).await;
         }
@@ -867,6 +955,11 @@ impl MovieNotifier {
             tags: &tags,
             now,
         };
+        let quality = remote.and_then(|r| r.parsed.as_ref()).map(|p| p.quality.quality);
+        let text = match (movie, quality) {
+            (Some(movie), Some(quality)) => movie_message(movie, &quality),
+            _ => tracked.item.title.clone(),
+        };
         let mut webhook_built = false;
         for def in self.available(now, true).await {
             if !def.on_manual_interaction_required {
@@ -889,7 +982,7 @@ impl MovieNotifier {
             let message = ManualInteractionMessage {
                 movie,
                 remote,
-                quality: remote.and_then(|r| r.parsed.as_ref()).map(|p| p.quality.quality),
+                quality,
                 tracked,
                 release,
             };
@@ -910,6 +1003,10 @@ impl MovieNotifier {
                 Some(Kind::Webhook) => {
                     webhook_built |= movie.is_some();
                     webhook::on_manual_interaction_required(self.base.http(), &def, &message, &ctx).await
+                }
+                // Without links, unlike Sonarr's.
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, "Manual Interaction", &text).await
                 }
                 _ => Ok(()),
             };
@@ -952,6 +1049,19 @@ impl MovieNotifier {
                     )
                     .await
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(
+                        &self.base,
+                        &def.settings,
+                        HEALTH_ISSUE_TITLE,
+                        &check.message,
+                        None,
+                    )
+                    .await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnHealthIssue", now, result).await;
@@ -960,6 +1070,7 @@ impl MovieNotifier {
 
     /// `Handle(HealthCheckRestoredEvent)`, outside the startup grace period.
     pub async fn on_health_restored(&self, previous: &HealthCheck, now: DateTime<Utc>) {
+        let text = restored_message(previous);
         for def in self.available(now, true).await {
             if !def.on_health_restored || !def.handles_health(previous) {
                 continue;
@@ -984,6 +1095,13 @@ impl MovieNotifier {
                 }
                 Some(Kind::Webhook) => {
                     webhook::on_health_restored(self.base.http(), &def, previous, &self.base.identity()).await
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, HEALTH_RESTORED_TITLE, &text).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(&self.base, &def.settings, HEALTH_RESTORED_TITLE, &text, None)
+                        .await
                 }
                 _ => Ok(()),
             };
@@ -1024,6 +1142,25 @@ impl MovieNotifier {
                 Some(Kind::Webhook) => {
                     webhook::on_application_update(self.base.http(), &def, update, &ctx).await
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(
+                        &self.base,
+                        &def.settings,
+                        APPLICATION_UPDATE_TITLE,
+                        &update.message,
+                    )
+                    .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(
+                        &self.base,
+                        &def.settings,
+                        APPLICATION_UPDATE_TITLE,
+                        &update.message,
+                        None,
+                    )
+                    .await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnApplicationUpdate", now, result).await;
@@ -1060,13 +1197,17 @@ impl MovieNotifier {
     }
 
     /// `NotificationService.ProcessQueue`: every enabled connection, in
-    /// back-off or not, performs what it queued; only Plex queues
-    /// anything. What a failed update had taken off the queue is not put
+    /// back-off or not, performs what it queued: Plex, and Emby or
+    /// Jellyfin. What a failed update had taken off the queue is not put
     /// back, and the failure is logged, not recorded against the
     /// connection.
     pub async fn process_queue(&self, now: DateTime<Utc>) {
         let _one_at_a_time = self.flushing.lock().await;
         for def in self.available(now, false).await {
+            if def.kind() == Some(Kind::MediaBrowser) {
+                media_browser::process_queue(&self.base, &def.name, &def.settings).await;
+                continue;
+            }
             if def.kind() != Some(Kind::PlexServer) {
                 continue;
             }
@@ -1103,6 +1244,8 @@ impl MovieNotifier {
             Some(Kind::PlexServer) => {
                 plex::test(&self.base, &base_plex::Settings::from_value(&def.settings)).await
             }
+            Some(Kind::Telegram) => telegram::test(&self.base, &def.settings).await,
+            Some(Kind::MediaBrowser) => media_browser::test(&self.base, &def.settings).await,
             None if def.is_script() => {
                 let (application_url, tags) = self.base.context_parts().await;
                 let ctx = Context {
@@ -1129,6 +1272,6 @@ impl MovieNotifier {
 }
 
 #[cfg(test)]
-mod custom_script_tests;
+pub(crate) mod custom_script_tests;
 #[cfg(test)]
 mod tests;

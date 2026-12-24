@@ -1194,8 +1194,9 @@ been 20 MB since 20 November 2026 (section 21.11).
   (`episodefile`, `episode`, `series` with its statistics), to the
   notifications and to the event-driven health checks. There is no event
   bus to subscribe to; the order is the call order.
-- **Three notification implementations, the others round-trip.** Discord,
-  the generic webhook and the Plex Media Server send with the originals'
+- **Five notification implementations, the others round-trip.** Discord,
+  the generic webhook and the Plex Media Server, then Telegram and
+  Emby/Jellyfin (below), send with the originals'
   payloads (embed fields, colours and titles; the webhook's event types,
   `PUT` or `POST`, basic credentials and headers; Plex's identifying query
   parameters, the section whose location holds the series' root folder,
@@ -1216,6 +1217,21 @@ been 20 MB since 20 November 2026 (section 21.11).
   no block within five minutes of the first failure) in the shared
   `provider_status` table; a test whose target never answers escapes as a
   500, as the originals' does.
+- **Telegram and Emby/Jellyfin** (`notifications/telegram.rs`,
+  `notifications/media_browser.rs`) serve the four applications, Prowlarr
+  without the second, which it does not have. Telegram's text is encoded as
+  .NET's `HtmlEncode` does, and only Sonarr's and Radarr's ends with a new
+  line and the chosen links. Emby/Jellyfin updates wait per host for
+  `ProcessQueue`, as Plex's do; an item waits once, and the kind of the
+  update is named only when there is one. Lidarr's are sent at once, for
+  each media folder of the server and with the word `music` as the path:
+  the original assigns where it means to compare. Three deliberate
+  differences: a Telegram message longer than 1 KiB is a URL-encoded form
+  as the short ones are, not `multipart/form-data`, which Telegram reads
+  the same; an item whose provider id is not a number is passed over, where
+  the originals fail to read the whole answer; and a download of a known
+  series that waits without an episode is told of by its title, where
+  Sonarr's handler fails and tells nobody.
 - **Plex updates are queued and flushed where the originals flush them.**
   The series to refresh queue per server and go out on
   `DownloadsProcessedEvent` (after the monitored downloads are processed),
@@ -2354,8 +2370,8 @@ been 20 MB since 20 November 2026 (section 21.11).
   ffprobe mounted under `/usr/local/bin`) shows as a disk in both.
   Filtering mounts that are files would be a departure from the original;
   it is left as is.
-- Notifications beyond Discord, the webhook and Plex keep their settings
-  and send nothing. Plex's sign-in through plex.tv and its server list
+- Notifications beyond Discord, the webhook, Plex, Telegram,
+  Emby/Jellyfin and the custom scripts keep their settings and send nothing. Plex's sign-in through plex.tv and its server list
   are offered as the originals offer them (issue #16, 21 November 2026).
   Health notifications arm fifteen minutes after
   the runtime's own clock started, so a long replay with a pinned clock

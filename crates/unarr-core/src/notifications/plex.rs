@@ -49,26 +49,7 @@ impl Settings {
 
     /// `PlexServerSettingsValidator`.
     pub fn validate(&self) -> Vec<ValidationFailure> {
-        let mut f = Vec::new();
-        if self.host.trim().is_empty() {
-            f.push(ValidationFailure::setting_not_empty("Host", json!(self.host)));
-        }
-        let name_ok = !self.host.is_empty()
-            && self
-                .host
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.');
-        // `IPAddress.TryParse`, which takes brackets and a zone. An IPv4
-        // address passes as a name.
-        let bare = self.host.strip_prefix('[').and_then(|h| h.strip_suffix(']'));
-        let ip_ok = super::ipv6(bare.unwrap_or(&self.host)).is_some_and(|ip| !ip.is_multicast());
-        if !name_ok && !ip_ok {
-            f.push(ValidationFailure::setting(
-                "Host",
-                "must be valid Host without http://",
-                json!(self.host),
-            ));
-        }
+        let mut f = super::valid_host(&self.host);
         if !(1..=65535).contains(&self.port) {
             f.push(ValidationFailure::setting(
                 "Port",

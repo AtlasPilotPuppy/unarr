@@ -72,11 +72,11 @@ skipped without a health message. Import lists behave as described below.
   driven. Not driven: Aria2, Deluge, Flood, Hadouken, NzbVortex,
   Pneumatic, RQBit, rTorrent, the two Blackholes, the two Download
   Stations, Freebox, uTorrent, Vuze.
-- **Connections**: Discord, Webhook, Plex Media Server and, since #205,
-  Custom Script are driven. Not driven (22): Apprise, Email, Gotify, Join, Mailgun,
-  Emby/Jellyfin, Notifiarr, Ntfy, Prowl, Pushbullet, Pushcut, Pushover,
-  Pushsafer, SendGrid, Signal, Simplepush, Slack, Synology Indexer,
-  Telegram, Trakt, Twitter, Kodi. Radarr 7's Ntfy headers are a surface
+- **Connections**: Discord, Webhook, Plex Media Server, Telegram,
+  Emby/Jellyfin and, since #205, Custom Script are driven. Not driven (20):
+  Apprise, Email, Gotify, Join, Mailgun, Notifiarr, Ntfy, Prowl, Pushbullet,
+  Pushcut, Pushover, Pushsafer, SendGrid, Signal, Simplepush, Slack, Synology
+  Indexer, Trakt, Twitter, Kodi. Radarr 7's Ntfy headers are a surface
   only.
 - **Import lists**: IMDb lists (`IMDbListImport`), Simkl's user
   watchlist (`SimklUserImport`, since #56; §18) and the six TMDb lists

@@ -136,7 +136,7 @@ const CLIENT: &[(&str, &str)] = &[
     ("sonarr_download_id", "SABnzbd_nzo_1"),
 ];
 
-fn series() -> Series {
+pub(crate) fn series() -> Series {
     let mut series = crate::store::series::tests::sample(7);
     series.tv_maze_id = 180;
     series.tmdb_id = 1437;
@@ -147,7 +147,7 @@ fn series() -> Series {
 }
 
 /// One with everything, one with nothing it can lack.
-fn episodes() -> Vec<Episode> {
+pub(crate) fn episodes() -> Vec<Episode> {
     let mut first = crate::tv::refresh::blank_episode();
     first.id = 11;
     first.season_number = 1;
@@ -165,7 +165,7 @@ fn episodes() -> Vec<Episode> {
     vec![first, second]
 }
 
-fn quality(id: i64, version: i64) -> QualityModel {
+pub(crate) fn quality(id: i64, version: i64) -> QualityModel {
     QualityModel {
         quality_id: id,
         version,
@@ -173,7 +173,7 @@ fn quality(id: i64, version: i64) -> QualityModel {
     }
 }
 
-fn file(media_info: Option<Value>) -> EpisodeFile {
+pub(crate) fn file(media_info: Option<Value>) -> EpisodeFile {
     EpisodeFile {
         id: 31,
         series_id: 7,
@@ -237,7 +237,7 @@ fn format(name: &str) -> CustomFormat {
     }
 }
 
-fn remote(title: &str) -> RemoteEpisode {
+pub(crate) fn remote(title: &str) -> RemoteEpisode {
     let mut remote = RemoteEpisode::new(crate::indexers::rss::ReleaseInfo {
         title: title.into(),
         ..Default::default()
@@ -483,6 +483,7 @@ fn import_complete_gives_the_originals_variables() {
         destination_path: "/data/tv/Firefly/Season 1".into(),
         release_group: Some("GROUP"),
         release_quality: quality(3, 1),
+        full_season: false,
     };
     let common: &[(&str, &str)] = &[
         // Not its own name: a file's.
@@ -730,7 +731,7 @@ fn application_update_gives_the_originals_variables() {
     );
 }
 
-fn tracked() -> TrackedDownload {
+pub(crate) fn tracked() -> TrackedDownload {
     let mut item = DownloadClientItem::new(client(), "SABnzbd_nzo_1", "Firefly.S01.1080p.WEB-DL-GROUP");
     item.total_size = 4_294_967_296;
     TrackedDownload {

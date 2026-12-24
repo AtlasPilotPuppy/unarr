@@ -324,7 +324,7 @@ mod tests {
     fn radarr_notifications_support_what_their_schema_says() {
         use unarr_core::movies::notifications::{Supports, FLAGS};
         use unarr_core::notifications::Kind;
-        for implementation in ["Discord", "Webhook", "PlexServer"] {
+        for implementation in ["Discord", "Webhook", "PlexServer", "Telegram", "MediaBrowser"] {
             let schema = lookup(
                 Personality::Radarr,
                 SchemaKind::Provider(ProviderKind::Notification),
@@ -345,6 +345,31 @@ mod tests {
                 let key = format!("supports{}{}", flag[..1].to_uppercase(), &flag[1..]);
                 assert!(supports.get(&key).is_some(), "{key}");
             }
+        }
+    }
+
+    /// Lidarr's, from the schema the real one printed.
+    #[test]
+    fn lidarr_notifications_support_what_their_schema_says() {
+        use unarr_core::music::notifications::{supports, FLAGS};
+        use unarr_core::notifications::Kind;
+        for implementation in ["Discord", "Webhook", "PlexServer", "Telegram", "MediaBrowser"] {
+            let schema = lookup(
+                Personality::Lidarr,
+                SchemaKind::Provider(ProviderKind::Notification),
+                implementation,
+            )
+            .unwrap();
+            let kind = Kind::from_implementation(implementation).unwrap();
+            let mut seen = 0;
+            for (key, value) in schema.as_object().unwrap() {
+                if key.starts_with("supportsOn") {
+                    assert_eq!(supports(kind, key), value.as_bool(), "{implementation} {key}");
+                    seen += 1;
+                }
+            }
+            let flags = FLAGS.iter().filter(|f| f.starts_with("on")).count();
+            assert_eq!(seen, flags, "{implementation}");
         }
     }
 

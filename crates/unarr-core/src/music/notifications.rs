@@ -11,8 +11,9 @@
 //! (`ArtistRenamedEvent`), the failed download (`DownloadFailedEvent`), the
 //! artist added (`ArtistAddCompletedEvent`) and the artist or album deleted
 //! (`ArtistsDeletedEvent`, `AlbumDeletedEvent`); a file re-tagged
-//! (`TrackFileRetaggedEvent`) reaches the custom scripts alone. A Plex
-//! update is queued per server and sent on `ProcessQueue`.
+//! (`TrackFileRetaggedEvent`) reaches the custom scripts and Emby alone. A
+//! Plex update is queued per server and sent on `ProcessQueue`; one of
+//! Emby or Jellyfin is sent at once.
 
 use crate::sync::Recover;
 use std::collections::HashMap;
@@ -33,8 +34,8 @@ use crate::notifications::plex::{
     Settings as PlexSettings,
 };
 use crate::notifications::{
-    bytes_to_string, script::Variables, timestamp, webhook as base_webhook, Context, Identity, Kind,
-    NotificationDefinition, Notifier, TestOutcome,
+    bytes_to_string, media_browser, script::Variables, telegram, timestamp, webhook as base_webhook, Context,
+    Identity, Kind, NotificationDefinition, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -135,24 +136,28 @@ impl MusicNotificationDefinition {
     }
 }
 
-/// `SupportsOn*` of the three implementations Unarr drives, by the name
-/// the resource gives the attribute.
+/// `SupportsOn*` of the implementations Unarr drives, by the name the
+/// resource gives the attribute.
 pub fn supports(kind: Kind, name: &str) -> Option<bool> {
-    let all = matches!(kind, Kind::Discord | Kind::Webhook);
-    let plex = matches!(
-        name,
-        "supportsOnReleaseImport"
-            | "supportsOnUpgrade"
-            | "supportsOnRename"
-            | "supportsOnTrackRetag"
-            | "supportsOnArtistAdd"
-            | "supportsOnArtistDelete"
-            | "supportsOnAlbumDelete"
-    );
+    let supported = match kind {
+        Kind::Discord | Kind::Webhook => true,
+        Kind::Telegram => !matches!(name, "supportsOnRename" | "supportsOnTrackRetag"),
+        Kind::MediaBrowser => !matches!(name, "supportsOnDownloadFailure" | "supportsOnImportFailure"),
+        Kind::PlexServer => matches!(
+            name,
+            "supportsOnReleaseImport"
+                | "supportsOnUpgrade"
+                | "supportsOnRename"
+                | "supportsOnTrackRetag"
+                | "supportsOnArtistAdd"
+                | "supportsOnArtistDelete"
+                | "supportsOnAlbumDelete"
+        ),
+    };
     FLAGS
         .iter()
         .any(|f| format!("supports{}", f[..1].to_uppercase()) + &f[1..] == name)
-        .then_some(all || plex)
+        .then_some(supported)
 }
 
 /// What a message reads of the library: the artist and the albums with
@@ -605,6 +610,13 @@ impl MusicNotifier {
         let application_url = self.application_url().await;
         let quality = grab.remote.quality();
         let quality_name = crate::music::quality::by_id(quality.quality_id).name;
+        let titles: Vec<&str> = lib.albums.iter().map(|a| a.title.as_str()).collect();
+        let text = format!(
+            "{} - {} - [{quality_name}{}]",
+            lib.artist.metadata.name,
+            titles.join(" + "),
+            if quality.version > 1 { " Proper" } else { "" }
+        );
         for def in self.available(now).await {
             if !def.flag("onGrab") || !def.handles(&lib.artist) {
                 continue;
@@ -714,6 +726,13 @@ impl MusicNotifier {
                         .await
                         .map_err(base_webhook::send_error_message)
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, "Album Grabbed", &text).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let message = Some(("Album Grabbed", text.as_str()));
+                    media_browser::on_music_event(&self.base, &def.settings, message, false).await
+                }
                 _ => Ok(()),
             };
             self.base
@@ -787,6 +806,12 @@ impl MusicNotifier {
             })
             .await
             .unwrap_or_default();
+        let text = format!(
+            "{} - {} ({} Tracks Imported)",
+            lib.artist.metadata.name,
+            album.title,
+            ev.imported.len()
+        );
         for def in self.available(now).await {
             if !def.flag("onReleaseImport") || !def.handles(&lib.artist) {
                 continue;
@@ -909,6 +934,13 @@ impl MusicNotifier {
                     self.plex_update_if_enabled(&def, &lib.artist).await;
                     Ok(())
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, "Album Downloaded", &text).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let message = Some(("Album Downloaded", text.as_str()));
+                    media_browser::on_music_event(&self.base, &def.settings, message, true).await
+                }
                 None => Ok(()),
             };
             self.base
@@ -963,6 +995,9 @@ impl MusicNotifier {
                     base_webhook::send(self.base.http(), &settings, &o.done())
                         .await
                         .map_err(base_webhook::send_error_message)
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, "Import Failed", &message).await
                 }
                 _ => Ok(()),
             };
@@ -1032,7 +1067,11 @@ impl MusicNotifier {
                     self.plex_update_if_enabled(&def, &lib.artist).await;
                     Ok(())
                 }
-                None => Ok(()),
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_music_event(&self.base, &def.settings, None, true).await
+                }
+                // Telegram is not told of a rename.
+                Some(Kind::Telegram) | None => Ok(()),
             };
             self.base
                 .deliver_to(def.id, &def.name, "OnRename", now, result)
@@ -1040,14 +1079,16 @@ impl MusicNotifier {
         }
     }
 
-    /// `Handle(TrackFileRetaggedEvent)`, for the custom scripts alone: the
-    /// other connections are not told yet (`upstream/lidarr-wontport.md`).
+    /// `Handle(TrackFileRetaggedEvent)`, for the custom scripts and Emby
+    /// alone: the other connections are not told yet
+    /// (`upstream/lidarr-wontport.md`).
     pub async fn on_track_retag(&self, ev: &Retagged, now: DateTime<Utc>) {
         let defs: Vec<_> = self
             .available(now)
             .await
             .into_iter()
-            .filter(|d| d.is_script() && d.flag("onTrackRetag"))
+            .filter(|d| d.flag("onTrackRetag"))
+            .filter(|d| d.is_script() || d.kind() == Some(Kind::MediaBrowser))
             .collect();
         if defs.is_empty() {
             return;
@@ -1083,6 +1124,15 @@ impl MusicNotifier {
         let application_url = self.application_url().await;
         for def in defs {
             if !def.handles(&lib.artist) {
+                continue;
+            }
+            if !def.is_script() {
+                let text = retag_message(&file.path, ev);
+                let message = Some(("Track File Tags Updated", text.as_str()));
+                let result = media_browser::on_music_event(&self.base, &def.settings, message, false).await;
+                self.base
+                    .deliver_to(def.id, &def.name, "OnTrackRetag", now, result)
+                    .await;
                 continue;
             }
             let build = |ctx: &Context<'_>| {
@@ -1155,6 +1205,9 @@ impl MusicNotifier {
                     base_webhook::send(self.base.http(), &settings, &o.done())
                         .await
                         .map_err(base_webhook::send_error_message)
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send(&self.base, &def.settings, "Download Failed", &info.message).await
                 }
                 _ => Ok(()),
             };
@@ -1234,8 +1287,9 @@ impl MusicNotifier {
     }
 
     /// The three artist events: a Discord embed of the name (or the
-    /// album's title) and the message, the webhook's artist (and album),
-    /// Plex updated (on a delete, only when the files went).
+    /// album's title) and the message, Telegram's and Emby's text of both,
+    /// the webhook's artist (and album), the media servers updated (Plex,
+    /// on a delete, only when the files went).
     #[allow(clippy::too_many_arguments)]
     async fn on_artist_message(
         &self,
@@ -1248,6 +1302,16 @@ impl MusicNotifier {
         now: DateTime<Utc>,
     ) {
         let application_url = self.application_url().await;
+        // The name of what was added; that of what went, and what became of
+        // its files.
+        let name = match deleted {
+            Some((Some(album), _)) => &album.title,
+            _ => &lib.artist.metadata.name,
+        };
+        let text = match deleted {
+            Some(_) => format!("{name} - {message}"),
+            None => name.clone(),
+        };
         for def in self.available(now).await {
             if !def.flag(flag) || !def.handles(&lib.artist) {
                 continue;
@@ -1300,6 +1364,11 @@ impl MusicNotifier {
                         self.plex_update_if_enabled(&def, &lib.artist).await;
                     }
                     Ok(())
+                }
+                Some(Kind::Telegram) => telegram::send(&self.base, &def.settings, content, &text).await,
+                Some(Kind::MediaBrowser) => {
+                    let message = Some((content, text.as_str()));
+                    media_browser::on_music_event(&self.base, &def.settings, message, true).await
                 }
                 None => Ok(()),
             };
@@ -1386,6 +1455,8 @@ impl MusicNotifier {
                 )
                 .await
             }
+            Some(Kind::Telegram) => telegram::test(&self.base, &def.settings).await,
+            Some(Kind::MediaBrowser) => media_browser::test(&self.base, &def.settings).await,
             None => TestOutcome::Failures(vec![ValidationFailure::error(
                 "",
                 &format!(
@@ -1399,6 +1470,20 @@ impl MusicNotifier {
             .await;
         outcome
     }
+}
+
+/// `GetTrackRetagMessage`: the file and each tag's value before and after.
+fn retag_message(path: &str, ev: &Retagged) -> String {
+    let value = |v: &Option<String>| match v.as_deref() {
+        Some(v) if !v.trim().is_empty() => v.to_string(),
+        _ => "<missing>".to_string(),
+    };
+    let changes: Vec<String> = ev
+        .changes
+        .iter()
+        .map(|(tag, old, new)| format!("{tag}: {} ? {}", value(old), value(new)))
+        .collect();
+    format!("{path}:\n{}", changes.join("\n"))
 }
 
 /// `GetLinksString`.
