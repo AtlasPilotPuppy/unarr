@@ -1182,4 +1182,42 @@ mod tests {
         let re = NetRegex::new(r"(?<x>[)(])+", false).unwrap();
         assert_eq!(re.captures("))((").unwrap().all("x").len(), 4);
     }
+
+    /// What Sonarr 4.0.20 itself says of custom formats with these patterns,
+    /// asked on `/api/v3/parse`. The first two are in wide use ("LQ (Release
+    /// Title)": a group refused unless the release is a WEB-DL, or a remux).
+    /// fancy-regex 0.20.0 had a look-behind of variable length start from the
+    /// places an earlier try had left, and got five of the eleven names wrong.
+    #[test]
+    fn look_behinds_of_any_length_match_like_dotnet() {
+        let patterns = [
+            r"(?<!\bweb[ ._-]?(dl|rip)?\b.*)-(EVO)\b",
+            r"(?<!\b(remux).*?)\b(unkn0wn)\b",
+            r"(?<=\bweb[ ._-]?(dl|rip)?\b.*)-(NTb)\b",
+            r"(?<=\b(WEB|HDTV)\b.*)\bx26[45]\b",
+            r"(?<!\b(DV|DoVi)\b.*\bHDR(10)?\b.*)\bHDR\b",
+            r"^(?!.*\bMA\b.*\bWEB-?DL\b).*\b(HHWEB)\b",
+            r"(?<!^.*\b(\d{4})\b.*)\b1080p\b",
+        ]
+        .map(|pattern| NetRegex::new(pattern, true).unwrap());
+        for (title, expected) in [
+            ("Show.S01E01.2160p.AMZN.WEB-DL.DDP5.1.H.265-EVO", "......."),
+            ("Show.S01E01.1080p.BluRay.x264-EVO", "1.....1"),
+            ("Show.S01E01.1080p.WEB.H264-NTb", "..1...1"),
+            ("Show.S01E01.1080p.BluRay.x265-NTb", "......1"),
+            ("Show.S01E01.BluRay.REMUX.1080p.UnKn0wn", "......1"),
+            ("Show.S01E01.BluRay.1080p.UnKn0wn", ".1....1"),
+            ("Show.S01E01.DV.HDR10.HDR.2160p.WEB.x265-GRP", "...1..."),
+            ("Show.S01E01.HDR.2160p.HDTV.x265-GRP", "...11.."),
+            ("Show.S01E01.MA.WEB-DL.1080p-HHWEB", "......1"),
+            ("Show.S01E01.WEB-DL.1080p-HHWEB", ".....11"),
+            ("Show.2019.S01E01.1080p.WEB.x264-Show", "...1..."),
+        ] {
+            let matched: String = patterns
+                .iter()
+                .map(|re| if re.is_match(title) { '1' } else { '.' })
+                .collect();
+            assert_eq!(matched, expected, "{title}");
+        }
+    }
 }

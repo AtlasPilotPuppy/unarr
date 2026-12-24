@@ -11,6 +11,13 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+**Fixed**
+
+- Custom formats and release profiles with a look-behind that holds a word
+  boundary, such as `(?<!\bweb[ ._-]?(dl|rip)?\b.*)-(EVO)\b`, matched when
+  they should not, or did not when they should: the release got the wrong
+  score. They match as in the originals.
+
 ## 0.3.0 — 2026-12-24
 
 **Before you upgrade**
