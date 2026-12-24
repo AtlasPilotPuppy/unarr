@@ -1,0 +1,20 @@
+{
+  "body": [
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_eventtype": "Test",
+      "prowlarr_instancename": "Prowlarr"
+    },
+    {
+      "prowlarr_applicationurl": "",
+      "prowlarr_eventtype": "Test",
+      "prowlarr_instancename": "Prowlarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:31Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

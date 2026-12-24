@@ -1,0 +1,37 @@
+{
+  "body": {
+    "body": {
+      "artistIds": [
+        27
+      ],
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "name": "RenameArtist",
+      "requiresDiskAccess": true,
+      "sendUpdatesToClient": true,
+      "suppressMessages": false,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Rename Artist",
+    "id": 522759,
+    "name": "RenameArtist",
+    "priority": "normal",
+    "queued": "2026-12-23T03:24:43Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "started": "2026-12-23T03:24:43Z",
+    "stateChangeTime": "2026-12-23T03:24:43Z",
+    "status": "started",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T03:24:43Z",
+  "request": {
+    "body": "bodies/command-rename-artist.json",
+    "method": "POST",
+    "path": "/api/v1/command"
+  },
+  "status": 201
+}

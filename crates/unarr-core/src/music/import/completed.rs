@@ -4,6 +4,7 @@
 //! artist is known is imported from the folder its client reports, and
 //! the download is marked imported, or failed with the files it left.
 
+use std::future::Future;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -118,7 +119,7 @@ fn empty_result_issue(folder: &str) -> Option<TrackImportResult> {
 }
 
 /// `ShouldDeleteFolder`: no audio file and no large archive left.
-pub(crate) fn should_delete_folder(folder: &str) -> bool {
+fn should_delete_folder(folder: &str) -> bool {
     if !Path::new(folder).is_dir() {
         return false;
     }
@@ -139,6 +140,22 @@ pub(crate) fn should_delete_folder(folder: &str) -> bool {
         return false;
     }
     true
+}
+
+/// The folder of an import that is done, deleted if `ShouldDeleteFolder`
+/// says so by now. A failure leaves it there.
+pub async fn delete_imported_folder(folder: String) {
+    let deleted = tokio::task::spawn_blocking(move || {
+        if !should_delete_folder(&folder) {
+            return Ok(());
+        }
+        tracing::debug!("Deleting folder after importing valid files");
+        std::fs::remove_dir_all(&folder)
+    })
+    .await;
+    if let Err(e) = deleted.map_err(std::io::Error::from).and_then(|r| r) {
+        tracing::debug!(error = %e, "Unable to delete folder after importing");
+    }
 }
 
 /// `ProcessPath(path, importMode, artist, downloadClientItem)` for a
@@ -172,20 +189,16 @@ pub fn process_path(
         let folder_info = crate::music::parser::parse_album_title(crate::mediafiles::file_name(path));
         let files = decide::filter_files(path, decide::audio_files(Path::new(path), true));
         let decisions = decide::import_decisions(env, files, &overrides, item, folder_info.as_ref(), &config);
-        let (mut results, events) = approve::import(env, decisions, true, item, mode);
+        let (mut results, mut events) = approve::import(env, decisions, true, item, mode);
         let mode = match mode {
             ImportMode::Auto if item.is_none_or(|i| i.can_move_files) => ImportMode::Move,
             ImportMode::Auto => ImportMode::Copy,
             m => m,
         };
-        if mode == ImportMode::Move
-            && results.iter().any(|r| r.result() == ImportResultType::Imported)
-            && should_delete_folder(path)
-        {
-            tracing::debug!("Deleting folder after importing valid files");
-            if let Err(e) = std::fs::remove_dir_all(path) {
-                tracing::debug!(error = %e, "Unable to delete folder after importing");
-            }
+        if mode == ImportMode::Move && results.iter().any(|r| r.result() == ImportResultType::Imported) {
+            events.push(MusicImportEvent::FolderImported {
+                folder: path.to_string(),
+            });
         } else if results.is_empty() {
             results.extend(empty_result_issue(path));
         }
@@ -555,15 +568,29 @@ async fn download_completed(
     }
 }
 
+/// `DownloadCompletedEvent` as `DownloadEventHub` handles it, for a download
+/// whose notifications are out: the client told, the item removed when its
+/// client is set to. A script may have held them for minutes: the item is
+/// the one a refresh read last.
+pub async fn complete(downloads: &MusicDownloads, t: TrackedAlbumDownload, now: DateTime<Utc>) {
+    let state = t.state;
+    let mut t = downloads.tracked(t.download_id()).unwrap_or(t);
+    t.state = state;
+    download_completed(downloads, &mut t, now, false).await;
+    downloads.update_tracked(t);
+}
+
 /// `DownloadProcessingService.Execute(ProcessMonitoredDownloadsCommand)`:
 /// the pending imports, then the imported downloads the clients may drop.
-pub async fn process_monitored_downloads(
+/// `emit` hands a download's events to the notifications and the relays,
+/// before that download leaves its client.
+pub async fn process_monitored_downloads<F: Future<Output = ()>>(
     downloads: &Arc<MusicDownloads>,
     env: DecisionEnv,
-) -> anyhow::Result<Vec<MusicImportEvent>> {
+    emit: impl Fn(Vec<MusicImportEvent>) -> F,
+) -> anyhow::Result<()> {
     let now = env.now;
     let enabled = env.config.enable_completed_download_handling;
-    let mut events = Vec::new();
     let mut tracked: Vec<TrackedAlbumDownload> = downloads
         .tracked_downloads()
         .into_iter()
@@ -571,6 +598,11 @@ pub async fn process_monitored_downloads(
         .collect();
     tracked.sort_by_key(|t| t.order);
     for t in tracked {
+        // As it is by now: the scripts of the ones before may have taken
+        // minutes.
+        let Some(t) = downloads.tracked(t.download_id()) else {
+            continue;
+        };
         if !(enabled && t.state == TrackedDownloadState::ImportPending) {
             continue;
         }
@@ -582,21 +614,24 @@ pub async fn process_monitored_downloads(
             (t, ev)
         })
         .await;
-        let (mut t, ev) = match done {
+        let (t, ev) = match done {
             Ok(d) => d,
             Err(e) => {
                 tracing::error!(error = %e, "Couldn't import the download '{title}'");
                 continue;
             }
         };
-        if ev
+        let completed = ev
             .iter()
-            .any(|e| matches!(e, MusicImportEvent::DownloadCompleted { .. }))
-        {
-            download_completed(downloads, &mut t, now, false).await;
+            .any(|e| matches!(e, MusicImportEvent::DownloadCompleted { .. }));
+        downloads.update_tracked(t.clone());
+        downloads.rebuild_queue_now(now);
+        if let Err(e) = crate::panics::catch(emit(ev)).await {
+            tracing::error!(error = %e, "Couldn't notify of the import of '{}'", t.item.title);
         }
-        events.extend(ev);
-        downloads.update_tracked(t);
+        if completed {
+            complete(downloads, t, now).await;
+        }
     }
     for mut t in downloads.tracked_downloads() {
         if !t.item.removed && t.item.can_be_removed && t.state == TrackedDownloadState::Imported {
@@ -605,5 +640,5 @@ pub async fn process_monitored_downloads(
         }
     }
     downloads.rebuild_queue_now(now);
-    Ok(events)
+    Ok(())
 }

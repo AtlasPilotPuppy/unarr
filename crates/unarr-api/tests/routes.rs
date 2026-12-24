@@ -160,6 +160,36 @@ async fn history_since_with_nothing_new_is_an_empty_array() {
     assert!(!rows.is_empty());
 }
 
+/// Compression polls the body once more after its last frame, for
+/// trailers: the stream has to answer that it is still over.
+#[tokio::test]
+async fn history_since_can_be_compressed() {
+    let mock = Mock::start(fixtures_dir(), 0).await.unwrap();
+    let state = state_with_mock(&mock).await;
+    let app = unarr_api::router(state);
+    for coding in ["gzip", "br"] {
+        // With rows and without.
+        for date in ["2020-01-01T00:00:00Z", "2100-01-01T00:00:00Z"] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .uri(format!("/api/v3/history/since?date={date}"))
+                        .header("X-Api-Key", API_KEY)
+                        .header("Accept-Encoding", coding)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(response.headers()["content-encoding"], coding);
+            let bytes = response.into_body().collect().await.unwrap().to_bytes();
+            assert!(!bytes.is_empty(), "{coding} from {date}");
+        }
+    }
+}
+
 #[tokio::test]
 async fn a_body_that_is_not_an_object_is_a_bad_request() {
     let mock = Mock::start(fixtures_dir(), 0).await.unwrap();

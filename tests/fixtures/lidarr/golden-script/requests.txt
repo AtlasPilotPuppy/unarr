@@ -1,0 +1,81 @@
+# What a Custom Script connection of the real Lidarr gives its script
+# (issue #205): the script of tests/fixtures/custom-script, which setup.sh
+# puts in the data directory, writes the variables it finds, and each
+# `script` line keeps those of the runs since the last one. Replayed by
+# crates/unarr-api/tests/custom_script_goldens.rs. `make golden-script
+# APP=lidarr`; same format as ../golden/requests.txt.
+
+# A grab is followed by a refresh of its own five seconds later: the pause
+# after one is longer.
+
+# *Test*, and what it says of a path or a script that is not right.
+script-test POST /api/v1/notification/test ../../custom-script/bodies/create.json
+script-test-empty POST /api/v1/notification/test ../../custom-script/bodies/test-empty.json
+script-test-relative POST /api/v1/notification/test ../../custom-script/bodies/test-relative.json
+script-test-missing POST /api/v1/notification/test ../../custom-script/bodies/test-missing.json
+script-test-folder POST /api/v1/notification/test ../../custom-script/bodies/test-folder.json
+script-test-not-executable POST /api/v1/notification/test ../../custom-script/bodies/test-not-executable.json
+script-test-no-interpreter POST /api/v1/notification/test ../../custom-script/bodies/test-no-interpreter.json
+script-test-no-shebang POST /api/v1/notification/test ../../custom-script/bodies/test-no-shebang.json
+script-test-fails POST /api/v1/notification/test ../../custom-script/bodies/test-fails.json
+script-test-system POST /api/v1/notification/test ../../custom-script/bodies/test-system.json
+script-test-arguments POST /api/v1/notification/test ../../custom-script/bodies/test-arguments.json
+script-create POST /api/v1/notification ../../custom-script/bodies/create.json
+script script-tests
+
+# A torrent pushed with two indexer flags, which "protocol": "torrent"
+# loses (named-protocol-push keeps them), for an album without a date
+# (setup.sql), its import, and an upgrade, refused as it lacks tracks and
+# imported by hand in place of the album's files.
+downloadclient-delete DELETE /api/v1/downloadclient/bulk ../golden-script-health/bodies/downloadclient-delete.json
+downloadclient-create-qbittorrent POST /api/v1/downloadclient ../golden-import/bodies/downloadclient-create-qbittorrent.json
+import-push-tagged POST /api/v1/release/push bodies/import-push-tagged.json
+sleep 8
+script script-grab
+mock - POST /mock/qbittorrent/complete?title=remixes-tagged&music=tagged
+import-refresh POST /api/v1/command ../golden-import/bodies/command-refresh-downloads.json
+sleep 12
+script script-import
+upgrade-push POST /api/v1/release/push ../golden-import/bodies/upgrade-push.json
+sleep 8
+script script-upgrade-grab
+mock - POST /mock/qbittorrent/complete?title=remixes-flac&music=formats/01.flac
+upgrade-refresh POST /api/v1/command ../golden-import/bodies/command-refresh-downloads.json
+sleep 12
+upgrade-manual-import POST /api/v1/command bodies/command-manual-import-upgrade.json
+sleep 8
+script script-upgrade
+
+# An import by hand of files without tags, which are written, of an album
+# with a date; the files renamed.
+config-metadataprovider PUT /api/v1/config/metadataprovider/1 bodies/config-metadataprovider.json
+untagged-push POST /api/v1/release/push ../golden-import/bodies/untagged-push.json
+sleep 8
+mock - POST /mock/qbittorrent/complete?title=ascending-untagged&music=untagged
+untagged-refresh POST /api/v1/command ../golden-import/bodies/command-refresh-downloads.json
+sleep 10
+script script-untagged-grab
+command-manual-import POST /api/v1/command ../golden-import/bodies/command-manual-import.json
+sleep 10
+script script-manual-import
+config-naming GET /api/v1/config/naming
+config-naming-rename PUT /api/v1/config/naming bodies/config-naming-rename.json
+command-rename-artist POST /api/v1/command bodies/command-rename-artist.json
+sleep 8
+script script-rename
+
+# Two indexer flags pushed with the protocol under Lidarr's own name.
+named-protocol-push POST /api/v1/release/push bodies/named-protocol-push.json
+sleep 8
+script script-named-protocol-grab
+
+# An artist and an album added and deleted.
+artist-add POST /api/v1/artist ../golden-library/bodies/artist-add.json
+sleep 12
+script script-artist-add
+artist-delete DELETE /api/v1/artist/{id:artist-add}?deleteFiles=true
+sleep 5
+script script-artist-delete
+album-delete DELETE /api/v1/album/1344?deleteFiles=true
+sleep 5
+script script-album-delete

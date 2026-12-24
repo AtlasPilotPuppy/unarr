@@ -18,8 +18,8 @@ use unarr_core::store::provider_status::ProviderStatus;
 use unarr_core::{time, Db};
 
 use crate::legacy::{
-    open_legacy, protocol, provider_row as provider, quality_model, read_statuses, read_table,
-    skipped_tables, ImportReport, LegacyRow,
+    legacy_release, open_legacy, protocol, provider_row as provider, quality_model, read_statuses,
+    read_table, skipped_tables, ImportReport, LegacyRow,
 };
 use crate::shared::{provider_sequences, SharedTables};
 
@@ -97,8 +97,8 @@ fn monitor_type(v: i64) -> &'static str {
     }
 }
 
-/// A row of `PendingReleases`, kept as the original stored it until the
-/// acquisition milestone reads it.
+/// A row of `PendingReleases`, its release in the shape Unarr stores and
+/// the rest as the original stored it.
 struct LegacyPending {
     id: i64,
     movie_id: i64,
@@ -393,7 +393,7 @@ pub fn import(legacy_db: &std::path::Path, db: &Db) -> anyhow::Result<ImportRepo
             movie_id: r.or("MovieId", 0)?,
             title: r.or("Title", String::new())?,
             added: time::format_utc(r.timestamp_req("Added")?),
-            release: r.json_opt("Release")?.unwrap_or(Value::Null),
+            release: serde_json::to_value(legacy_release(&r.json_opt("Release")?.unwrap_or(Value::Null)))?,
             parsed_info: r.json_opt("ParsedMovieInfo")?,
             reason: r.or("Reason", 0)?,
             additional_info: r.json_opt("AdditionalInfo")?,
@@ -952,6 +952,38 @@ mod tests {
             })
             .unwrap();
         assert_eq!(next, [212, 5076, 27]);
+    }
+
+    /// Radarr stores a release with `downloadProtocol`, the languages as
+    /// objects and the IMDb id as a number: the service must read it.
+    #[test]
+    fn imports_pending_releases_the_service_can_read() {
+        let path = fixture_at_243("pending");
+        rusqlite::Connection::open(&path)
+            .unwrap()
+            .execute_batch(
+                r#"INSERT INTO PendingReleases (MovieId, Title, Added, ParsedMovieInfo, Release, Reason, AdditionalInfo)
+                   VALUES (6, 'Alien.Romulus.2024.1080p.WEB-DL.H264-GRP', '2026-03-06 07:48:20.6457169Z', '{}',
+                           '{"guid": "http://indexer.invalid/abc", "title": "Alien.Romulus.2024.1080p.WEB-DL.H264-GRP",
+                             "size": 9806335489, "downloadUrl": "http://indexer.invalid/abc.nzb", "indexerId": 1,
+                             "indexer": "Indexer", "indexerPriority": 25, "downloadProtocol": "usenet", "tmdbId": 0,
+                             "imdbId": 18412256, "publishDate": "2026-03-05T16:02:31Z",
+                             "languages": [{"id": 1, "name": "English"}], "age": 0, "ageHours": 15.7}',
+                           2, '{"movieMatchType": "id", "releaseSource": "rss"}');"#,
+            )
+            .unwrap();
+        let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+        assert_eq!(import(&path, &db).unwrap().counts["PendingReleases"], 1);
+        let now = time::parse_utc("2026-03-06T08:00:00Z").unwrap();
+        let releases = db
+            .call_blocking(move |conn| unarr_core::movies::downloads::pending::get_pending(conn, now))
+            .unwrap();
+        assert_eq!(releases.len(), 1, "the row is read, not skipped");
+        assert_eq!(releases[0].protocol, Protocol::Usenet);
+        assert_eq!(releases[0].imdb_id.as_deref(), Some("tt18412256"));
+        assert_eq!(releases[0].languages, vec![1]);
+        assert_eq!(releases[0].size, 9806335489);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

@@ -318,9 +318,9 @@ def step_fetch(ctx) -> None:
 
 def recordable(ctx) -> list:
     """The lists the record step records: not those left to a person, nor
-    the native indexers', which read no definition."""
+    the native indexers' and the custom scripts', which read no definition."""
     return [g for g in bump.golden_lists(APP, ctx.lists)
-            if g.key not in BY_HAND and not g.key.startswith(f"{UNTIED}-")]
+            if g.key not in BY_HAND and not g.key.startswith((f"{UNTIED}-", bump.SCRIPT_LISTS))]
 
 
 def step_record(ctx) -> None:

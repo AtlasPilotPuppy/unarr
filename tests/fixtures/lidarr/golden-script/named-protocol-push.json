@@ -1,0 +1,50 @@
+{
+  "body": {
+    "age": 17,
+    "ageHours": 423.41439923158333,
+    "ageMinutes": 25404.863953911667,
+    "albumTitle": "Tonight Franz Ferdinand",
+    "approved": true,
+    "artistName": "Franz Ferdinand",
+    "customFormatScore": 0,
+    "customFormats": [],
+    "discography": false,
+    "downloadAllowed": true,
+    "downloadUrl": "http://127.0.0.1:18989/music/torznab/download/tonight-flags.torrent",
+    "guid": "PUSH-http://127.0.0.1:18989/music/torznab/download/tonight-flags.torrent",
+    "indexer": "Pushed",
+    "indexerFlags": 9,
+    "indexerId": 0,
+    "infoHash": "488EA3DEB5939FF8C11686AEE747E098CCC9356B",
+    "protocol": "TorrentDownloadProtocol",
+    "publishDate": "2026-12-05T12:00:00Z",
+    "quality": {
+      "quality": {
+        "id": 6,
+        "name": "FLAC"
+      },
+      "revision": {
+        "isRepack": false,
+        "real": 0,
+        "version": 1
+      }
+    },
+    "qualityWeight": 601,
+    "rejected": false,
+    "rejections": [],
+    "releaseGroup": "FLAC",
+    "releaseHash": "",
+    "releaseWeight": 0,
+    "sceneSource": false,
+    "size": 300000000,
+    "temporarilyRejected": false,
+    "title": "Franz Ferdinand - Tonight Franz Ferdinand (2009) [FLAC]"
+  },
+  "recordedAt": "2026-12-23T03:24:51Z",
+  "request": {
+    "body": "bodies/named-protocol-push.json",
+    "method": "POST",
+    "path": "/api/v1/release/push"
+  },
+  "status": 200
+}

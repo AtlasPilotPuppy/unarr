@@ -1,0 +1,33 @@
+{
+ "name": "ManualImport",
+ "importMode": "auto",
+ "files": [
+  {
+   "path": "/downloads/manual/Backcountry.2015.1080p.BluRay.x264-GRP/Backcountry.2015.1080p.BluRay.x264-GRP.mkv",
+   "folderName": "Backcountry.2015.1080p.BluRay.x264-GRP",
+   "movieId": 10,
+   "releaseGroup": "GRP",
+   "quality": {
+    "quality": {
+     "id": 7,
+     "name": "Bluray-1080p",
+     "source": "bluray",
+     "resolution": 1080,
+     "modifier": "none"
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "languages": [
+    {
+     "id": 1,
+     "name": "English"
+    }
+   ],
+   "indexerFlags": 0
+  }
+ ]
+}

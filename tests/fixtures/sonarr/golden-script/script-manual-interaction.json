@@ -1,0 +1,33 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_download_client": "Mock SABnzbd",
+      "sonarr_download_client_type": "SABnzbd",
+      "sonarr_download_id": "SABnzbd_nzo_mock4",
+      "sonarr_download_size": "768000",
+      "sonarr_download_title": "The.Pitt.S01E01.480p.WEB.h264-GRP",
+      "sonarr_eventtype": "ManualInteractionRequired",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_series_genres": "Drama",
+      "sonarr_series_id": "1",
+      "sonarr_series_imdbid": "tt31938062",
+      "sonarr_series_originallanguage": "eng",
+      "sonarr_series_path": "/tv/The Pitt",
+      "sonarr_series_tags": "ita|usenet-only",
+      "sonarr_series_title": "The Pitt",
+      "sonarr_series_titleslug": "the-pitt",
+      "sonarr_series_tmdbid": "250307",
+      "sonarr_series_tvdbid": "448176",
+      "sonarr_series_tvmazeid": "75632",
+      "sonarr_series_type": "Standard",
+      "sonarr_series_year": "2025"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:04:03Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

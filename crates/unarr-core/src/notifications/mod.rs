@@ -2,9 +2,10 @@
 //! `NotificationFactory` and `NotificationStatusService`: the stored
 //! connections of kind Notification, which of them a given event reaches
 //! (its `on*` flag, its tags against the series', the back-off of one that
-//! keeps failing) and the three implementations this phase drives: Discord,
-//! a generic webhook and a Plex Media Server. Other implementations are
-//! stored and listed as the originals would, but send nothing.
+//! keeps failing) and the implementations Unarr drives: Discord, a generic
+//! webhook, a Plex Media Server and a custom script. Other
+//! implementations are stored and listed as the originals would, but send
+//! nothing.
 //!
 //! The runtime hands the events over as they happen: a grab, the import
 //! pipeline's events (`EpisodeImportedEvent`, `DownloadCompletedEvent`,
@@ -14,8 +15,10 @@
 //! do on `DownloadsProcessedEvent`, `DeleteCompletedEvent`,
 //! `RenameCompletedEvent` and `HealthCheckCompleteEvent`.
 
+pub mod custom_script;
 pub mod discord;
 pub mod plex;
+pub mod script;
 pub mod webhook;
 
 use crate::sync::Recover;
@@ -41,7 +44,8 @@ use crate::validation::ValidationFailure;
 
 const KIND: ProviderKind = ProviderKind::Notification;
 
-/// The implementations this phase sends through.
+/// The implementations every personality sends through. Custom scripts
+/// are apart ([`NotificationDefinition::is_script`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Discord,
@@ -153,6 +157,11 @@ impl NotificationDefinition {
             || self.on_manual_interaction_required
     }
 
+    /// Whether the connection runs a script.
+    pub(crate) fn is_script(&self) -> bool {
+        self.implementation == "CustomScript"
+    }
+
     /// `definition.Settings.Validate()` for the implementations driven
     /// here; the others' settings are stored as given.
     pub fn validate_settings(&self) -> Vec<ValidationFailure> {
@@ -160,6 +169,9 @@ impl NotificationDefinition {
             Some(Kind::Discord) => discord::Settings::from_value(&self.settings).validate(),
             Some(Kind::Webhook) => webhook::Settings::from_value(&self.settings).validate(),
             Some(Kind::PlexServer) => plex::Settings::from_value(&self.settings).validate(),
+            None if self.is_script() => {
+                custom_script::Settings::from_value(&self.settings).validate(crate::Personality::Sonarr)
+            }
             None => Vec::new(),
         }
     }
@@ -358,8 +370,82 @@ pub struct Notifier {
     /// Where plex.tv is asked: the real host, or the mock of the tests and
     /// the replay (`set_upstreams`).
     upstreams: std::sync::RwLock<crate::metadata::Upstreams>,
-    /// The process start the status service's grace period counts from.
+    statuses: Statuses,
+    scripts: script::Scripts,
+}
+
+/// `NotificationStatusService`: how the connections' sends went. A handle
+/// of its own, for the scripts that end after their event was handled.
+#[derive(Clone)]
+pub(crate) struct Statuses {
+    db: Db,
+    /// The process start its grace period counts from.
     started_at: DateTime<Utc>,
+    /// Prowlarr logs a grab that failed at Error, and the rest at Warn.
+    grab_failure_is_error: bool,
+}
+
+impl Statuses {
+    async fn status(&self, id: i64) -> Option<ProviderStatus> {
+        self.db
+            .call(move |conn| store::provider_status::provider_status(conn, KIND, id))
+            .await
+            .ok()
+    }
+
+    async fn store_status(&self, id: i64, status: ProviderStatus) {
+        if let Err(e) = self
+            .db
+            .call(move |conn| store::provider_status::upsert_provider_status(conn, KIND, id, &status))
+            .await
+        {
+            tracing::error!(notification = id, error = %e, "failed to store the notification status");
+        }
+    }
+
+    async fn record_success(&self, id: i64) {
+        if id <= 0 {
+            return;
+        }
+        let Some(mut s) = self.status(id).await else {
+            return;
+        };
+        if status::record_success(&mut s) {
+            self.store_status(id, s).await;
+        }
+    }
+
+    async fn record_failure(&self, id: i64, now: DateTime<Utc>) {
+        if id <= 0 {
+            return;
+        }
+        let Some(mut s) = self.status(id).await else {
+            return;
+        };
+        status::record_failure_with(&mut s, now, Duration::zero(), true, &policy(self.started_at));
+        self.store_status(id, s).await;
+    }
+
+    async fn deliver_to(
+        &self,
+        id: i64,
+        name: &str,
+        what: &str,
+        now: DateTime<Utc>,
+        result: Result<(), String>,
+    ) {
+        match result {
+            Ok(()) => self.record_success(id).await,
+            Err(e) => {
+                self.record_failure(id, now).await;
+                if self.grab_failure_is_error && what == "OnGrab" {
+                    tracing::error!(notification = %name, error = %e, "unable to send {what} notification");
+                } else {
+                    tracing::warn!(notification = %name, error = %e, "unable to send {what} notification");
+                }
+            }
+        }
+    }
 }
 
 /// `NotificationStatusService`: five levels at most, no block within five
@@ -387,6 +473,12 @@ impl Notifier {
         started_at: DateTime<Utc>,
     ) -> Notifier {
         Notifier {
+            statuses: Statuses {
+                db: db.clone(),
+                started_at,
+                grab_failure_is_error: identity.app_name == "Prowlarr",
+            },
+            scripts: script::Scripts::default(),
             db,
             http,
             identity: std::sync::RwLock::new(identity),
@@ -394,7 +486,6 @@ impl Notifier {
             plex_pending: Mutex::new(HashMap::new()),
             plex_tv_pings: Mutex::new(HashMap::new()),
             upstreams: std::sync::RwLock::new(crate::metadata::Upstreams::real()),
-            started_at,
         }
     }
 
@@ -509,44 +600,12 @@ impl Notifier {
             })
     }
 
-    async fn status(&self, id: i64) -> Option<ProviderStatus> {
-        self.db
-            .call(move |conn| store::provider_status::provider_status(conn, KIND, id))
-            .await
-            .ok()
-    }
-
-    async fn store_status(&self, id: i64, status: ProviderStatus) {
-        if let Err(e) = self
-            .db
-            .call(move |conn| store::provider_status::upsert_provider_status(conn, KIND, id, &status))
-            .await
-        {
-            tracing::error!(notification = id, error = %e, "failed to store the notification status");
-        }
-    }
-
     pub async fn record_success(&self, id: i64) {
-        if id <= 0 {
-            return;
-        }
-        let Some(mut s) = self.status(id).await else {
-            return;
-        };
-        if status::record_success(&mut s) {
-            self.store_status(id, s).await;
-        }
+        self.statuses.record_success(id).await;
     }
 
     pub async fn record_failure(&self, id: i64, now: DateTime<Utc>) {
-        if id <= 0 {
-            return;
-        }
-        let Some(mut s) = self.status(id).await else {
-            return;
-        };
-        status::record_failure_with(&mut s, now, Duration::zero(), true, &policy(self.started_at));
-        self.store_status(id, s).await;
+        self.statuses.record_failure(id, now).await;
     }
 
     /// Send through one connection and record the outcome, as each of the
@@ -570,12 +629,78 @@ impl Notifier {
         now: DateTime<Utc>,
         result: Result<(), String>,
     ) {
-        match result {
-            Ok(()) => self.record_success(id).await,
-            Err(e) => {
-                self.record_failure(id, now).await;
-                tracing::warn!(notification = %name, error = %e, "unable to send {what} notification");
+        self.statuses.deliver_to(id, name, what, now, result).await;
+    }
+
+    /// Run a connection's script for an event, or record why there is
+    /// nothing to run it with. How the run went is recorded when it ends
+    /// (`script::Scripts::send`).
+    pub(crate) async fn run_script(
+        &self,
+        def: &NotificationDefinition,
+        what: &'static str,
+        variables: Result<script::Variables, String>,
+        now: DateTime<Utc>,
+    ) {
+        self.run_script_of(def.id, &def.name, &def.settings, what, variables, now)
+            .await;
+    }
+
+    /// The same for a connection known by its id, name and settings.
+    /// Gives `false` when it is known to have failed.
+    pub(crate) async fn run_script_of(
+        &self,
+        id: i64,
+        name: &str,
+        settings: &Value,
+        what: &'static str,
+        variables: Result<script::Variables, String>,
+        now: DateTime<Utc>,
+    ) -> bool {
+        match variables {
+            Ok(variables) => {
+                let job = Self::script_job(id, name, settings, what, variables, now);
+                self.scripts.send(&self.statuses, job).await
             }
+            Err(e) => {
+                self.deliver_to(id, name, what, now, Err(e)).await;
+                false
+            }
+        }
+    }
+
+    /// The same for an event that a request waits for
+    /// (`script::Scripts::send_in_request`).
+    pub(crate) async fn run_script_in_request(
+        &self,
+        def: &NotificationDefinition,
+        what: &'static str,
+        variables: script::Variables,
+        now: DateTime<Utc>,
+    ) {
+        let job = Self::script_job(def.id, &def.name, &def.settings, what, variables, now);
+        self.scripts.send_in_request(&self.statuses, job).await;
+    }
+
+    fn script_job(
+        id: i64,
+        name: &str,
+        settings: &Value,
+        what: &'static str,
+        variables: script::Variables,
+        now: DateTime<Utc>,
+    ) -> script::Job {
+        let settings = custom_script::Settings::from_value(settings);
+        if !settings.arguments.trim().is_empty() {
+            tracing::warn!(notification = %name, "the script runs without the arguments its connection still has: they are no longer supported");
+        }
+        script::Job {
+            id,
+            name: name.to_string(),
+            path: settings.path,
+            what,
+            variables,
+            now,
         }
     }
 
@@ -613,6 +738,11 @@ impl Notifier {
         };
         for def in self.available(now, true).await {
             if !def.on_grab || !def.handles(series) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(&def, "OnGrab", custom_script::grab(&message, &ctx), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -754,6 +884,7 @@ impl Notifier {
                 | ImportEvent::EpisodeFileRenamed(_)
                 | ImportEvent::SeriesScanned { .. }
                 | ImportEvent::SeriesScanSkipped { .. }
+                | ImportEvent::FolderImported { .. }
                 | ImportEvent::RescanRequested { .. } => {}
             }
         }
@@ -771,6 +902,11 @@ impl Notifier {
         };
         for def in self.available(now, true).await {
             if !def.on_series_add || !def.handles(series) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(&def, "OnSeriesAdd", custom_script::series_add(series, &ctx), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -799,6 +935,16 @@ impl Notifier {
         for one in series {
             for def in self.available(now, true).await {
                 if !def.on_series_delete || !def.handles(one) {
+                    continue;
+                }
+                if def.is_script() {
+                    self.run_script(
+                        &def,
+                        "OnSeriesDelete",
+                        custom_script::series_delete(one, deleted_files, &ctx),
+                        now,
+                    )
+                    .await;
                     continue;
                 }
                 let result = match def.kind() {
@@ -837,6 +983,11 @@ impl Notifier {
             if !message.old_files.is_empty() && !def.on_upgrade {
                 continue;
             }
+            if def.is_script() {
+                self.run_script(&def, "OnDownload", custom_script::download(message, &ctx), now)
+                    .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_download(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_download(&self.http, &def, message, &ctx).await,
@@ -862,6 +1013,16 @@ impl Notifier {
         };
         for def in self.available(now, true).await {
             if !def.on_import_complete || !def.handles(message.series) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnImportComplete",
+                    custom_script::import_complete(message, &ctx),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -896,6 +1057,16 @@ impl Notifier {
             if !def.handles(message.series) {
                 continue;
             }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnEpisodeFileDelete",
+                    custom_script::episode_file_delete(message, &ctx),
+                    now,
+                )
+                .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_episode_file_delete(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_episode_file_delete(&self.http, &def, message, &ctx).await,
@@ -920,6 +1091,16 @@ impl Notifier {
         };
         for def in self.available(now, true).await {
             if !def.on_rename || !def.handles(series) {
+                continue;
+            }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnRename",
+                    custom_script::rename(series, renamed, &ctx),
+                    now,
+                )
+                .await;
                 continue;
             }
             let result = match def.kind() {
@@ -981,6 +1162,16 @@ impl Notifier {
                     continue;
                 }
             }
+            if def.is_script() {
+                self.run_script(
+                    &def,
+                    "OnManualInteractionRequired",
+                    custom_script::manual_interaction_required(message, &ctx),
+                    now,
+                )
+                .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
                     discord::on_manual_interaction_required(&self.http, &def, message, &ctx).await
@@ -999,6 +1190,18 @@ impl Notifier {
     pub async fn on_health_issue(&self, check: &HealthCheck, now: DateTime<Utc>) {
         for def in self.available(now, true).await {
             if !def.on_health_issue || !def.handles_health(check) {
+                continue;
+            }
+            if def.is_script() {
+                let (application_url, tags) = self.context_parts().await;
+                let ctx = Context {
+                    identity: &self.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                let variables = custom_script::health(check, false, &ctx);
+                self.run_script(&def, "OnHealthIssue", Ok(variables), now).await;
                 continue;
             }
             let result = match def.kind() {
@@ -1022,6 +1225,19 @@ impl Notifier {
             if !def.on_health_restored || !def.handles_health(previous) {
                 continue;
             }
+            if def.is_script() {
+                let (application_url, tags) = self.context_parts().await;
+                let ctx = Context {
+                    identity: &self.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                let variables = custom_script::health(previous, true, &ctx);
+                self.run_script(&def, "OnHealthRestored", Ok(variables), now)
+                    .await;
+                continue;
+            }
             let result = match def.kind() {
                 Some(Kind::Discord) => {
                     discord::on_health_restored(&self.http, &def, previous, &self.identity(), now).await
@@ -1041,6 +1257,19 @@ impl Notifier {
     pub async fn on_application_update(&self, update: &ApplicationUpdateMessage, now: DateTime<Utc>) {
         for def in self.available(now, true).await {
             if !def.on_application_update {
+                continue;
+            }
+            if def.is_script() {
+                let (application_url, tags) = self.context_parts().await;
+                let ctx = Context {
+                    identity: &self.identity(),
+                    application_url: &application_url,
+                    tags: &tags,
+                    now,
+                };
+                let variables = custom_script::application_update(update, &ctx);
+                self.run_script(&def, "OnApplicationUpdate", Ok(variables), now)
+                    .await;
                 continue;
             }
             let result = match def.kind() {
@@ -1109,7 +1338,7 @@ impl Notifier {
     /// failure, a pass clears the back-off.
     pub async fn test(&self, def: &NotificationDefinition, now: DateTime<Utc>) -> TestOutcome {
         let outcome = self.test_connection(def, now).await;
-        self.record_test(def.id, def.kind().is_some(), &outcome, now)
+        self.record_test(def.id, def.kind().is_some() || def.is_script(), &outcome, now)
             .await;
         outcome
     }
@@ -1130,6 +1359,16 @@ impl Notifier {
     }
 
     async fn test_connection(&self, def: &NotificationDefinition, now: DateTime<Utc>) -> TestOutcome {
+        if def.is_script() {
+            let (application_url, tags) = self.context_parts().await;
+            let ctx = Context {
+                identity: &self.identity(),
+                application_url: &application_url,
+                tags: &tags,
+                now,
+            };
+            return custom_script::test(&custom_script::Settings::from_value(&def.settings), &ctx).await;
+        }
         match def.kind() {
             Some(Kind::Discord) => discord::test(&self.http, def, &self.identity(), now).await,
             Some(Kind::Webhook) => {
@@ -1351,6 +1590,9 @@ pub(crate) fn transport_message(e: &reqwest::Error) -> String {
         format!("{innermost} ({target})")
     }
 }
+
+#[cfg(test)]
+pub(crate) mod custom_script_tests;
 
 #[cfg(test)]
 mod parity_tests;

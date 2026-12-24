@@ -14,8 +14,8 @@ Each option has an environment variable; the option wins.
 | `--data` | `UNARR_CONFIG` | `/config` | Unarr's own files, one folder per personality (`sonarr/`, `radarr/`, `prowlarr/`, `lidarr/`). |
 | `--import-from` | `UNARR_IMPORT_FROM` | | The originals' folders to import at first start, repeated or comma separated: each personality takes the one holding its database. Needed at the first start only. Their data is never changed, and they can be mounted read-only. Without it, each personality looks in `<data>/<personality>`, then in `<data>`. |
 | `--bind` | `UNARR_BIND` | `BindAddress` of `config.xml` | The address every personality listens on. `*` means every IPv4 address (`0.0.0.0`). The port is always the one of `config.xml`. |
-| `--ffprobe` | `UNARR_FFPROBE` | `ffprobe` on the `PATH` | The `ffprobe` binary for media info. The image has none: mount a static build, at `/usr/local/bin/ffprobe` it is on the `PATH`: the `ffprobe` of John Van Sickle's [static FFmpeg builds](https://johnvansickle.com/ffmpeg/), `amd64`, `arm64`, or `armhf` for armv7 (32-bit ARM). |
-| `--fpcalc` | `UNARR_FPCALC` | `fpcalc` on the `PATH` | The chromaprint `fpcalc` binary for Lidarr's audio fingerprints. The image has none: mount a static build, at `/usr/local/bin/fpcalc` it is on the `PATH` (the [README](../README.md) says where to get one, for armv7 too). Without it, Lidarr's health page says so and imports go on without fingerprints. |
+| `--ffprobe` | `UNARR_FFPROBE` | `ffprobe` on the `PATH` | The `ffprobe` binary for media info. The `-full` images include it. The others have none: mount a static build, at `/usr/local/bin/ffprobe` it is on the `PATH`: for example from these [static FFmpeg builds](https://johnvansickle.com/ffmpeg/), `amd64`, `arm64`, or `armhf` for armv7 (32-bit ARM). |
+| `--fpcalc` | `UNARR_FPCALC` | `fpcalc` on the `PATH` | The chromaprint `fpcalc` binary for Lidarr's audio fingerprints. The `-full` images include it. The others have none: mount a static build, at `/usr/local/bin/fpcalc` it is on the `PATH` (the [README](../README.md) says where to get one, for armv7 too). Without it, Lidarr's health page says so and imports go on without fingerprints. |
 | `--search-cache-minutes` | `UNARR_SEARCH_CACHE_MINUTES` | `15` | How long Prowlarr keeps an indexer's answer to a search and answers the same search from it, without asking the indexer. `0` turns it off. RSS fetches and indexer tests are never kept. A release published meanwhile is seen once the answer expires. |
 | `--prowlarr-flaresolverr-concurrency` | `UNARR_PROWLARR_FLARESOLVERR_CONCURRENCY` | `1` | How many calls Prowlarr sends to one FlareSolverr proxy (FlareSolverr or Byparr) at a time; `0` is the default. The others wait their turn, and the wait counts against the call's own timeout (the proxy's Request Timeout and 5 s): an indexer whose turn does not come in time fails for that search as a time-out. A request to a site that shows no challenge, or that sends a stored clearance, never waits. The original Prowlarr has no such limit. |
 | `--sonarr-backlog-minutes`, `--radarr-backlog-minutes`, `--lidarr-backlog-minutes` | `UNARR_SONARR_BACKLOG_MINUTES`, `UNARR_RADARR_BACKLOG_MINUTES`, `UNARR_LIDARR_BACKLOG_MINUTES` | `1440` | Minutes between an application's backlog searches (below): one a day. `0` turns them off. |
@@ -149,6 +149,35 @@ is, as in the originals, unless `ConsoleLogLevel` in `config.xml` or
 `SONARR__LOG__CONSOLELEVEL` names another. `ConsoleLogFormat` `Clef`, or
 `SONARR__LOG__CONSOLEFORMAT=Clef`, writes one JSON object a line, for a log
 shipper (`RADARR__`, `PROWLARR__`, `LIDARR__` for the others).
+
+## Custom scripts
+
+A *Custom Script* connection (Settings > Connect) runs in Sonarr, Radarr,
+Prowlarr and Lidarr.
+
+- **The path** is the script's in the container, absolute, with no
+  arguments. The file must be executable and start with the program that
+  runs it (`#!/bin/bash`): no shell reads the path.
+- **The image.** The default image has no shell and no interpreter, so
+  only a static program can run there. For a shell script use the full
+  image, whose tags end in `-full`. *Test*, the log and a health check say
+  so when the interpreter is missing.
+- **The variables** are the original's, and reach the script in lower case,
+  as from the original in a container. Each name starts with its
+  application's: `sonarr_eventtype`, `radarr_movie_title`,
+  `prowlarr_release_title`, `lidarr_addedtrackpaths`. A value that is
+  missing is an empty variable, but in Radarr some are then not set at all,
+  as from Radarr 7 (`radarr_movie_overview`, `radarr_release_title`). The
+  script also gets the daemon's own environment, and runs in its folder and
+  as its user.
+- **How long it may take.** An event waits for its script up to 5 minutes,
+  then goes on while the script keeps running: a script that needs the
+  download's own files must be done with them by then. A script is stopped
+  after 24 hours, and after 5 minutes in *Test*. In Prowlarr an
+  application's download is answered once the script of its grab ends, as
+  in the original: keep that script short.
+- **What it prints** is in the log: standard output at Debug, standard
+  error at Error, 256 KB a run.
 
 ## Health check
 

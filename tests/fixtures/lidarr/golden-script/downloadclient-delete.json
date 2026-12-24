@@ -1,0 +1,10 @@
+{
+  "body": {},
+  "recordedAt": "2026-12-23T03:23:26Z",
+  "request": {
+    "body": "../golden-script-health/bodies/downloadclient-delete.json",
+    "method": "DELETE",
+    "path": "/api/v1/downloadclient/bulk"
+  },
+  "status": 200
+}

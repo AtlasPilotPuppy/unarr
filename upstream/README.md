@@ -186,6 +186,13 @@ Plex connection asks, is one); the script prints the hosts it refused. So
 longer stops a bump: on 2026-11-22 `radarr.servarr.com` did not, and
 `GET /api/v3/update` waited past the recorder's 60 seconds. The original's
 settings are not touched, so the goldens that show them stay as recorded.
+
+A recording says the same wherever it is made. The scripts turn IPv6 off
+in the original's .NET runtime (`DOTNET_SYSTEM_NET_DISABLEIPV6`): with it
+the originals connect in another way and word a refused connection
+differently. The recorder writes `root` for the user it runs as, where an
+answer names it. The bump of Radarr 7.1.2 (#192) recorded before this, and
+17 of its goldens had to be recorded again.
 `make sonarr` and `make radarr`, for comparing by hand on real data, leave
 the original its direct way out, as before.
 
@@ -337,7 +344,8 @@ missing, refused when it is in `sudo`, `docker`, `adm` or another group
 that leads to root), with a clean environment and `no_new_privs` (no
 sudo, no setuid binary: it cannot become root again), in a network
 namespace where only the loopback is up (the mock answers there; neither
-needs the network); every process of that user is killed when it ends.
+needs the network) and names are looked up in `/etc/hosts` alone (an
+unknown one is "Name or service not known", as with a network); every process of that user is killed when it ends.
 `--network` keeps the runner's network, for a step that must reach a
 real service (`cargo fetch`, before anything of the tarball runs); the
 rest is the same. The job that writes runs nothing of the new tarball and
@@ -661,7 +669,7 @@ make bump-prowlarr-definitions             # STEPS=fetch,record,apply,test,summa
 | Step | What it does |
 |---|---|
 | `fetch` | the pinned original's tarball (`make ui` fetched it; checked against `upstream/prowlarr.pin`) and the definitions at the target and at the pin, into `.cache/bump/prowlarr-definitions`: the record step has no network |
-| `record` | the pinned original, the goldens' own binary, records the request lists of `make bump-prowlarr` twice, reading the copy at the target, then the pinned copy (the baseline): `golden`, `engine`, `writes`. Not the native indexers' (`natives-*`), which read no definition, nor `sync`, which needs the real Sonarr and Radarr beside it |
+| `record` | the pinned original, the goldens' own binary, records the request lists of `make bump-prowlarr` twice, reading the copy at the target, then the pinned copy (the baseline): `golden`, `engine`, `writes`. Not the native indexers' (`natives-*`) and the custom scripts' (`golden-script*`), which read no definition, nor `sync`, which needs the real Sonarr and Radarr beside it |
 | `apply` | the recordings compared with HEAD's, read as untrusted; the copy at the target fetched where the tests read it; then the new `commit` and `date` in the pin, and only the recordings and schemas the new copy changed: changed beyond the instants with it and not with the pinned copy |
 | `test` | `cargo test --workspace` and the scripts' tests, as `make bump-<app>`'s |
 | `summary` | `summary.md`: the definitions, what was written, the tests, and what is left to check by hand |

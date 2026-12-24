@@ -1,0 +1,38 @@
+{
+  "body": {
+    "body": {
+      "files": [
+        407
+      ],
+      "isExclusive": false,
+      "isLongRunning": false,
+      "isTypeExclusive": false,
+      "movieId": 10,
+      "name": "RenameFiles",
+      "requiresDiskAccess": true,
+      "sendUpdatesToClient": true,
+      "suppressMessages": false,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Rename Files",
+    "id": 472970,
+    "name": "RenameFiles",
+    "priority": "normal",
+    "queued": "2026-12-23T01:59:22Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "started": "2026-12-23T01:59:22Z",
+    "stateChangeTime": "2026-12-23T01:59:22Z",
+    "status": "started",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T01:59:22Z",
+  "request": {
+    "body": "bodies/command-rename-files.json",
+    "method": "POST",
+    "path": "/api/v3/command"
+  },
+  "status": 201
+}

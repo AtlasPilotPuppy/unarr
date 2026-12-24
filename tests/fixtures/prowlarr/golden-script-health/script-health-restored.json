@@ -1,0 +1,9 @@
+{
+  "body": [],
+  "recordedAt": "2026-12-23T01:59:45Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

@@ -303,6 +303,7 @@ fn checks(set: CheckSet) -> Vec<(&'static str, Condition, Check)> {
                     ("SystemTimeCheck", Always, check!(system_time)),
                     // Unarr's own, last.
                     ("ScriptImportCheck", Always, check!(script_import)),
+                    ("CustomScriptCheck", Always, check!(custom_script)),
                 ]);
             }
             out
@@ -393,7 +394,10 @@ fn checks(set: CheckSet) -> Vec<(&'static str, Condition, Check)> {
         CheckSet::ImportListStatuses => {
             vec![("ImportListStatusCheck", Always, check!(import_list_status))]
         }
-        CheckSet::Notifications => vec![("NotificationStatusCheck", Always, check!(notification_status))],
+        CheckSet::Notifications => vec![
+            ("NotificationStatusCheck", Always, check!(notification_status)),
+            ("CustomScriptCheck", Always, check!(custom_script)),
+        ],
         CheckSet::SeriesGone => vec![
             (
                 "ImportListRootFolderCheck",
@@ -501,6 +505,7 @@ fn runs_for(personality: crate::Personality, source: &str) -> bool {
                 | "ApiKeyValidationCheck"
                 | "AllowedHostsCheck"
                 | "SystemTimeCheck"
+                | "CustomScriptCheck"
         ),
         // The rest of Prowlarr's are its alone.
         _ if matches!(
@@ -1579,6 +1584,63 @@ fn script_import_verdict(conn: &rusqlite::Connection) -> anyhow::Result<HealthCh
     })
 }
 
+/// Unarr's own check: a *Custom Script* connection that is on, and whose
+/// script needs a program that is not there, as in the default image,
+/// which has no shell.
+async fn custom_script(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
+    let providers = ctx
+        .db
+        .call(|conn| store::providers::list_providers(conn, ProviderKind::Notification))
+        .await?;
+    // The scripts may be on a disk that does not answer.
+    let personality = ctx.personality;
+    Ok(tokio::task::spawn_blocking(move || custom_script_verdict(personality, &providers)).await?)
+}
+
+/// `NotificationDefinition.Enable`, by the application's own events.
+/// Prowlarr's are all among Sonarr's, under the same names.
+fn notification_enabled(personality: crate::Personality, p: &crate::model::Provider) -> bool {
+    use crate::movies::notifications::MovieNotificationDefinition;
+    use crate::music::notifications::MusicNotificationDefinition;
+    use crate::notifications::NotificationDefinition;
+    use crate::Personality::*;
+    match personality {
+        Radarr => MovieNotificationDefinition::from_provider(p).enabled(),
+        Lidarr => MusicNotificationDefinition::from_provider(p).enabled(),
+        Sonarr | Prowlarr => NotificationDefinition::from_provider(p).enabled(),
+    }
+}
+
+fn custom_script_verdict(
+    personality: crate::Personality,
+    providers: &[crate::model::Provider],
+) -> HealthCheck {
+    use crate::notifications::{custom_script, script};
+    const SOURCE: &str = "CustomScriptCheck";
+    let missing: Vec<String> = providers
+        .iter()
+        .filter(|p| p.implementation == "CustomScript")
+        .filter(|p| notification_enabled(personality, p))
+        .filter_map(|p| {
+            let path = custom_script::Settings::from_value(&p.settings).path;
+            script::missing_interpreter(&path).map(|program| format!("{} ({program})", p.name))
+        })
+        .collect();
+    if missing.is_empty() {
+        return HealthCheck::ok(SOURCE);
+    }
+    HealthCheck {
+        source: SOURCE,
+        kind: HealthType::Warning,
+        message: format!(
+            "Custom scripts that cannot start, because the program that runs them is not there: {}. {}",
+            missing.join(", "),
+            script::FULL_IMAGE
+        ),
+        wiki_url: String::new(),
+    }
+}
+
 /// `ImportMechanismCheck`: completed download handling must be on. In
 /// Sonarr a client that cannot be asked leaves the verdict for later.
 async fn import_mechanism(ctx: &Context<'_>) -> anyhow::Result<HealthCheck> {
@@ -1993,15 +2055,8 @@ fn notification_status_verdict(
 ) -> anyhow::Result<HealthCheck> {
     let enabled: Vec<(i64, String)> = store::providers::list_providers(conn, ProviderKind::Notification)?
         .iter()
-        .filter_map(|p| {
-            let enabled = match personality {
-                crate::Personality::Radarr => {
-                    crate::movies::notifications::MovieNotificationDefinition::from_provider(p).enabled()
-                }
-                _ => crate::notifications::NotificationDefinition::from_provider(p).enabled(),
-            };
-            enabled.then(|| (p.id, p.name.clone()))
-        })
+        .filter(|p| notification_enabled(personality, p))
+        .map(|p| (p.id, p.name.clone()))
         .collect();
     let statuses = store::provider_status::provider_statuses(conn, ProviderKind::Notification)?;
     Ok(back_off_verdict(
@@ -2159,6 +2214,57 @@ mod tests {
             Ok(())
         })
         .unwrap();
+    }
+
+    /// A connection that is on, whose script's interpreter is not there.
+    #[test]
+    fn a_custom_script_without_its_interpreter_is_a_warning() {
+        let folder = std::env::temp_dir().join(format!("unarr-script-check-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let provider = |name: &str, text: &str, on: bool| {
+            let path = folder.join(name);
+            std::fs::write(&path, text).unwrap();
+            crate::model::Provider {
+                kind: ProviderKind::Notification,
+                id: 1,
+                name: name.into(),
+                implementation: "CustomScript".into(),
+                config_contract: "CustomScriptSettings".into(),
+                settings: serde_json::json!({"path": path}),
+                tags: Vec::new(),
+                attributes: serde_json::json!({"onGrab": on}),
+            }
+        };
+        let fine = provider("fine", "#!/bin/sh\n", true);
+        let off = provider("off", "#!/nowhere/python3\n", false);
+        let sonarr = crate::Personality::Sonarr;
+        assert!(custom_script_verdict(sonarr, &[fine.clone(), off.clone()]).is_ok());
+        let broken = provider("broken", "#!/nowhere/python3\n", true);
+        let verdict = custom_script_verdict(sonarr, &[fine, off, broken.clone()]);
+        // Each application by its own events.
+        let (radarr, lidarr) = (crate::Personality::Radarr, crate::Personality::Lidarr);
+        let mut own = broken;
+        for (event, its, other) in [
+            ("onMovieAdded", radarr, lidarr),
+            ("onReleaseImport", lidarr, radarr),
+        ] {
+            own.attributes = serde_json::json!({event: true});
+            assert!(!custom_script_verdict(its, &[own.clone()]).is_ok());
+            assert!(custom_script_verdict(other, &[own.clone()]).is_ok());
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
+        assert_eq!(
+            (verdict.source, verdict.kind),
+            ("CustomScriptCheck", HealthType::Warning)
+        );
+        assert!(
+            verdict.message.contains("broken (/nowhere/python3). ") && verdict.message.contains("-full"),
+            "{}",
+            verdict.message
+        );
+        for one in [sonarr, radarr, lidarr, crate::Personality::Prowlarr] {
+            assert!(runs_for(one, "CustomScriptCheck"));
+        }
     }
 
     /// Lidarr's `ImportMechanismCheck`: a setting never saved is on, as
@@ -2352,7 +2458,10 @@ mod tests {
         );
         // And `ProviderStatusChangedEvent` of a list, of a connection.
         assert_eq!(sources(CheckSet::ImportListStatuses), ["ImportListStatusCheck"]);
-        assert_eq!(sources(CheckSet::Notifications), ["NotificationStatusCheck"]);
+        assert_eq!(
+            sources(CheckSet::Notifications),
+            ["CustomScriptCheck", "NotificationStatusCheck"]
+        );
         assert_eq!(
             sources(CheckSet::SeriesGone),
             ["ImportListRootFolderCheck", "RootFolderCheck"]
@@ -2548,12 +2657,14 @@ mod tests {
         use serde_json::json;
         const KIND: ProviderKind = ProviderKind::Notification;
         let now = Utc::now();
-        for p in [Sonarr, Radarr] {
+        for p in [Sonarr, Radarr, Lidarr, Prowlarr] {
             let db = crate::db::Db::open_in_memory_for(p).unwrap();
             db.call_blocking(move |conn| {
                 let added = match p {
+                    Sonarr => "onSeriesAdd",
                     Radarr => "onMovieAdded",
-                    _ => "onSeriesAdd",
+                    Lidarr => "onReleaseImport",
+                    Prowlarr => "onApplicationUpdate",
                 };
                 store::providers::insert_provider(
                     conn,

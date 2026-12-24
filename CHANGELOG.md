@@ -11,6 +11,47 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
+- Releases Radarr held back (a delay profile, a download client that could
+  not be reached) are held back after the import too: they were imported in
+  a shape Unarr could not read, and skipped. A database imported before
+  this version keeps the unreadable rows.
+- `history/since` answers a client that asks for a compressed response,
+  with Sonarr and Radarr: the connection was dropped before the end.
+- Sonarr, Radarr, Prowlarr and Lidarr run *Custom Script* connections, for
+  every event, with the original's variables (#205). **If you imported one
+  of them with such a connection, its script starts running after this
+  upgrade**: until now it was kept and did nothing. Turn the connection off
+  first if you do not want that. The default image has no shell, so a shell
+  script needs the full image (tags ending in `-full`); *Test*, the log and
+  a new health warning say so when the script cannot start. *Differs* from
+  the originals: an event waits for its script 5 minutes at most, then goes
+  on while the script keeps running; a script is stopped after 24 hours; at
+  most 256 KB of what it prints is logged; arguments left in an old
+  connection are not passed (`docs/DESIGN.md`, section 21.22).
+- What a script receives was compared with the four originals, and these
+  follow them now (#205): deleting a Lidarr artist also sends
+  *On Album Delete* for each of its albums, and so does a metadata refresh
+  for an album it removes or merges into another; a release pushed to
+  Lidarr with `"protocol": "torrent"` loses its indexer flags (with
+  `"TorrentDownloadProtocol"` it keeps them), and a torrent pushed to Radarr keeps them;
+  Sonarr and Radarr send *On Manual Interaction Required* for a finished
+  download they did not grab and whose only file is rejected; Lidarr's
+  message for an NZBGet it cannot reach is the original's.
+- Sonarr, Radarr and Lidarr send the notifications of an import, custom
+  scripts included, before the download is removed from its client, as the
+  originals do: a script that reads the download's own files finds them.
+  The same holds for the download's folder when the import itself deletes
+  it, having moved the files: *On File Import* (*On Release Import* in
+  Lidarr) still finds the subtitles or the `.nfo` left there (#205).
+- Lidarr's manual import marks the download as imported at its client, and
+  removes it, at once, as the original does. It never marked it, and
+  removed it at the next check of the downloads (#205).
+- Sonarr's `DownloadedEpisodesScan` for a download it tracks marks it as
+  imported at its client, and removes it, at once, as the original does. It
+  left both to the next check of the downloads (#205).
+- A second image, with `-full` at the end of its tags (`latest-full`), adds
+  `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
+  info and Lidarr's fingerprints work without mounting anything (#205).
 - Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
   Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
   NzbIndex have the release's categories; Toloka keeps the session a
@@ -22,6 +63,8 @@ an original (issue #9) is an entry of its own. How a version is cut:
   an id in the path for applications, app profiles and indexer proxies too.
   For every personality, the `Allow` of a 405 on a resource's path lists that
   `PUT`, as the originals' does.
+- Lidarr's *System > Health* reports a failing connection that has only
+  events of Lidarr's own on, such as *On Release Import*.
 
 ## 0.2.1 — 2026-12-21
 

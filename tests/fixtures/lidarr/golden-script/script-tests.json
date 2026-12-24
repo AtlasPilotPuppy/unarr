@@ -1,0 +1,20 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "Test",
+      "lidarr_instancename": "Lidarr"
+    },
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_eventtype": "Test",
+      "lidarr_instancename": "Lidarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:23:26Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

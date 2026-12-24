@@ -1,0 +1,152 @@
+{
+  "body": {
+    "addOptions": {
+      "ignoreEpisodesWithFiles": false,
+      "ignoreEpisodesWithoutFiles": false,
+      "monitor": "firstSeason",
+      "searchForCutoffUnmetEpisodes": false,
+      "searchForMissingEpisodes": false
+    },
+    "added": "2026-12-23T02:03:30Z",
+    "airTime": "23:00",
+    "alternateTitles": [
+      {
+        "sceneSeasonNumber": -1,
+        "title": "Sousou no Frieren"
+      },
+      {
+        "sceneSeasonNumber": -1,
+        "title": "Frieren Beyond Journey's End"
+      },
+      {
+        "sceneSeasonNumber": 2,
+        "title": "Sousou no Frieren 2nd Season"
+      }
+    ],
+    "certification": "TV-14",
+    "cleanTitle": "frierenbeyondjourneysend",
+    "ended": false,
+    "firstAired": "2023-09-29T00:00:00Z",
+    "genres": [
+      "Adventure",
+      "Animation",
+      "Anime",
+      "Drama",
+      "Fantasy"
+    ],
+    "id": 50,
+    "images": [
+      {
+        "coverType": "banner",
+        "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/424536/banners/651dd688bd4d5.jpg",
+        "url": "/MediaCover/50/banner.jpg"
+      },
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/424536/posters/6516fe48e7a06.jpg",
+        "url": "/MediaCover/50/poster.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/424536/backgrounds/64e6cbe29d9c0.jpg",
+        "url": "/MediaCover/50/fanart.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/424536/clearlogo/65d798fbd2f61.png",
+        "url": "/MediaCover/50/clearlogo.png"
+      }
+    ],
+    "imdbId": "tt22248376",
+    "languageProfileId": 1,
+    "lastAired": "2026-03-27T00:00:00Z",
+    "monitorNewItems": "all",
+    "monitored": true,
+    "network": "Nippon TV",
+    "originalLanguage": {
+      "id": 8,
+      "name": "Japanese"
+    },
+    "overview": "Decades after her party defeated the Demon King, an old friend's funeral launches the elf wizard Frieren on a journey of self-discovery.",
+    "path": "/tv/Frieren Beyond Journeys End (2023)",
+    "previousAiring": "2026-03-27T14:00:00Z",
+    "qualityProfileId": 4,
+    "ratings": {
+      "value": 8.9,
+      "votes": 87128
+    },
+    "rootFolderPath": "/tv",
+    "runtime": 25,
+    "seasonFolder": true,
+    "seasons": [
+      {
+        "monitored": false,
+        "seasonNumber": 0,
+        "statistics": {
+          "episodeCount": 0,
+          "episodeFileCount": 0,
+          "percentOfEpisodes": 0,
+          "releaseGroups": [],
+          "sizeOnDisk": 0,
+          "totalEpisodeCount": 27
+        }
+      },
+      {
+        "monitored": true,
+        "seasonNumber": 1,
+        "statistics": {
+          "episodeCount": 28,
+          "episodeFileCount": 0,
+          "percentOfEpisodes": 0,
+          "previousAiring": "2024-03-22T14:00:00Z",
+          "releaseGroups": [],
+          "sizeOnDisk": 0,
+          "totalEpisodeCount": 28
+        }
+      },
+      {
+        "monitored": true,
+        "seasonNumber": 2,
+        "statistics": {
+          "episodeCount": 10,
+          "episodeFileCount": 0,
+          "percentOfEpisodes": 0,
+          "previousAiring": "2026-03-27T14:00:00Z",
+          "releaseGroups": [],
+          "sizeOnDisk": 0,
+          "totalEpisodeCount": 10
+        }
+      }
+    ],
+    "seriesType": "anime",
+    "sortTitle": "frieren beyond journeys end",
+    "statistics": {
+      "episodeCount": 38,
+      "episodeFileCount": 0,
+      "percentOfEpisodes": 0,
+      "releaseGroups": [],
+      "seasonCount": 2,
+      "sizeOnDisk": 0,
+      "totalEpisodeCount": 65
+    },
+    "status": "continuing",
+    "tags": [
+      1
+    ],
+    "title": "Frieren: Beyond Journey's End",
+    "titleSlug": "frieren-beyond-journeys-end",
+    "tmdbId": 209867,
+    "tvMazeId": 69956,
+    "tvRageId": 0,
+    "tvdbId": 424536,
+    "useSceneNumbering": false,
+    "year": 2023
+  },
+  "recordedAt": "2026-12-23T02:03:30Z",
+  "request": {
+    "body": "../golden/bodies/series-add-frieren.json",
+    "method": "POST",
+    "path": "/api/v3/series"
+  },
+  "status": 201
+}

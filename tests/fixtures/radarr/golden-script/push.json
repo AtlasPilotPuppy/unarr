@@ -1,0 +1,78 @@
+{
+  "body": [
+    {
+      "age": 44,
+      "ageHours": 1062.976194355361,
+      "ageMinutes": 63778.571661581664,
+      "approved": true,
+      "customFormatScore": 0,
+      "customFormats": [
+        {
+          "id": 54,
+          "name": "DD"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/movies/torznab/download/Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM.torrent",
+      "edition": "",
+      "guid": "PUSH-http://127.0.0.1:18989/movies/torznab/download/Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM.torrent",
+      "imdbId": 0,
+      "indexer": "Pushed",
+      "indexerFlags": [
+        "G_Freeleech",
+        "PTP_Golden"
+      ],
+      "indexerId": 0,
+      "infoHash": "75E1790CEE62AFA8B16EF5CA416DB3DA63A5A3F1",
+      "languages": [
+        {
+          "id": 5,
+          "name": "Italian"
+        },
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mappedMovieId": 20,
+      "movieRequested": false,
+      "movieTitles": [
+        "Candyman"
+      ],
+      "protocol": "torrent",
+      "publishDate": "2026-11-08T19:00:00Z",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "modifier": "none",
+          "name": "WEBDL-1080p",
+          "resolution": 1080,
+          "source": "webdl"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 1701,
+      "rejected": false,
+      "rejections": [],
+      "releaseGroup": "MeM",
+      "releaseHash": "",
+      "releaseWeight": 0,
+      "sceneSource": false,
+      "size": 7979321856,
+      "temporarilyRejected": false,
+      "title": "Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM",
+      "tmdbId": 0
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:34Z",
+  "request": {
+    "body": "bodies/push.json",
+    "method": "POST",
+    "path": "/api/v3/release/push"
+  },
+  "status": 200
+}

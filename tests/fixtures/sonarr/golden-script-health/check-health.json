@@ -1,0 +1,33 @@
+{
+  "body": {
+    "body": {
+      "isExclusive": false,
+      "isLongRunning": false,
+      "name": "CheckHealth",
+      "requiresDiskAccess": false,
+      "sendUpdatesToClient": true,
+      "suppressMessages": true,
+      "trigger": "manual",
+      "updateScheduledTask": true
+    },
+    "commandName": "Check Health",
+    "id": 461684,
+    "name": "CheckHealth",
+    "priority": "normal",
+    "queued": "2026-12-23T01:58:56Z",
+    "result": "unknown",
+    "sendUpdatesToClient": true,
+    "started": "2026-12-23T01:58:56Z",
+    "stateChangeTime": "2026-12-23T01:58:56Z",
+    "status": "started",
+    "trigger": "manual",
+    "updateScheduledTask": true
+  },
+  "recordedAt": "2026-12-23T01:58:56Z",
+  "request": {
+    "body": "../../custom-script/bodies/check-health.json",
+    "method": "POST",
+    "path": "/api/v3/command"
+  },
+  "status": 201
+}

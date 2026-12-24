@@ -44,11 +44,20 @@ impl Runtime {
                     self.ensure_album_covers(album_id).await;
                     MusicImportEvent::AlbumUpdated { album_id }
                 }
-                LibraryEvent::AlbumDeleted(album_id) => MusicImportEvent::AlbumDeleted { album_id },
-                LibraryEvent::ArtistDeleted(artist, deleted) => {
+                LibraryEvent::AlbumDeleted(deleted) => {
+                    // `NotificationService.Handle(AlbumDeletedEvent)`.
+                    if let (Some(notifier), Some(read)) = (&self.music_notifier, &deleted.read) {
+                        let (album, artist) = read.as_ref();
+                        notifier
+                            .on_album_delete(album, artist, deleted.delete_files, self.now())
+                            .await;
+                    }
+                    MusicImportEvent::AlbumDeleted { album_id: deleted.id }
+                }
+                LibraryEvent::ArtistDeleted(artist, albums, deleted) => {
                     // The handlers of `ArtistsDeletedEvent`, `deleteFiles:
                     // true`: the folder to the recycle bin, then the
-                    // connections told.
+                    // connections told, of its albums too.
                     if let Ok(config) = self
                         .db
                         .call(|c| crate::store::config::MediaManagementConfig::load(c))
@@ -61,6 +70,9 @@ impl Runtime {
                     }
                     if let Some(notifier) = &self.music_notifier {
                         notifier.on_artist_delete(&artist, true, self.now()).await;
+                        for album in &albums {
+                            notifier.on_album_delete(album, &artist, false, self.now()).await;
+                        }
                     }
                     MusicImportEvent::ArtistDeleted { artist_id: artist.id }
                 }
@@ -612,7 +624,12 @@ impl Runtime {
             })
             .await;
             match written {
-                Ok(Ok(_)) => {}
+                Ok(Ok(None)) => {}
+                Ok(Ok(Some(retagged))) => {
+                    if let Some(notifier) = &self.music_notifier {
+                        notifier.on_track_retag(&retagged, self.now()).await;
+                    }
+                }
                 Ok(Err(e)) => tracing::error!(error = %e, file_id, "Failed to write tags"),
                 Err(e) => tracing::error!(error = %e, file_id, "Failed to write tags"),
             }

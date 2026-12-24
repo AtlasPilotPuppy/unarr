@@ -1,0 +1,20 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_eventtype": "Test",
+      "sonarr_instancename": "Sonarr"
+    },
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_eventtype": "Test",
+      "sonarr_instancename": "Sonarr"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:02:17Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

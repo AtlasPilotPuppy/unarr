@@ -23,7 +23,7 @@ tracing.workspace = true
 chrono.workspace = true
 fancy-regex.workspace = true
 roxmltree.workspace = true
-tokio = { workspace = true, features = ["sync", "rt", "time", "net"] }
+tokio = { workspace = true, features = ["sync", "rt", "time", "net", "process", "io-util"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "socks", "json", "gzip", "multipart", "form", "query", "charset"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 rustls-platform-verifier = "0.7"

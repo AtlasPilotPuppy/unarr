@@ -1,0 +1,33 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_episodefile_ids": "1074,1075",
+      "sonarr_episodefile_paths": "/tv/The Pitt/Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-720p Proper][AAC 1.0][h264]-FLUX.mkv|/tv/The Pitt/Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-720p Proper][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_episodefile_previouspaths": "/tv/The Pitt/Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-1080p][AAC 1.0][h264]-FLUX.mkv|/tv/The Pitt/Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-1080p][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_episodefile_previousrelativepaths": "Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-1080p][AAC 1.0][h264]-FLUX.mkv|Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-1080p][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_episodefile_relativepaths": "Season 01/The Pitt (2025) - S01E01 - 7-00 A.M [AMZN][WEBDL-720p Proper][AAC 1.0][h264]-FLUX.mkv|Season 01/The Pitt (2025) - S01E05-E06 - 11-00 A.M and 12-00 P.M [WEBDL-720p Proper][AAC 1.0][x264]-Fixture.mkv",
+      "sonarr_eventtype": "Rename",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_series_genres": "Drama",
+      "sonarr_series_id": "1",
+      "sonarr_series_imdbid": "tt31938062",
+      "sonarr_series_originallanguage": "eng",
+      "sonarr_series_path": "/tv/The Pitt",
+      "sonarr_series_tags": "ita|usenet-only",
+      "sonarr_series_title": "The Pitt",
+      "sonarr_series_titleslug": "the-pitt",
+      "sonarr_series_tmdbid": "250307",
+      "sonarr_series_tvdbid": "448176",
+      "sonarr_series_tvmazeid": "75632",
+      "sonarr_series_type": "Standard",
+      "sonarr_series_year": "2025"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:03:27Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

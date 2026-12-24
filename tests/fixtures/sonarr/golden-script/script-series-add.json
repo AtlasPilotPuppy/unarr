@@ -1,0 +1,28 @@
+{
+  "body": [
+    {
+      "sonarr_applicationurl": "",
+      "sonarr_eventtype": "SeriesAdd",
+      "sonarr_instancename": "Sonarr",
+      "sonarr_series_genres": "Adventure|Animation|Anime|Drama|Fantasy",
+      "sonarr_series_id": "50",
+      "sonarr_series_imdbid": "tt22248376",
+      "sonarr_series_originallanguage": "jpn",
+      "sonarr_series_path": "/tv/Frieren Beyond Journeys End (2023)",
+      "sonarr_series_tags": "ita",
+      "sonarr_series_title": "Frieren: Beyond Journey's End",
+      "sonarr_series_titleslug": "frieren-beyond-journeys-end",
+      "sonarr_series_tmdbid": "209867",
+      "sonarr_series_tvdbid": "424536",
+      "sonarr_series_tvmazeid": "69956",
+      "sonarr_series_type": "Anime",
+      "sonarr_series_year": "2023"
+    }
+  ],
+  "recordedAt": "2026-12-23T02:03:40Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

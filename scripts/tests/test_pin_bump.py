@@ -94,8 +94,8 @@ class PinAndCursor(Temp):
 class RequestLists(Temp):
     def test_names_recorded_by_a_list(self):
         text = "# header\n\nsystem-status GET /api/v3/system/status\nsleep 5\nmock - POST /control/x\n" \
-               "mock mock-sent GET /control/sent\nmovie-add POST /api/v3/movie bodies/movie.json\n"
-        self.assertEqual(bump.parse_requests(text), ["system-status", "mock-sent", "movie-add"])
+               "mock mock-sent GET /control/sent\nmovie-add POST /api/v3/movie bodies/movie.json\nscript script-add\n"
+        self.assertEqual(bump.parse_requests(text), ["system-status", "mock-sent", "movie-add", "script-add"])
         with self.assertRaises(SystemExit):
             bump.parse_requests("../escape GET /x\n")
 
@@ -118,6 +118,18 @@ class RequestLists(Temp):
         legacy = next(g for g in bump.golden_lists(RADARR) if g.key == "golden-legacy-user")
         self.assertIn("config-after.xml", legacy.outputs(RADARR))
         self.assertTrue(legacy.env["GOLDEN_SETUP"].endswith("golden-legacy-user/setup.sh"))
+
+    def test_the_custom_scripts_lists_are_recorded_as_their_make_target_does(self):
+        recipe = (REPO / "Makefile").read_text().split("\ngolden-script:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn(f"GOLDEN_SETUP={bump.SCRIPT_SETUP}", recipe)
+        self.assertTrue((REPO / bump.SCRIPT_SETUP).is_file())
+        for app in (SONARR, RADARR, LIDARR, PROWLARR):
+            lists = [g for g in bump.golden_lists(app) if g.key.startswith(bump.SCRIPT_LISTS)]
+            self.assertEqual([g.key for g in lists], ["golden-script", "golden-script-health"])
+            for g in lists:
+                with self.subTest(app=app.key, list=g.key):
+                    self.assertEqual(g.env, {"GOLDEN_SETUP": bump.SCRIPT_SETUP})
+                    self.assertEqual(sorted(g.outputs(app)), sorted(p.name for p in g.dir.glob("*.json")))
 
     def test_a_header_the_bump_cannot_follow_is_refused(self):
         d = "tests/fixtures/radarr/golden-x"
@@ -521,7 +533,7 @@ class Steps(Temp):
 
 class Prowlarr(Temp):
     def test_its_lists_below_the_suites_with_their_variables(self):
-        lists = {g.key: g for g in bump.golden_lists(PROWLARR)}
+        lists = {g.key: g for g in bump.golden_lists(PROWLARR) if not g.key.startswith(bump.SCRIPT_LISTS)}
         self.assertEqual(next(iter(lists)), "golden")
         self.assertEqual(lists["golden"].env, {})
         self.assertEqual(lists["engine"].env, {"GOLDEN_SETUP": "tests/fixtures/prowlarr/engine/setup.sh"})
@@ -574,13 +586,14 @@ class Prowlarr(Temp):
 
 class Lidarr(Temp):
     def test_its_lists_with_their_own_setup(self):
-        lists = {g.key: g for g in bump.golden_lists(LIDARR)}
+        lists = {g.key: g for g in bump.golden_lists(LIDARR) if not g.key.startswith(bump.SCRIPT_LISTS)}
         self.assertEqual(next(iter(lists)), "golden")
         self.assertFalse(LIDARR.nested_lists)
         # Every list of the repository but Prowlarr's side of the sync.
         found = {p.parent for p in LIDARR.fixtures.glob("golden*/requests.txt")}
         self.assertEqual({g.dir for g in lists.values()},
-                         found - {LIDARR.fixtures / "golden-prowlarr-sync"})
+                         {d for d in found if not d.name.startswith(bump.SCRIPT_LISTS)}
+                         - {LIDARR.fixtures / "golden-prowlarr-sync"})
         setups = {k: g.env.get("GOLDEN_SETUP") for k, g in lists.items() if "GOLDEN_SETUP" in g.env}
         self.assertEqual(setups, {k: f"tests/fixtures/lidarr/{k}/setup.sh"
                                   for k in ("golden-rename", "golden-retag", "golden-settings", "golden-trackfile")})
@@ -998,6 +1011,38 @@ class Recorder(unittest.TestCase):
         self.assertEqual(recorder.checkbox_value(radarr6), "on")
         self.assertEqual(recorder.checkbox_value(radarr7), "true")
         self.assertEqual(recorder.checkbox_value("<html>no form</html>"), "on")
+
+    def test_a_recording_names_root_whoever_makes_it(self):
+        def answer(user):
+            return [{"errorMessage": f"Folder '/nowhere/bin' is not writable by user '{user}'",
+                     "formattedMessagePlaceholderValues": {"path": "/nowhere/bin", "user": user}},
+                    {"errorMessage": "Path '/nowhere/bin' does not exist"}]
+        self.assertEqual(recorder.as_root(answer("unarr-recorder"), "unarr-recorder"), answer("root"))
+        self.assertEqual(recorder.as_root(answer("someone"), "unarr-recorder"), answer("someone"))
+        for body in (None, "text", {"user": "unarr-recorder"}, ["unarr-recorder"]):
+            self.assertEqual(recorder.as_root(body, "unarr-recorder"), body)
+
+    def test_every_original_records_without_ipv6(self):
+        for app in ("sonarr", "radarr", "prowlarr", "lidarr"):
+            text = (SCRIPTS / f"{app}-fixture.sh").read_text()
+            self.assertEqual(text.count("DOTNET_SYSTEM_NET_DISABLEIPV6=1"), text.count('SSL_CERT_FILE="$CACHE/'), app)
+
+
+@unittest.skipUnless(os.geteuid() == 0, "run-unprivileged.sh is run as root")
+class Unprivileged(unittest.TestCase):
+    def test_without_the_network_an_unknown_name_is_unknown_and_localhost_answers(self):
+        code = ("import os, socket\n"
+                "print(os.geteuid() != 0, socket.gethostbyname('localhost'))\n"
+                "try: socket.getaddrinfo('nzbget.invalid', 6789)\n"
+                "except socket.gaierror as e: print(e.errno == socket.EAI_NONAME)\n"
+                "try: socket.create_connection(('192.0.2.1', 80), 5)\n"
+                "except OSError as e: print(e.strerror)")
+        before = Path("/etc/nsswitch.conf").read_text()
+        self.addCleanup(subprocess.run, ["userdel", "-r", "unarr-test"], capture_output=True)
+        done = subprocess.run(["bash", str(SCRIPTS / "run-unprivileged.sh"), "unarr-test", "python3", "-I", "-c", code],
+                              cwd="/", capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stdout.split("\n")[:3], ["True 127.0.0.1", "True", "Network is unreachable"], done.stderr)
+        self.assertEqual(Path("/etc/nsswitch.conf").read_text(), before)
 
 
 class Vectors(Temp):

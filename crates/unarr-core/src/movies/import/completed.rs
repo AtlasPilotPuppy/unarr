@@ -3,6 +3,7 @@
 //! is imported from the path its client reports, marked imported and, when
 //! the client's settings say so, removed from the client.
 
+use std::future::Future;
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
@@ -94,6 +95,15 @@ fn process_rejected(db: &Db, t: &mut TrackedMovieDownload, result: &MovieImportR
         return false;
     };
     if result.result() != ImportResultType::Rejected {
+        return false;
+    }
+    // `RemoteMovie.Release == null`: the original knows a release only for
+    // a download its history has. One put in the client by hand is blocked
+    // like any other, and Manual Interaction Required sent.
+    let download_id = t.download_id().to_string();
+    let known =
+        db.call_blocking(move |conn| Ok(!store::history_by_download_id(conn, &download_id)?.is_empty()));
+    if matches!(known, Ok(false)) {
         return false;
     }
     let indexer_id = release.indexer_id;
@@ -283,11 +293,7 @@ pub fn import(
 
 /// `DownloadEventHub.Handle(DownloadCompletedEvent)`: the client told the
 /// item was imported, and the item removed when its client is set to.
-pub async fn download_completed(
-    downloads: &MovieDownloads,
-    t: &mut TrackedMovieDownload,
-    now: DateTime<Utc>,
-) {
+async fn download_completed(downloads: &MovieDownloads, t: &mut TrackedMovieDownload, now: DateTime<Utc>) {
     let Ok(Some(definition)) = downloads.clients().find(t.download_client).await else {
         return;
     };
@@ -348,18 +354,31 @@ async fn remove_from_client(client: &Client<'_>, t: &mut TrackedMovieDownload) {
     }
 }
 
+/// `DownloadCompletedEvent` as `DownloadEventHub` handles it, for a download
+/// whose notifications are out: the client told, the item removed when its
+/// client is set to. A script may have held them for minutes: the item is
+/// the one a refresh read last.
+pub async fn complete(downloads: &MovieDownloads, t: TrackedMovieDownload, now: DateTime<Utc>) {
+    let state = t.state;
+    let mut t = downloads.tracked(t.download_id()).unwrap_or(t);
+    t.state = state;
+    download_completed(downloads, &mut t, now).await;
+    downloads.update_tracked(t);
+}
+
 /// `DownloadProcessingService.Execute(ProcessMonitoredDownloadsCommand)`:
 /// the pending imports, then the imported downloads the clients may drop.
-/// The failed ones are dealt with as the refresh finds them. Returns the
-/// events for the relays.
-pub async fn process_monitored_downloads(
+/// The failed ones are dealt with as the refresh finds them. `emit` hands a
+/// download's events to the notifications and the relays, before that
+/// download leaves its client.
+pub async fn process_monitored_downloads<F: Future<Output = ()>>(
     downloads: &Arc<MovieDownloads>,
     now: DateTime<Utc>,
-) -> anyhow::Result<Vec<MovieImportEvent>> {
+    emit: impl Fn(Vec<MovieImportEvent>) -> F,
+) -> anyhow::Result<()> {
     let db = downloads.db().clone();
     let env = db.call(move |conn| MovieEnvironment::load(conn, now)).await?;
     let enabled = env.config.enable_completed_download_handling;
-    let mut events: Vec<MovieImportEvent> = Vec::new();
     let mut tracked: Vec<TrackedMovieDownload> = downloads
         .tracked_downloads()
         .into_iter()
@@ -367,6 +386,11 @@ pub async fn process_monitored_downloads(
         .collect();
     tracked.sort_by(|a, b| a.item.download_id.cmp(&b.item.download_id));
     for t in tracked {
+        // As it is by now: the scripts of the ones before may have taken
+        // minutes.
+        let Some(t) = downloads.tracked(t.download_id()) else {
+            continue;
+        };
         if !(enabled && t.state == TrackedDownloadState::ImportPending) {
             continue;
         }
@@ -381,22 +405,24 @@ pub async fn process_monitored_downloads(
         // An import that panics costs this download, which stays as it
         // was and is tried again at the next run; the ones after it are
         // still looked at, at every run.
-        let (mut t, ev) = match imported {
+        let (t, ev) = match imported {
             Ok(imported) => imported,
             Err(e) => {
                 tracing::error!(error = %e, "Couldn't import the download '{title}'");
                 continue;
             }
         };
-        if ev
-            .0
-            .iter()
-            .any(|e| matches!(e, MovieImportEvent::DownloadCompleted(_)))
-        {
-            download_completed(downloads, &mut t, now).await;
+        let completed =
+            ev.0.iter()
+                .any(|e| matches!(e, MovieImportEvent::DownloadCompleted(_)));
+        downloads.update_tracked(t.clone());
+        downloads.rebuild_queue_now(now);
+        if let Err(e) = crate::panics::catch(emit(ev.0)).await {
+            tracing::error!(error = %e, "Couldn't notify of the import of '{}'", t.item.title);
         }
-        events.extend(ev.0);
-        downloads.update_tracked(t);
+        if completed {
+            complete(downloads, t, now).await;
+        }
     }
     // `RemoveCompletedDownloads`: imported downloads are no longer
     // trackable, so they are processed after the trackable ones.
@@ -407,5 +433,5 @@ pub async fn process_monitored_downloads(
         }
     }
     downloads.rebuild_queue_now(now);
-    Ok(events)
+    Ok(())
 }

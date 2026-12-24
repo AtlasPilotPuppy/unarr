@@ -123,6 +123,13 @@ pub enum ImportEvent {
     },
     /// `DeleteCompletedEvent`.
     DeleteCompleted,
+    /// The import of a download's folder is done, and the original deletes
+    /// it here if only samples are left: after the notifications of its
+    /// files, before `DownloadCompletedEvent`. The runtime does.
+    FolderImported {
+        folder: String,
+        series: Box<Series>,
+    },
     /// An import found its destination taken: the originals push a
     /// `RescanSeriesCommand`.
     RescanRequested {

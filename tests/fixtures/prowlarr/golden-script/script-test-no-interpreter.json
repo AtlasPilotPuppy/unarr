@@ -1,0 +1,17 @@
+{
+  "body": [
+    {
+      "errorMessage": "An error occurred trying to start process '/config/scripts/no-interpreter.sh' with working directory '<cwd>'. No such file or directory",
+      "isWarning": false,
+      "propertyName": "",
+      "severity": "error"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:58:31Z",
+  "request": {
+    "body": "../../custom-script/bodies/test-no-interpreter.json",
+    "method": "POST",
+    "path": "/api/v1/notification/test"
+  },
+  "status": 400
+}

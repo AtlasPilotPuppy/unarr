@@ -55,7 +55,8 @@ with what Unarr does, so no glob can name it alone.
 - `DownloadedAlbumsScan`, the metadata server in scans that add artists
   (`AddNewArtists`, `BulkRefreshArtist`) (6d).
 - Tag writing of M4A, WMA, WavPack, Ogg, Opus and APE; `WriteAudioTags =
-  Sync`; the retag notification (`OnTrackRetag`) and its history row (6d).
+  Sync`; the retag notification (`OnTrackRetag`) for Discord, Webhook and Plex
+  (custom scripts have it), and its history row (6d).
 - `PUT /trackfile` and its editor's other fields; `/artist/import` (6d).
 - Lidarr's custom formats beyond score 0; `RemovedArtistCheck` (6b).
 - The audit's low findings left open (`docs/audit/11-lidarr.md`):

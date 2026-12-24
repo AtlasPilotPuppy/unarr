@@ -1,0 +1,452 @@
+{
+  "body": [
+    {
+      "absoluteEpisodeNumbers": [],
+      "age": 710,
+      "ageHours": 17056.955493325666,
+      "ageMinutes": 1023417.3295998233,
+      "approved": true,
+      "commentUrl": "http://127.0.0.1:18989/newznab/details/c3b5e4f6a7d8c9e0f1a2b3c4d5e6f7a8#comments",
+      "customFormatScore": 0,
+      "customFormats": [
+        {
+          "id": 41,
+          "name": "Language: Not Original"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/newznab/download/c3b5e4f6a7d8c9e0f1a2b3c4d5e6f7a8.nzb",
+      "episodeNumbers": [
+        1
+      ],
+      "episodeRequested": true,
+      "fullSeason": false,
+      "guid": "http://127.0.0.1:18989/newznab/details/c3b5e4f6a7d8c9e0f1a2b3c4d5e6f7a8",
+      "indexer": "Mock Newznab (Prowlarr)",
+      "indexerFlags": 0,
+      "indexerId": 20,
+      "infoUrl": "http://127.0.0.1:18989/newznab/details/c3b5e4f6a7d8c9e0f1a2b3c4d5e6f7a8",
+      "isAbsoluteNumbering": false,
+      "isDaily": false,
+      "isPossibleSpecialEpisode": false,
+      "languageWeight": 0,
+      "languages": [
+        {
+          "id": 5,
+          "name": "Italian"
+        }
+      ],
+      "mappedAbsoluteEpisodeNumbers": [
+        1
+      ],
+      "mappedEpisodeInfo": [
+        {
+          "absoluteEpisodeNumber": 1,
+          "episodeNumber": 1,
+          "id": 1,
+          "seasonNumber": 1,
+          "title": "7:00 A.M."
+        }
+      ],
+      "mappedEpisodeNumbers": [
+        1
+      ],
+      "mappedSeasonNumber": 1,
+      "mappedSeriesId": 1,
+      "protocol": "usenet",
+      "publishDate": "2025-01-11T09:05:00Z",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "resolution": 1080,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 1101,
+      "rejected": false,
+      "rejections": [],
+      "releaseGroup": "MeM",
+      "releaseHash": "",
+      "releaseWeight": 0,
+      "sceneSource": false,
+      "seasonNumber": 1,
+      "seriesTitle": "The Pitt",
+      "size": 2254857830,
+      "special": false,
+      "temporarilyRejected": false,
+      "title": "The.Pitt.S01E01.iTALiAN.1080p.WEB.H264-MeM.GP",
+      "tvRageId": 0,
+      "tvdbId": 448176
+    },
+    {
+      "absoluteEpisodeNumbers": [],
+      "age": 711,
+      "ageHours": 17086.83882746489,
+      "ageMinutes": 1025210.3296479,
+      "approved": true,
+      "commentUrl": "http://127.0.0.1:18989/newznab/details/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6#comments",
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 16,
+          "name": "AMZN"
+        },
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        },
+        {
+          "id": 11,
+          "name": "WEB Tier 01"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/newznab/download/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6.nzb",
+      "episodeNumbers": [
+        1
+      ],
+      "episodeRequested": true,
+      "fullSeason": false,
+      "guid": "http://127.0.0.1:18989/newznab/details/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6",
+      "indexer": "Mock Newznab (Prowlarr)",
+      "indexerFlags": 0,
+      "indexerId": 20,
+      "infoUrl": "http://127.0.0.1:18989/newznab/details/a1f3c2d4e5b6a7c8d9e0f1a2b3c4d5e6",
+      "isAbsoluteNumbering": false,
+      "isDaily": false,
+      "isPossibleSpecialEpisode": false,
+      "languageWeight": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mappedAbsoluteEpisodeNumbers": [
+        1
+      ],
+      "mappedEpisodeInfo": [
+        {
+          "absoluteEpisodeNumber": 1,
+          "episodeNumber": 1,
+          "id": 1,
+          "seasonNumber": 1,
+          "title": "7:00 A.M."
+        }
+      ],
+      "mappedEpisodeNumbers": [
+        1
+      ],
+      "mappedSeasonNumber": 1,
+      "mappedSeriesId": 1,
+      "protocol": "usenet",
+      "publishDate": "2025-01-10T03:12:00Z",
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "resolution": 1080,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 1101,
+      "rejected": false,
+      "rejections": [],
+      "releaseGroup": "FLUX",
+      "releaseHash": "",
+      "releaseWeight": 1,
+      "sceneSource": false,
+      "seasonNumber": 1,
+      "seriesTitle": "The Pitt",
+      "size": 2684354560,
+      "special": false,
+      "temporarilyRejected": false,
+      "title": "The.Pitt.S01E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-FLUX",
+      "tvRageId": 0,
+      "tvdbId": 448176
+    },
+    {
+      "absoluteEpisodeNumbers": [],
+      "age": 711,
+      "ageHours": 17083.538827476637,
+      "ageMinutes": 1025012.3296486,
+      "approved": false,
+      "commentUrl": "http://127.0.0.1:18989/newznab/details/29b1e0f2a3d4c5e6f7a8b9c0d1e2f3a4#comments",
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 16,
+          "name": "AMZN"
+        },
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        },
+        {
+          "id": 11,
+          "name": "WEB Tier 01"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/newznab/download/29b1e0f2a3d4c5e6f7a8b9c0d1e2f3a4.nzb",
+      "episodeNumbers": [
+        1
+      ],
+      "episodeRequested": true,
+      "fullSeason": false,
+      "guid": "http://127.0.0.1:18989/newznab/details/29b1e0f2a3d4c5e6f7a8b9c0d1e2f3a4",
+      "indexer": "Mock Newznab (Prowlarr)",
+      "indexerFlags": 0,
+      "indexerId": 20,
+      "infoUrl": "http://127.0.0.1:18989/newznab/details/29b1e0f2a3d4c5e6f7a8b9c0d1e2f3a4",
+      "isAbsoluteNumbering": false,
+      "isDaily": false,
+      "isPossibleSpecialEpisode": false,
+      "languageWeight": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mappedAbsoluteEpisodeNumbers": [
+        1
+      ],
+      "mappedEpisodeInfo": [
+        {
+          "absoluteEpisodeNumber": 1,
+          "episodeNumber": 1,
+          "id": 1,
+          "seasonNumber": 1,
+          "title": "7:00 A.M."
+        }
+      ],
+      "mappedEpisodeNumbers": [
+        1
+      ],
+      "mappedSeasonNumber": 1,
+      "mappedSeriesId": 1,
+      "protocol": "usenet",
+      "publishDate": "2025-01-10T06:30:00Z",
+      "quality": {
+        "quality": {
+          "id": 18,
+          "name": "WEBDL-2160p",
+          "resolution": 2160,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 1501,
+      "rejected": true,
+      "rejections": [
+        "WEBDL-2160p is not wanted in profile"
+      ],
+      "releaseGroup": "FLUX",
+      "releaseHash": "",
+      "releaseWeight": 2,
+      "sceneSource": false,
+      "seasonNumber": 1,
+      "seriesTitle": "The Pitt",
+      "size": 7516192768,
+      "special": false,
+      "temporarilyRejected": false,
+      "title": "The.Pitt.S01E01.2160p.AMZN.WEB-DL.DDP5.1.HDR.H.265-FLUX",
+      "tvRageId": 0,
+      "tvdbId": 448176
+    },
+    {
+      "absoluteEpisodeNumbers": [],
+      "age": 711,
+      "ageHours": 17086.37216084214,
+      "ageMinutes": 1025182.32965053,
+      "approved": false,
+      "commentUrl": "http://127.0.0.1:18989/newznab/details/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7#comments",
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/newznab/download/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7.nzb",
+      "episodeNumbers": [
+        1
+      ],
+      "episodeRequested": true,
+      "fullSeason": false,
+      "guid": "http://127.0.0.1:18989/newznab/details/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7",
+      "indexer": "Mock Newznab (Prowlarr)",
+      "indexerFlags": 0,
+      "indexerId": 20,
+      "infoUrl": "http://127.0.0.1:18989/newznab/details/b2a4d3e5f6c7b8d9e0f1a2b3c4d5e6f7",
+      "isAbsoluteNumbering": false,
+      "isDaily": false,
+      "isPossibleSpecialEpisode": false,
+      "languageWeight": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mappedAbsoluteEpisodeNumbers": [
+        1
+      ],
+      "mappedEpisodeInfo": [
+        {
+          "absoluteEpisodeNumber": 1,
+          "episodeNumber": 1,
+          "id": 1,
+          "seasonNumber": 1,
+          "title": "7:00 A.M."
+        }
+      ],
+      "mappedEpisodeNumbers": [
+        1
+      ],
+      "mappedSeasonNumber": 1,
+      "mappedSeriesId": 1,
+      "protocol": "usenet",
+      "publishDate": "2025-01-10T03:40:00Z",
+      "quality": {
+        "quality": {
+          "id": 5,
+          "name": "WEBDL-720p",
+          "resolution": 720,
+          "source": "web"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 901,
+      "rejected": true,
+      "rejections": [
+        "WEBDL-720p is not wanted in profile"
+      ],
+      "releaseGroup": "ETHEL",
+      "releaseHash": "",
+      "releaseWeight": 3,
+      "sceneSource": false,
+      "seasonNumber": 1,
+      "seriesTitle": "The Pitt",
+      "size": 1395864371,
+      "special": false,
+      "temporarilyRejected": false,
+      "title": "The.Pitt.S01E01.720p.WEB.h264-ETHEL",
+      "tvRageId": 0,
+      "tvdbId": 448176
+    },
+    {
+      "absoluteEpisodeNumbers": [],
+      "age": 711,
+      "ageHours": 17085.0388275105,
+      "ageMinutes": 1025102.3296506316,
+      "approved": false,
+      "commentUrl": "http://127.0.0.1:18989/newznab/details/d4c6f5a7b8e9d0f1a2b3c4d5e6f7a8b9#comments",
+      "customFormatScore": -10000,
+      "customFormats": [
+        {
+          "id": 36,
+          "name": "Language not Italian"
+        }
+      ],
+      "downloadAllowed": true,
+      "downloadUrl": "http://127.0.0.1:18989/newznab/download/d4c6f5a7b8e9d0f1a2b3c4d5e6f7a8b9.nzb",
+      "episodeNumbers": [
+        1
+      ],
+      "episodeRequested": true,
+      "fullSeason": false,
+      "guid": "http://127.0.0.1:18989/newznab/details/d4c6f5a7b8e9d0f1a2b3c4d5e6f7a8b9",
+      "indexer": "Mock Newznab (Prowlarr)",
+      "indexerFlags": 0,
+      "indexerId": 20,
+      "infoUrl": "http://127.0.0.1:18989/newznab/details/d4c6f5a7b8e9d0f1a2b3c4d5e6f7a8b9",
+      "isAbsoluteNumbering": false,
+      "isDaily": false,
+      "isPossibleSpecialEpisode": false,
+      "languageWeight": 0,
+      "languages": [
+        {
+          "id": 1,
+          "name": "English"
+        }
+      ],
+      "mappedAbsoluteEpisodeNumbers": [
+        1
+      ],
+      "mappedEpisodeInfo": [
+        {
+          "absoluteEpisodeNumber": 1,
+          "episodeNumber": 1,
+          "id": 1,
+          "seasonNumber": 1,
+          "title": "7:00 A.M."
+        }
+      ],
+      "mappedEpisodeNumbers": [
+        1
+      ],
+      "mappedSeasonNumber": 1,
+      "mappedSeriesId": 1,
+      "protocol": "usenet",
+      "publishDate": "2025-01-10T05:00:00Z",
+      "quality": {
+        "quality": {
+          "id": 1,
+          "name": "SDTV",
+          "resolution": 480,
+          "source": "television"
+        },
+        "revision": {
+          "isRepack": false,
+          "real": 0,
+          "version": 1
+        }
+      },
+      "qualityWeight": 101,
+      "rejected": true,
+      "rejections": [
+        "SDTV is not wanted in profile"
+      ],
+      "releaseGroup": "mSD",
+      "releaseHash": "",
+      "releaseWeight": 4,
+      "sceneSource": false,
+      "seasonNumber": 1,
+      "seriesTitle": "The Pitt",
+      "size": 367001600,
+      "special": false,
+      "temporarilyRejected": false,
+      "title": "The.Pitt.S01E01.480p.x264-mSD",
+      "tvRageId": 0,
+      "tvdbId": 448176
+    }
+  ],
+  "recordedAt": "2026-12-23T02:02:19Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/release?episodeId=1"
+  },
+  "status": 200
+}

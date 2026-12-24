@@ -3379,6 +3379,129 @@ Asked by the maintainer on 14 December 2026 (#165, after #157).
   its next request carries them, also after a restart, and does not call
   the solver.
 
+### 21.22 How long a custom script is waited for
+
+Issue #205. Sonarr runs a *Custom Script* connection's script inside the
+event's handler and waits for it without a limit: the other notifications
+of the event, and the command that caused it, stand still until it ends,
+for ever if it does not.
+
+- **Decision.** An event waits for its script, up to 5 minutes. Past that
+  it goes on, with a warning in the log, and the script keeps running. A
+  connection runs one script at a time, its events in order. While one is
+  late the next events queue without waiting (1000 at most; more are
+  failures of the connection). A script still running after 24 hours is
+  stopped, with every program it started, and that is a failure. *Test*
+  stops it after 5 minutes.
+- **Why wait at all.** After an import the download is removed from its
+  client, files included. A script that reads
+  `sonarr_episodefile_sourcepath` finds them in Sonarr because the import
+  waits. Running every script apart, without waiting, would break those.
+- **What comes before the removal.** Each download's notifications, scripts
+  and the others, go out before that download is marked as imported at its
+  client and removed from it, in the automatic and in the manual import of
+  the three applications. Meanwhile the queue and the history already have
+  it as imported, so a stop in between leaves it to be removed at the next
+  run. *On Import Complete* is included: in Sonarr it is handled on the
+  same event as the removal (`DownloadCompletedEvent`, by
+  `NotificationService` and `DownloadEventHub`), with no order declared
+  between the two, so the safe one is taken. A file the import moved is no
+  longer at its source, in the originals too.
+- **The folder the import itself deletes.** When the files were moved and
+  nothing but samples is left (in Lidarr, no music), the import deletes the
+  download's folder where the originals do: after *On File Import* (*On
+  Release Import* in Lidarr) of every file, before `DownloadCompletedEvent`.
+  So a script finds there the subtitles or the `.nfo` on the first, and not
+  on *On Import Complete*, which Sonarr sends on that event. The one *On
+  Import Complete* that comes before is the one a manual import sends for
+  files it counts as of no tracked download. The import leaves an event at
+  that point (`FolderImported`) and the runtime decides and deletes when it
+  gets there; a stop before leaves the folder, as in the originals.
+- **Why not without a limit.** One script that hangs would stop every
+  import. The only scripts that see a difference are those that need the
+  download's files for longer than 5 minutes.
+- **No thread and no database connection is held.** The start runs on the
+  blocking pool, for a disk that does not answer; the rest is awaited.
+- **Output.** 256 KB a run is logged (standard output at Debug, standard
+  error at Error, as Sonarr), a line up to 8 KB; the rest is read and
+  dropped, with one warning. Sonarr keeps all of it in memory.
+- **Smaller differences from Sonarr.** The script's input is empty,
+  where Sonarr's never ends and a script that reads it hangs. A program
+  the script leaves in the background is not waited for. A file without
+  media info gives empty `sonarr_episodefile_mediainfo_*` variables, where
+  Sonarr fails and does not start the script. Arguments left in the
+  settings of an old connection are not passed, with a warning: Sonarr
+  refuses to save them and still passes the stored ones. Dates are always
+  written as the original writes them without a locale
+  (`12/21/2026 09:00:00`). With one it follows it: `12/21/2026 9:00:00 AM`
+  with `LANG=en_US.UTF-8` (Sonarr without the last space, Lidarr with a
+  narrow no-break one), `21.12.2026 09:00:00` with `LANG=de_DE.UTF-8`. A path that is not absolute is refused with a 400
+  that says so, and so is an empty one, where the originals answer 500.
+- **Kept as Sonarr's.** Variable names reach the script in lower case, and
+  a missing value as an empty one. An exit code other than 0 is a failure
+  in *Test* only. Manual Interaction Required for a download that matches
+  no series, and any event of a series whose original language is unknown,
+  fail before the script starts, with Sonarr's message.
+- **Radarr.** The same runner, waits, settings and test, and the same
+  differences, with the variables of Radarr's `CustomScript`. Radarr 7
+  runs on .NET 10, which starts a program without the variables whose
+  value is null, where Sonarr's .NET 6 gives them empty. So a missing
+  `radarr_movie_overview`, the `radarr_release_*` of an import Radarr did
+  not grab, and what Manual Interaction Required cannot say of a movie are
+  not set. Kept as Radarr's: Manual Interaction Required runs the script
+  also for a download that matches no movie; every other event of a movie
+  whose original language is unknown or Flemish fails before the script
+  starts, and so does Movie Added for a movie without its add options. A
+  list of movies added together stops, for a connection, at the first one
+  its script cannot start for. Health Issue says "All download clients are
+  unavailable due to failures" where Radarr 7, which lost that text, gives
+  its key, `DownloadClientStatusCheckAllClientMessage`.
+- **Prowlarr.** The same runner, limits, settings and *Test*, with the
+  variables of its own `CustomScript`. Its original runs a grab's script
+  inside the application's download request, which is answered when the
+  script ends; so does Unarr, 5 minutes at most. The original runs the
+  scripts of two requests side by side, Unarr one at a time: a grab that
+  finds its connection busy is answered without waiting, and its script
+  runs in its turn. A client that gives up does not stop the connections
+  that follow. A category of the indexer's own has no name, and is an empty
+  item of `prowlarr_release_categories`. An application's download has no
+  size and the date `0001-01-01T00:00:00Z`, which the original shifts in a
+  time zone west of Greenwich. Prowlarr runs on .NET 10 too, but none of
+  its values can be null: a missing one is empty. No event of Prowlarr's is
+  known to throw before the script starts.
+- **Lidarr.** Its settings, its test and what it makes of an exit code are
+  Sonarr's, so what is said of Sonarr holds, a missing value given as an
+  empty one included: Lidarr runs on .NET 8, which does as .NET 6. The
+  variables are its own. A grab that was not parsed and an import with no
+  release picked fail before the script starts, as in Lidarr. Two values
+  differ: `lidarr_trackfile_id` when an import writes a file's tags is the
+  file's id, where Lidarr, which has not stored it yet, gives 0; and
+  `lidarr_release_customformat` is empty, since Unarr's Lidarr matches no
+  custom format. *On Track Retag* reaches the scripts alone, and an import
+  tells it after the files are stored, before *On Release Import*.
+  An artist deleted sends *On Artist Delete*, then *On Album Delete* for
+  each of its albums; an album a metadata refresh removes sends it with its
+  files deleted, one it merges into another with its files kept. A push
+  with `"protocol": "torrent"` loses its indexer flags, as in Lidarr, but
+  not its magnet link, hash, seeders and peers, which Lidarr drops too: a
+  push of a magnet alone works.
+- **Checked against the originals.** `tests/fixtures/<app>/golden-script`
+  holds what a script received from each pinned original, event by event,
+  and `golden-script-health` the health events, which the originals send
+  only after 15 minutes. `make golden-script APP=<app>` records them;
+  `crates/unarr-api/tests/custom_script_goldens.rs` gives Unarr the same
+  requests and compares every variable. Its exceptions are the differences
+  above. Application Update was not recorded.
+- **How it is done.** `notifications/script.rs` is the part the four
+  personalities share (`run`, `Variables`, `Scripts`).
+  `notifications/custom_script.rs` has Sonarr's variables, and what the
+  four share: the settings, the test, and the variables of the health and
+  update events. Radarr's other variables are in
+  `movies/notifications/custom_script.rs`, Prowlarr's in
+  `prowlarr/notifications.rs`, Lidarr's in `music/custom_script.rs`.
+  `CustomScriptCheck` is a health check of Unarr's own: it warns when a
+  script's interpreter is not there, as in the default image.
+
 ## 22. The server outside the API, as the originals' pipeline
 
 The low rows of `docs/audit/2-http.md` left open or partial by the triage

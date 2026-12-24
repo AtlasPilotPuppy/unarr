@@ -1,0 +1,38 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_artist_genres": "Indie Rock|Post-Punk Revival|Dance-Punk|Art Rock|Alternative Dance|Alternative Rock|Post-Punk|New Wave|Rock|Indietronica|Dance-Rock|Indie Pop|Britpop|Pop",
+      "lidarr_artist_id": "27",
+      "lidarr_artist_mbid": "aa7a2827-f74b-473c-bd79-03d065835cf7",
+      "lidarr_artist_name": "Franz Ferdinand",
+      "lidarr_artist_tags": "ita|usenet-only",
+      "lidarr_artist_type": "Group",
+      "lidarr_download_client": "Mock qBittorrent",
+      "lidarr_download_client_type": "qBittorrent",
+      "lidarr_download_id": "1E80FC7CE25682AF0F763F00935EB1F31570F6C3",
+      "lidarr_eventtype": "Grab",
+      "lidarr_instancename": "Lidarr",
+      "lidarr_release_albumcount": "1",
+      "lidarr_release_albummbids": "a0ef4495-f844-4d32-956a-c46a00a409be",
+      "lidarr_release_albumoverviews": "",
+      "lidarr_release_albumreleasedates": "02/09/2018 00:00:00",
+      "lidarr_release_albumtitles": "Always Ascending",
+      "lidarr_release_customformat": "",
+      "lidarr_release_customformatscore": "0",
+      "lidarr_release_indexer": "Pushed",
+      "lidarr_release_indexerflags": "0",
+      "lidarr_release_quality": "FLAC",
+      "lidarr_release_qualityversion": "1",
+      "lidarr_release_releasegroup": "FLAC",
+      "lidarr_release_size": "300000000",
+      "lidarr_release_title": "Franz Ferdinand - Always Ascending (2018) [FLAC]"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:24:33Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

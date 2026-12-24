@@ -1,0 +1,31 @@
+{
+  "body": [
+    {
+      "radarr_applicationurl": "",
+      "radarr_eventtype": "Rename",
+      "radarr_instancename": "Radarr",
+      "radarr_movie_genres": "",
+      "radarr_movie_id": "10",
+      "radarr_movie_imdbid": "",
+      "radarr_movie_in_cinemas_date": "",
+      "radarr_movie_originallanguage": "eng",
+      "radarr_movie_path": "/movies/Backcountry (2015)",
+      "radarr_movie_physical_release_date": "",
+      "radarr_movie_tags": "ita",
+      "radarr_movie_title": "Backcountry",
+      "radarr_movie_tmdbid": "228973",
+      "radarr_movie_year": "2015",
+      "radarr_moviefile_ids": "407",
+      "radarr_moviefile_paths": "/movies/Backcountry (2015)/Backcountry (2015) {tmdb-228973} - [Bluray-1080p Proper][AAC 1.0][x264]-GRP.mkv",
+      "radarr_moviefile_previouspaths": "/movies/Backcountry (2015)/Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "radarr_moviefile_previousrelativepaths": "Backcountry (2015) {tmdb-228973} - [Bluray-1080p][AAC 1.0][x264]-GRP.mkv",
+      "radarr_moviefile_relativepaths": "Backcountry (2015) {tmdb-228973} - [Bluray-1080p Proper][AAC 1.0][x264]-GRP.mkv"
+    }
+  ],
+  "recordedAt": "2026-12-23T01:59:30Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}

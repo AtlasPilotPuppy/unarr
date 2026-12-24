@@ -1,0 +1,25 @@
+{
+  "body": [
+    {
+      "lidarr_applicationurl": "",
+      "lidarr_artist_genres": "Indie Rock|Post-Punk Revival|Dance-Punk|Art Rock|Alternative Dance|Alternative Rock|Post-Punk|New Wave|Rock|Indietronica|Dance-Rock|Indie Pop|Britpop|Pop",
+      "lidarr_artist_id": "27",
+      "lidarr_artist_mbid": "aa7a2827-f74b-473c-bd79-03d065835cf7",
+      "lidarr_artist_name": "Franz Ferdinand",
+      "lidarr_artist_path": "/music/Franz Ferdinand",
+      "lidarr_artist_tags": "ita|usenet-only",
+      "lidarr_artist_type": "Group",
+      "lidarr_eventtype": "Rename",
+      "lidarr_instancename": "Lidarr",
+      "lidarr_trackfile_ids": "43925,43926,43927,43928,43929",
+      "lidarr_trackfile_paths": "/music/Franz Ferdinand/Remixes (Unknown)/Franz Ferdinand - Remixes - 01 - The Fallen (Ruined by Justice).flac|/music/Franz Ferdinand/Always Ascending (2018)/Franz Ferdinand - Always Ascending - 01 - Always Ascending.mp3|/music/Franz Ferdinand/Always Ascending (2018)/Franz Ferdinand - Always Ascending - 02 - Lazy Boy.mp3|/music/Franz Ferdinand/Always Ascending (2018)/Franz Ferdinand - Always Ascending - 03 - Paper Cages.mp3|/music/Franz Ferdinand/Always Ascending (2018)/Franz Ferdinand - Always Ascending - 04 - Finally.mp3",
+      "lidarr_trackfile_previouspaths": "/music/Franz Ferdinand/01.flac|/music/Franz Ferdinand/track01.mp3|/music/Franz Ferdinand/track02.mp3|/music/Franz Ferdinand/track03.mp3|/music/Franz Ferdinand/track04.mp3"
+    }
+  ],
+  "recordedAt": "2026-12-23T03:24:51Z",
+  "request": {
+    "method": "SCRIPT",
+    "path": "scripts/record.py"
+  },
+  "status": 0
+}
