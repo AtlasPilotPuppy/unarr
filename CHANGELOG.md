@@ -78,6 +78,10 @@ an original (issue #9) is an entry of its own. How a version is cut:
   logs.
 - In file names, Norwegian Nynorsk is `NN`, for Sonarr too, as the originals
   name it.
+- In file names, Sonarr and Radarr name every audio and subtitle language as
+  the originals do. 121 language codes were written as they are: Kannada was
+  `[kan]` and is `[KN]`. A language without a two-letter code is in upper
+  case, `[YUE]`, and Filipino is `[FIL]`, not `[TL]`.
 - Prowlarr answers a command, tag, custom filter or app profile that does not
   exist with the original's error body and headers, and takes a `PUT` without
   an id in the path for applications, app profiles and indexer proxies too.
