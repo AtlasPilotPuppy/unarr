@@ -57,6 +57,13 @@ an original (issue #9) is an entry of its own. How a version is cut:
   database imported before this version keeps the unreadable rows.
 - Sonarr and Radarr: `history/since` answers a client that asks for a
   compressed response; the connection was dropped before the end.
+- Sonarr, Radarr and Lidarr wait two seconds between two requests to the same
+  indexer, as the originals do: a search of everything missing ran into the
+  indexer's limit. *Differs*: Unarr's own Prowlarr is not waited for, because
+  it spaces the requests itself.
+- An indexer that answers 429 is left alone for as long as its `Retry-After`
+  asks, and for an hour when it does not say. A long search goes back to it
+  when the time is over.
 - Sonarr, Radarr and Lidarr send the notifications of an import before the
   download is removed, so a script still finds the download's own files.
 - Lidarr's manual import, and Sonarr's `DownloadedEpisodesScan` for a
@@ -71,7 +78,9 @@ an original (issue #9) is an entry of its own. How a version is cut:
   Lidarr with `"protocol": "torrent"` loses them, as in the original.
 - Radarr and Lidarr refuse a system folder as the local path of a remote path
   mapping.
-- In file names, Norwegian Nynorsk is `NN`.
+- In file names, Sonarr and Radarr write every audio and subtitle language as
+  the originals do: Kannada is `[KN]`, not `[kan]`. A language without a
+  two-letter code is in upper case, `[YUE]`, and Filipino is `[FIL]`.
 - Prowlarr answers a command, tag, custom filter or app profile that does not
   exist with the original's error body and headers, and takes a `PUT` without
   an id in the path for applications, app profiles and indexer proxies too.
