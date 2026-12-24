@@ -5,6 +5,7 @@
 # Unarr
 
 [![CI](https://github.com/unarr-hq/unarr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/unarr-hq/unarr/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/unarr-hq/unarr?label=release)](https://github.com/unarr-hq/unarr/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Sonarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Fsonarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Sonarr&color=007d9e)](https://github.com/Sonarr/Sonarr/releases)
 [![Radarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Fradarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Radarr&color=9a6c00)](https://github.com/Radarr/Radarr/releases)
@@ -38,10 +39,6 @@ web UI:
 | Radarr's movies | 375 ms | 10 ms | 97 % |
 | Radarr's collections | 118 ms | 3.5 ms | 97 % |
 | A page of Radarr's history | 55 ms | 23 ms | 58 % |
-
-The latest release is
-[0.2.1](https://github.com/unarr-hq/unarr/releases/tag/v0.2.1): see
-[CHANGELOG.md](CHANGELOG.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Getting started
 
