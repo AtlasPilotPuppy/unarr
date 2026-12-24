@@ -61,7 +61,7 @@
     "supportsOnUpgrade": true,
     "tags": []
   },
-  "recordedAt": "2026-12-23T01:43:50Z",
+  "recordedAt": "2026-12-24T07:40:00Z",
   "request": {
     "body": "../../custom-script/bodies/create.json",
     "method": "POST",
