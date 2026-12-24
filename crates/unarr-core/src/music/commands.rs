@@ -76,11 +76,12 @@ pub async fn album_search(
     side: &MusicSide,
     album_ids: &[i64],
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
     let mut outcome = Outcome::default();
     for album_id in album_ids {
+        let now = clock();
         let decisions = side
             .search
             .album_search(*album_id, user_invoked, false, now)
@@ -120,12 +121,13 @@ pub async fn artist_search(
 }
 
 /// `SearchForBulkAlbums`: the albums one after the other, the one searched
-/// longest ago first.
+/// longest ago first, each at its own time (as
+/// [`crate::movies::commands::search_bulk`]).
 pub(crate) async fn search_bulk(
     side: &MusicSide,
     mut albums: Vec<store::Album>,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
     progress(format!("Performing missing search for {} albums", albums.len()));
@@ -135,6 +137,7 @@ pub(crate) async fn search_bulk(
     });
     let mut outcome = Outcome::default();
     for album in &albums {
+        let now = clock();
         let decisions = match side.search.album_search(album.id, user_invoked, false, now).await {
             Ok(d) => d,
             Err(e) => {
@@ -228,11 +231,11 @@ pub async fn missing_album_search(
     db: &Db,
     artist_id: Option<i64>,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
-    let albums = wanted(side, db, artist_id, false, now).await?;
-    search_bulk(side, albums, user_invoked, now, progress).await
+    let albums = wanted(side, db, artist_id, false, clock()).await?;
+    search_bulk(side, albums, user_invoked, clock, progress).await
 }
 
 /// `Execute(CutoffUnmetAlbumSearchCommand)`.
@@ -241,9 +244,9 @@ pub async fn cutoff_unmet_album_search(
     db: &Db,
     artist_id: Option<i64>,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
-    let albums = wanted(side, db, artist_id, true, now).await?;
-    search_bulk(side, albums, user_invoked, now, progress).await
+    let albums = wanted(side, db, artist_id, true, clock()).await?;
+    search_bulk(side, albums, user_invoked, clock, progress).await
 }

@@ -400,7 +400,10 @@ fn build_state_in(dirs: Option<&ReplayDirs>, adjust: impl FnOnce(&mut HostConfig
     };
     let logs = LogBuffer::new();
     logs.push("info", "unarr", "contract test".into(), None);
-    AppState::new(Personality::Sonarr, db, settings, runtime, logs)
+    let state = AppState::new(Personality::Sonarr, db, settings, runtime, logs);
+    // The recorded searches are replayed without the two seconds between them.
+    state.indexers().set_rate_limit(std::time::Duration::ZERO);
+    state
 }
 
 /// What a mock golden cannot hold Unarr to: the Plex refreshes around a

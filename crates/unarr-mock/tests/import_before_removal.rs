@@ -228,6 +228,7 @@ impl Stage {
     fn indexers(&self) -> IndexerService {
         let http = unarr_core::http::build(Duration::from_secs(10));
         let client = Box::leak(Box::new(IndexerClient::for_personality(http, self.app)));
+        client.set_rate_limit(Duration::ZERO);
         IndexerService::with_client(self.db.clone(), client)
     }
 

@@ -81,18 +81,20 @@ pub async fn rss_sync(
 }
 
 /// `SearchForBulkMovies`: the movies searched one after the other, the one
-/// searched longest ago first.
+/// searched longest ago first. Each at its own time: with the indexers' pace a
+/// long list takes minutes, and an indexer blocked for one comes back.
 pub(crate) async fn search_bulk(
     side: &MovieSide,
     mut movies: Vec<Movie>,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
     progress(format!("Performing search for {} movies", movies.len()));
     movies.sort_by_key(|m| m.last_search_time);
     let mut outcome = Outcome::default();
     for movie in &movies {
+        let now = clock();
         let decisions = match side.search.movie_search(movie.id, user_invoked, false, now).await {
             Ok(decisions) => decisions,
             Err(e) => {
@@ -117,9 +119,10 @@ pub async fn movies_search(
     db: &Db,
     movie_ids: &[i64],
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
+    let now = clock();
     let ids = movie_ids.to_vec();
     let (movies, delay) = db
         .call(move |conn| Ok((store::movies_by_ids(conn, &ids)?, availability_delay(conn)?)))
@@ -128,7 +131,7 @@ pub async fn movies_search(
         .into_iter()
         .filter(|m| user_invoked || (m.monitored && is_available(m, now, delay)))
         .collect();
-    search_bulk(side, movies, user_invoked, now, progress).await
+    search_bulk(side, movies, user_invoked, clock, progress).await
 }
 
 /// `AvailabilityDelay` of the indexer settings, in days.
@@ -168,11 +171,11 @@ pub async fn missing_movies_search(
     side: &MovieSide,
     db: &Db,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
     let movies = wanted_movies(side, db, |movie| movie.movie_file_id == 0).await?;
-    search_bulk(side, movies, user_invoked, now, progress).await
+    search_bulk(side, movies, user_invoked, clock, progress).await
 }
 
 /// `Execute(CutoffUnmetMoviesSearchCommand)`: every monitored movie whose
@@ -181,12 +184,12 @@ pub async fn cutoff_unmet_movies_search(
     side: &MovieSide,
     db: &Db,
     user_invoked: bool,
-    now: DateTime<Utc>,
+    clock: &(dyn Fn() -> DateTime<Utc> + Sync),
     progress: &(dyn Fn(String) + Sync),
 ) -> anyhow::Result<Outcome> {
     let below_cutoff = db.call(|conn| below_cutoff(conn)).await?;
     let movies = wanted_movies(side, db, below_cutoff).await?;
-    search_bulk(side, movies, user_invoked, now, progress).await
+    search_bulk(side, movies, user_invoked, clock, progress).await
 }
 
 /// Whether a movie's file is below the cutoff of its profile; the files

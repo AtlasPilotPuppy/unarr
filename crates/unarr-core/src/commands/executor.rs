@@ -1635,12 +1635,13 @@ impl Runtime {
     ) -> anyhow::Result<()> {
         use crate::music::commands;
         let id = model.id;
-        let now = self.now();
+        let clock = || self.now();
+        let now = clock();
         let progress = |message: String| self.progress(id, message);
         let outcome = match &model.body {
             CommandBody::RssSync => commands::rss_sync(side, &self.db, now, &progress).await?,
             CommandBody::AlbumSearch { album_ids } => {
-                commands::album_search(side, album_ids, trigger.user_invoked, now, &progress).await?
+                commands::album_search(side, album_ids, trigger.user_invoked, &clock, &progress).await?
             }
             CommandBody::ArtistSearch { artist_id } => {
                 commands::artist_search(side, *artist_id, trigger.user_invoked, now, &progress).await?
@@ -1651,7 +1652,7 @@ impl Runtime {
                     &self.db,
                     *artist_id,
                     trigger.user_invoked,
-                    now,
+                    &clock,
                     &progress,
                 )
                 .await?
@@ -1662,7 +1663,7 @@ impl Runtime {
                     &self.db,
                     *artist_id,
                     trigger.user_invoked,
-                    now,
+                    &clock,
                     &progress,
                 )
                 .await?
@@ -1954,19 +1955,21 @@ impl Runtime {
     ) -> anyhow::Result<()> {
         use crate::movies::commands;
         let id = model.id;
-        let now = self.now();
+        let clock = || self.now();
+        let now = clock();
         let progress = |message: String| self.progress(id, message);
         let outcome = match &model.body {
             CommandBody::RssSync => commands::rss_sync(side, &self.db, now, &progress).await?,
             CommandBody::MoviesSearch { movie_ids } => {
-                commands::movies_search(side, &self.db, movie_ids, trigger.user_invoked, now, &progress)
+                commands::movies_search(side, &self.db, movie_ids, trigger.user_invoked, &clock, &progress)
                     .await?
             }
             CommandBody::MissingMoviesSearch { .. } => {
-                commands::missing_movies_search(side, &self.db, trigger.user_invoked, now, &progress).await?
+                commands::missing_movies_search(side, &self.db, trigger.user_invoked, &clock, &progress)
+                    .await?
             }
             CommandBody::CutoffUnmetMoviesSearch { .. } => {
-                commands::cutoff_unmet_movies_search(side, &self.db, trigger.user_invoked, now, &progress)
+                commands::cutoff_unmet_movies_search(side, &self.db, trigger.user_invoked, &clock, &progress)
                     .await?
             }
             CommandBody::RefreshMonitoredDownloads => {
