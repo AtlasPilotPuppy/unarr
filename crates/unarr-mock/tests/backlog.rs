@@ -201,6 +201,7 @@ async fn radarr_runtime(db: &Db, clock: &Clock) -> (Arc<Runtime>, Arc<MovieDownl
         http.clone(),
         Personality::Radarr,
     )));
+    indexers.set_rate_limit(std::time::Duration::ZERO);
     let downloads = Arc::new(MovieDownloads::new(
         db.clone(),
         DownloadClientService::with_client(db.clone(), http, RADARR),
@@ -615,6 +616,7 @@ async fn a_sonarr_run_searches_a_season_once_for_all_its_missing_episodes() {
         .await
         .unwrap();
     turn_on();
+    unarr_core::indexers::shared().set_rate_limit(std::time::Duration::ZERO);
     let downloads = Arc::new(unarr_core::downloads::Downloads::new(
         db.clone(),
         DownloadClientService::new(db.clone()),
@@ -730,6 +732,7 @@ async fn a_lidarr_run_searches_released_albums_and_leaves_the_unreleased_out_of_
         http.clone(),
         Personality::Lidarr,
     )));
+    indexers.set_rate_limit(std::time::Duration::ZERO);
     let downloads = Arc::new(MusicDownloads::new(
         db.clone(),
         DownloadClientService::with_client(db.clone(), http, LIDARR),

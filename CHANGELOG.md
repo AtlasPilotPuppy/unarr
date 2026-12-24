@@ -89,6 +89,17 @@ an original (issue #9) is an entry of its own. How a version is cut:
   `PUT`, as the originals' does.
 - Lidarr's *System > Health* reports a failing connection that has only
   events of Lidarr's own on, such as *On Release Import*.
+- Sonarr, Radarr and Lidarr wait two seconds between two requests to the
+  same indexer, as the originals do. A search of everything missing sent
+  them as fast as the indexer answered, and ran into its limit (#233).
+  *Differs*: Unarr's own Prowlarr is not waited for, it spaces the requests
+  to the sites itself (`docs/DESIGN.md`, section 21.23).
+- An indexer that answers 429 is left alone for as long as its
+  `Retry-After` asks, and for an hour when it does not say: it was an hour
+  every time. A 429 that explains itself in XML counts as one too: such an
+  indexer was asked again after a minute (#233).
+- A long search with Radarr or Lidarr goes back to an indexer whose block has
+  ended meanwhile, as Sonarr's does (#233).
 
 ## 0.2.1 — 2026-12-21
 

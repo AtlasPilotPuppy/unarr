@@ -446,7 +446,10 @@ fn build_state(dirs: &ReplayDirs) -> AppState {
     runtime.media_cover_dir = dirs.root.join("MediaCover");
     let logs = LogBuffer::new();
     logs.push("info", "unarr", "contract test".into(), None);
-    AppState::new(Personality::Radarr, db, settings, runtime, logs)
+    let state = AppState::new(Personality::Radarr, db, settings, runtime, logs);
+    // The recorded searches are replayed without the two seconds between them.
+    state.indexers().set_rate_limit(std::time::Duration::ZERO);
+    state
 }
 
 async fn send(

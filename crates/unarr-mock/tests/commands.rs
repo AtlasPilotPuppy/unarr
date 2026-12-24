@@ -119,6 +119,7 @@ async fn fixture_db(mock: &Mock, clients: Vec<Provider>) -> Db {
 }
 
 async fn runtime(db: &Db, clock: &Clock) -> Arc<Runtime> {
+    unarr_core::indexers::shared().set_rate_limit(std::time::Duration::ZERO);
     let http = unarr_core::http::build(std::time::Duration::from_secs(10));
     let downloads = Arc::new(Downloads::new(
         db.clone(),

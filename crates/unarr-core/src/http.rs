@@ -304,10 +304,51 @@ fn install_crypto_provider() {
     });
 }
 
+/// `TooManyRequestsException.RetryAfter`: how long an answer asks to be left
+/// alone, in seconds or until a date. `None` without the header, and for a
+/// zero, which the originals take for its absence.
+pub fn retry_after(
+    headers: &reqwest::header::HeaderMap,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Option<chrono::Duration> {
+    let value = headers.get(reqwest::header::RETRY_AFTER)?.to_str().ok()?.trim();
+    let wait = match value.parse::<i32>() {
+        Ok(seconds) => chrono::Duration::seconds(seconds.into()),
+        Err(_) => chrono::DateTime::parse_from_rfc2822(value).ok()?.to_utc() - now,
+    };
+    Some(wait).filter(|w| !w.is_zero())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::sync::Recover;
+
+    /// The originals' reading of the header: seconds or a date, and nothing
+    /// for a zero or for what is neither.
+    #[test]
+    fn a_retry_after_is_seconds_or_a_date() {
+        use chrono::TimeZone;
+        let now = chrono::Utc.with_ymd_and_hms(2026, 12, 24, 12, 0, 0).unwrap();
+        for (value, seconds) in [
+            (Some("6"), Some(6)),
+            (Some(" 3600 "), Some(3600)),
+            (Some("Thu, 24 Dec 2026 12:01:30 GMT"), Some(90)),
+            (Some("0"), None),
+            (Some("soon"), None),
+            (None, None),
+        ] {
+            let mut headers = reqwest::header::HeaderMap::new();
+            if let Some(value) = value {
+                headers.insert(reqwest::header::RETRY_AFTER, value.parse().unwrap());
+            }
+            assert_eq!(
+                retry_after(&headers, now),
+                seconds.map(chrono::Duration::seconds),
+                "{value:?}"
+            );
+        }
+    }
 
     #[test]
     fn redacts_secret_query_values_only() {

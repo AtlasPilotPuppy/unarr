@@ -52,6 +52,7 @@ async fn rss_sync_merges_feeds_and_remembers_the_newest_release() {
         provider(2, "Torznab", "Torznab", &format!("{}/torznab", mock.url())),
     ])
     .await;
+    unarr_core::indexers::shared().set_rate_limit(std::time::Duration::ZERO);
     let service = IndexerService::new(db.clone());
 
     let releases = service.fetch_recent(Utc::now()).await.unwrap();
@@ -101,6 +102,7 @@ async fn searches_ask_every_enabled_indexer() {
         provider(2, "Torznab", "Torznab", &format!("{}/torznab", mock.url())),
     ])
     .await;
+    unarr_core::indexers::shared().set_rate_limit(std::time::Duration::ZERO);
     let service = IndexerService::new(db);
     let criteria = SearchCriteria {
         series: SeriesIds {
@@ -154,6 +156,7 @@ async fn an_unreachable_indexer_is_backed_off_and_recovers() {
     })
     .await
     .unwrap();
+    unarr_core::indexers::shared().set_rate_limit(std::time::Duration::ZERO);
     let service = IndexerService::new(db.clone());
 
     let now = Utc::now();

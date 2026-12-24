@@ -4,7 +4,7 @@
 
 use crate::sync::Recover;
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Mutex, OnceLock, RwLock};
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
@@ -21,6 +21,8 @@ use crate::Personality;
 const CAPS_TTL: Duration = Duration::from_secs(7 * 24 * 3600);
 /// The originals stop a query after this many releases.
 const MAX_RESULTS_PER_QUERY: usize = 1000;
+/// `HttpIndexerBase.RateLimit`: between two requests to one indexer.
+const RATE_LIMIT: Duration = Duration::from_secs(2);
 
 pub struct IndexerClient {
     http: reqwest::Client,
@@ -28,6 +30,9 @@ pub struct IndexerClient {
     /// Whose indexers these are: Radarr asks for movies and words its
     /// test failures its own way.
     personality: Personality,
+    /// [`RATE_LIMIT`], and when each indexer, by its id, has its last turn.
+    rate_limit: RwLock<Duration>,
+    turns: Mutex<HashMap<i64, tokio::time::Instant>>,
 }
 
 /// The process-wide client, on the shared HTTP client.
@@ -63,7 +68,36 @@ impl IndexerClient {
             http,
             caps: Mutex::new(HashMap::new()),
             personality,
+            rate_limit: RwLock::new(RATE_LIMIT),
+            turns: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// The interval between two requests to one indexer (2 seconds, as the
+    /// originals; the tests take none).
+    pub fn set_rate_limit(&self, interval: Duration) {
+        *self.rate_limit.write().recover() = interval;
+    }
+
+    /// `RateLimitService.WaitAndPulse`, by the indexer's id as the originals
+    /// key it: two indexers never wait for each other. Unarr's own Prowlarr is
+    /// not waited for: it spaces the requests to the sites itself, and answers
+    /// from its cache at once.
+    async fn wait_turn(&self, definition: &IndexerDefinition) {
+        let interval = *self.rate_limit.read().recover();
+        if interval.is_zero() || super::is_own_prowlarr(&definition.settings.api_key) {
+            return;
+        }
+        let turn = {
+            let mut turns = self.turns.lock().recover();
+            let now = tokio::time::Instant::now();
+            let turn = turns
+                .get(&definition.id)
+                .map_or(now, |last| (*last + interval).max(now));
+            turns.insert(definition.id, turn);
+            turn
+        };
+        tokio::time::sleep_until(turn).await;
     }
 
     pub fn personality(&self) -> Personality {
@@ -104,6 +138,15 @@ impl IndexerClient {
             .await
             .map_err(|e| IndexerError::from_reqwest(&e, url))?;
         let status = response.status();
+        // `HttpClient` throws on a 429 before anything reads the body: an
+        // indexer may explain its limit in XML.
+        if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+            return Err(IndexerError::Http {
+                status: status.as_u16(),
+                url: url.to_string(),
+                retry_after: crate::http::retry_after(response.headers(), Utc::now()),
+            });
+        }
         let content_type = response
             .headers()
             .get(reqwest::header::CONTENT_TYPE)
@@ -132,6 +175,7 @@ impl IndexerClient {
             return Err(IndexerError::Http {
                 status: status.as_u16(),
                 url: url.clone(),
+                retry_after: None,
             });
         }
         let caps = match parse_caps(&body, &url) {
@@ -176,6 +220,7 @@ impl IndexerClient {
                 return Err(IndexerError::Http {
                     status: status.as_u16(),
                     url: url.to_string(),
+                    retry_after: None,
                 });
             }
             let is_xml = content_type.as_deref().is_some_and(|c| c.contains("xml"));
@@ -183,6 +228,7 @@ impl IndexerClient {
                 return Err(IndexerError::Http {
                     status: status.as_u16(),
                     url: url.to_string(),
+                    retry_after: None,
                 });
             }
         }
@@ -339,6 +385,7 @@ impl IndexerClient {
             for pageable in tier {
                 let mut paged: Vec<ReleaseInfo> = Vec::new();
                 for url in pageable {
+                    self.wait_turn(definition).await;
                     let page = self.fetch_page_for(url, definition.kind, interactive).await?;
                     let page_len = page.len();
                     paged.extend(page.iter().cloned());
@@ -527,6 +574,88 @@ fn jackett_all(settings: &NewznabSettings) -> Option<ValidationFailure> {
 mod tests {
     use super::*;
 
+    fn definition(id: i64, api_key: &str, base_url: &str) -> IndexerDefinition {
+        IndexerDefinition {
+            id,
+            name: "i".into(),
+            kind: IndexerKind::Torznab,
+            settings: NewznabSettings {
+                base_url: base_url.into(),
+                api_path: "/api".into(),
+                api_key: api_key.into(),
+                categories: vec![5000],
+                ..NewznabSettings::default()
+            },
+            enable_rss: true,
+            enable_automatic_search: true,
+            enable_interactive_search: true,
+            priority: 25,
+            download_client_id: 0,
+            season_search_maximum_single_episode_age: 0,
+            tags: Vec::new(),
+        }
+    }
+
+    /// `HttpIndexerBase.RateLimit`: two seconds between two requests to one
+    /// indexer, none between two indexers, nor to Unarr's own Prowlarr.
+    #[tokio::test(start_paused = true)]
+    async fn the_requests_to_one_indexer_are_spaced() {
+        super::super::set_own_prowlarr_key(None, "own-prowlarr-of-the-pace");
+        let client = IndexerClient::new(crate::http::build(Duration::from_secs(5)));
+        let (a, b) = (definition(1, "a", ""), definition(2, "b", ""));
+        let own = definition(3, "own-prowlarr-of-the-pace", "");
+        let start = tokio::time::Instant::now();
+        client.wait_turn(&a).await;
+        client.wait_turn(&b).await;
+        for _ in 0..5 {
+            client.wait_turn(&own).await;
+        }
+        assert!(start.elapsed() < Duration::from_secs(1), "{:?}", start.elapsed());
+        client.wait_turn(&a).await;
+        client.wait_turn(&a).await;
+        let waited = start.elapsed();
+        assert!(
+            (Duration::from_secs(4)..Duration::from_secs(5)).contains(&waited),
+            "{waited:?}"
+        );
+    }
+
+    /// A 429 is a request limit whatever its body says, with the time it asks
+    /// for when it does.
+    #[tokio::test]
+    async fn a_request_limit_explained_in_xml_is_one() {
+        use axum::http::StatusCode;
+        const LIMIT: &str = r#"<?xml version="1.0" encoding="UTF-8"?><error code="429" description="Daily limit reached (25/25)"/>"#;
+        let answer = |content_type: &'static str, retry_after: Option<&'static str>| {
+            axum::routing::get(move || async move {
+                let mut headers = axum::http::HeaderMap::new();
+                headers.insert("content-type", content_type.parse().unwrap());
+                if let Some(seconds) = retry_after {
+                    headers.insert("retry-after", seconds.parse().unwrap());
+                }
+                (StatusCode::TOO_MANY_REQUESTS, headers, LIMIT)
+            })
+        };
+        let app = axum::Router::new()
+            .route("/xml", answer("application/xml", None))
+            .route("/html", answer("text/html", Some("6")));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let client = IndexerClient::new(crate::http::build(Duration::from_secs(5)));
+        for (path, retry_after) in [("xml", None), ("html", Some(chrono::Duration::seconds(6)))] {
+            let url = format!("http://{addr}/{path}");
+            assert_eq!(
+                client.fetch_page(&url, IndexerKind::Newznab).await,
+                Err(IndexerError::Http {
+                    status: 429,
+                    url,
+                    retry_after
+                })
+            );
+        }
+    }
+
     /// An interactive search tells only Unarr's own Prowlarr, by its API
     /// key: another indexer never sees a header the original does not send.
     #[tokio::test]
@@ -567,6 +696,7 @@ mod tests {
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         super::super::set_own_prowlarr_key(None, "own-prowlarr-key");
         let client = IndexerClient::new(crate::http::build(std::time::Duration::from_secs(5)));
+        client.set_rate_limit(Duration::ZERO);
         let criteria = SearchCriteria {
             series: crate::indexers::request::SeriesIds::default(),
             scene_titles: vec!["Doc".into()],
@@ -578,25 +708,7 @@ mod tests {
             ("own-prowlarr-key", false, false),
             ("someone-else", true, false),
         ] {
-            let definition = IndexerDefinition {
-                id: 1,
-                name: "i".into(),
-                kind: IndexerKind::Torznab,
-                settings: NewznabSettings {
-                    base_url: format!("http://{addr}"),
-                    api_path: "/api".into(),
-                    api_key: key.into(),
-                    categories: vec![5000],
-                    ..NewznabSettings::default()
-                },
-                enable_rss: true,
-                enable_automatic_search: true,
-                enable_interactive_search: true,
-                priority: 25,
-                download_client_id: 0,
-                season_search_maximum_single_episode_age: 0,
-                tags: Vec::new(),
-            };
+            let definition = definition(1, key, &format!("http://{addr}"));
             seen.lock().unwrap().clear();
             client.search(&definition, &criteria, interactive).await.unwrap();
             let seen = seen.lock().unwrap().clone();

@@ -143,8 +143,13 @@ pub enum IndexerError {
     UnsupportedFeed(String),
     /// `XmlException`.
     Xml(String),
-    /// `HttpException`: a non-success status.
-    Http { status: u16, url: String },
+    /// `HttpException`: a non-success status. `retry_after` is what a 429
+    /// asked for (`TooManyRequestsException`).
+    Http {
+        status: u16,
+        url: String,
+        retry_after: Option<chrono::Duration>,
+    },
     /// `HttpRequestException`: the connection failed (`Connection refused
     /// (host:port)`, `Name or service not known (host:port)`...).
     Connect(String),
@@ -173,7 +178,7 @@ impl IndexerError {
             | IndexerError::Xml(m)
             | IndexerError::Connect(m)
             | IndexerError::Timeout(m) => m.clone(),
-            IndexerError::Http { status, url } => format!(
+            IndexerError::Http { status, url, .. } => format!(
                 "HTTP request failed: [{status}:{}] [GET] at [{}]",
                 reason_phrase(*status),
                 crate::http::redact(url)
@@ -213,6 +218,7 @@ impl IndexerError {
             return IndexerError::Http {
                 status: status.as_u16(),
                 url: url.to_string(),
+                retry_after: None,
             };
         }
         IndexerError::Connect(format!("{} ({host_port})", root_cause(e)))

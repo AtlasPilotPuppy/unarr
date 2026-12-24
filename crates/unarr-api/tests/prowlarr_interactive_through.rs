@@ -165,6 +165,7 @@ async fn setup(root: &Path) -> (AppState, IndexerService, Arc<AtomicUsize>) {
         http,
         Personality::Sonarr,
     )));
+    client.set_rate_limit(std::time::Duration::ZERO);
     (state, IndexerService::with_client(sonarr, client), asked)
 }
 
