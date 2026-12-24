@@ -387,7 +387,8 @@ pub(crate) fn truncate(input: &str, formatter: Option<&str>) -> String {
     format!("{}{{ellipsis}}", head.trim_end_matches([' ', '.']))
 }
 
-/// ISO 639-2 (bibliographic or terminologic) to the upper-cased 639-1 code.
+/// ISO 639-2 (bibliographic or terminologic) to the upper-cased 639-1 code:
+/// every three-letter code that .NET's `TwoLetterISOLanguageName` shortens.
 fn two_letter_language(code: &str) -> Option<&'static str> {
     Some(match code.to_ascii_lowercase().as_str() {
         "eng" => "EN",
@@ -437,7 +438,7 @@ fn two_letter_language(code: &str) -> Option<&'static str> {
         "ben" => "BN",
         "urd" => "UR",
         "may" | "msa" => "MS",
-        "tgl" | "fil" => "TL",
+        "tgl" => "TL",
         "lat" => "LA",
         "baq" | "eus" => "EU",
         "glg" => "GL",
@@ -454,8 +455,144 @@ fn two_letter_language(code: &str) -> Option<&'static str> {
         "bur" | "mya" => "MY",
         "mao" | "mri" => "MI",
         "tib" | "bod" => "BO",
+        "aar" => "AA",
+        "abk" => "AB",
+        "aka" => "AK",
+        "amh" => "AM",
+        "arg" => "AN",
+        "asm" => "AS",
+        "ava" => "AV",
+        "ave" => "AE",
+        "aym" => "AY",
+        "aze" => "AZ",
+        "bak" => "BA",
+        "bam" => "BM",
+        "bel" => "BE",
+        "bis" => "BI",
+        "bre" => "BR",
+        "cha" => "CH",
+        "che" => "CE",
+        "chu" => "CU",
+        "chv" => "CV",
+        "cor" => "KW",
+        "cos" => "CO",
+        "cre" => "CR",
+        "div" => "DV",
+        "dzo" => "DZ",
+        "epo" => "EO",
+        "ewe" => "EE",
+        "fao" => "FO",
+        "fij" => "FJ",
+        "fry" => "FY",
+        "ful" => "FF",
+        "gla" => "GD",
+        "glv" => "GV",
+        "grn" => "GN",
+        "guj" => "GU",
+        "hat" => "HT",
+        "hau" => "HA",
+        "her" => "HZ",
+        "hmo" => "HO",
+        "ibo" => "IG",
+        "ido" => "IO",
+        "iii" => "II",
+        "iku" => "IU",
+        "ile" => "IE",
+        "ina" => "IA",
+        "ipk" => "IK",
+        "jav" => "JV",
+        "jaw" => "JW",
+        "kal" => "KL",
+        "kan" => "KN",
+        "kas" => "KS",
+        "kau" => "KR",
+        "kaz" => "KK",
+        "khm" => "KM",
+        "kik" => "KI",
+        "kin" => "RW",
+        "kir" => "KY",
+        "kom" => "KV",
+        "kon" => "KG",
+        "kua" => "KJ",
+        "kur" => "KU",
+        "lao" => "LO",
+        "lim" => "LI",
+        "lin" => "LN",
+        "ltz" => "LB",
+        "lub" => "LU",
+        "lug" => "LG",
+        "mah" => "MH",
+        "mar" => "MR",
+        "mlg" => "MG",
+        "mlt" => "MT",
+        "mol" => "MO",
+        "nau" => "NA",
+        "nav" => "NV",
+        "nbl" => "NR",
+        "nde" => "ND",
+        "ndo" => "NG",
+        "nep" => "NE",
+        "nya" => "NY",
+        "oci" => "OC",
+        "oji" => "OJ",
+        "ori" => "OR",
+        "orm" => "OM",
+        "oss" => "OS",
+        "pan" => "PA",
+        "pli" => "PI",
+        "pus" => "PS",
+        "que" => "QU",
+        "roh" => "RM",
+        "run" => "RN",
+        "sag" => "SG",
+        "san" => "SA",
+        "sin" => "SI",
+        "sme" => "SE",
+        "smo" => "SM",
+        "sna" => "SN",
+        "snd" => "SD",
+        "som" => "SO",
+        "sot" => "ST",
+        "srd" => "SC",
+        "ssw" => "SS",
+        "sun" => "SU",
+        "tah" => "TY",
+        "tat" => "TT",
+        "tgk" => "TG",
+        "tir" => "TI",
+        "ton" => "TO",
+        "tsn" => "TN",
+        "tso" => "TS",
+        "tuk" => "TK",
+        "twi" => "TW",
+        "uig" => "UG",
+        "uzb" => "UZ",
+        "ven" => "VE",
+        "vol" => "VO",
+        "wln" => "WA",
+        "wol" => "WO",
+        "xho" => "XH",
+        "yid" => "YI",
+        "yor" => "YO",
+        "zha" => "ZA",
+        "zul" => "ZU",
         _ => return None,
     })
+}
+
+/// What `GetLanguagesToken` writes for a code, `new CultureInfo(code)
+/// .TwoLetterISOLanguageName` in upper case: the 639-1 code of a language that
+/// has one, the code itself for one that has none (`yue`, `fil`). A code .NET
+/// makes no culture of stays as it is.
+fn language_token(code: &str) -> String {
+    let language = code.split(['-', '_']).next().unwrap_or(code);
+    if let Some(two) = two_letter_language(language) {
+        return two.to_string();
+    }
+    if (2..=8).contains(&language.len()) && language.bytes().all(|b| b.is_ascii_alphabetic()) {
+        return language.to_ascii_uppercase();
+    }
+    code.to_string()
 }
 
 fn languages_token(codes: &[String], filter: Option<&str>, skip_english_only: bool, quoted: bool) -> String {
@@ -463,11 +600,7 @@ fn languages_token(codes: &[String], filter: Option<&str>, skip_english_only: bo
         .iter()
         .map(|s| s.trim())
         .filter(|s| !s.is_empty() && *s != "und")
-        .map(|s| {
-            two_letter_language(s)
-                .map(str::to_string)
-                .unwrap_or_else(|| s.to_string())
-        })
+        .map(language_token)
         .collect();
     tokens.dedup_by(|a, b| a == b);
     let mut distinct: Vec<String> = Vec::new();
@@ -1540,9 +1673,27 @@ mod tests {
             ("dut", "[NL]"),
             // .NET's culture of `nno`, at Sonarr's pin as at Radarr's.
             ("nno", "[NN]"),
-            // Sonarr's map has no Moldavian at its pin: the code stays
-            // as it is, as before.
-            ("mol", "[mol]"),
+            // Sonarr's map has no Moldavian at its pin: .NET's own code.
+            ("mol", "[MO]"),
+            // Languages further down ISO 639-1, as .NET names them.
+            ("kan", "[KN]"),
+            ("mar", "[MR]"),
+            ("pan", "[PA]"),
+            ("kaz", "[KK]"),
+            ("amh", "[AM]"),
+            ("khm", "[KM]"),
+            ("ltz", "[LB]"),
+            ("div", "[DV]"),
+            ("ton", "[TO]"),
+            // No two-letter code: the three letters, upper case.
+            ("fil", "[FIL]"),
+            ("yue", "[YUE]"),
+            ("mul", "[MUL]"),
+            // A two-letter code, a region, and what is no culture.
+            ("en", "[EN]"),
+            ("pt-br", "[PT]"),
+            ("en_US", "[EN]"),
+            ("n/a", "[n/a]"),
         ] {
             assert_eq!(
                 languages_token(&[code.to_string()], None, false, true),
