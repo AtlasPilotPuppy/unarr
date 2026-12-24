@@ -1,6 +1,6 @@
 {
   "body": null,
-  "recordedAt": "2026-12-23T01:59:56Z",
+  "recordedAt": "2026-12-24T07:39:27Z",
   "request": {
     "method": "DELETE",
     "path": "/api/v3/movie/16?deleteFiles=false"

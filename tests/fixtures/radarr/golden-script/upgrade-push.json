@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 42,
-      "ageHours": 1022.9818240188611,
-      "ageMinutes": 61378.90944114333,
+      "age": 43,
+      "ageHours": 1052.6406458956112,
+      "ageMinutes": 63158.43875374167,
       "approved": true,
       "customFormatScore": 0,
       "customFormats": [],
@@ -59,7 +59,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-12-23T01:58:54Z",
+  "recordedAt": "2026-12-24T07:38:26Z",
   "request": {
     "body": "../golden/bodies/import-push-upgrade.json",
     "method": "POST",

@@ -196,7 +196,7 @@
     "removeFailedDownloads": true,
     "tags": []
   },
-  "recordedAt": "2026-12-23T01:58:32Z",
+  "recordedAt": "2026-12-24T07:38:03Z",
   "request": {
     "body": "../golden/bodies/downloadclient-create-sabnzbd.json",
     "method": "POST",

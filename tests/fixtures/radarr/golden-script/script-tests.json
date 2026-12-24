@@ -11,7 +11,7 @@
       "radarr_instancename": "Radarr"
     }
   ],
-  "recordedAt": "2026-12-23T01:58:31Z",
+  "recordedAt": "2026-12-24T07:38:03Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

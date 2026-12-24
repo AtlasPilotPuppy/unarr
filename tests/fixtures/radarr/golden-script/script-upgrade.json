@@ -73,7 +73,7 @@
       "radarr_release_title": "Candyman.1992.iTA.ENG.1080p.BluRay.x264-MIRCrew"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:14Z",
+  "recordedAt": "2026-12-24T07:38:46Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

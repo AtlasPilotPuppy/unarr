@@ -7,7 +7,7 @@
       "monitor": "movieOnly",
       "searchForMovie": false
     },
-    "added": "2026-12-23T01:59:33Z",
+    "added": "2026-12-24T07:39:05Z",
     "alternateTitles": [],
     "certification": "PG-13",
     "cleanTitle": "dune",
@@ -133,7 +133,7 @@
     "year": 2021,
     "youTubeTrailerId": "w0HgHet0sxg"
   },
-  "recordedAt": "2026-12-23T01:59:33Z",
+  "recordedAt": "2026-12-24T07:39:05Z",
   "request": {
     "body": "../golden-notifications/bodies/movie-add.json",
     "method": "POST",
