@@ -12,7 +12,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -38,7 +38,7 @@
                 "value": "```/movies/Last Night in Soho (2021)/Last Night in Soho (2021) {tmdb-576845} - [Bluray-1080p][AAC 1.0][x264]-MIRCrew.mkv```"
               }
             ],
-            "timestamp": "2026-11-23T17:49:35.1430837Z",
+            "timestamp": "2026-12-21T20:09:39.6682741Z",
             "title": "Last Night in Soho (2021)",
             "url": "https://www.themoviedb.org/movie/576845"
           }
@@ -94,7 +94,7 @@
           "year": 2021
         },
         "movieFile": {
-          "dateAdded": "2026-11-23T17:49:23.0287403Z",
+          "dateAdded": "2026-12-21T20:09:27.6075112Z",
           "id": 411,
           "indexerFlags": "G_Freeleech",
           "languages": [
@@ -149,7 +149,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -165,7 +165,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -181,13 +181,13 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918",
+        "X-Plex-Version": "7.1.2.11103",
         "path": "/media/movies/Last Night in Soho (2021)"
       },
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-11-23T17:49:47Z",
+  "recordedAt": "2026-12-21T20:09:51Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

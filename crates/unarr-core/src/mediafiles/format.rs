@@ -225,8 +225,15 @@ fn scene_name_match(scene_name: Option<&str>, tokens: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-/// `FormatVideoCodec`.
-pub fn video_codec(format: Option<&str>, codec_id: &str, scene_name: Option<&str>) -> Option<String> {
+/// `FormatVideoCodec` of `personality`'s original: Radarr's knows VVC
+/// (H.266) from 7.1 on; Sonarr's, at its pin, gives VVC's format as it is.
+pub fn video_codec(
+    personality: crate::Personality,
+    format: Option<&str>,
+    codec_id: &str,
+    scene_name: Option<&str>,
+) -> Option<String> {
+    let vvc = personality == crate::Personality::Radarr;
     let format = format?;
     let result = format.trim();
     if result.is_empty() {
@@ -237,6 +244,8 @@ pub fn video_codec(format: Option<&str>, codec_id: &str, scene_name: Option<&str
         "h264" => scene_name_match(scene_name, &["AVC", "x264", "h264"]),
         _ if codec_id == "x265" => "x265".to_string(),
         "hevc" => scene_name_match(scene_name, &["HEVC", "x265", "h265"]),
+        _ if vvc && codec_id == "x266" => "x266".to_string(),
+        "vvc" if vvc => scene_name_match(scene_name, &["VVC", "x266", "h266"]),
         "mpeg2video" => "MPEG2".to_string(),
         "mpeg1video" => "MPEG".to_string(),
         f if f == "mpeg4" || f.contains("msmpeg4") => match codec_id {
@@ -328,6 +337,7 @@ pub fn naming_media_info(
     let hdr = str(raw, "videoHdrFormat").unwrap_or("none");
     NamingMediaInfo {
         video_codec: video_codec(
+            personality,
             str(raw, "videoFormat"),
             str(raw, "videoCodecID").unwrap_or(""),
             scene_name,
@@ -347,6 +357,32 @@ pub fn naming_media_info(
 mod tests {
     use super::*;
 
+    /// `FormatVideoCodecFixture`'s VVC cases (Radarr 7.1); Sonarr's
+    /// original, at its pin, gives the format as it is.
+    #[test]
+    fn radarr_names_vvc_and_sonarr_keeps_the_format() {
+        use crate::Personality::{Radarr, Sonarr};
+        for (codec_id, scene, expected) in [
+            ("", "", "h266"),
+            ("", "Droned.S01E02.1080p.WEB-DL.DD5.1.VVC-NTb", "VVC"),
+            ("", "Droned.S01E02.1080p.WEB-DL.DD5.1.H266-NTb", "h266"),
+            ("x266", "Droned.S01E02.1080p.WEB-DL.DD5.1.H266-NTb", "x266"),
+            ("x266", "Some.Video.S01E01.h266", "x266"),
+            ("", "Some.Video.S01E01.x266", "x266"),
+            ("", "Some.Video.S01E01", "h266"),
+        ] {
+            assert_eq!(
+                video_codec(Radarr, Some("vvc"), codec_id, Some(scene)).as_deref(),
+                Some(expected),
+                "{codec_id} {scene}"
+            );
+            assert_eq!(
+                video_codec(Sonarr, Some("vvc"), codec_id, Some(scene)).as_deref(),
+                Some("vvc")
+            );
+        }
+    }
+
     #[test]
     fn formats_like_the_originals() {
         assert_eq!(format_runtime("00:11:00.0210000"), "11:00");
@@ -356,13 +392,28 @@ mod tests {
             audio_codec(Some("dts"), "", "DTS-HD MA").as_deref(),
             Some("DTS-HD MA")
         );
-        assert_eq!(video_codec(Some("h264"), "x264", None).as_deref(), Some("x264"));
         assert_eq!(
-            video_codec(Some("h264"), "", Some("Show.S01E01.1080p.WEB.H264-GRP")).as_deref(),
+            video_codec(crate::Personality::Sonarr, Some("h264"), "x264", None).as_deref(),
+            Some("x264")
+        );
+        assert_eq!(
+            video_codec(
+                crate::Personality::Sonarr,
+                Some("h264"),
+                "",
+                Some("Show.S01E01.1080p.WEB.H264-GRP")
+            )
+            .as_deref(),
             Some("h264")
         );
         assert_eq!(
-            video_codec(Some("hevc"), "", Some("Show.S01E01.1080p.WEB.x265-GRP")).as_deref(),
+            video_codec(
+                crate::Personality::Sonarr,
+                Some("hevc"),
+                "",
+                Some("Show.S01E01.1080p.WEB.x265-GRP")
+            )
+            .as_deref(),
             Some("x265")
         );
         let raw = serde_json::json!({"audioChannelPositions": "5.1", "audioChannels": 6});

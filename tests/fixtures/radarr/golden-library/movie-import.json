@@ -8,7 +8,7 @@
         "monitor": "movieOnly",
         "searchForMovie": false
       },
-      "added": "2026-12-02T19:12:34Z",
+      "added": "2026-12-21T19:58:33Z",
       "alternateTitles": [
         {
           "movieMetadataId": 0,
@@ -195,7 +195,7 @@
         "monitor": "none",
         "searchForMovie": false
       },
-      "added": "2026-12-02T19:12:34Z",
+      "added": "2026-12-21T19:58:33Z",
       "alternateTitles": [
         {
           "movieMetadataId": 0,
@@ -346,7 +346,7 @@
       "youTubeTrailerId": "OiTiKOy59o4"
     }
   ],
-  "recordedAt": "2026-12-02T19:12:34Z",
+  "recordedAt": "2026-12-21T19:58:33Z",
   "request": {
     "body": "bodies/movie-import.json",
     "method": "POST",

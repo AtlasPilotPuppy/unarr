@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 44,
-      "ageHours": 1062.976194355361,
-      "ageMinutes": 63778.571661581664,
+      "age": 45,
+      "ageHours": 1092.6350108817778,
+      "ageMinutes": 65558.10065323,
       "approved": true,
       "customFormatScore": 0,
       "customFormats": [
@@ -68,7 +68,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-12-23T01:58:34Z",
+  "recordedAt": "2026-12-24T07:38:06Z",
   "request": {
     "body": "bodies/push.json",
     "method": "POST",

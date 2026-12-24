@@ -245,11 +245,6 @@ pub fn scan(
             store::get_movie(conn, movie2.id)?,
         ))
     })?;
-    for e in &cleanup_events {
-        if let MovieImportEvent::FileDeleted(deleted) = e {
-            deletion::clean_folders(&env.config, deleted);
-        }
-    }
     events.0.extend(cleanup_events);
     // The movie as the cleanup left it: no longer pointing at a file gone.
     let movie = fresh.as_ref().unwrap_or(movie);
@@ -287,8 +282,7 @@ pub fn scan(
             Ok(())
         })?;
     }
-    let possible_extra_files = filter_paths(&movie.path, &non_video_files(&movie.path, true), true);
-    // `RemoveEmptyMovieFolder`.
+    // `RemoveEmptyMovieFolder`, then the extras of a folder still there.
     if env.config.delete_empty_folders {
         transfer::remove_empty_subfolders(Path::new(&movie.path));
         if transfer::folder_empty(Path::new(&movie.path)) {
@@ -297,6 +291,11 @@ pub fn scan(
             }
         }
     }
+    let possible_extra_files = if Path::new(&movie.path).is_dir() {
+        filter_paths(&movie.path, &non_video_files(&movie.path, true), true)
+    } else {
+        Vec::new()
+    };
     tracing::info!("Completed scanning disk for {title}");
     events.push(MovieImportEvent::Scanned {
         movie_id: movie.id,
@@ -310,6 +309,129 @@ mod tests {
     use super::media_info_is_stale;
     use crate::mediafiles::mediainfo;
     use serde_json::json;
+
+    mod scan_fixture {
+        //! `ScanFixture`'s scans of a movie whose folder goes during the
+        //! scan, over a library in a temporary directory.
+
+        use std::path::{Path, PathBuf};
+
+        use chrono::Utc;
+
+        use super::super::*;
+        use crate::movies::decision::testing;
+        use crate::Personality;
+
+        struct Library {
+            root: PathBuf,
+            db: Db,
+            movie: Movie,
+        }
+
+        impl Drop for Library {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.root);
+            }
+        }
+
+        /// `Movie Title (2022)` under `Movies`, with a file row whose file
+        /// is not on disk when `with_missing_file`.
+        fn library(test: &str, with_missing_file: bool) -> Library {
+            let root = std::env::temp_dir().join(format!("unarr-movie-scan-{}-{test}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&root);
+            let mut movie = testing::movie(1, "Movie Title", 2022);
+            movie.path = root
+                .join("Movies")
+                .join("Movie Title (2022)")
+                .to_string_lossy()
+                .into_owned();
+            std::fs::create_dir_all(&movie.path).unwrap();
+            let db = Db::open_in_memory_for(Personality::Radarr).unwrap();
+            let file = MovieFile {
+                id: 10,
+                movie_id: 1,
+                relative_path: "Movie Title (2022).mkv".to_string(),
+                original_file_path: None,
+                size: 5,
+                date_added: Utc::now(),
+                scene_name: None,
+                release_group: None,
+                edition: None,
+                quality: testing::quality(7, 1),
+                languages: vec![1],
+                media_info: None,
+                indexer_flags: 0,
+            };
+            if with_missing_file {
+                movie.movie_file_id = file.id;
+            }
+            let movie2 = movie.clone();
+            db.call_blocking(move |conn| {
+                store::insert_metadata(conn, &movie2.metadata)?;
+                store::insert_movie(conn, &movie2)?;
+                if with_missing_file {
+                    store::insert_movie_file(conn, &file)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+            Library { root, db, movie }
+        }
+
+        fn scan_with_delete_empty_folders(lib: &Library) -> MovieEvents {
+            let now = Utc::now();
+            let mut env = lib
+                .db
+                .call_blocking(move |conn| MovieEnvironment::load(conn, now))
+                .unwrap();
+            env.config.delete_empty_folders = true;
+            scan(&lib.db, &env, &lib.movie, now, &mut |_| {}).unwrap()
+        }
+
+        fn scanned(events: &MovieEvents) -> Vec<&Vec<String>> {
+            events
+                .0
+                .iter()
+                .filter_map(|e| match e {
+                    MovieImportEvent::Scanned {
+                        possible_extra_files, ..
+                    } => Some(possible_extra_files),
+                    _ => None,
+                })
+                .collect()
+        }
+
+        /// The file found missing goes from the library, its folder is
+        /// left to the end of the scan, and the scan completes.
+        #[test]
+        fn should_complete_scan_if_movie_folder_is_removed_while_cleaning_media_files() {
+            let lib = library("cleaning", true);
+            let events = scan_with_delete_empty_folders(&lib);
+            assert!(events
+                .0
+                .iter()
+                .any(|e| matches!(e, MovieImportEvent::FileDeleted(_))));
+            let movie_id = lib.movie.id;
+            let files = lib
+                .db
+                .call_blocking(move |conn| store::movie_files_of(conn, movie_id))
+                .unwrap();
+            assert!(files.is_empty());
+            assert_eq!(scanned(&events), [&Vec::<String>::new()]);
+            assert!(!Path::new(&lib.movie.path).exists());
+        }
+
+        /// The empty movie folder goes before the extras are listed, and
+        /// none are.
+        #[test]
+        fn should_not_scan_for_extra_files_after_deleting_empty_movie_folder() {
+            let lib = library("extras", false);
+            std::fs::create_dir_all(Path::new(&lib.movie.path).join("Extras")).unwrap();
+            let events = scan_with_delete_empty_folders(&lib);
+            assert!(!Path::new(&lib.movie.path).exists());
+            assert_eq!(scanned(&events), [&Vec::<String>::new()]);
+        }
+    }
 
     #[test]
     fn files_without_media_info_or_with_an_old_one_are_probed_again() {

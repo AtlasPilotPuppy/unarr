@@ -785,7 +785,7 @@ fn manual_interaction_gives_the_originals_variables() {
 fn the_settings_are_refused_in_the_originals_words() {
     let failures = |path: &str, arguments: &str| {
         custom_script::Settings::from_value(&json!({"path": path, "arguments": arguments}))
-            .validate()
+            .validate(crate::Personality::Sonarr)
             .into_iter()
             .map(|f| (f.property_name, f.error_message))
             .collect::<Vec<_>>()
@@ -814,7 +814,9 @@ fn the_settings_are_refused_in_the_originals_words() {
     );
     // No settings at all.
     assert_eq!(
-        custom_script::Settings::from_value(&Value::Null).validate().len(),
+        custom_script::Settings::from_value(&Value::Null)
+            .validate(crate::Personality::Sonarr)
+            .len(),
         1
     );
 }

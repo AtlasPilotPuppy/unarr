@@ -1,6 +1,6 @@
 {
   "body": [],
-  "recordedAt": "2026-11-23T17:48:58Z",
+  "recordedAt": "2026-12-21T20:09:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/rename?movieId=20"

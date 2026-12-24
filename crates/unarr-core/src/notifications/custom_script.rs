@@ -51,8 +51,8 @@ impl Settings {
 
     /// `CustomScriptSettingsValidator`. An invalid path is said to be one
     /// and no more: the original goes on to compare it with the system
-    /// folders, which throws on such a path.
-    pub fn validate(&self) -> Vec<ValidationFailure> {
+    /// folders, which throws on such a path. Those are `personality`'s.
+    pub fn validate(&self, personality: crate::Personality) -> Vec<ValidationFailure> {
         let mut failures = Vec::new();
         let path = &self.path;
         if !path.starts_with('/') || path.contains('\0') {
@@ -61,7 +61,7 @@ impl Settings {
                 &format!("Invalid Path: '{path}'"),
                 path.as_str().into(),
             ));
-        } else if let Some((_, system)) = system_folder_of(path) {
+        } else if let Some((_, system)) = system_folder_of(personality, path) {
             failures.push(ValidationFailure::setting(
                 "Path",
                 &format!("Must not be a descendant of '{system}'"),
@@ -324,6 +324,7 @@ pub(crate) fn set_media_info(
         "VideoCodec",
         raw.and_then(|r| {
             format::video_codec(
+                personality,
                 format::str(r, "videoFormat"),
                 format::str(r, "videoCodecID").unwrap_or(""),
                 None,

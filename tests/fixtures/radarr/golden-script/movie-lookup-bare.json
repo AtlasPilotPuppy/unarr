@@ -154,7 +154,7 @@
     "year": 2017,
     "youTubeTrailerId": "geFtxCSz8xI"
   },
-  "recordedAt": "2026-12-23T01:59:38Z",
+  "recordedAt": "2026-12-24T07:39:10Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/lookup/tmdb?tmdbId=335984"

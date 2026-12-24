@@ -22,7 +22,7 @@
           "releaseGroup": "MeM",
           "size": "177860"
         },
-        "date": "2026-11-23T17:46:22Z",
+        "date": "2026-12-21T20:06:27Z",
         "downloadId": "SABnzbd_nzo_mock6",
         "eventType": "downloadFolderImported",
         "id": 1022,
@@ -173,7 +173,7 @@
           "releaseGroup": "MeM",
           "size": "119980"
         },
-        "date": "2026-11-23T17:46:10Z",
+        "date": "2026-12-21T20:06:15Z",
         "downloadId": "SABnzbd_nzo_mock7",
         "eventType": "downloadFolderImported",
         "id": 1021,
@@ -310,9 +310,9 @@
           }
         ],
         "data": {
-          "age": "13",
-          "ageHours": "319.7660948087778",
-          "ageMinutes": "19185.965688661665",
+          "age": "41",
+          "ageHours": "994.1007429188334",
+          "ageMinutes": "59646.04457526333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -331,7 +331,7 @@
           "size": "6979321856",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:57Z",
+        "date": "2026-12-21T20:06:02Z",
         "downloadId": "SABnzbd_nzo_mock7",
         "eventType": "grabbed",
         "id": 1020,
@@ -472,9 +472,9 @@
           }
         ],
         "data": {
-          "age": "13",
-          "ageHours": "321.76554002791664",
-          "ageMinutes": "19305.93240180833",
+          "age": "41",
+          "ageHours": "996.1001849480556",
+          "ageMinutes": "59766.011096986666",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -493,7 +493,7 @@
           "size": "7516192768",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:55Z",
+        "date": "2026-12-21T20:06:00Z",
         "downloadId": "SABnzbd_nzo_mock6",
         "eventType": "grabbed",
         "id": 1019,
@@ -638,9 +638,9 @@
           }
         ],
         "data": {
-          "age": "14",
-          "ageHours": "355.08165045752776",
-          "ageMinutes": "21304.89902758",
+          "age": "42",
+          "ageHours": "1029.4162986291112",
+          "ageMinutes": "61764.97791789333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -659,7 +659,7 @@
           "size": "5153960755",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:53Z",
+        "date": "2026-12-21T20:05:58Z",
         "downloadId": "SABnzbd_nzo_mock5",
         "eventType": "grabbed",
         "id": 1018,
@@ -805,7 +805,7 @@
           "releaseGroup": null,
           "size": "8740258447"
         },
-        "date": "2026-11-23T17:45:43Z",
+        "date": "2026-12-21T20:05:48Z",
         "downloadId": "1b8ad8ff9ba6433c97e543891cd70007a83e38a4",
         "eventType": "downloadFailed",
         "id": 1017,
@@ -867,7 +867,7 @@
             "time paradox",
             "time travel"
           ],
-          "lastSearchTime": "2026-11-23T17:45:45Z",
+          "lastSearchTime": "2026-12-21T20:05:50Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 404,
@@ -946,9 +946,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "332.25941501983334",
-          "ageMinutes": "19935.564901306665",
+          "age": "41",
+          "ageHours": "1006.5940655554444",
+          "ageMinutes": "60395.643933445",
           "customFormatScore": "0",
           "downloadClient": "Transmission",
           "downloadClientName": "Mock Transmission",
@@ -968,7 +968,7 @@
           "tmdbId": "0",
           "torrentInfoHash": "7e59b884110362736e39ead456edcbdac5ef0fe6"
         },
-        "date": "2026-11-23T17:45:33Z",
+        "date": "2026-12-21T20:05:38Z",
         "downloadId": "B133034E90669E52E3BA3460A651D3545769CB85",
         "eventType": "grabbed",
         "id": 1016,
@@ -1031,7 +1031,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-11-23T17:45:31Z",
+          "lastSearchTime": "2026-12-21T20:05:36Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -1117,7 +1117,7 @@
           "releaseGroup": "MIRCrew",
           "size": "768000"
         },
-        "date": "2026-11-23T17:45:31Z",
+        "date": "2026-12-21T20:05:36Z",
         "downloadId": "SABnzbd_nzo_mock3",
         "eventType": "downloadFailed",
         "id": 1015,
@@ -1180,7 +1180,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-11-23T17:45:31Z",
+          "lastSearchTime": "2026-12-21T20:05:36Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -1259,9 +1259,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "332.51823643613886",
-          "ageMinutes": "19951.094186331666",
+          "age": "41",
+          "ageHours": "1006.8529017276667",
+          "ageMinutes": "60411.174103808335",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -1280,7 +1280,7 @@
           "size": "7945689497",
           "tmdbId": "840430"
         },
-        "date": "2026-11-23T17:45:05Z",
+        "date": "2026-12-21T20:05:10Z",
         "downloadId": "SABnzbd_nzo_mock3",
         "eventType": "grabbed",
         "id": 1014,
@@ -1343,7 +1343,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-11-23T17:45:31Z",
+          "lastSearchTime": "2026-12-21T20:05:36Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -1422,9 +1422,9 @@
         "customFormatScore": 0,
         "customFormats": [],
         "data": {
-          "age": "13",
-          "ageHours": "334.66489657513887",
-          "ageMinutes": "20079.893794656666",
+          "age": "42",
+          "ageHours": "1008.9995606798333",
+          "ageMinutes": "60539.973640883334",
           "customFormatScore": "0",
           "downloadClient": "qBittorrent",
           "downloadClientName": "Mock qBittorrent",
@@ -1444,7 +1444,7 @@
           "tmdbId": "0",
           "torrentInfoHash": "d0c1309e36cdb92c5d7b4abfd794f9bdff969920"
         },
-        "date": "2026-11-23T17:44:53Z",
+        "date": "2026-12-21T20:04:58Z",
         "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
         "eventType": "grabbed",
         "id": 1013,
@@ -1586,7 +1586,7 @@
     "sortKey": "date",
     "totalRecords": 683
   },
-  "recordedAt": "2026-11-23T17:46:58Z",
+  "recordedAt": "2026-12-21T20:07:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=10&sortKey=date&sortDirection=descending&includeMovie=true"

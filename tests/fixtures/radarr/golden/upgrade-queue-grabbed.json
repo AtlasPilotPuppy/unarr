@@ -1,13 +1,13 @@
 {
   "body": [
     {
-      "added": "2026-11-23T17:46:58Z",
+      "added": "2026-12-21T20:07:03Z",
       "customFormatScore": 0,
       "customFormats": [],
       "downloadClient": "Mock SABnzbd",
       "downloadClientHasPostImportCategory": false,
       "downloadId": "SABnzbd_nzo_mock8",
-      "estimatedCompletionTime": "2026-11-23T17:57:03Z",
+      "estimatedCompletionTime": "2026-12-21T20:17:08Z",
       "id": 40473848,
       "indexer": "Mock Newznab (Prowlarr)",
       "languages": [
@@ -46,7 +46,7 @@
       "trackedDownloadStatus": "ok"
     }
   ],
-  "recordedAt": "2026-11-23T17:47:10Z",
+  "recordedAt": "2026-12-21T20:07:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/queue/details?movieId=20"

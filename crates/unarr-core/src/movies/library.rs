@@ -371,13 +371,15 @@ pub fn path_rules(
             }
             // The last system folder tried stays in the message's
             // arguments; the one that matched is the one it names.
-            Ok(system_folder_of(path).map(|(relationship, system)| {
-                with_path(
-                    "SystemFolderValidator",
-                    format!("Path '{path}' is {relationship} system folder {system}"),
-                    vec![("systemFolder", system), ("relationship", relationship)],
-                )
-            }))
+            Ok(
+                system_folder_of(crate::Personality::Radarr, path).map(|(relationship, system)| {
+                    with_path(
+                        "SystemFolderValidator",
+                        format!("Path '{path}' is {relationship} system folder {system}"),
+                        vec![("systemFolder", system), ("relationship", relationship)],
+                    )
+                }),
+            )
         }
     }
 }

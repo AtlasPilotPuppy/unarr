@@ -881,6 +881,17 @@ fn the_settings_are_checked() {
             .collect::<Vec<_>>()
     };
     assert_eq!(failures(json!({"path": "/config/on import.sh"})), []);
+    assert_eq!(failures(json!({"path": "/usr/local/on import.sh"})), []);
+    // Radarr's own system folders, from 7.1 on.
+    for folder in ["/usr/sbin", "/usr/local/bin", "/usr/local/sbin"] {
+        assert_eq!(
+            failures(json!({"path": format!("{folder}/on import.sh")})),
+            [(
+                "Path".to_string(),
+                format!("Must not be a descendant of '{folder}'")
+            )]
+        );
+    }
     assert_eq!(
         failures(json!({"path": "/bin/sh", "arguments": "-v"})),
         [

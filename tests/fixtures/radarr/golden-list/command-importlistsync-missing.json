@@ -16,14 +16,14 @@
     "id": 472965,
     "name": "ImportListSync",
     "priority": "normal",
-    "queued": "2026-11-23T17:58:06Z",
+    "queued": "2026-12-21T13:29:44Z",
     "result": "unknown",
     "sendUpdatesToClient": true,
     "status": "queued",
     "trigger": "manual",
     "updateScheduledTask": false
   },
-  "recordedAt": "2026-11-23T17:58:06Z",
+  "recordedAt": "2026-12-21T13:29:44Z",
   "request": {
     "body": "bodies/command-importlistsync-missing.json",
     "method": "POST",

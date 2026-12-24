@@ -3,7 +3,7 @@
     "certificationCountry": "us",
     "id": 1
   },
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T19:58:58Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/metadata"

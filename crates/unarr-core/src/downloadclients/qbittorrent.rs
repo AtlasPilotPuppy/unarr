@@ -1232,6 +1232,67 @@ mod tests {
         assert_eq!(e.exception_type(), "System.Net.Http.HttpRequestException");
     }
 
+    /// `HttpHeaderFixture.should_keep_multiple_set_cookie_headers_separate`
+    /// (Radarr 7.1): each `Set-Cookie` of the login is read on its own, so
+    /// two cookies set by two headers are both sent back, each with its
+    /// value alone.
+    #[tokio::test]
+    async fn the_cookies_of_two_set_cookie_headers_stay_apart() {
+        use axum::http::{header::SET_COOKIE, HeaderMap, HeaderValue};
+        use axum::routing::post;
+        let app = axum::Router::new().route(
+            "/api/v2/auth/login",
+            post(|| async {
+                let mut headers = HeaderMap::new();
+                headers.append(
+                    SET_COOKIE,
+                    HeaderValue::from_static(
+                        "XSRF-TOKEN=cookie1; expires=Mon, 20-Dec-2021 05:02:58 GMT; Max-Age=7200; path=/; secure; samesite=lax",
+                    ),
+                );
+                headers.append(
+                    SET_COOKIE,
+                    HeaderValue::from_static(
+                        "laravel_session=cookie2; expires=Mon, 20-Dec-2021 05:02:58 GMT; Max-Age=7200; path=/; secure; httponly; samesite=lax",
+                    ),
+                );
+                (headers, "Ok.")
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+        let mut settings = QBittorrentSettings::defaults(super::super::RADARR);
+        settings.host = addr.ip().to_string();
+        settings.port = addr.port() as i64;
+        (settings.username, settings.password) = ("admin".into(), "secret".into());
+        let definition = super::super::DownloadClientDefinition {
+            id: 1,
+            name: "qBittorrent".into(),
+            kind: super::super::ClientKind::QBittorrent,
+            enable: true,
+            priority: 1,
+            remove_completed_downloads: true,
+            remove_failed_downloads: true,
+            tags: vec![],
+            settings: super::super::ClientSettings::QBittorrent(settings.clone()),
+        };
+        let context = super::super::ClientContext::new(
+            crate::http::build(std::time::Duration::from_secs(5)),
+            chrono::Utc::now(),
+        );
+        let client = Client::new(&definition, &context);
+        let cookie = QBittorrent::new(&client, &settings)
+            .authenticate(true)
+            .await
+            .unwrap();
+        assert_eq!(
+            cookie.as_deref(),
+            Some("XSRF-TOKEN=cookie1; laravel_session=cookie2")
+        );
+    }
+
     /// qBittorrent answers 409 when nothing it was sent was added (the
     /// torrent is there already): the message stays the original's, and
     /// the status reaches the log and the description.

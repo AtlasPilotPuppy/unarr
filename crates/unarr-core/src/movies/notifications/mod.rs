@@ -229,7 +229,9 @@ impl MovieNotificationDefinition {
             Some(Kind::Discord) => base_discord::Settings::from_value(&self.settings).validate(),
             Some(Kind::Webhook) => base_webhook::Settings::from_value(&self.settings).validate(),
             Some(Kind::PlexServer) => base_plex::Settings::from_value(&self.settings).validate(),
-            None if self.is_script() => base_script::Settings::from_value(&self.settings).validate(),
+            None if self.is_script() => {
+                base_script::Settings::from_value(&self.settings).validate(crate::Personality::Radarr)
+            }
             None => Vec::new(),
         }
     }

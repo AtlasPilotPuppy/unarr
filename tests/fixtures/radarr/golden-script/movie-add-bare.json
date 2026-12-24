@@ -1,6 +1,6 @@
 {
   "body": {
-    "added": "2026-12-23T01:59:38Z",
+    "added": "2026-12-24T07:39:10Z",
     "alternateTitles": [],
     "certification": "R",
     "cleanTitle": "bladerunner2049",
@@ -111,7 +111,7 @@
     "year": 2017,
     "youTubeTrailerId": "geFtxCSz8xI"
   },
-  "recordedAt": "2026-12-23T01:59:38Z",
+  "recordedAt": "2026-12-24T07:39:10Z",
   "request": {
     "body": "../golden-notifications/bodies/movie-add-bare.json",
     "method": "POST",

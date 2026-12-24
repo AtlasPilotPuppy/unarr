@@ -1,7 +1,7 @@
 {
   "body": {
     "accessible": true,
-    "freeSpace": 47640649728,
+    "freeSpace": 59703209984,
     "id": 2,
     "path": "/downloads/library",
     "unmappedFolders": [
@@ -12,7 +12,7 @@
       }
     ]
   },
-  "recordedAt": "2026-12-02T19:13:08Z",
+  "recordedAt": "2026-12-21T19:59:06Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/rootfolder/2"

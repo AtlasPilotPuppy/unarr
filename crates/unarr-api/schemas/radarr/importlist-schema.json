@@ -1230,6 +1230,27 @@
       "name": "ga",
       "order": 81,
       "value": 37
+     },
+     {
+      "dividerAfter": false,
+      "hint": "Norwegian Bokmål",
+      "name": "nb",
+      "order": 83,
+      "value": 38
+     },
+     {
+      "dividerAfter": false,
+      "hint": "Norwegian Nynorsk",
+      "name": "nn",
+      "order": 85,
+      "value": 39
+     },
+     {
+      "dividerAfter": false,
+      "hint": "Moldovan",
+      "name": "mo",
+      "order": 87,
+      "value": 40
      }
     ],
     "type": "select"

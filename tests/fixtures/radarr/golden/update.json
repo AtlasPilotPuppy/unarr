@@ -4,6 +4,39 @@
       "branch": "master",
       "changes": {
         "fixed": [
+          "Filter agenda by release types",
+          "Keep multiple Set-Cookie response headers separate",
+          "Manual import error for a download that is not completed [ #11844 ]",
+          "Prevent starting an update while the update client is still running",
+          "Parse a year inside a movie title as part of the title - #12176⁠",
+          "Fetch TMDb user lists by newest added",
+          "Validate settings for single list sync",
+          "Exclude commentary streams from media info augmentation",
+          "Rescan failing when Delete Empty Folders removes the movie folder",
+          "Kodi library update not finding movies scraped with TMDb [ #12076 ]"
+        ],
+        "new": [
+          "Parse Encore and Redux editions",
+          "Support for parsing release titles with H.266",
+          "Support for VVC/H266 in media info",
+          "Ensure housekeeping task doesn't run while other tasks are running",
+          "Ignore torrents from Flood with matching Post-Import Tags [ #8147 ]"
+        ]
+      },
+      "fileName": "Radarr.master.7.1.2.11103.linux-core-x64.tar.gz",
+      "hash": "098be55e1fa51a23fb5aa3f8450df6c7e182b9369b02efdf214553349d429677",
+      "installable": false,
+      "installed": true,
+      "installedOn": "2026-12-24T07:26:52Z",
+      "latest": true,
+      "releaseDate": "2026-12-20T19:58:06Z",
+      "url": "https://github.com/Radarr/Radarr/releases/download/v7.1.2.11103/Radarr.master.7.1.2.11103.linux-core-x64.tar.gz",
+      "version": "7.1.2.11103"
+    },
+    {
+      "branch": "master",
+      "changes": {
+        "fixed": [
           "Issue extracting subtitle information for unknown movies",
           "Matching searched movie by IMDb ID from indexer results [ #12048 ]",
           "Interactive search failing when a release couldn't be processed",
@@ -40,9 +73,8 @@
       "fileName": "Radarr.master.7.0.3.10918.linux-core-x64.tar.gz",
       "hash": "1737e72150ea991c8f224fcf529c419b7e6c567ba672cbf27a61f11c9a51fe8e",
       "installable": false,
-      "installed": true,
-      "installedOn": "2026-11-23T17:44:11Z",
-      "latest": true,
+      "installed": false,
+      "latest": false,
       "releaseDate": "2026-11-16T01:40:22Z",
       "url": "https://github.com/Radarr/Radarr/releases/download/v7.0.3.10918/Radarr.master.7.0.3.10918.linux-core-x64.tar.gz",
       "version": "7.0.3.10918"
@@ -136,30 +168,9 @@
       "releaseDate": "2026-06-09T19:31:36Z",
       "url": "https://github.com/Radarr/Radarr/releases/download/v6.2.1.10461/Radarr.master.6.2.1.10461.linux-core-x64.tar.gz",
       "version": "6.2.1.10461"
-    },
-    {
-      "branch": "master",
-      "changes": {
-        "fixed": [
-          "Parsing URLs on some systems due to Locale",
-          "(#11303) collection API error when using `Movie CollectionThe` (#11304)"
-        ],
-        "new": [
-          "Parse Group GiLG",
-          "add TTL setting for pushover notifications"
-        ]
-      },
-      "fileName": "Radarr.master.6.1.1.10360.linux-core-x64.tar.gz",
-      "hash": "3915f4f875206e650856999fe34308c64636a88de6dafccade2d1763264d77dd",
-      "installable": false,
-      "installed": false,
-      "latest": false,
-      "releaseDate": "2026-03-26T13:16:26Z",
-      "url": "https://github.com/Radarr/Radarr/releases/download/v6.1.1.10360/Radarr.master.6.1.1.10360.linux-core-x64.tar.gz",
-      "version": "6.1.1.10360"
     }
   ],
-  "recordedAt": "2026-11-23T17:44:12Z",
+  "recordedAt": "2026-12-24T07:26:54Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/update"

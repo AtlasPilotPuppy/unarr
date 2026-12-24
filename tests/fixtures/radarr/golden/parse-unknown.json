@@ -51,7 +51,7 @@
     },
     "title": "Some.Other.Movie.2019.720p.HDTV.x264-GRP"
   },
-  "recordedAt": "2026-11-23T17:49:59Z",
+  "recordedAt": "2026-12-21T20:10:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/parse?title=Some.Other.Movie.2019.720p.HDTV.x264-GRP"

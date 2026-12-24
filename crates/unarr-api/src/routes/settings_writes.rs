@@ -269,6 +269,7 @@ pub fn current_user() -> String {
 /// not the program's folder nor one inside it, not a system folder, and
 /// not the folder of a series. Every rule that fails is reported.
 pub(crate) fn recycle_bin_failures(
+    personality: unarr_core::Personality,
     bin: &str,
     root_folders: &[String],
     series: &[(i64, String)],
@@ -327,7 +328,7 @@ pub(crate) fn recycle_bin_failures(
             vec![("relationship", json!(relationship))],
         ));
     }
-    if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(bin) {
+    if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(personality, bin) {
         failures.push(failure(
             "SystemFolderValidator",
             format!("Path '{bin}' is {relationship} system folder {system}"),
@@ -386,7 +387,14 @@ pub async fn media_management(State(state): State<AppState>, Json(body): Json<Va
         let roots: Vec<String> = roots.into_iter().map(|r| r.path).collect();
         let series: Vec<(i64, String)> = series.into_iter().map(|s| (s.id, s.path)).collect();
         let startup = state.runtime().startup_path.to_string_lossy().into_owned();
-        failures.extend(recycle_bin_failures(&path, &roots, &series, own_id, &startup));
+        failures.extend(recycle_bin_failures(
+            state.personality(),
+            &path,
+            &roots,
+            &series,
+            own_id,
+            &startup,
+        ));
     }
     failures.extend(at_least(
         "MinimumFreeSpaceWhenImporting",
@@ -1747,7 +1755,8 @@ async fn root_folder_failure(state: &AppState, path: &str) -> ApiResult<Option<V
             format!("Path '{path}' does not exist"),
         )));
     }
-    if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(path) {
+    if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(state.personality(), path)
+    {
         let mut f = with(
             "SystemFolderValidator",
             format!("Path '{path}' is {relationship} system folder {system}"),
@@ -3334,16 +3343,30 @@ mod tests {
         let roots = vec![at("tv")];
         let series = vec![(1, at("tv/First")), (2, at("tv/Show"))];
         let codes = |bin: &str| -> Vec<String> {
-            recycle_bin_failures(bin, &roots, &series, 1, "/opt/unarr")
-                .into_iter()
-                .map(|f| f.error_code.unwrap_or_default())
-                .collect()
+            recycle_bin_failures(
+                unarr_core::Personality::Sonarr,
+                bin,
+                &roots,
+                &series,
+                1,
+                "/opt/unarr",
+            )
+            .into_iter()
+            .map(|f| f.error_code.unwrap_or_default())
+            .collect()
         };
         // A folder of its own, there and writable.
         assert!(codes(&at("bin")).is_empty());
         // The root folder itself, and what holds it.
         assert_eq!(codes(&at("tv")), ["RootFolderValidator"]);
-        let above = recycle_bin_failures(&base.to_string_lossy(), &roots, &series, 1, "/opt/unarr");
+        let above = recycle_bin_failures(
+            unarr_core::Personality::Sonarr,
+            &base.to_string_lossy(),
+            &roots,
+            &series,
+            1,
+            "/opt/unarr",
+        );
         assert_eq!(above.len(), 1);
         assert_eq!(
             above[0].error_message,
@@ -3354,7 +3377,14 @@ mod tests {
         );
         assert!(codes("/").contains(&"RootFolderAncestorValidator".to_string()));
         // Not there.
-        let missing = recycle_bin_failures(&at("nowhere"), &roots, &series, 1, "/opt/unarr");
+        let missing = recycle_bin_failures(
+            unarr_core::Personality::Sonarr,
+            &at("nowhere"),
+            &roots,
+            &series,
+            1,
+            "/opt/unarr",
+        );
         assert_eq!(
             missing
                 .iter()
@@ -3374,11 +3404,25 @@ mod tests {
         assert_eq!(codes(&at("tv/Show")), ["SeriesPathValidator"]);
         assert!(!codes(&at("tv/First")).contains(&"SeriesPathValidator".to_string()));
         // The program's folder and the system's.
-        let own = recycle_bin_failures("/opt/unarr/bin", &roots, &series, 1, "/opt/unarr");
+        let own = recycle_bin_failures(
+            unarr_core::Personality::Sonarr,
+            "/opt/unarr/bin",
+            &roots,
+            &series,
+            1,
+            "/opt/unarr",
+        );
         assert!(own
             .iter()
             .any(|f| f.error_message == "Path '/opt/unarr/bin' cannot be child of the start up folder"));
-        let system = recycle_bin_failures("/usr/bin", &roots, &series, 1, "/opt/unarr");
+        let system = recycle_bin_failures(
+            unarr_core::Personality::Sonarr,
+            "/usr/bin",
+            &roots,
+            &series,
+            1,
+            "/opt/unarr",
+        );
         assert!(system
             .iter()
             .any(|f| f.error_message == "Path '/usr/bin' is set to system folder /usr/bin"));

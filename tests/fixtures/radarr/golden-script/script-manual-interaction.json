@@ -21,7 +21,7 @@
       "radarr_movie_year": "2005"
     }
   ],
-  "recordedAt": "2026-12-23T02:00:16Z",
+  "recordedAt": "2026-12-24T07:39:47Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

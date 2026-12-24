@@ -207,7 +207,7 @@
     "year": 2021,
     "youTubeTrailerId": "w0HgHet0sxg"
   },
-  "recordedAt": "2026-12-02T19:09:50Z",
+  "recordedAt": "2026-12-21T19:55:49Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/lookup/imdb?imdbId=tt1160419"

@@ -2,7 +2,7 @@
   "body": [
     {
       "body": {
-        "content": "Test message from Radarr posted at 11/23/2026 17:46:10",
+        "content": "Test message from Radarr posted at 12/21/2026 20:06:14",
         "username": "Unarr fixture"
       },
       "headers": {
@@ -67,7 +67,7 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "mock-plex-token",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     },
@@ -83,12 +83,12 @@
         "X-Plex-Platform-Version": "7",
         "X-Plex-Product": "Radarr",
         "X-Plex-Token": "wrong",
-        "X-Plex-Version": "7.0.3.10918"
+        "X-Plex-Version": "7.1.2.11103"
       },
       "service": "plex"
     }
   ],
-  "recordedAt": "2026-11-23T17:46:10Z",
+  "recordedAt": "2026-12-21T20:06:14Z",
   "request": {
     "method": "GET",
     "path": "/mock/notifications",

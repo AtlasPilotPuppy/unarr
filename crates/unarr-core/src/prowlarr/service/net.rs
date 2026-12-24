@@ -1403,10 +1403,6 @@ mod tests {
         assert_eq!(*stand.guarded_hits.lock().unwrap(), 2);
     }
 
-    /// A solved request that answers a server error is asked again as it
-    /// was sent, the solver's cookies and user agent on it: the original's
-    /// retry sends the same `HttpRequest`, which `PostResponse` changed
-    /// (#153). The challenge is not met again.
     /// Each `Set-Cookie` of an answer is a cookie of its own, as the
     /// original keeps them since 3.2 (`HttpHeaderFixture`'s
     /// `should_keep_multiple_set_cookie_headers_separate`): its earlier
@@ -1426,6 +1422,10 @@ mod tests {
         );
     }
 
+    /// A solved request that answers a server error is asked again as it
+    /// was sent, the solver's cookies and user agent on it: the original's
+    /// retry sends the same `HttpRequest`, which `PostResponse` changed
+    /// (#153). The challenge is not met again.
     #[tokio::test]
     async fn a_retry_after_a_solve_keeps_the_solution() {
         let (service, stand, base) = setup().await;

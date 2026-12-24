@@ -23,7 +23,7 @@
         "releaseGroup": "MeM",
         "size": "119980"
       },
-      "date": "2026-11-23T17:46:10Z",
+      "date": "2026-12-21T20:06:15Z",
       "downloadId": "SABnzbd_nzo_mock7",
       "eventType": "downloadFolderImported",
       "id": 1021,
@@ -60,9 +60,9 @@
         }
       ],
       "data": {
-        "age": "13",
-        "ageHours": "319.7660948087778",
-        "ageMinutes": "19185.965688661665",
+        "age": "41",
+        "ageHours": "994.1007429188334",
+        "ageMinutes": "59646.04457526333",
         "customFormatScore": "0",
         "downloadClient": "SABnzbd",
         "downloadClientName": "Mock SABnzbd",
@@ -81,7 +81,7 @@
         "size": "6979321856",
         "tmdbId": "0"
       },
-      "date": "2026-11-23T17:45:57Z",
+      "date": "2026-12-21T20:06:02Z",
       "downloadId": "SABnzbd_nzo_mock7",
       "eventType": "grabbed",
       "id": 1020,
@@ -155,7 +155,7 @@
       "sourceTitle": "/movies/Candyman (1992)/Candyman (1992) Bluray-1080p.mkv"
     }
   ],
-  "recordedAt": "2026-11-23T17:46:58Z",
+  "recordedAt": "2026-12-21T20:07:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history/movie?movieId=20"

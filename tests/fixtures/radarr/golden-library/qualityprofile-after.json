@@ -684,7 +684,7 @@
     "name": "Library Copy 2",
     "upgradeAllowed": true
   },
-  "recordedAt": "2026-12-02T19:13:16Z",
+  "recordedAt": "2026-12-21T19:59:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/qualityprofile/13"

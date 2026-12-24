@@ -5,7 +5,7 @@
     "movieYear": 2000,
     "tmdbId": 603
   },
-  "recordedAt": "2026-12-02T19:13:30Z",
+  "recordedAt": "2026-12-21T19:59:29Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/exclusions/23"

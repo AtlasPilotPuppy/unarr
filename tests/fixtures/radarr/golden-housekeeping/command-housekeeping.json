@@ -1,7 +1,7 @@
 {
   "body": {
     "body": {
-      "isExclusive": false,
+      "isExclusive": true,
       "isLongRunning": false,
       "isTypeExclusive": false,
       "name": "Housekeeping",
@@ -15,16 +15,16 @@
     "id": 472955,
     "name": "Housekeeping",
     "priority": "normal",
-    "queued": "2026-11-23T17:51:26Z",
+    "queued": "2026-12-21T13:23:12Z",
     "result": "unknown",
     "sendUpdatesToClient": true,
-    "started": "2026-11-23T17:51:26Z",
-    "stateChangeTime": "2026-11-23T17:51:26Z",
+    "started": "2026-12-21T13:23:12Z",
+    "stateChangeTime": "2026-12-21T13:23:12Z",
     "status": "started",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:51:26Z",
+  "recordedAt": "2026-12-21T13:23:12Z",
   "request": {
     "body": "bodies/command-housekeeping.json",
     "method": "POST",

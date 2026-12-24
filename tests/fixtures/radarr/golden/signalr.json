@@ -1,17 +1,17 @@
 [
   {
-    "after": "system-status",
+    "after": "noauth-system-status",
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
     ]
   },
   {
-    "after": "movie",
+    "after": "update",
     "messages": [
       {
         "body": {
@@ -22,7 +22,7 @@
     ]
   },
   {
-    "after": "blocklist",
+    "after": "history-since",
     "messages": [
       {
         "body": {
@@ -2358,7 +2358,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:44:29Z",
+            "lastSearchTime": "2026-12-21T20:04:34Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -2548,7 +2548,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:44:29Z",
+            "lastSearchTime": "2026-12-21T20:04:34Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -2738,7 +2738,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:44:29Z",
+            "lastSearchTime": "2026-12-21T20:04:34Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -3530,7 +3530,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:44:33Z",
+            "lastSearchTime": "2026-12-21T20:04:38Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -3707,7 +3707,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:44:33Z",
+            "lastSearchTime": "2026-12-21T20:04:38Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -3884,7 +3884,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:44:33Z",
+            "lastSearchTime": "2026-12-21T20:04:38Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -4987,14 +4987,14 @@
             },
             "commandName": "Rss Sync",
             "id": 472957,
-            "message": "Processing release 8/14",
+            "message": "Processing release 12/14",
             "name": "RssSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:44:51Z",
+            "queued": "2026-12-21T20:04:56Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:44:51Z",
-            "stateChangeTime": "2026-11-23T17:44:51Z",
+            "started": "2026-12-21T20:04:56Z",
+            "stateChangeTime": "2026-12-21T20:04:56Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5022,11 +5022,11 @@
             "message": "Processing release 14/14",
             "name": "RssSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:44:51Z",
+            "queued": "2026-12-21T20:04:56Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:44:51Z",
-            "stateChangeTime": "2026-11-23T17:44:51Z",
+            "started": "2026-12-21T20:04:56Z",
+            "stateChangeTime": "2026-12-21T20:04:56Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5659,17 +5659,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rss Sync",
-            "duration": "00:00:02.0523131",
-            "ended": "2026-11-23T17:44:53Z",
+            "duration": "00:00:02.0314319",
+            "ended": "2026-12-21T20:04:58Z",
             "id": 472957,
             "message": "RSS Sync Completed. Reports found: 14, Reports grabbed: 1",
             "name": "RssSync",
             "priority": "normal",
-            "queued": "2026-11-23T17:44:51Z",
+            "queued": "2026-12-21T20:04:56Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:44:51Z",
-            "stateChangeTime": "2026-11-23T17:44:51Z",
+            "started": "2026-12-21T20:04:56Z",
+            "stateChangeTime": "2026-12-21T20:04:56Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5714,12 +5714,6 @@
         "body": {
           "action": "sync"
         },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
         "name": "queue"
       },
       {
@@ -5727,6 +5721,12 @@
           "action": "sync"
         },
         "name": "queue/details"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
       },
       {
         "body": {
@@ -5777,11 +5777,11 @@
             "message": "Processing release 9/9",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:03Z",
+            "queued": "2026-12-21T20:05:08Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:03Z",
-            "stateChangeTime": "2026-11-23T17:45:03Z",
+            "started": "2026-12-21T20:05:08Z",
+            "stateChangeTime": "2026-12-21T20:05:08Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5912,7 +5912,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:03Z",
+            "lastSearchTime": "2026-12-21T20:05:08Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -6102,7 +6102,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:03Z",
+            "lastSearchTime": "2026-12-21T20:05:08Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -6292,7 +6292,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:03Z",
+            "lastSearchTime": "2026-12-21T20:05:08Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -6384,17 +6384,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:02.0456133",
-            "ended": "2026-11-23T17:45:05Z",
+            "duration": "00:00:02.0394757",
+            "ended": "2026-12-21T20:05:10Z",
             "id": 472960,
             "message": "Completed search for 1 movies. 1 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:03Z",
+            "queued": "2026-12-21T20:05:08Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:03Z",
-            "stateChangeTime": "2026-11-23T17:45:03Z",
+            "started": "2026-12-21T20:05:08Z",
+            "stateChangeTime": "2026-12-21T20:05:08Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6487,11 +6487,11 @@
             "message": "Searching indexers for [Nightmare Alley]. 2 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:15Z",
+            "queued": "2026-12-21T20:05:20Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:15Z",
-            "stateChangeTime": "2026-11-23T17:45:15Z",
+            "started": "2026-12-21T20:05:20Z",
+            "stateChangeTime": "2026-12-21T20:05:20Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6524,17 +6524,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:02.0383774",
-            "ended": "2026-11-23T17:45:17Z",
+            "duration": "00:00:02.0269450",
+            "ended": "2026-12-21T20:05:22Z",
             "id": 472963,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:15Z",
+            "queued": "2026-12-21T20:05:20Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:15Z",
-            "stateChangeTime": "2026-11-23T17:45:15Z",
+            "started": "2026-12-21T20:05:20Z",
+            "stateChangeTime": "2026-12-21T20:05:20Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6563,12 +6563,6 @@
         "body": {
           "action": "sync"
         },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
         "name": "queue"
       },
       {
@@ -6576,6 +6570,12 @@
           "action": "sync"
         },
         "name": "queue/details"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
       },
       {
         "body": {
@@ -6599,16 +6599,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0417045",
-            "ended": "2026-11-23T17:45:27Z",
+            "duration": "00:00:00.0240137",
+            "ended": "2026-12-21T20:05:32Z",
             "id": 472964,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:27Z",
+            "queued": "2026-12-21T20:05:32Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:27Z",
-            "stateChangeTime": "2026-11-23T17:45:27Z",
+            "started": "2026-12-21T20:05:32Z",
+            "stateChangeTime": "2026-12-21T20:05:32Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6673,16 +6673,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0308991",
-            "ended": "2026-11-23T17:45:31Z",
+            "duration": "00:00:00.0264936",
+            "ended": "2026-12-21T20:05:36Z",
             "id": 472966,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:31Z",
+            "queued": "2026-12-21T20:05:36Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:31Z",
-            "stateChangeTime": "2026-11-23T17:45:31Z",
+            "started": "2026-12-21T20:05:36Z",
+            "stateChangeTime": "2026-12-21T20:05:36Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6713,11 +6713,11 @@
             "message": "Searching indexers for [The Holdovers]. 14 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:31Z",
+            "queued": "2026-12-21T20:05:36Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:31Z",
-            "stateChangeTime": "2026-11-23T17:45:31Z",
+            "started": "2026-12-21T20:05:36Z",
+            "stateChangeTime": "2026-12-21T20:05:36Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -6748,11 +6748,11 @@
             "message": "Processing release 9/9",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:31Z",
+            "queued": "2026-12-21T20:05:36Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:31Z",
-            "stateChangeTime": "2026-11-23T17:45:31Z",
+            "started": "2026-12-21T20:05:36Z",
+            "stateChangeTime": "2026-12-21T20:05:36Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -6898,7 +6898,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -7088,7 +7088,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -7278,7 +7278,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFileId": 0,
@@ -7370,17 +7370,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:02.1567696",
-            "ended": "2026-11-23T17:45:33Z",
+            "duration": "00:00:02.1200083",
+            "ended": "2026-12-21T20:05:38Z",
             "id": 472968,
             "message": "Completed search for 1 movies. 1 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:31Z",
+            "queued": "2026-12-21T20:05:36Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:31Z",
-            "stateChangeTime": "2026-11-23T17:45:31Z",
+            "started": "2026-12-21T20:05:36Z",
+            "stateChangeTime": "2026-12-21T20:05:36Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -7410,6 +7410,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -7417,12 +7423,6 @@
           "action": "sync"
         },
         "name": "queue/details"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
       },
       {
         "body": {
@@ -7458,11 +7458,11 @@
             "message": "Searching indexers for [Predestination]. 2 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:43Z",
+            "queued": "2026-12-21T20:05:48Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:43Z",
-            "stateChangeTime": "2026-11-23T17:45:43Z",
+            "started": "2026-12-21T20:05:48Z",
+            "stateChangeTime": "2026-12-21T20:05:48Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -7510,17 +7510,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:02.0159265",
-            "ended": "2026-11-23T17:45:45Z",
+            "duration": "00:00:02.0155434",
+            "ended": "2026-12-21T20:05:50Z",
             "id": 472971,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-11-23T17:45:43Z",
+            "queued": "2026-12-21T20:05:48Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:45:43Z",
-            "stateChangeTime": "2026-11-23T17:45:43Z",
+            "started": "2026-12-21T20:05:48Z",
+            "stateChangeTime": "2026-12-21T20:05:48Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -9254,6 +9254,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -9261,12 +9267,6 @@
           "action": "sync"
         },
         "name": "queue/details"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
       },
       {
         "body": {
@@ -10132,16 +10132,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0485032",
-            "ended": "2026-11-23T17:46:10Z",
+            "duration": "00:00:00.0586796",
+            "ended": "2026-12-21T20:06:15Z",
             "id": 472974,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:46:10Z",
+            "queued": "2026-12-21T20:06:15Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:46:10Z",
-            "stateChangeTime": "2026-11-23T17:46:10Z",
+            "started": "2026-12-21T20:06:15Z",
+            "stateChangeTime": "2026-12-21T20:06:15Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -10160,7 +10160,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:46:10Z",
+            "dateAdded": "2026-12-21T20:06:15Z",
             "edition": "",
             "id": 405,
             "indexerFlags": 0,
@@ -10336,7 +10336,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -10581,7 +10581,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -10826,7 +10826,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -11083,42 +11083,9 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RefreshMonitoredDownloads",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": true,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0487920",
-            "ended": "2026-11-23T17:46:22Z",
-            "id": 472978,
-            "name": "RefreshMonitoredDownloads",
-            "priority": "normal",
-            "queued": "2026-11-23T17:46:22Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:46:22Z",
-            "stateChangeTime": "2026-11-23T17:46:22Z",
-            "status": "completed",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "customFormatScore": 0,
             "customFormats": [],
-            "dateAdded": "2026-11-23T17:46:22Z",
+            "dateAdded": "2026-12-21T20:06:27Z",
             "edition": "",
             "id": 406,
             "indexerFlags": 0,
@@ -11206,6 +11173,39 @@
           }
         },
         "name": "moviefile"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RefreshMonitoredDownloads",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": true,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Refresh Monitored Downloads",
+            "duration": "00:00:00.0485229",
+            "ended": "2026-12-21T20:06:27Z",
+            "id": 472978,
+            "name": "RefreshMonitoredDownloads",
+            "priority": "normal",
+            "queued": "2026-12-21T20:06:27Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:06:27Z",
+            "stateChangeTime": "2026-12-21T20:06:27Z",
+            "status": "completed",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -11327,7 +11327,7 @@
             "movieFile": {
               "customFormatScore": 0,
               "customFormats": [],
-              "dateAdded": "2026-11-23T17:46:22Z",
+              "dateAdded": "2026-12-21T20:06:27Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -11605,7 +11605,7 @@
             "movieFile": {
               "customFormatScore": 0,
               "customFormats": [],
-              "dateAdded": "2026-11-23T17:46:22Z",
+              "dateAdded": "2026-12-21T20:06:27Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -11883,7 +11883,7 @@
             "movieFile": {
               "customFormatScore": 0,
               "customFormats": [],
-              "dateAdded": "2026-11-23T17:46:22Z",
+              "dateAdded": "2026-12-21T20:06:27Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -12096,6 +12096,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -12103,12 +12109,6 @@
           "action": "sync"
         },
         "name": "queue/details"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
       },
       {
         "body": {
@@ -12188,16 +12188,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0628888",
-            "ended": "2026-11-23T17:46:34Z",
+            "duration": "00:00:00.0582317",
+            "ended": "2026-12-21T20:06:39Z",
             "id": 472982,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:46:34Z",
+            "queued": "2026-12-21T20:06:39Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:46:34Z",
-            "stateChangeTime": "2026-11-23T17:46:34Z",
+            "started": "2026-12-21T20:06:39Z",
+            "stateChangeTime": "2026-12-21T20:06:39Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -12328,16 +12328,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0397850",
-            "ended": "2026-11-23T17:46:46Z",
+            "duration": "00:00:00.0337899",
+            "ended": "2026-12-21T20:06:51Z",
             "id": 472986,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:46:46Z",
+            "queued": "2026-12-21T20:06:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:46:46Z",
-            "stateChangeTime": "2026-11-23T17:46:46Z",
+            "started": "2026-12-21T20:06:51Z",
+            "stateChangeTime": "2026-12-21T20:06:51Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -12428,7 +12428,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -12631,7 +12631,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -12834,7 +12834,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:46:10Z",
+              "dateAdded": "2026-12-21T20:06:15Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -13070,16 +13070,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Monitored Downloads",
-            "duration": "00:00:00.0473006",
-            "ended": "2026-11-23T17:47:10Z",
+            "duration": "00:00:00.0509857",
+            "ended": "2026-12-21T20:07:15Z",
             "id": 472990,
             "name": "RefreshMonitoredDownloads",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:10Z",
+            "queued": "2026-12-21T20:07:15Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:10Z",
-            "stateChangeTime": "2026-11-23T17:47:10Z",
+            "started": "2026-12-21T20:07:15Z",
+            "stateChangeTime": "2026-12-21T20:07:15Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -13764,7 +13764,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:47:10Z",
+            "dateAdded": "2026-12-21T20:07:15Z",
             "edition": "",
             "id": 407,
             "indexerFlags": 0,
@@ -13944,7 +13944,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:10Z",
+              "dateAdded": "2026-12-21T20:07:15Z",
               "edition": "",
               "id": 407,
               "indexerFlags": 0,
@@ -14193,7 +14193,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:10Z",
+              "dateAdded": "2026-12-21T20:07:15Z",
               "edition": "",
               "id": 407,
               "indexerFlags": 0,
@@ -14442,7 +14442,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:10Z",
+              "dateAdded": "2026-12-21T20:07:15Z",
               "edition": "",
               "id": 407,
               "indexerFlags": 0,
@@ -14688,7 +14688,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:47:22Z",
+            "dateAdded": "2026-12-21T20:07:27Z",
             "edition": "",
             "id": 408,
             "indexerFlags": 0,
@@ -14880,7 +14880,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:22Z",
+              "dateAdded": "2026-12-21T20:07:27Z",
               "edition": "",
               "id": 408,
               "indexerFlags": 0,
@@ -15144,7 +15144,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:22Z",
+              "dateAdded": "2026-12-21T20:07:27Z",
               "edition": "",
               "id": 408,
               "indexerFlags": 0,
@@ -15408,7 +15408,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:47:22Z",
+              "dateAdded": "2026-12-21T20:07:27Z",
               "edition": "",
               "id": 408,
               "indexerFlags": 0,
@@ -15552,39 +15552,6 @@
       },
       {
         "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "movieId": 10,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472994,
-            "message": "Scanning disk for Backcountry",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:22Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:22Z",
-            "stateChangeTime": "2026-11-23T17:47:22Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -15606,17 +15573,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:00.1324302",
-            "ended": "2026-11-23T17:47:22Z",
+            "duration": "00:00:00.0881772",
+            "ended": "2026-12-21T20:07:27Z",
             "id": 472994,
             "message": "Scanning disk for Backcountry",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:22Z",
+            "queued": "2026-12-21T20:07:27Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:22Z",
-            "stateChangeTime": "2026-11-23T17:47:22Z",
+            "started": "2026-12-21T20:07:27Z",
+            "stateChangeTime": "2026-12-21T20:07:27Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -16439,17 +16406,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:00.0385601",
-            "ended": "2026-11-23T17:47:34Z",
+            "duration": "00:00:00.0284259",
+            "ended": "2026-12-21T20:07:39Z",
             "id": 472997,
             "message": "Scanning disk for BlacKkKlansman",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:34Z",
+            "queued": "2026-12-21T20:07:39Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:34Z",
-            "stateChangeTime": "2026-11-23T17:47:34Z",
+            "started": "2026-12-21T20:07:39Z",
+            "stateChangeTime": "2026-12-21T20:07:39Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -16485,18 +16452,18 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:00.0021756",
-            "ended": "2026-11-23T17:47:46Z",
-            "exception": "NzbDrone.Core.Datastore.ModelNotFoundException: Movie with ID 999999 does not exist\n   at NzbDrone.Core.Datastore.BasicRepository`1.Get(Int32 id) in ./NzbDrone.Core/Datastore/BasicRepository.cs:line 121\n   at NzbDrone.Core.MediaFiles.DiskScanService.Execute(RescanMovieCommand message) in ./NzbDrone.Core/MediaFiles/DiskScanService.cs:line 276\n   at NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand[TCommand](TCommand command, CommandModel commandModel) in ./NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:line 81",
+            "duration": "00:00:00.0013236",
+            "ended": "2026-12-21T20:07:51Z",
+            "exception": "NzbDrone.Core.Datastore.ModelNotFoundException: Movie with ID 999999 does not exist\n   at NzbDrone.Core.Datastore.BasicRepository`1.Get(Int32 id) in ./NzbDrone.Core/Datastore/BasicRepository.cs:line 121\n   at NzbDrone.Core.MediaFiles.DiskScanService.Execute(RescanMovieCommand message) in ./NzbDrone.Core/MediaFiles/DiskScanService.cs:line 282\n   at NzbDrone.Core.Messaging.Commands.CommandExecutor.ExecuteCommand[TCommand](TCommand command, CommandModel commandModel) in ./NzbDrone.Core/Messaging/Commands/CommandExecutor.cs:line 81",
             "id": 472998,
             "message": "Failed",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:46Z",
+            "queued": "2026-12-21T20:07:51Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:46Z",
-            "stateChangeTime": "2026-11-23T17:47:46Z",
+            "started": "2026-12-21T20:07:51Z",
+            "stateChangeTime": "2026-12-21T20:07:51Z",
             "status": "failed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -18027,38 +17994,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Adventureland",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -18712,38 +18647,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Alien: Romulus",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -19446,6 +19349,38 @@
           }
         },
         "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Alien: Romulus",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -21063,38 +20998,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Beau Is Afraid",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -21904,6 +21807,38 @@
           }
         },
         "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Blockers",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -23024,38 +22959,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Bugonia",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -24934,6 +24837,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Console Wars",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -25968,38 +25903,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Constantine",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -28240,14 +28143,14 @@
             },
             "commandName": "Rescan Movie",
             "id": 472999,
-            "message": "Scanning disk for Edge of Tomorrow",
+            "message": "Scanning disk for Extra Ordinary",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -30065,38 +29968,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for From Bedrooms to Billions",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [],
             "cleanTitle": "frombedroomstobillionsamigayears",
@@ -30677,6 +30548,38 @@
           }
         },
         "name": "wanted/cutoff"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for From Bedrooms to Billions: The PlayStation Revolution",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -32503,38 +32406,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for GoodFellas",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -33152,6 +33023,38 @@
           }
         },
         "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Indiana Jones and the Last Crusade",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -34178,38 +34081,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Infinity Pool",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -36294,38 +36165,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Juror #2",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -36655,6 +36494,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for La Llorona",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -36793,38 +36664,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Leap Year",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -38972,14 +38811,14 @@
             },
             "commandName": "Rescan Movie",
             "id": 472999,
-            "message": "Scanning disk for Old School",
+            "message": "Scanning disk for Paranormal Activity: The Marked Ones",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -40479,38 +40318,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Predator: Killer of Killers",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -41731,6 +41538,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Raw",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -42890,38 +42729,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Rental Family",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -44922,14 +44729,14 @@
             },
             "commandName": "Rescan Movie",
             "id": 472999,
-            "message": "Scanning disk for Schindler's List",
+            "message": "Scanning disk for Saint Maud",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -47605,38 +47412,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Signs",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -47903,6 +47678,38 @@
           }
         },
         "name": "wanted/cutoff"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Stillwater",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -49413,38 +49220,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for The Dark Knight",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -50435,6 +50210,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for The Gorge",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -51168,38 +50975,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for The Life of Chuck",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -53271,6 +53046,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for The Terminator",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -53761,38 +53568,6 @@
           }
         },
         "name": "wanted/cutoff"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for The Terminator",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -55793,38 +55568,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for The Usual Suspects",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -57009,6 +56752,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Top Gun",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -57609,38 +57384,6 @@
           }
         },
         "name": "moviefile"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Top Gun",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -60049,38 +59792,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for War of the Worlds",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -61013,6 +60724,38 @@
           }
         },
         "name": "wanted/cutoff"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Wedding Crashers",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -61986,38 +61729,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for You Won't Be Alone",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -64627,38 +64338,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Dominion: Prequel to The Exorcist",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-14T22:45:14Z",
             "alternateTitles": [
               {
@@ -64866,6 +64545,38 @@
           }
         },
         "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Dominion: Prequel to The Exorcist",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -67989,38 +67700,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Animal Kingdom",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-03-15T13:17:10Z",
             "alternateTitles": [
               {
@@ -68981,6 +68660,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for The Courier",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-19T18:33:28Z",
             "alternateTitles": [
               {
@@ -69694,38 +69405,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for The Dog Stars",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -70728,14 +70407,14 @@
             },
             "commandName": "Rescan Movie",
             "id": 472999,
-            "message": "Scanning disk for The Martian",
+            "message": "Scanning disk for The Descent",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -72625,38 +72304,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Gattaca",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-06-23T18:41:11Z",
             "alternateTitles": [
               {
@@ -73435,6 +73082,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Memento",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-06-23T18:41:26Z",
             "alternateTitles": [
               {
@@ -74092,38 +73771,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Teenage Sex and Death at Camp Miasma",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -76833,11 +76480,11 @@
             "message": "Scanning disk for Perdiamoci di vista",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -78697,38 +78344,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for One Night at McCool's",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-10-17T17:51:26Z",
             "alternateTitles": [
               {
@@ -80113,6 +79728,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for High Tension",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-10-30T22:53:18Z",
             "alternateTitles": [
               {
@@ -80758,38 +80405,6 @@
           }
         },
         "name": "moviefile"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for High Tension",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -82615,38 +82230,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for Splinter",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-10-30T22:53:18Z",
             "alternateTitles": [
               {
@@ -83260,6 +82843,38 @@
           }
         },
         "name": "movie"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Superbad",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
       },
       {
         "body": {
@@ -85351,38 +84966,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "RescanMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Rescan Movie",
-            "id": 472999,
-            "message": "Scanning disk for [REC]",
-            "name": "RescanMovie",
-            "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-11-07T19:39:26Z",
             "alternateTitles": [
               {
@@ -86230,6 +85813,38 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "name": "RescanMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": true
+            },
+            "commandName": "Rescan Movie",
+            "id": 472999,
+            "message": "Scanning disk for Mutiny",
+            "name": "RescanMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T20:07:55Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-11-10T19:52:02Z",
             "alternateTitles": [
               {
@@ -86708,7 +86323,7 @@
               "time paradox",
               "time travel"
             ],
-            "lastSearchTime": "2026-11-23T17:45:45Z",
+            "lastSearchTime": "2026-12-21T20:05:50Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -86885,7 +86500,7 @@
               "time paradox",
               "time travel"
             ],
-            "lastSearchTime": "2026-11-23T17:45:45Z",
+            "lastSearchTime": "2026-12-21T20:05:50Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -87061,7 +86676,7 @@
               "time paradox",
               "time travel"
             ],
-            "lastSearchTime": "2026-11-23T17:45:45Z",
+            "lastSearchTime": "2026-12-21T20:05:50Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -87250,7 +86865,7 @@
               "time paradox",
               "time travel"
             ],
-            "lastSearchTime": "2026-11-23T17:45:45Z",
+            "lastSearchTime": "2026-12-21T20:05:50Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -87339,17 +86954,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:04.0094923",
-            "ended": "2026-11-23T17:47:54Z",
+            "duration": "00:00:02.7535572",
+            "ended": "2026-12-21T20:07:58Z",
             "id": 472999,
             "message": "Scanning disk for Predestination",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:47:50Z",
+            "queued": "2026-12-21T20:07:55Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:47:50Z",
-            "stateChangeTime": "2026-11-23T17:47:50Z",
+            "started": "2026-12-21T20:07:55Z",
+            "stateChangeTime": "2026-12-21T20:07:55Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -87377,7 +86992,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:48:10Z",
+            "dateAdded": "2026-12-21T20:08:15Z",
             "edition": "",
             "id": 409,
             "indexerFlags": 0,
@@ -87559,7 +87174,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -87574,7 +87189,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:10Z",
+              "dateAdded": "2026-12-21T20:08:15Z",
               "edition": "",
               "id": 409,
               "indexerFlags": 0,
@@ -87825,7 +87440,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -87840,7 +87455,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:10Z",
+              "dateAdded": "2026-12-21T20:08:15Z",
               "edition": "",
               "id": 409,
               "indexerFlags": 0,
@@ -88091,7 +87706,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -88106,7 +87721,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:10Z",
+              "dateAdded": "2026-12-21T20:08:15Z",
               "edition": "",
               "id": 409,
               "indexerFlags": 0,
@@ -88274,12 +87889,6 @@
         "body": {
           "action": "sync"
         },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
         "name": "queue"
       },
       {
@@ -88296,11 +87905,17 @@
       },
       {
         "body": {
+          "action": "sync"
+        },
+        "name": "system/task"
+      },
+      {
+        "body": {
           "action": "updated",
           "resource": {
-            "count": 4,
+            "count": 2,
             "errors": false,
-            "totalCount": 4,
+            "totalCount": 2,
             "unknownCount": 0,
             "unknownErrors": false,
             "unknownWarnings": false,
@@ -88308,6 +87923,12 @@
           }
         },
         "name": "queue/status"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "health"
       }
     ]
   },
@@ -88336,7 +87957,7 @@
                 "name": "AAC"
               }
             ],
-            "dateAdded": "2026-11-23T17:48:26Z",
+            "dateAdded": "2026-12-21T20:08:31Z",
             "edition": "",
             "id": 410,
             "indexerFlags": 0,
@@ -88547,7 +88168,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -88558,7 +88179,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:26Z",
+              "dateAdded": "2026-12-21T20:08:31Z",
               "edition": "",
               "id": 410,
               "indexerFlags": 0,
@@ -88840,7 +88461,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -88851,7 +88472,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:26Z",
+              "dateAdded": "2026-12-21T20:08:31Z",
               "edition": "",
               "id": 410,
               "indexerFlags": 0,
@@ -89133,7 +88754,7 @@
               "winter",
               "winter break"
             ],
-            "lastSearchTime": "2026-11-23T17:45:31Z",
+            "lastSearchTime": "2026-12-21T20:05:36Z",
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
@@ -89144,7 +88765,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:48:26Z",
+              "dateAdded": "2026-12-21T20:08:31Z",
               "edition": "",
               "id": 410,
               "indexerFlags": 0,
@@ -89366,43 +88987,18 @@
           }
         },
         "name": "queue/status"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "health"
       }
     ]
   },
   {
     "after": "command-housekeeping",
     "messages": [
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "Housekeeping",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": true,
-              "trigger": "manual",
-              "updateScheduledTask": true
-            },
-            "commandName": "Housekeeping",
-            "id": 473007,
-            "name": "Housekeeping",
-            "priority": "normal",
-            "queued": "2026-11-23T17:48:38Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:38Z",
-            "stateChangeTime": "2026-11-23T17:48:38Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
       {
         "body": {
           "action": "sync"
@@ -89414,7 +89010,7 @@
           "action": "updated",
           "resource": {
             "body": {
-              "isExclusive": false,
+              "isExclusive": true,
               "isLongRunning": false,
               "isTypeExclusive": false,
               "name": "Housekeeping",
@@ -89425,16 +89021,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Housekeeping",
-            "duration": "00:00:00.1388192",
-            "ended": "2026-11-23T17:48:38Z",
+            "duration": "00:00:00.0866835",
+            "ended": "2026-12-21T20:08:43Z",
             "id": 473007,
             "name": "Housekeeping",
             "priority": "normal",
-            "queued": "2026-11-23T17:48:38Z",
+            "queued": "2026-12-21T20:08:43Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:38Z",
-            "stateChangeTime": "2026-11-23T17:48:38Z",
+            "started": "2026-12-21T20:08:43Z",
+            "stateChangeTime": "2026-12-21T20:08:43Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -89469,16 +89065,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Clean Up Recycle Bin",
-            "duration": "00:00:00.0056580",
-            "ended": "2026-11-23T17:48:46Z",
+            "duration": "00:00:00.0031915",
+            "ended": "2026-12-21T20:08:51Z",
             "id": 473008,
             "name": "CleanUpRecycleBin",
             "priority": "normal",
-            "queued": "2026-11-23T17:48:46Z",
+            "queued": "2026-12-21T20:08:51Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:46Z",
-            "stateChangeTime": "2026-11-23T17:48:46Z",
+            "started": "2026-12-21T20:08:51Z",
+            "stateChangeTime": "2026-12-21T20:08:51Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -89509,47 +89105,14 @@
             },
             "commandName": "Backup",
             "id": 473009,
-            "message": "Backing up database",
-            "name": "Backup",
-            "priority": "normal",
-            "queued": "2026-11-23T17:48:50Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:50Z",
-            "stateChangeTime": "2026-11-23T17:48:50Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "name": "Backup",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "type": "manual",
-              "updateScheduledTask": false
-            },
-            "commandName": "Backup",
-            "id": 473009,
             "message": "Creating backup zip",
             "name": "Backup",
             "priority": "normal",
-            "queued": "2026-11-23T17:48:50Z",
+            "queued": "2026-12-21T20:08:55Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:50Z",
-            "stateChangeTime": "2026-11-23T17:48:50Z",
+            "started": "2026-12-21T20:08:55Z",
+            "stateChangeTime": "2026-12-21T20:08:55Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -89580,17 +89143,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Backup",
-            "duration": "00:00:01.2465026",
-            "ended": "2026-11-23T17:48:51Z",
+            "duration": "00:00:00.9330615",
+            "ended": "2026-12-21T20:08:56Z",
             "id": 473009,
             "message": "Backup zip created",
             "name": "Backup",
             "priority": "normal",
-            "queued": "2026-11-23T17:48:50Z",
+            "queued": "2026-12-21T20:08:55Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:50Z",
-            "stateChangeTime": "2026-11-23T17:48:50Z",
+            "started": "2026-12-21T20:08:55Z",
+            "stateChangeTime": "2026-12-21T20:08:55Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -89730,7 +89293,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-11-23T17:47:22Z",
+              "dateAdded": "2026-12-21T20:07:27Z",
               "edition": "",
               "id": 408,
               "indexerFlags": 0,
@@ -89988,7 +89551,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-11-23T17:47:22Z",
+              "dateAdded": "2026-12-21T20:07:27Z",
               "edition": "",
               "id": 408,
               "indexerFlags": 0,
@@ -90157,17 +89720,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rename Files",
-            "duration": "00:00:00.0508671",
-            "ended": "2026-11-23T17:48:58Z",
+            "duration": "00:00:00.0293046",
+            "ended": "2026-12-21T20:09:03Z",
             "id": 473010,
             "message": "1 selected movie files renamed for Backcountry",
             "name": "RenameFiles",
             "priority": "normal",
-            "queued": "2026-11-23T17:48:58Z",
+            "queued": "2026-12-21T20:09:03Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:48:58Z",
-            "stateChangeTime": "2026-11-23T17:48:58Z",
+            "started": "2026-12-21T20:09:03Z",
+            "stateChangeTime": "2026-12-21T20:09:03Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -90220,17 +89783,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rename Movie",
-            "duration": "00:00:00.0071510",
-            "ended": "2026-11-23T17:49:10Z",
+            "duration": "00:00:00.0044954",
+            "ended": "2026-12-21T20:09:15Z",
             "id": 473011,
             "message": "0 movie files renamed for Candyman",
             "name": "RenameMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:49:10Z",
+            "queued": "2026-12-21T20:09:15Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:49:10Z",
-            "stateChangeTime": "2026-11-23T17:49:10Z",
+            "started": "2026-12-21T20:09:15Z",
+            "stateChangeTime": "2026-12-21T20:09:15Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -90258,7 +89821,7 @@
               "isExclusive": false,
               "isLongRunning": false,
               "isTypeExclusive": true,
-              "lastExecutionTime": "2026-11-23T17:44:08Z",
+              "lastExecutionTime": "2026-12-21T20:04:14Z",
               "lastStartTime": "2026-11-11T12:02:12Z",
               "name": "ImportListSync",
               "requiresDiskAccess": false,
@@ -90268,17 +89831,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Import List Sync",
-            "duration": "00:00:00.0078051",
-            "ended": "2026-11-23T17:49:11Z",
+            "duration": "00:00:00.0078139",
+            "ended": "2026-12-21T20:09:16Z",
             "id": 473013,
-            "lastExecutionTime": "2026-11-23T17:44:08Z",
+            "lastExecutionTime": "2026-12-21T20:04:14Z",
             "name": "ImportListSync",
             "priority": "low",
-            "queued": "2026-11-23T17:49:11Z",
+            "queued": "2026-12-21T20:09:16Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:49:11Z",
-            "stateChangeTime": "2026-11-23T17:49:11Z",
+            "started": "2026-12-21T20:09:16Z",
+            "stateChangeTime": "2026-12-21T20:09:16Z",
             "status": "completed",
             "trigger": "scheduled",
             "updateScheduledTask": true
@@ -90302,7 +89865,7 @@
                 "name": "AAC"
               }
             ],
-            "dateAdded": "2026-11-23T17:49:23Z",
+            "dateAdded": "2026-12-21T20:09:27Z",
             "id": 411,
             "indexerFlags": 1,
             "languages": [
@@ -90520,7 +90083,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:49:23Z",
+              "dateAdded": "2026-12-21T20:09:27Z",
               "id": 411,
               "indexerFlags": 1,
               "languages": [
@@ -90809,7 +90372,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:49:23Z",
+              "dateAdded": "2026-12-21T20:09:27Z",
               "id": 411,
               "indexerFlags": 1,
               "languages": [
@@ -91098,7 +90661,7 @@
                   "name": "AAC"
                 }
               ],
-              "dateAdded": "2026-11-23T17:49:23Z",
+              "dateAdded": "2026-12-21T20:09:27Z",
               "id": 411,
               "indexerFlags": 1,
               "languages": [
@@ -91300,17 +90863,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Manual Import",
-            "duration": "00:00:00.0952678",
-            "ended": "2026-11-23T17:49:23Z",
+            "duration": "00:00:00.0623816",
+            "ended": "2026-12-21T20:09:27Z",
             "id": 473014,
             "message": "Manually imported 1 files",
             "name": "ManualImport",
             "priority": "high",
-            "queued": "2026-11-23T17:49:23Z",
+            "queued": "2026-12-21T20:09:27Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:49:23Z",
-            "stateChangeTime": "2026-11-23T17:49:23Z",
+            "started": "2026-12-21T20:09:27Z",
+            "stateChangeTime": "2026-12-21T20:09:27Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -92518,7 +92081,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -92695,7 +92258,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -92871,7 +92434,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,
@@ -93060,7 +92623,7 @@
               "tarot cards",
               "violence"
             ],
-            "lastSearchTime": "2026-11-23T17:45:17Z",
+            "lastSearchTime": "2026-12-21T20:05:22Z",
             "minimumAvailability": "released",
             "monitored": false,
             "movieFileId": 0,

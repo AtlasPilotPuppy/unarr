@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 13,
-      "ageHours": 321.76440131469445,
-      "ageMinutes": 19305.864078898332,
+      "age": 41,
+      "ageHours": 996.0990571540278,
+      "ageMinutes": 59765.943429248335,
       "approved": false,
       "customFormatScore": 0,
       "customFormats": [
@@ -67,7 +67,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-11-23T17:45:51Z",
+  "recordedAt": "2026-12-21T20:05:56Z",
   "request": {
     "body": "bodies/release-push-delayed.json",
     "method": "POST",

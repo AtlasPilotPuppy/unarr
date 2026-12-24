@@ -47,7 +47,7 @@
     "urlBase": "",
     "username": "unarr"
   },
-  "recordedAt": "2026-11-23T17:50:15Z",
+  "recordedAt": "2026-12-21T13:22:07Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/host/1"

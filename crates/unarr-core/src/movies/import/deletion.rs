@@ -48,11 +48,12 @@ pub fn delete_file(
 
 /// `MediaFileDeletionService.Handle(MovieFileDeletedEvent)`: with Delete
 /// Empty Folders on, the folders the file leaves empty go, up to the
-/// movie's own.
+/// movie's own; not for a file found missing from disk, whose folder a
+/// scan is still reading.
 pub fn clean_folders(config: &crate::store::config::MediaManagementConfig, ev: &MovieFileDeleted) {
     use crate::mediafiles::{is_parent_path, parent_path, transfer};
     use std::path::Path;
-    if !config.delete_empty_folders {
+    if !config.delete_empty_folders || ev.reason == DeleteReason::MissingFromDisk {
         return;
     }
     let movie_path = ev.movie.path.as_str();
@@ -134,4 +135,74 @@ pub fn delete_movie_file(
     let ev = db.call_blocking(move |conn| delete_file(conn, &movie2, &file2, DeleteReason::Manual, now))?;
     clean_folders(config, &ev);
     Ok(ev)
+}
+
+#[cfg(test)]
+mod tests {
+    //! `MovieFileDeletedFixture`, over a movie folder in a temporary
+    //! directory whose file is already gone.
+
+    use std::path::PathBuf;
+
+    use chrono::Utc;
+
+    use super::*;
+    use crate::movies::decision::testing;
+    use crate::store::config::MediaManagementConfig;
+
+    fn deleted(test: &str, reason: DeleteReason) -> (PathBuf, MovieFileDeleted) {
+        let root = std::env::temp_dir().join(format!("unarr-movie-deletion-{}-{test}", std::process::id()));
+        let folder = root.join("Movie Title");
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&folder).unwrap();
+        let mut movie = testing::movie(1, "Movie Title", 2022);
+        movie.path = folder.to_string_lossy().into_owned();
+        let file = MovieFile {
+            id: 1,
+            movie_id: 1,
+            relative_path: "Movie Title.mkv".to_string(),
+            original_file_path: None,
+            size: 5,
+            date_added: Utc::now(),
+            scene_name: None,
+            release_group: None,
+            edition: None,
+            quality: testing::quality(7, 1),
+            languages: vec![1],
+            media_info: None,
+            indexer_flags: 0,
+        };
+        (root, MovieFileDeleted { file, movie, reason })
+    }
+
+    fn delete_empty_folders(on: bool) -> MediaManagementConfig {
+        MediaManagementConfig {
+            delete_empty_folders: on,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn should_not_delete_movie_folder_if_movie_file_was_missing_from_disk() {
+        let (root, ev) = deleted("missing", DeleteReason::MissingFromDisk);
+        clean_folders(&delete_empty_folders(true), &ev);
+        assert!(std::path::Path::new(&ev.movie.path).is_dir());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn should_delete_empty_movie_folder_if_movie_file_was_deleted_manually() {
+        let (root, ev) = deleted("manual", DeleteReason::Manual);
+        clean_folders(&delete_empty_folders(true), &ev);
+        assert!(!std::path::Path::new(&ev.movie.path).exists());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn should_not_delete_movie_folder_if_delete_empty_folders_is_disabled() {
+        let (root, ev) = deleted("disabled", DeleteReason::Manual);
+        clean_folders(&delete_empty_folders(false), &ev);
+        assert!(std::path::Path::new(&ev.movie.path).is_dir());
+        let _ = std::fs::remove_dir_all(root);
+    }
 }

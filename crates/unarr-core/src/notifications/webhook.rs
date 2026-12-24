@@ -200,6 +200,7 @@ fn media_info_json(file: &EpisodeFile) -> Option<Value> {
     o.opt(
         "videoCodec",
         format::video_codec(
+            crate::Personality::Sonarr,
             format::str(raw, "videoFormat"),
             format::str(raw, "videoCodecID").unwrap_or(""),
             scene,

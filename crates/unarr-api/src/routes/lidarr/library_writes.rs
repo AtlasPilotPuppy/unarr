@@ -628,7 +628,9 @@ fn artist_path_failure(
             return Ok(Some(f));
         }
     }
-    if let Some((relationship, system)) = unarr_core::mediafiles::system_folder_of(path) {
+    if let Some((relationship, system)) =
+        unarr_core::mediafiles::system_folder_of(unarr_core::Personality::Lidarr, path)
+    {
         let mut f = path_rule(
             "Path",
             "SystemFolderValidator",

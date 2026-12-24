@@ -5,17 +5,17 @@
       "downloadUrl": "/logfile/radarr.debug.txt",
       "filename": "radarr.debug.txt",
       "id": 2,
-      "lastWriteTime": "2026-11-23T17:44:12Z"
+      "lastWriteTime": "2026-12-21T20:04:17Z"
     },
     {
       "contentsUrl": "/api/v1//radarr.txt",
       "downloadUrl": "/logfile/radarr.txt",
       "filename": "radarr.txt",
       "id": 1,
-      "lastWriteTime": "2026-11-23T17:44:12Z"
+      "lastWriteTime": "2026-12-21T20:04:16Z"
     }
   ],
-  "recordedAt": "2026-11-23T17:44:12Z",
+  "recordedAt": "2026-12-21T20:04:17Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/log/file"

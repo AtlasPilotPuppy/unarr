@@ -4,7 +4,7 @@
     "pageSize": 20,
     "records": [
       {
-        "added": "2026-11-23T17:44:39Z",
+        "added": "2026-12-21T20:04:44Z",
         "customFormatScore": 0,
         "customFormats": [
           {
@@ -15,7 +15,7 @@
         "downloadClient": "Mock Transmission",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "5AE419C220561D2F40DDBB4026B5D0121DCC040E",
-        "estimatedCompletionTime": "2026-11-23T17:54:40Z",
+        "estimatedCompletionTime": "2026-12-21T20:14:45Z",
         "id": 936833475,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -133,7 +133,7 @@
             "tarot cards",
             "violence"
           ],
-          "lastSearchTime": "2026-11-23T17:44:33Z",
+          "lastSearchTime": "2026-12-21T20:04:38Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -215,13 +215,13 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-11-23T17:44:37Z",
+        "added": "2026-12-21T20:04:42Z",
         "customFormatScore": 0,
         "customFormats": [],
         "downloadClient": "Mock qBittorrent",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "13706ED57ADBE030F510BEDCD37595376901117C",
-        "estimatedCompletionTime": "2026-11-23T17:54:40Z",
+        "estimatedCompletionTime": "2026-12-21T20:14:45Z",
         "id": 1132538262,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -444,13 +444,13 @@
         "trackedDownloadStatus": "ok"
       },
       {
-        "added": "2026-11-23T17:44:35Z",
+        "added": "2026-12-21T20:04:40Z",
         "customFormatScore": 0,
         "customFormats": [],
         "downloadClient": "Mock SABnzbd",
         "downloadClientHasPostImportCategory": false,
         "downloadId": "SABnzbd_nzo_mock1",
-        "estimatedCompletionTime": "2026-11-23T17:54:40Z",
+        "estimatedCompletionTime": "2026-12-21T20:14:45Z",
         "id": 503947115,
         "indexer": "Mock Newznab (Prowlarr)",
         "languages": [
@@ -512,7 +512,7 @@
             "winter",
             "winter break"
           ],
-          "lastSearchTime": "2026-11-23T17:44:29Z",
+          "lastSearchTime": "2026-12-21T20:04:34Z",
           "minimumAvailability": "released",
           "monitored": true,
           "movieFileId": 0,
@@ -599,7 +599,7 @@
     "sortKey": "timeleft",
     "totalRecords": 3
   },
-  "recordedAt": "2026-11-23T17:44:51Z",
+  "recordedAt": "2026-12-21T20:04:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/queue?page=1&pageSize=20&sortKey=timeleft&sortDirection=ascending&includeUnknownMovieItems=false&includeMovie=true"

@@ -18,7 +18,7 @@
       "radarr_movie_year": "1992"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:48Z",
+  "recordedAt": "2026-12-24T07:39:19Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

@@ -107,7 +107,7 @@
       "tarot cards",
       "violence"
     ],
-    "lastSearchTime": "2026-11-23T17:45:17Z",
+    "lastSearchTime": "2026-12-21T20:05:22Z",
     "minimumAvailability": "released",
     "monitored": false,
     "movieFileId": 0,
@@ -170,7 +170,7 @@
     "year": 2021,
     "youTubeTrailerId": "Q81Yf46Oj3s"
   },
-  "recordedAt": "2026-11-23T17:49:59Z",
+  "recordedAt": "2026-12-21T20:10:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/movie/70"

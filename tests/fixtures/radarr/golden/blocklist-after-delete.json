@@ -5,7 +5,7 @@
     "records": [
       {
         "customFormats": [],
-        "date": "2026-11-23T17:44:51Z",
+        "date": "2026-12-21T20:04:56Z",
         "id": 116,
         "indexer": "Mock Torznab (Prowlarr)",
         "languages": [
@@ -701,7 +701,7 @@
     "sortKey": "date",
     "totalRecords": 87
   },
-  "recordedAt": "2026-11-23T17:44:51Z",
+  "recordedAt": "2026-12-21T20:04:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/blocklist?page=1&pageSize=5&sortKey=date&sortDirection=descending"

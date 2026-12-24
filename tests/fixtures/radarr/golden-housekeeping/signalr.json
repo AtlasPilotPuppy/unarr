@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
@@ -18,7 +18,7 @@
           "action": "updated",
           "resource": {
             "body": {
-              "isExclusive": false,
+              "isExclusive": true,
               "isLongRunning": false,
               "isTypeExclusive": false,
               "name": "Housekeeping",
@@ -32,11 +32,11 @@
             "id": 472955,
             "name": "Housekeeping",
             "priority": "normal",
-            "queued": "2026-11-23T17:51:26Z",
+            "queued": "2026-12-21T13:23:12Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:51:26Z",
-            "stateChangeTime": "2026-11-23T17:51:26Z",
+            "started": "2026-12-21T13:23:12Z",
+            "stateChangeTime": "2026-12-21T13:23:12Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -55,7 +55,7 @@
           "action": "updated",
           "resource": {
             "body": {
-              "isExclusive": false,
+              "isExclusive": true,
               "isLongRunning": false,
               "isTypeExclusive": false,
               "name": "Housekeeping",
@@ -66,16 +66,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Housekeeping",
-            "duration": "00:00:00.2955361",
-            "ended": "2026-11-23T17:51:26Z",
+            "duration": "00:00:00.2338896",
+            "ended": "2026-12-21T13:23:12Z",
             "id": 472955,
             "name": "Housekeeping",
             "priority": "normal",
-            "queued": "2026-11-23T17:51:26Z",
+            "queued": "2026-12-21T13:23:12Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:51:26Z",
-            "stateChangeTime": "2026-11-23T17:51:26Z",
+            "started": "2026-12-21T13:23:12Z",
+            "stateChangeTime": "2026-12-21T13:23:12Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true

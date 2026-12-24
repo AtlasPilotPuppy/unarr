@@ -47,22 +47,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Manual Import",
-    "duration": "00:00:00.0952678",
-    "ended": "2026-11-23T17:49:23Z",
+    "duration": "00:00:00.0623816",
+    "ended": "2026-12-21T20:09:27Z",
     "id": 473014,
     "message": "Manually imported 1 files",
     "name": "ManualImport",
     "priority": "high",
-    "queued": "2026-11-23T17:49:23Z",
+    "queued": "2026-12-21T20:09:27Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-11-23T17:49:23Z",
-    "stateChangeTime": "2026-11-23T17:49:23Z",
+    "started": "2026-12-21T20:09:27Z",
+    "stateChangeTime": "2026-12-21T20:09:27Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:49:35Z",
+  "recordedAt": "2026-12-21T20:09:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473014"

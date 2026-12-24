@@ -1,43 +1,13 @@
 {
   "body": [
     {
-      "freeSpace": 63519592448,
-      "label": "",
+      "freeSpace": 109545889792,
+      "label": "UUID=482d335d-e9cd-406c-88c5-d75bc514b4d6",
       "path": "/",
-      "totalSpace": 270553174016
-    },
-    {
-      "freeSpace": 0,
-      "label": "",
-      "path": "/mnt/skills/examples",
-      "totalSpace": 6160384
-    },
-    {
-      "freeSpace": 0,
-      "label": "",
-      "path": "/mnt/skills/public",
-      "totalSpace": 786432
-    },
-    {
-      "freeSpace": 28536832,
-      "label": "",
-      "path": "/opt/claude-code",
-      "totalSpace": 415850496
-    },
-    {
-      "freeSpace": 16416768,
-      "label": "",
-      "path": "/opt/env-runner",
-      "totalSpace": 50839552
-    },
-    {
-      "freeSpace": 0,
-      "label": "",
-      "path": "/opt/rclone",
-      "totalSpace": 9961472
+      "totalSpace": 154894188544
     }
   ],
-  "recordedAt": "2026-11-23T17:44:12Z",
+  "recordedAt": "2026-12-21T13:16:08Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/diskspace"

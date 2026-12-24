@@ -24,7 +24,7 @@
     "oidcClientSecret": "",
     "oidcScopes": "openid profile email",
     "oidcUserIdentifier": "",
-    "password": "o1UPpz4ndm4UoRCkg9MG6Eaq3a8/xtIL6Pl0/oJuCGc=",
+    "password": "n23MIRWjH0k7JE6E9XgQm/Vwn3S7VXuWOTU8uHRQjfE=",
     "passwordConfirmation": "",
     "port": 7878,
     "proxyBypassFilter": "",
@@ -47,7 +47,7 @@
     "urlBase": "",
     "username": "unarr"
   },
-  "recordedAt": "2026-11-23T17:52:24Z",
+  "recordedAt": "2026-12-21T13:24:07Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/config/host"

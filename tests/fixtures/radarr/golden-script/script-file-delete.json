@@ -24,7 +24,7 @@
       "radarr_moviefile_size": "119980"
     }
   ],
-  "recordedAt": "2026-12-23T01:59:33Z",
+  "recordedAt": "2026-12-24T07:39:05Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

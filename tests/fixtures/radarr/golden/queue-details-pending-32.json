@@ -1,7 +1,7 @@
 {
   "body": [
     {
-      "added": "2026-11-23T17:45:56Z",
+      "added": "2026-12-21T20:06:00Z",
       "customFormatScore": 0,
       "customFormats": [
         {
@@ -42,11 +42,11 @@
       "size": 6442450944,
       "sizeleft": 6442450944,
       "status": "delay",
-      "timeleft": "351.18:54:03.9789670",
+      "timeleft": "323.16:33:59.2527056",
       "title": "Extra.Ordinary.2019.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM"
     }
   ],
-  "recordedAt": "2026-11-23T17:45:56Z",
+  "recordedAt": "2026-12-21T20:06:00Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/queue/details?movieId=32"

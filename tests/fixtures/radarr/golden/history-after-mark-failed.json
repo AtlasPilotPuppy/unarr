@@ -16,7 +16,7 @@
         "releaseGroup": null,
         "size": "8740258447"
       },
-      "date": "2026-11-23T17:45:43Z",
+      "date": "2026-12-21T20:05:48Z",
       "downloadId": "1b8ad8ff9ba6433c97e543891cd70007a83e38a4",
       "eventType": "downloadFailed",
       "id": 1017,
@@ -163,7 +163,7 @@
       "sourceTitle": "Predestination 2014 DTS ITA ENG 1080p BluRay x264 BLUWORLD mkv torrent"
     }
   ],
-  "recordedAt": "2026-11-23T17:45:51Z",
+  "recordedAt": "2026-12-21T20:05:56Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history/movie?movieId=327"

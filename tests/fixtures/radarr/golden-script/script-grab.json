@@ -29,7 +29,7 @@
       "radarr_release_title": "Candyman.1992.iTA.ENG.1080p.WEB-DL.DD5.1.H264-MeM"
     }
   ],
-  "recordedAt": "2026-12-23T01:58:42Z",
+  "recordedAt": "2026-12-24T07:38:14Z",
   "request": {
     "method": "SCRIPT",
     "path": "scripts/record.py"

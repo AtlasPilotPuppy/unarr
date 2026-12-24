@@ -17,22 +17,22 @@
       "updateScheduledTask": false
     },
     "commandName": "Refresh Movie",
-    "duration": "00:00:00.1440097",
-    "ended": "2026-12-02T19:09:50Z",
+    "duration": "00:00:00.1262547",
+    "ended": "2026-12-21T19:55:49Z",
     "id": 472955,
     "message": "Completed",
     "name": "RefreshMovie",
     "priority": "normal",
-    "queued": "2026-12-02T19:09:50Z",
+    "queued": "2026-12-21T19:55:49Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-12-02T19:09:50Z",
-    "stateChangeTime": "2026-12-02T19:09:50Z",
+    "started": "2026-12-21T19:55:49Z",
+    "stateChangeTime": "2026-12-21T19:55:49Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": false
   },
-  "recordedAt": "2026-12-02T19:10:10Z",
+  "recordedAt": "2026-12-21T19:56:09Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472955"

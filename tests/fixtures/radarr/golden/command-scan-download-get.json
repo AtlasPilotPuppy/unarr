@@ -16,21 +16,21 @@
       "updateScheduledTask": true
     },
     "commandName": "Downloaded Movies Scan",
-    "duration": "00:00:00.0782895",
-    "ended": "2026-11-23T17:48:26Z",
+    "duration": "00:00:00.0581815",
+    "ended": "2026-12-21T20:08:31Z",
     "id": 473004,
     "name": "DownloadedMoviesScan",
     "priority": "normal",
-    "queued": "2026-11-23T17:48:26Z",
+    "queued": "2026-12-21T20:08:31Z",
     "result": "successful",
     "sendUpdatesToClient": false,
-    "started": "2026-11-23T17:48:26Z",
-    "stateChangeTime": "2026-11-23T17:48:26Z",
+    "started": "2026-12-21T20:08:31Z",
+    "stateChangeTime": "2026-12-21T20:08:31Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:48:38Z",
+  "recordedAt": "2026-12-21T20:08:43Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473004"

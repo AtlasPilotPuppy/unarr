@@ -1,9 +1,9 @@
 {
   "body": [
     {
-      "age": 17,
-      "ageHours": 415.5758613045278,
-      "ageMinutes": 24934.55167829,
+      "age": 45,
+      "ageHours": 1089.9105640935834,
+      "ageMinutes": 65394.63384564166,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/46af7f49cb3ba7273e76954adc888e61#comments",
       "customFormatScore": 0,
@@ -63,9 +63,9 @@
       "tmdbId": 0
     },
     {
-      "age": 15,
-      "ageHours": 365.17586131608334,
-      "ageMinutes": 21910.551678966665,
+      "age": 43,
+      "ageHours": 1039.5105641096945,
+      "ageMinutes": 62370.633846581666,
       "approved": true,
       "commentUrl": "http://127.0.0.1:18989/movies/torznab/details/bc295ecb0fb56b9e5df74be19469cef4#comments",
       "customFormatScore": 0,
@@ -132,9 +132,9 @@
       "tmdbId": 0
     },
     {
-      "age": 19,
-      "ageHours": 467.7425279846389,
-      "ageMinutes": 28064.551679078333,
+      "age": 47,
+      "ageHours": 1142.0772307786667,
+      "ageMinutes": 68524.63384672167,
       "approved": false,
       "commentUrl": "http://127.0.0.1:18989/movies/newznab/details/4373e37c46f4bf864473e0910a6677b9#comments",
       "customFormatScore": 0,
@@ -189,7 +189,7 @@
       "tmdbId": 0
     }
   ],
-  "recordedAt": "2026-11-23T17:44:33Z",
+  "recordedAt": "2026-12-21T20:04:38Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/release?movieId=70"

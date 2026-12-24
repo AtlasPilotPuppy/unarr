@@ -1,7 +1,7 @@
 {
   "body": [
     {
-      "added": "2026-12-02T19:10:35Z",
+      "added": "2026-12-21T19:56:34Z",
       "alternateTitles": [
         {
           "id": 2805,
@@ -174,7 +174,7 @@
       "minimumAvailability": "released",
       "monitored": true,
       "movieFile": {
-        "dateAdded": "2026-12-02T19:11:46Z",
+        "dateAdded": "2026-12-21T19:57:45Z",
         "edition": "",
         "id": 405,
         "indexerFlags": 0,
@@ -298,7 +298,7 @@
       "youTubeTrailerId": "w0HgHet0sxg"
     },
     {
-      "added": "2026-12-02T19:11:26Z",
+      "added": "2026-12-21T19:57:24Z",
       "alternateTitles": [
         {
           "id": 2855,
@@ -460,7 +460,7 @@
       "youTubeTrailerId": "Q7kZy3T6vRM"
     }
   ],
-  "recordedAt": "2026-12-02T19:12:08Z",
+  "recordedAt": "2026-12-21T19:58:06Z",
   "request": {
     "body": "bodies/movie-editor.json",
     "method": "PUT",

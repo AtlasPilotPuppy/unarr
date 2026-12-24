@@ -4,9 +4,9 @@
     "appName": "Radarr",
     "authentication": "forms",
     "branch": "master",
-    "buildTime": "2026-11-15T19:19:14Z",
+    "buildTime": "2026-12-20T15:07:02Z",
     "databaseType": "sqLite",
-    "databaseVersion": "3.53.4",
+    "databaseVersion": "3.55.0",
     "instanceName": "Radarr",
     "isAdmin": false,
     "isContainerized": false,
@@ -24,13 +24,13 @@
     "osVersion": "24.04",
     "packageUpdateMechanism": "builtIn",
     "runtimeName": "netcore",
-    "runtimeVersion": "10.0.15",
-    "startTime": "2026-11-23T17:44:09Z",
-    "startupPath": "/home/user/unarr/.cache/bump/radarr/original/Radarr",
+    "runtimeVersion": "10.0.16",
+    "startTime": "2026-12-21T20:04:14Z",
+    "startupPath": "/home/user/unarr/.cache/radarr/Radarr",
     "urlBase": "",
-    "version": "7.0.3.10918"
+    "version": "7.1.2.11103"
   },
-  "recordedAt": "2026-11-23T17:44:12Z",
+  "recordedAt": "2026-12-21T20:04:16Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/system/status?apikey=0123456789abcdef0123456789abcdef"

@@ -405,33 +405,33 @@ without it: about what the table above gives for the unwinding (28 to
 
 ### Real library (38 series, 193 movies)
 
-Library `real`; Unarr `e0b3494, sha256 35e99d2aa7d2`; Sonarr 4.0.20.3014, Radarr 7.0.3.10918; first start 300 s, idle 900 s, tail 300 s; .NET heap limit 768 MiB; 20 warm-up passes; 2026-12-15.
+Library `real`; Unarr `3178c87, sha256 f888af8991c3`; Sonarr 4.0.20.3014, Radarr 7.1.2.11103; first start 300 s, idle 900 s, tail 300 s; .NET heap limit 768 MiB; 5 warm-up passes; 2026-12-21.
 
 | | Sonarr + Radarr | Unarr | Less |
 |---|--:|--:|--:|
-| First answer on both ports | 1.96 s | 0.21 s | 9.2× sooner |
-| Idle, at the end of the idle window: RSS | 523 MiB | 42 MiB | 92 % |
-| Same, anonymous memory | 300 MiB | 19 MiB | 94 % |
-| Idle CPU, from minute 5 of the window | 20.9 s/h | 1.4 s/h | 93 % |
-| The reads: CPU | 3.32 s | 0.61 s | 82 % |
-| The reads: time | 3.59 s | 0.75 s | 79 % |
-| Peak anonymous memory during the reads | 393 MiB | 43 MiB | 89 % |
-| Anonymous memory at the end of the tail | 392 MiB | 40 MiB | 90 % |
-| Idle CPU in the tail, from its first minute | 8.5 s/h | 1.5 s/h | 82 % |
+| First answer on both ports | 1.11 s | 0.04 s | 25.3× sooner |
+| Idle, at the end of the idle window: RSS | 425 MiB | 48 MiB | 89 % |
+| Same, anonymous memory | 190 MiB | 19 MiB | 90 % |
+| Idle CPU, from minute 5 of the window | 11.3 s/h | 0.8 s/h | 93 % |
+| The reads: CPU | 2.12 s | 0.23 s | 89 % |
+| The reads: time | 1.26 s | 0.27 s | 78 % |
+| Peak anonymous memory during the reads | 259 MiB | 42 MiB | 84 % |
+| Anonymous memory at the end of the tail | 256 MiB | 39 MiB | 85 % |
+| Idle CPU in the tail, from its first minute | 5.2 s/h | 0.3 s/h | 94 % |
 
 | p50 / max, ms | Originals | Unarr |
 |---|--:|--:|
-| Sonarr /api/v3/series | 8.9 / 11.0 | 3.7 / 5.4 |
-| Sonarr /api/v3/history | 33.6 / 93.4 | 4.7 / 7.3 |
-| Sonarr /api/v3/wanted/missing | 6.2 / 9.5 | 2.9 / 3.7 |
-| Sonarr /api/v3/calendar | 6.1 / 11.0 | 2.1 / 2.8 |
-| Sonarr /api/v3/queue | 1.9 / 21.8 | 0.9 / 2.2 |
-| Radarr /api/v3/movie | 28.3 / 36.8 | 0.9 / 1.2 |
-| Radarr /api/v3/history | 24.9 / 33.6 | 8.5 / 15.7 |
-| Radarr /api/v3/wanted/missing | 25.7 / 78.9 | 3.9 / 4.9 |
-| Radarr /api/v3/calendar | 14.1 / 19.1 | 4.0 / 7.4 |
-| Radarr /api/v3/queue | 1.7 / 2.3 | 0.6 / 1.0 |
-| Sonarr /api/v3/episode | 6.9 / 55.9 | 2.7 / 5.4 |
+| Sonarr /api/v3/series | 5.4 / 9.0 | 1.4 / 1.7 |
+| Sonarr /api/v3/history | 16.3 / 24.6 | 1.7 / 2.4 |
+| Sonarr /api/v3/wanted/missing | 3.7 / 5.7 | 1.2 / 1.3 |
+| Sonarr /api/v3/calendar | 3.0 / 5.4 | 0.8 / 0.8 |
+| Sonarr /api/v3/queue | 0.8 / 1.2 | 0.2 / 0.3 |
+| Radarr /api/v3/movie | 9.0 / 11.7 | 0.3 / 0.4 |
+| Radarr /api/v3/history | 9.3 / 12.6 | 4.0 / 5.5 |
+| Radarr /api/v3/wanted/missing | 7.1 / 9.2 | 1.5 / 1.8 |
+| Radarr /api/v3/calendar | 2.5 / 4.2 | 1.0 / 1.1 |
+| Radarr /api/v3/queue | 0.5 / 1.4 | 0.2 / 0.3 |
+| Sonarr /api/v3/episode | 1.1 / 1.6 | 0.8 / 1.2 |
 
 ### Scaled library (950 series, 2,123 movies)
 
@@ -563,10 +563,8 @@ library `/queue`, 1.9 ms at the maximum against 1.3, a single request,
 0.4 ms at p50 against 1.2; on the scaled library no route is slower, at
 p50 or at the maximum.
 
-On the real library, in the `e0b3494` run (#10, section 4, Radarr's
-`/movie` and `/collection` kept ready), no route is slower than the
-original's, at p50 or at the maximum. Radarr's `/movie` is 0.9 ms at p50
-against 28.3.
+On the real library, none, at p50 or at the maximum: Sonarr's `/episode`
+comes closest, 0.8 ms at p50 against 1.1.
 
 On the scaled library, in the `244fcb0` run (#10, section 4, Radarr's
 `/movie` and `/collection` kept ready), Sonarr's `/queue` at the maximum:
@@ -1645,6 +1643,7 @@ idle CPU of each side.
 
 | Date | Library | Unarr | Runs | Originals: idle RSS / CPU | Unarr: idle RSS / CPU | Note |
 |---|---|---|--:|--:|--:|---|
+| 2026-12-21 | real | `3178c87` | 1 | 425 MiB / 11.3 s/h | 48 MiB / 0.8 s/h | measured by the upstream-checks workflow on #192, Radarr 7.1.2.11103 pinned; no route slower than the original's, at p50 or at the maximum |
 | 2026-12-21 | Prowlarr fixture | `ebba302` | 1 | 910 MiB / 121.6 s/h, the three originals | 52 MiB / 2.0 s/h, the three personalities | Prowlarr 3.2.1.5871 pinned (#193), `scripts/compare-prowlarr.py`: the sync 50.5 s against 44.7, the search as before; not measured with Lidarr beside them |
 | 2026-12-18 | Prowlarr fixture, real library, Lidarr fixture | `5d0fc27` | 1 | 960 MiB / 107.6 s/h, the four originals | 57 MiB / 2.6 s/h, the four personalities | `scripts/compare-prowlarr.py --lidarr` again, after the three-app run below on the same machine: each original's share at rest in the section "The four personalities in one process"; the sync 50.6 s against 44.9 |
 | 2026-12-18 | Prowlarr fixture | `5d0fc27` | 1 | 693 MiB / 81.0 s/h, the three originals | 52 MiB / 2.4 s/h, the three personalities | `scripts/compare-prowlarr.py` without `--lidarr`, beside the four-app runs; 914 MiB on 2026-12-03 was another machine; the sync 50.6 s against 44.8 |

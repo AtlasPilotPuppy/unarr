@@ -47,7 +47,7 @@ impl ParsedMovieInfo {
 
 macro_rules! edition {
     () => {
-        r"\(?\b(?<edition>(((Recut.|Extended.|Ultimate.)?(Director.?s|Collector.?s|Theatrical|Ultimate|Extended|Despecialized|(Special|Rouge|Final|Assembly|Imperial|Diamond|Signature|Hunter|Rekall)(?=(.(Cut|Edition|Version)))|\d{2,3}(th)?.Anniversary)(?:.(Cut|Edition|Version))?(.(Extended|Uncensored|Remastered|Unrated|Uncut|Open.?Matte|IMAX|Fan.?Edit))?|((Uncensored|Remastered|Unrated|Uncut|Open?.Matte|IMAX|Fan.?Edit|Restored|((2|3|4)in1))))))\b\)?"
+        r"\(?\b(?<edition>(((Recut.|Extended.|Ultimate.)?(Director.?s|Collector.?s|Theatrical|Ultimate|Extended|Despecialized|(Special|Rouge|Final|Assembly|Imperial|Diamond|Signature|Hunter|Rekall)(?=(.(Cut|Edition|Version)))|\d{2,3}(th)?.Anniversary)(?:.(Cut|Edition|Version))?(.(Extended|Uncensored|Remastered|Unrated|Uncut|Open.?Matte|IMAX|Fan.?Edit))?|((Uncensored|Remastered|Unrated|Uncut|Open?.Matte|IMAX|Fan.?Edit|Restored|Encore|Redux|((2|3|4)in1))))))\b\)?"
     };
 }
 
@@ -95,7 +95,7 @@ static REPORT_MOVIE_TITLE: [Lazy; 11] = [
     )),
     // Normal movie format, e.g: Mission.Impossible.3.2011
     net_regex!(
-        r"^(?<title>(?![(\[]).+?)?(?:(?:[-_\W](?<![)\[!]))*(?<year>(1(8|9)|20)\d{2}(?!p|i|(1(8|9)|20)\d{2}|\]|\W(1(8|9)|20)\d{2})))+(\W+|_|$)(?!\\)"
+        r"^(?<title>(?![(\[]).+?)?(?:(?:[-_\W](?<![)\[!]))*(?<year>(1(8|9)|20)\d{2}(?!p|i|(1(8|9)|20)\d{2}|\]|\W+(1(8|9)|20)\d{2})))+(\W+|_|$)(?!\\)"
     ),
     // PassThePopcorn Torrent names: Star.Wars[PassThePopcorn]
     net_regex!(r"^(?<title>.+?)?(?:(?:[-_\W](?<![()\[!]))*(?<year>(\[\w *\])))+(\W+|_|$)(?!\\)"),
@@ -147,7 +147,7 @@ static NORMALIZE_RE: Lazy = net_regex!(
 static REPORT_IMDB_ID_RE: Lazy = net_regex!(r"(?<imdbid>tt\d{7,8})");
 static REPORT_TMDB_ID_RE: Lazy = net_regex!(r"tmdb(id)?-(?<tmdbid>\d+)");
 static SIMPLE_TITLE_RE: Lazy = net_regex!(
-    r"(?:(480|540|576|720|1080|2160)[ip]|[xh][\W_]?26[45]|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(8|10)b(it)?|10-bit)\s*?(?![a-b0-9])"
+    r"(?:(480|540|576|720|1080|2160)[ip]|[xh][\W_]?26[456]|DD\W?5\W1|[<>?*]|848x480|1280x720|1920x1080|3840x2160|4096x2160|(8|10)b(it)?|10-bit)\s*?(?![a-b0-9])"
 );
 static SIMPLE_RELEASE_TITLE_RE: Lazy = net_regex!(r"\s*(?:[<>?*|])");
 static CLEAN_QUALITY_BRACKETS_RE: Lazy = net_regex!(r"\[[a-z0-9 ._-]+\]$");

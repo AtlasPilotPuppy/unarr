@@ -2,7 +2,7 @@
   "body": {
     "message": "NotFound"
   },
-  "recordedAt": "2026-11-23T17:44:51Z",
+  "recordedAt": "2026-12-21T20:04:56Z",
   "request": {
     "method": "POST",
     "path": "/api/v3/queue/grab/123456"

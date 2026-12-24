@@ -39,6 +39,19 @@ fn language_at_least_one(property: &str, label: &str, value: i64) -> Option<Vali
     })
 }
 
+/// The first rule of `MovieInfoLanguage`: Original (-2) or a language
+/// above 0.
+fn movie_info_language_failure(value: i64) -> Option<ValidationFailure> {
+    (value != -2 && value <= 0).then(|| {
+        rule(
+            "MovieInfoLanguage",
+            "PredicateValidator",
+            "The Movie Info Language value must be -2 or greater than 0.",
+            json!(value),
+        )
+    })
+}
+
 /// `Language.All.Any(o => o.Id == value)`.
 fn language_exists(id: i64) -> bool {
     unarr_core::movies::naming::iso_two_letter_code(id).is_some()
@@ -67,7 +80,12 @@ pub async fn ui(State(state): State<AppState>, Json(body): Json<Value>) -> ApiRe
         ),
     ] {
         let value = int(&body, key);
-        match language_at_least_one(property, label, value) {
+        let first = if property == "MovieInfoLanguage" {
+            movie_info_language_failure(value)
+        } else {
+            language_at_least_one(property, label, value)
+        };
+        match first {
             Some(failure) => failures.push(failure),
             None if !language_exists(value) => {
                 failures.push(rule(property, "PredicateValidator", invalid, json!(value)))
@@ -159,7 +177,14 @@ pub async fn media_management(State(state): State<AppState>, Json(body): Json<Va
             .await?;
         let roots: Vec<String> = roots.into_iter().map(|r| r.path).collect();
         let startup = state.runtime().startup_path.to_string_lossy().into_owned();
-        let mut bin_failures = recycle_bin_failures(&bin, &roots, &paths, own_id, &startup);
+        let mut bin_failures = recycle_bin_failures(
+            unarr_core::Personality::Radarr,
+            &bin,
+            &roots,
+            &paths,
+            own_id,
+            &startup,
+        );
         // The same rule in Radarr's words.
         for failure in &mut bin_failures {
             if failure.error_code.as_deref() == Some("SeriesPathValidator") {
@@ -428,4 +453,25 @@ pub async fn metadata(State(state): State<AppState>, raw: axum::body::Bytes) -> 
     save_config(&state, &body, &[("certificationCountry", Enum)]).await?;
     let Json(out) = config::metadata(State(state)).await?;
     Ok(accepted(out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `UiConfigController` (Radarr 7.1): Original is a movie info
+    /// language; Any, Unknown and what is below them are not.
+    #[test]
+    fn original_is_a_movie_info_language() {
+        assert!(movie_info_language_failure(-2).is_none());
+        assert!(movie_info_language_failure(1).is_none());
+        for value in [0, -1, -3] {
+            let failure = movie_info_language_failure(value).unwrap();
+            assert_eq!(
+                failure.error_message,
+                "The Movie Info Language value must be -2 or greater than 0."
+            );
+        }
+        assert!(language_exists(-2));
+    }
 }

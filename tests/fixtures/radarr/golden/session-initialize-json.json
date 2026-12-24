@@ -6,13 +6,13 @@
     "branch": "master",
     "instanceName": "Radarr",
     "isProduction": true,
-    "release": "7.0.3.10918-master",
+    "release": "7.1.2.11103-master",
     "theme": "auto",
     "urlBase": "",
     "userHash": "53984e57",
-    "version": "7.0.3.10918"
+    "version": "7.1.2.11103"
   },
-  "recordedAt": "2026-11-23T17:44:12Z",
+  "recordedAt": "2026-12-21T20:04:18Z",
   "request": {
     "method": "GET",
     "path": "/initialize.json"

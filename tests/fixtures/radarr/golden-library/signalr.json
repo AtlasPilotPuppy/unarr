@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
@@ -244,11 +244,11 @@
             "message": "Scanning disk for The Holdovers",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:09:50Z",
+            "queued": "2026-12-21T19:55:49Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:09:50Z",
-            "stateChangeTime": "2026-12-02T19:09:50Z",
+            "started": "2026-12-21T19:55:49Z",
+            "stateChangeTime": "2026-12-21T19:55:49Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -283,17 +283,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.1440097",
-            "ended": "2026-12-02T19:09:50Z",
+            "duration": "00:00:00.1262547",
+            "ended": "2026-12-21T19:55:49Z",
             "id": 472955,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:09:50Z",
+            "queued": "2026-12-21T19:55:49Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:09:50Z",
-            "stateChangeTime": "2026-12-02T19:09:50Z",
+            "started": "2026-12-21T19:55:49Z",
+            "stateChangeTime": "2026-12-21T19:55:49Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -759,46 +759,6 @@
           }
         },
         "name": "movie"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                5,
-                125,
-                186,
-                307
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472956,
-            "message": "Scanning disk for Air",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:10Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:10Z",
-            "stateChangeTime": "2026-12-02T19:10:10Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -1462,6 +1422,46 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": false,
+              "isTypeExclusive": false,
+              "movieIds": [
+                5,
+                125,
+                186,
+                307
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "manual",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "id": 472956,
+            "message": "Scanning disk for Air",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:09Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:09Z",
+            "stateChangeTime": "2026-12-21T19:56:09Z",
+            "status": "started",
+            "trigger": "manual",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "added": "2026-03-07T09:12:06Z",
             "alternateTitles": [
               {
@@ -1900,46 +1900,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                5,
-                125,
-                186,
-                307
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "manual",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472956,
-            "message": "Scanning disk for The Great Beyond",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:10Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:10Z",
-            "stateChangeTime": "2026-12-02T19:10:10Z",
-            "status": "started",
-            "trigger": "manual",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "added": "2026-10-28T06:43:46Z",
             "alternateTitles": [],
             "cleanTitle": "thegentlemen",
@@ -2047,17 +2007,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.3272465",
-            "ended": "2026-12-02T19:10:11Z",
+            "duration": "00:00:00.2211866",
+            "ended": "2026-12-21T19:56:09Z",
             "id": 472956,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:10:10Z",
+            "queued": "2026-12-21T19:56:09Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:10Z",
-            "stateChangeTime": "2026-12-02T19:10:10Z",
+            "started": "2026-12-21T19:56:09Z",
+            "stateChangeTime": "2026-12-21T19:56:09Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false
@@ -2365,7 +2325,7 @@
               "monitor": "movieOnly",
               "searchForMovie": false
             },
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -2613,46 +2573,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                328
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0642755",
-            "ended": "2026-12-02T19:10:36Z",
-            "id": 472957,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:35Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:35Z",
-            "stateChangeTime": "2026-12-02T19:10:35Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -2892,6 +2813,51 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                328
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0266063",
+            "ended": "2026-12-21T19:56:34Z",
+            "id": 472957,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:34Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:34Z",
+            "stateChangeTime": "2026-12-21T19:56:34Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "health"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "queue"
@@ -3043,149 +3009,6 @@
         "body": {
           "action": "updated",
           "resource": {
-            "id": 77,
-            "images": [
-              {
-                "coverType": "poster",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/qTcATCpiFDcgY8snQIfS2j0bFP7.jpg"
-              },
-              {
-                "coverType": "fanart",
-                "remoteUrl": "https://image.tmdb.org/t/p/original/li3buIx57ph3RX5XlbpMzJPewZ0.jpg"
-              }
-            ],
-            "minimumAvailability": "inCinemas",
-            "missingMovies": 1,
-            "monitored": true,
-            "movies": [
-              {
-                "cleanTitle": "bladerunner2049",
-                "folder": "Blade Runner 2049 (2017) {tmdb-335984}",
-                "genres": [
-                  "Science Fiction",
-                  "Drama"
-                ],
-                "images": [
-                  {
-                    "coverType": "poster",
-                    "remoteUrl": "https://image.tmdb.org/t/p/original/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
-                  },
-                  {
-                    "coverType": "fanart",
-                    "remoteUrl": "https://image.tmdb.org/t/p/original/gNdLJU9TxrpGx4dkZidjys3fyy0.jpg"
-                  }
-                ],
-                "imdbId": "tt1856101",
-                "isExcluded": false,
-                "isExisting": true,
-                "overview": "Thirty years after the events of the first film, a new blade runner, LAPD Officer K, unearths a long-buried secret that has the potential to plunge what's left of society into chaos. K's discovery leads him on a quest to find Rick Deckard, a former LAPD blade runner who has been missing for 30 years.",
-                "ratings": {
-                  "imdb": {
-                    "type": "user",
-                    "value": 8,
-                    "votes": 775743
-                  },
-                  "metacritic": {
-                    "type": "user",
-                    "value": 81,
-                    "votes": 0
-                  },
-                  "rottenTomatoes": {
-                    "type": "user",
-                    "value": 88,
-                    "votes": 0
-                  },
-                  "tmdb": {
-                    "type": "user",
-                    "value": 7.614,
-                    "votes": 16009
-                  },
-                  "trakt": {
-                    "type": "user",
-                    "value": 7.89062,
-                    "votes": 33371
-                  }
-                },
-                "runtime": 164,
-                "sortTitle": "blade runner 2049",
-                "status": "released",
-                "title": "Blade Runner 2049",
-                "tmdbId": 335984,
-                "year": 2017
-              },
-              {
-                "cleanTitle": "bladerunner",
-                "folder": "Blade Runner (1982) {tmdb-78}",
-                "genres": [
-                  "Science Fiction",
-                  "Drama",
-                  "Thriller"
-                ],
-                "images": [
-                  {
-                    "coverType": "poster",
-                    "remoteUrl": "https://image.tmdb.org/t/p/original/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg"
-                  },
-                  {
-                    "coverType": "fanart",
-                    "remoteUrl": "https://image.tmdb.org/t/p/original/2spEHYDcyE9r9mS7AFEscfKVDzO.jpg"
-                  }
-                ],
-                "imdbId": "tt0083658",
-                "isExcluded": false,
-                "isExisting": false,
-                "overview": "In the smog-choked dystopian Los Angeles of 2019, blade runner Rick Deckard is called out of retirement to terminate a quartet of replicants who have escaped to Earth seeking their creator for a way to extend their short life spans.",
-                "ratings": {
-                  "imdb": {
-                    "type": "user",
-                    "value": 8.1,
-                    "votes": 895937
-                  },
-                  "metacritic": {
-                    "type": "user",
-                    "value": 84,
-                    "votes": 0
-                  },
-                  "rottenTomatoes": {
-                    "type": "user",
-                    "value": 89,
-                    "votes": 0
-                  },
-                  "tmdb": {
-                    "type": "user",
-                    "value": 7.9,
-                    "votes": 15590
-                  },
-                  "trakt": {
-                    "type": "user",
-                    "value": 7.97593,
-                    "votes": 25757
-                  }
-                },
-                "runtime": 118,
-                "sortTitle": "blade runner",
-                "status": "released",
-                "title": "Blade Runner",
-                "tmdbId": 78,
-                "year": 1982
-              }
-            ],
-            "overview": "An American neo-noir science-fiction film series set in a dystopian Los Angeles, depicting a future in which synthetic humans known as \"replicants\" are bio-engineered by the powerful Tyrell Corporation, to work on off-world colonies. Based on the novel ‘Do Androids Dream of Electric Sheep?’",
-            "qualityProfileId": 7,
-            "rootFolderPath": "/movies",
-            "searchOnAdd": true,
-            "sortTitle": "blade runner collection",
-            "tags": [],
-            "title": "Blade Runner Collection",
-            "tmdbId": 422837
-          }
-        },
-        "name": "collection"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
             "addOptions": {
               "addMethod": "manual",
               "ignoreEpisodesWithFiles": false,
@@ -3193,7 +3016,7 @@
               "monitor": "movieAndCollection",
               "searchForMovie": true
             },
-            "added": "2026-12-02T19:10:56Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2823,
@@ -3513,6 +3336,149 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "id": 77,
+            "images": [
+              {
+                "coverType": "poster",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/qTcATCpiFDcgY8snQIfS2j0bFP7.jpg"
+              },
+              {
+                "coverType": "fanart",
+                "remoteUrl": "https://image.tmdb.org/t/p/original/li3buIx57ph3RX5XlbpMzJPewZ0.jpg"
+              }
+            ],
+            "minimumAvailability": "inCinemas",
+            "missingMovies": 1,
+            "monitored": true,
+            "movies": [
+              {
+                "cleanTitle": "bladerunner2049",
+                "folder": "Blade Runner 2049 (2017) {tmdb-335984}",
+                "genres": [
+                  "Science Fiction",
+                  "Drama"
+                ],
+                "images": [
+                  {
+                    "coverType": "poster",
+                    "remoteUrl": "https://image.tmdb.org/t/p/original/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg"
+                  },
+                  {
+                    "coverType": "fanart",
+                    "remoteUrl": "https://image.tmdb.org/t/p/original/gNdLJU9TxrpGx4dkZidjys3fyy0.jpg"
+                  }
+                ],
+                "imdbId": "tt1856101",
+                "isExcluded": false,
+                "isExisting": true,
+                "overview": "Thirty years after the events of the first film, a new blade runner, LAPD Officer K, unearths a long-buried secret that has the potential to plunge what's left of society into chaos. K's discovery leads him on a quest to find Rick Deckard, a former LAPD blade runner who has been missing for 30 years.",
+                "ratings": {
+                  "imdb": {
+                    "type": "user",
+                    "value": 8,
+                    "votes": 775743
+                  },
+                  "metacritic": {
+                    "type": "user",
+                    "value": 81,
+                    "votes": 0
+                  },
+                  "rottenTomatoes": {
+                    "type": "user",
+                    "value": 88,
+                    "votes": 0
+                  },
+                  "tmdb": {
+                    "type": "user",
+                    "value": 7.614,
+                    "votes": 16009
+                  },
+                  "trakt": {
+                    "type": "user",
+                    "value": 7.89062,
+                    "votes": 33371
+                  }
+                },
+                "runtime": 164,
+                "sortTitle": "blade runner 2049",
+                "status": "released",
+                "title": "Blade Runner 2049",
+                "tmdbId": 335984,
+                "year": 2017
+              },
+              {
+                "cleanTitle": "bladerunner",
+                "folder": "Blade Runner (1982) {tmdb-78}",
+                "genres": [
+                  "Science Fiction",
+                  "Drama",
+                  "Thriller"
+                ],
+                "images": [
+                  {
+                    "coverType": "poster",
+                    "remoteUrl": "https://image.tmdb.org/t/p/original/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg"
+                  },
+                  {
+                    "coverType": "fanart",
+                    "remoteUrl": "https://image.tmdb.org/t/p/original/2spEHYDcyE9r9mS7AFEscfKVDzO.jpg"
+                  }
+                ],
+                "imdbId": "tt0083658",
+                "isExcluded": false,
+                "isExisting": false,
+                "overview": "In the smog-choked dystopian Los Angeles of 2019, blade runner Rick Deckard is called out of retirement to terminate a quartet of replicants who have escaped to Earth seeking their creator for a way to extend their short life spans.",
+                "ratings": {
+                  "imdb": {
+                    "type": "user",
+                    "value": 8.1,
+                    "votes": 895937
+                  },
+                  "metacritic": {
+                    "type": "user",
+                    "value": 84,
+                    "votes": 0
+                  },
+                  "rottenTomatoes": {
+                    "type": "user",
+                    "value": 89,
+                    "votes": 0
+                  },
+                  "tmdb": {
+                    "type": "user",
+                    "value": 7.9,
+                    "votes": 15590
+                  },
+                  "trakt": {
+                    "type": "user",
+                    "value": 7.97593,
+                    "votes": 25757
+                  }
+                },
+                "runtime": 118,
+                "sortTitle": "blade runner",
+                "status": "released",
+                "title": "Blade Runner",
+                "tmdbId": 78,
+                "year": 1982
+              }
+            ],
+            "overview": "An American neo-noir science-fiction film series set in a dystopian Los Angeles, depicting a future in which synthetic humans known as \"replicants\" are bio-engineered by the powerful Tyrell Corporation, to work on off-world colonies. Based on the novel ‘Do Androids Dream of Electric Sheep?’",
+            "qualityProfileId": 7,
+            "rootFolderPath": "/movies",
+            "searchOnAdd": true,
+            "sortTitle": "blade runner collection",
+            "tags": [],
+            "title": "Blade Runner Collection",
+            "tmdbId": 422837
+          }
+        },
+        "name": "collection"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "system/task"
@@ -3527,156 +3493,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0829770",
-            "ended": "2026-12-02T19:10:56Z",
-            "id": 472960,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "collectionIds": [
-                77
-              ],
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isTypeExclusive": false,
-              "name": "RefreshCollections",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Collections",
-            "duration": "00:00:00.0638571",
-            "ended": "2026-12-02T19:10:56Z",
-            "id": 472961,
-            "message": "Completed",
-            "name": "RefreshCollections",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "MoviesSearch",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": true
-            },
-            "commandName": "Movies Search",
-            "id": 472962,
-            "message": "Performing search for 1 movies",
-            "name": "MoviesSearch",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                330
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "id": 472963,
-            "message": "Updating info for Blade Runner",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "added": "2026-12-02T19:10:56Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2823,
@@ -3855,6 +3672,155 @@
         "body": {
           "action": "updated",
           "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                329
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0557168",
+            "ended": "2026-12-21T19:56:54Z",
+            "id": 472960,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "collectionIds": [
+                77
+              ],
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isTypeExclusive": false,
+              "name": "RefreshCollections",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Collections",
+            "duration": "00:00:00.0439798",
+            "ended": "2026-12-21T19:56:54Z",
+            "id": 472961,
+            "message": "Completed",
+            "name": "RefreshCollections",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "isExclusive": false,
+              "isLongRunning": false,
+              "isTypeExclusive": false,
+              "movieIds": [
+                329
+              ],
+              "name": "MoviesSearch",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": true
+            },
+            "commandName": "Movies Search",
+            "id": 472962,
+            "message": "Searching indexers for [Blade Runner 2049]. 12 active indexers",
+            "name": "MoviesSearch",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                330
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "id": 472963,
+            "message": "Updating info for Blade Runner",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:56:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
             "addOptions": {
               "addMethod": "collection",
               "ignoreEpisodesWithFiles": false,
@@ -3862,7 +3828,7 @@
               "monitor": "movieOnly",
               "searchForMovie": true
             },
-            "added": "2026-12-02T19:10:56Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2833,
@@ -4130,7 +4096,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:56Z",
+            "added": "2026-12-21T19:56:54Z",
             "alternateTitles": [
               {
                 "id": 2833,
@@ -4393,41 +4359,6 @@
           "action": "updated",
           "resource": {
             "body": {
-              "isExclusive": false,
-              "isLongRunning": false,
-              "isTypeExclusive": false,
-              "movieIds": [
-                329
-              ],
-              "name": "MoviesSearch",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": true
-            },
-            "commandName": "Movies Search",
-            "id": 472962,
-            "message": "Searching indexers for [Blade Runner 2049]. 12 active indexers",
-            "name": "MoviesSearch",
-            "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
               "completionMessage": "Completed",
               "isExclusive": false,
               "isLongRunning": true,
@@ -4444,17 +4375,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.0369734",
-            "ended": "2026-12-02T19:10:56Z",
+            "duration": "00:00:00.0510091",
+            "ended": "2026-12-21T19:56:54Z",
             "id": 472963,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
+            "queued": "2026-12-21T19:56:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -4482,14 +4413,14 @@
             },
             "commandName": "Movies Search",
             "id": 472964,
-            "message": "Searching indexers for [Blade Runner]. 12 active indexers",
+            "message": "Searching indexers for [Blade Runner]. 11 active indexers",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
+            "queued": "2026-12-21T19:56:54Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
             "status": "started",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -4518,7 +4449,7 @@
               "isLongRunning": false,
               "isTypeExclusive": false,
               "movieIds": [
-                330
+                329
               ],
               "name": "MoviesSearch",
               "requiresDiskAccess": false,
@@ -4528,17 +4459,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.1673764",
-            "ended": "2026-12-02T19:10:56Z",
-            "id": 472964,
+            "duration": "00:00:00.1861663",
+            "ended": "2026-12-21T19:56:55Z",
+            "id": 472962,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
+            "queued": "2026-12-21T19:56:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -4555,7 +4486,7 @@
               "isLongRunning": false,
               "isTypeExclusive": false,
               "movieIds": [
-                329
+                330
               ],
               "name": "MoviesSearch",
               "requiresDiskAccess": false,
@@ -4565,17 +4496,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Movies Search",
-            "duration": "00:00:00.2228468",
-            "ended": "2026-12-02T19:10:56Z",
-            "id": 472962,
+            "duration": "00:00:00.1181982",
+            "ended": "2026-12-21T19:56:55Z",
+            "id": 472964,
             "message": "Completed search for 1 movies. 0 reports downloaded.",
             "name": "MoviesSearch",
             "priority": "normal",
-            "queued": "2026-12-02T19:10:56Z",
+            "queued": "2026-12-21T19:56:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:10:56Z",
-            "stateChangeTime": "2026-12-02T19:10:56Z",
+            "started": "2026-12-21T19:56:54Z",
+            "stateChangeTime": "2026-12-21T19:56:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -4605,7 +4536,7 @@
               "monitor": "none",
               "searchForMovie": false
             },
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -4786,7 +4717,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -4978,17 +4909,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Refresh Movie",
-            "duration": "00:00:00.0195614",
-            "ended": "2026-12-02T19:11:26Z",
+            "duration": "00:00:00.0200347",
+            "ended": "2026-12-21T19:57:24Z",
             "id": 472965,
             "message": "Completed",
             "name": "RefreshMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:11:26Z",
+            "queued": "2026-12-21T19:57:24Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:11:26Z",
-            "stateChangeTime": "2026-12-02T19:11:26Z",
+            "started": "2026-12-21T19:57:24Z",
+            "stateChangeTime": "2026-12-21T19:57:24Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": false
@@ -5011,7 +4942,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5254,7 +5185,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5519,11 +5450,11 @@
             "message": "Scanning disk for Dune",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:11:46Z",
+            "queued": "2026-12-21T19:57:44Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:11:46Z",
-            "stateChangeTime": "2026-12-02T19:11:46Z",
+            "started": "2026-12-21T19:57:44Z",
+            "stateChangeTime": "2026-12-21T19:57:44Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -5542,7 +5473,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-12-02T19:11:46Z",
+            "dateAdded": "2026-12-21T19:57:45Z",
             "edition": "",
             "id": 405,
             "indexerFlags": 0,
@@ -5616,7 +5547,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -5797,7 +5728,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -5943,7 +5874,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6124,7 +6055,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -6270,7 +6201,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6451,7 +6382,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -6616,17 +6547,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:00.5573121",
-            "ended": "2026-12-02T19:11:46Z",
+            "duration": "00:00:00.4404581",
+            "ended": "2026-12-21T19:57:45Z",
             "id": 472966,
             "message": "Scanning disk for Dune",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:11:46Z",
+            "queued": "2026-12-21T19:57:44Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:11:46Z",
-            "stateChangeTime": "2026-12-02T19:11:46Z",
+            "started": "2026-12-21T19:57:44Z",
+            "stateChangeTime": "2026-12-21T19:57:44Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -6706,7 +6637,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -6880,7 +6811,7 @@
             "minimumAvailability": "inCinemas",
             "monitored": false,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -7027,7 +6958,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -7201,7 +7132,7 @@
             "minimumAvailability": "inCinemas",
             "monitored": false,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -7369,17 +7300,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Move Movie",
-            "duration": "00:00:00.0154951",
-            "ended": "2026-12-02T19:11:58Z",
+            "duration": "00:00:00.0161869",
+            "ended": "2026-12-21T19:57:56Z",
             "id": 472969,
             "message": "Dune moved successfully to /movies/Dune Moved",
             "name": "MoveMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:11:58Z",
+            "queued": "2026-12-21T19:57:56Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:11:58Z",
-            "stateChangeTime": "2026-12-02T19:11:58Z",
+            "started": "2026-12-21T19:57:56Z",
+            "stateChangeTime": "2026-12-21T19:57:56Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -7402,7 +7333,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -7577,7 +7508,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -7757,7 +7688,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -7931,7 +7862,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -8079,7 +8010,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -8261,7 +8192,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -8435,7 +8366,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -8581,7 +8512,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -8763,7 +8694,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -8937,7 +8868,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -9086,7 +9017,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:10:35Z",
+            "added": "2026-12-21T19:56:34Z",
             "alternateTitles": [
               {
                 "id": 2805,
@@ -9260,7 +9191,7 @@
             "minimumAvailability": "released",
             "monitored": true,
             "movieFile": {
-              "dateAdded": "2026-12-02T19:11:46Z",
+              "dateAdded": "2026-12-21T19:57:45Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -9404,7 +9335,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -9610,17 +9541,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Bulk Move Movie",
-            "duration": "00:00:00.0106065",
-            "ended": "2026-12-02T19:12:08Z",
+            "duration": "00:00:00.0088294",
+            "ended": "2026-12-21T19:58:07Z",
             "id": 472970,
             "message": "Finished moving 2 movies to '/movies'",
             "name": "BulkMoveMovie",
             "priority": "normal",
-            "queued": "2026-12-02T19:12:08Z",
+            "queued": "2026-12-21T19:58:07Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:12:08Z",
-            "stateChangeTime": "2026-12-02T19:12:08Z",
+            "started": "2026-12-21T19:58:07Z",
+            "stateChangeTime": "2026-12-21T19:58:07Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true
@@ -9643,7 +9574,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:11:26Z",
+            "added": "2026-12-21T19:57:24Z",
             "alternateTitles": [
               {
                 "id": 2855,
@@ -9851,7 +9782,7 @@
     ]
   },
   {
-    "after": "movie-delete-plain",
+    "after": "movie-editor-delete",
     "messages": [
       {
         "body": {
@@ -9873,12 +9804,7 @@
           }
         },
         "name": "movie"
-      }
-    ]
-  },
-  {
-    "after": "movie-editor-delete",
-    "messages": [
+      },
       {
         "body": {
           "action": "deleted",
@@ -9938,7 +9864,7 @@
               "monitor": "none",
               "searchForMovie": false
             },
-            "added": "2026-12-02T19:12:34Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
                 "id": 2877,
@@ -10125,7 +10051,7 @@
               "monitor": "movieOnly",
               "searchForMovie": false
             },
-            "added": "2026-12-02T19:12:34Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
                 "id": 2864,
@@ -10342,7 +10268,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "added": "2026-12-02T19:12:34Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
                 "id": 2877,
@@ -10522,85 +10448,7 @@
         "body": {
           "action": "updated",
           "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                332
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0428959",
-            "ended": "2026-12-02T19:12:34Z",
-            "id": 472971,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:12:34Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:12:34Z",
-            "stateChangeTime": "2026-12-02T19:12:34Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isNewMovie": true,
-              "isTypeExclusive": false,
-              "movieIds": [
-                333
-              ],
-              "name": "RefreshMovie",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": false
-            },
-            "commandName": "Refresh Movie",
-            "duration": "00:00:00.0392060",
-            "ended": "2026-12-02T19:12:34Z",
-            "id": 472972,
-            "message": "Completed",
-            "name": "RefreshMovie",
-            "priority": "normal",
-            "queued": "2026-12-02T19:12:34Z",
-            "result": "successful",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:12:34Z",
-            "stateChangeTime": "2026-12-02T19:12:34Z",
-            "status": "completed",
-            "trigger": "unspecified",
-            "updateScheduledTask": false
-          }
-        },
-        "name": "command"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "added": "2026-12-02T19:12:34Z",
+            "added": "2026-12-21T19:58:33Z",
             "alternateTitles": [
               {
                 "id": 2864,
@@ -10803,6 +10651,84 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                332
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0249889",
+            "ended": "2026-12-21T19:58:33Z",
+            "id": 472971,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:58:33Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:58:33Z",
+            "stateChangeTime": "2026-12-21T19:58:33Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isNewMovie": true,
+              "isTypeExclusive": false,
+              "movieIds": [
+                333
+              ],
+              "name": "RefreshMovie",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": false
+            },
+            "commandName": "Refresh Movie",
+            "duration": "00:00:00.0170598",
+            "ended": "2026-12-21T19:58:33Z",
+            "id": 472972,
+            "message": "Completed",
+            "name": "RefreshMovie",
+            "priority": "normal",
+            "queued": "2026-12-21T19:58:33Z",
+            "result": "successful",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:58:33Z",
+            "stateChangeTime": "2026-12-21T19:58:33Z",
+            "status": "completed",
+            "trigger": "unspecified",
+            "updateScheduledTask": false
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
           "action": "sync"
         },
         "name": "health"
@@ -10872,7 +10798,7 @@
           "action": "created",
           "resource": {
             "accessible": true,
-            "freeSpace": 47640653824,
+            "freeSpace": 59703234560,
             "id": 2,
             "path": "/downloads/library",
             "unmappedFolders": [
@@ -10907,6 +10833,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -10925,28 +10857,7 @@
         "body": {
           "action": "sync"
         },
-        "name": "system/task"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
         "name": "health"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "count": 0,
-            "errors": false,
-            "totalCount": 0,
-            "unknownCount": 0,
-            "unknownErrors": false,
-            "unknownWarnings": false,
-            "warnings": false
-          }
-        },
-        "name": "queue/status"
       }
     ]
   },
@@ -10980,6 +10891,26 @@
           "action": "sync"
         },
         "name": "tag"
+      }
+    ]
+  },
+  {
+    "after": "qualityprofile-create-nothing-allowed",
+    "messages": [
+      {
+        "body": {
+          "action": "updated",
+          "resource": {
+            "count": 0,
+            "errors": false,
+            "totalCount": 0,
+            "unknownCount": 0,
+            "unknownErrors": false,
+            "unknownWarnings": false,
+            "warnings": false
+          }
+        },
+        "name": "queue/status"
       }
     ]
   },
@@ -11026,16 +10957,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Reset Quality Definitions",
-            "duration": "00:00:00.0043593",
-            "ended": "2026-12-02T19:13:22Z",
+            "duration": "00:00:00.0028775",
+            "ended": "2026-12-21T19:59:21Z",
             "id": 472975,
             "name": "ResetQualityDefinitions",
             "priority": "normal",
-            "queued": "2026-12-02T19:13:22Z",
+            "queued": "2026-12-21T19:59:21Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:13:22Z",
-            "stateChangeTime": "2026-12-02T19:13:22Z",
+            "started": "2026-12-21T19:59:21Z",
+            "stateChangeTime": "2026-12-21T19:59:21Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -12172,6 +12103,40 @@
       },
       {
         "body": {
+          "action": "updated",
+          "resource": {
+            "body": {
+              "collectionIds": [],
+              "completionMessage": "Completed",
+              "isExclusive": false,
+              "isLongRunning": true,
+              "isTypeExclusive": false,
+              "name": "RefreshCollections",
+              "requiresDiskAccess": false,
+              "sendUpdatesToClient": true,
+              "suppressMessages": false,
+              "trigger": "unspecified",
+              "updateScheduledTask": true
+            },
+            "commandName": "Refresh Collections",
+            "id": 472976,
+            "message": "Updating info for [REC] Collection",
+            "name": "RefreshCollections",
+            "priority": "normal",
+            "queued": "2026-12-21T19:59:54Z",
+            "result": "unknown",
+            "sendUpdatesToClient": true,
+            "started": "2026-12-21T19:59:54Z",
+            "stateChangeTime": "2026-12-21T19:59:54Z",
+            "status": "started",
+            "trigger": "unspecified",
+            "updateScheduledTask": true
+          }
+        },
+        "name": "command"
+      },
+      {
+        "body": {
           "action": "deleted",
           "resource": {
             "id": 75,
@@ -12201,40 +12166,6 @@
           }
         },
         "name": "collection"
-      },
-      {
-        "body": {
-          "action": "updated",
-          "resource": {
-            "body": {
-              "collectionIds": [],
-              "completionMessage": "Completed",
-              "isExclusive": false,
-              "isLongRunning": true,
-              "isTypeExclusive": false,
-              "name": "RefreshCollections",
-              "requiresDiskAccess": false,
-              "sendUpdatesToClient": true,
-              "suppressMessages": false,
-              "trigger": "unspecified",
-              "updateScheduledTask": true
-            },
-            "commandName": "Refresh Collections",
-            "id": 472976,
-            "message": "Updating info for Sinister Collection",
-            "name": "RefreshCollections",
-            "priority": "normal",
-            "queued": "2026-12-02T19:13:55Z",
-            "result": "unknown",
-            "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:13:55Z",
-            "stateChangeTime": "2026-12-02T19:13:55Z",
-            "status": "started",
-            "trigger": "unspecified",
-            "updateScheduledTask": true
-          }
-        },
-        "name": "command"
       },
       {
         "body": {
@@ -12356,17 +12287,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Refresh Collections",
-            "duration": "00:00:00.1208365",
-            "ended": "2026-12-02T19:13:56Z",
+            "duration": "00:00:00.1338836",
+            "ended": "2026-12-21T19:59:54Z",
             "id": 472976,
             "message": "Completed",
             "name": "RefreshCollections",
             "priority": "normal",
-            "queued": "2026-12-02T19:13:55Z",
+            "queued": "2026-12-21T19:59:54Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-12-02T19:13:55Z",
-            "stateChangeTime": "2026-12-02T19:13:55Z",
+            "started": "2026-12-21T19:59:54Z",
+            "stateChangeTime": "2026-12-21T19:59:54Z",
             "status": "completed",
             "trigger": "unspecified",
             "updateScheduledTask": true

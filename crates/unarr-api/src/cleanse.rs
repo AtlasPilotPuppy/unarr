@@ -25,15 +25,15 @@ struct Rule {
     needs: &'static [&'static str],
     pattern: Regex,
     within: Option<Regex>,
-    /// The one personality whose original has the rule at its pin; `None`
-    /// for a rule both have.
-    only: Option<Personality>,
+    /// The personalities whose originals have the rule at their pins;
+    /// empty for a rule all of them have.
+    only: &'static [Personality],
 }
 
 /// A rule of Prowlarr's alone.
 fn prowlarr(needs: &'static [&'static str], pattern: &str) -> Rule {
     Rule {
-        only: Some(Personality::Prowlarr),
+        only: &[Personality::Prowlarr],
         ..rule(needs, pattern)
     }
 }
@@ -43,7 +43,7 @@ fn rule(needs: &'static [&'static str], pattern: &str) -> Rule {
         needs,
         pattern: Regex::new(pattern).expect("a cleansing rule"),
         within: None,
-        only: None,
+        only: &[],
     }
 }
 
@@ -62,24 +62,24 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             r"(?im)(?<=\?|&)[^=]*?(username|password)=(?<secret>[^&=]+?)(?= |&|$)",
         ),
         // Radarr's and Lidarr's own URL rules, wider than the shared ones
-        // above: more names, and a value after `: ` (Radarr) or a space or
-        // `;` (Lidarr).
+        // above: more names, and a value after `: ` or a JSON-escaped `&`
+        // (`\u0026`, Radarr 7.1) or after a space or `;` (Lidarr).
         Rule {
-            only: Some(Personality::Radarr),
+            only: &[Personality::Radarr],
             ..rule(
                 &["="],
-                r#"(?im)(?:(?<=\?)|(?<=&)|(?<=: ))(apikey|(?:access[-_]?)?token|passkey|auth|authkey|user|uid|api|[a-z_]*apikey|account|passwd)=(?<secret>[^&=]+?)(?=[ "&=]|$)"#,
+                r#"(?im)(?:(?<=\?)|(?<=&)|(?<=: )|(?<=\\u0026))(apikey|(?:access[-_]?)?token|passkey|auth|authkey|user|uid|api|[a-z_]*apikey|account|passwd)=(?<secret>[^&=]+?)(?=[ "&=]|\\u0026|$)"#,
             )
         },
         Rule {
-            only: Some(Personality::Lidarr),
+            only: &[Personality::Lidarr],
             ..rule(
                 &["="],
                 r#"(?im)(?<=[?&: ;])((?:api|auth|pass)?key|(?:access[-_]?|refresh_)?token|auth|user|u?id|api|[a-z_]*apikey|account|passwd|pwd)=(?<secret>[^&="]+?)(?=[ "&=]|$)"#,
             )
         },
         Rule {
-            only: Some(Personality::Lidarr),
+            only: &[Personality::Lidarr],
             ..rule(
                 &["username=", "password=", "passwrd="],
                 r"(?im)(?<=[?& ])[^=]*?(username|passwo?rd)=(?<secret>[^&=]+?)(?= |&|$)",
@@ -99,7 +99,7 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             needs: &["iptorrents"],
             pattern: Regex::new(r"(?i)iptorrents\.com/[/a-z0-9?&;=]*").expect("a cleansing rule"),
             within: Some(Regex::new(r"(?i)(?<=[?&;])(u|tp)=(?<secret>[^&=;]+)").expect("a cleansing rule")),
-            only: None,
+            only: &[],
         },
         rule(&["/fetch/"], r"/fetch/[a-z0-9]{32}/(?<secret>[a-z0-9]{32})"),
         rule(
@@ -127,7 +127,7 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
         ),
         // Email: Radarr 7's; Sonarr's pin does not have it.
         Rule {
-            only: Some(Personality::Radarr),
+            only: &[Personality::Radarr],
             ..rule(
                 &["@"],
                 r"(?i)\b(?<secret>[a-z0-9._%+-]+)@[a-z0-9.-]+\.[a-z]{2,}\b",
@@ -175,21 +175,21 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
         ),
         // Notifiarr: each original's rule names its own path.
         Rule {
-            only: Some(Personality::Sonarr),
+            only: &[Personality::Sonarr],
             ..rule(
                 &["/notification/sonarr/"],
                 r"(?i)api/v[0-9]/notification/sonarr/(?<secret>[\w-]+)",
             )
         },
         Rule {
-            only: Some(Personality::Radarr),
+            only: &[Personality::Radarr],
             ..rule(
                 &["/notification/radarr/"],
                 r"(?i)api/v[0-9]/notification/radarr/(?<secret>[\w-]+)",
             )
         },
         Rule {
-            only: Some(Personality::Lidarr),
+            only: &[Personality::Lidarr],
             ..rule(
                 &["/notification/lidarr/"],
                 r"(?i)api/v[0-9]/notification/lidarr/(?<secret>[\w-]+)",
@@ -238,11 +238,15 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &["telegram"],
             r"(?i)api.telegram.org/bot(?<id>[\d]+):(?<secret>[\w-]+)/",
         ),
-        // Slack
-        prowlarr(
-            &["hooks.slack.com"],
-            r"(?i)hooks.slack.com/services/(?<secret>[\w-]+)/(?<secret2>[\w-]+)/(?<secret3>[\w-]+)",
-        ),
+        // Slack: Radarr's from 7.1 on and Prowlarr's from 3.2 on; Sonarr's
+        // and Lidarr's pins do not have it.
+        Rule {
+            only: &[Personality::Prowlarr, Personality::Radarr],
+            ..rule(
+                &["hooks.slack.com"],
+                r"(?i)hooks.slack.com/services/(?<secret>[\w-]+)/(?<secret2>[\w-]+)/(?<secret3>[\w-]+)",
+            )
+        },
     ]
 });
 
@@ -347,14 +351,10 @@ pub fn cleanse_for(personality: Option<Personality>, message: &str) -> Cow<'_, s
     let lower = message.to_ascii_lowercase();
     let mut text = Cow::Borrowed(message);
     for rule in RULES.iter() {
-        let applies = match rule.only {
-            None => true,
-            // The process's own lines carry the indexers' requests too.
-            Some(Personality::Prowlarr) => {
-                personality.is_none() || personality == Some(Personality::Prowlarr)
-            }
-            Some(only) => personality == Some(only),
-        };
+        // The process's own lines carry the indexers' requests too, so
+        // they are cleansed as Prowlarr's.
+        let applies =
+            rule.only.is_empty() || rule.only.contains(&personality.unwrap_or(Personality::Prowlarr));
         if !applies {
             continue;
         }
@@ -529,8 +529,8 @@ mod tests {
     }
 
     /// Prowlarr's Slack case (`CleanseLogMessageFixture`, 3.2): the
-    /// webhook's three parts go. Sonarr, Radarr and Lidarr keep them at
-    /// their pins.
+    /// webhook's three parts go. Sonarr and Lidarr keep them at their
+    /// pins.
     #[test]
     fn prowlarr_removes_a_slack_webhook_and_the_others_keep_it() {
         let case = "https://hooks.slack.com/services/T01233210/B01233210/mySecret: 404.NotFound";
@@ -540,7 +540,7 @@ mod tests {
                 assert!(!cleansed.contains(secret), "{personality:?}: {cleansed}");
             }
         }
-        for personality in [Personality::Sonarr, Personality::Radarr, Personality::Lidarr] {
+        for personality in [Personality::Sonarr, Personality::Lidarr] {
             assert_eq!(cleanse_for(Some(personality), case), case);
         }
     }
@@ -587,6 +587,34 @@ mod tests {
             let out = cleanse_for(Some(p), &line);
             assert!(!out.contains("mySecret"), "{p:?}: {out}");
         }
+    }
+
+    /// `CleanseLogMessageFixture.should_clean_message`, the case of a
+    /// JSON-escaped query (Radarr 7.1); Sonarr's original, at its pin,
+    /// keeps the key there.
+    #[test]
+    fn radarr_removes_a_key_from_a_json_escaped_query_and_sonarr_keeps_it() {
+        let message =
+            r#"{"value":"http://127.0.0.1:9696/1/api?t=caps\u0026apikey=mySecret\u0026extended=1"}"#;
+        let cleansed = cleanse_for(Some(Personality::Radarr), message);
+        assert!(!cleansed.contains("mySecret"), "{cleansed}");
+        assert!(
+            cleansed.contains("apikey=(removed)\\u0026extended=1"),
+            "{cleansed}"
+        );
+        assert_eq!(cleanse_for(Some(Personality::Sonarr), message), message);
+    }
+
+    /// `CleanseLogMessageFixture.should_clean_message`, Slack's case
+    /// (Radarr 7.1); Sonarr's original, at its pin, keeps the address.
+    #[test]
+    fn radarr_hides_a_slack_webhook_and_sonarr_keeps_it() {
+        let message = "https://hooks.slack.com/services/T01233210/B01233210/mySecret: 404.NotFound";
+        assert_eq!(
+            cleanse_for(Some(Personality::Radarr), message),
+            "https://hooks.slack.com/services/(removed)/(removed)/(removed): 404.NotFound"
+        );
+        assert_eq!(cleanse_for(Some(Personality::Sonarr), message), message);
     }
 
     /// The Notifiarr case of each original's fixture: each removes the key

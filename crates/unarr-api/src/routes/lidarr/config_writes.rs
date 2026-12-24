@@ -115,7 +115,14 @@ pub async fn media_management(State(state): State<AppState>, Json(body): Json<Va
             .await?;
         let roots: Vec<String> = roots.into_iter().map(|r| r.path).collect();
         let startup = state.runtime().startup_path.to_string_lossy().into_owned();
-        let mut bin_failures = recycle_bin_failures(&bin, &roots, &paths, own_id, &startup);
+        let mut bin_failures = recycle_bin_failures(
+            unarr_core::Personality::Lidarr,
+            &bin,
+            &roots,
+            &paths,
+            own_id,
+            &startup,
+        );
         // The same rule in Lidarr's words.
         for failure in &mut bin_failures {
             if failure.error_code.as_deref() == Some("SeriesPathValidator") {

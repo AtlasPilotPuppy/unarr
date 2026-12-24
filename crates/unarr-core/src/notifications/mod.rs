@@ -169,7 +169,9 @@ impl NotificationDefinition {
             Some(Kind::Discord) => discord::Settings::from_value(&self.settings).validate(),
             Some(Kind::Webhook) => webhook::Settings::from_value(&self.settings).validate(),
             Some(Kind::PlexServer) => plex::Settings::from_value(&self.settings).validate(),
-            None if self.is_script() => custom_script::Settings::from_value(&self.settings).validate(),
+            None if self.is_script() => {
+                custom_script::Settings::from_value(&self.settings).validate(crate::Personality::Sonarr)
+            }
             None => Vec::new(),
         }
     }

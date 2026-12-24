@@ -130,7 +130,7 @@
         "minimumAvailability": "released",
         "monitored": true,
         "movieFile": {
-          "dateAdded": "2026-11-23T17:47:22Z",
+          "dateAdded": "2026-12-21T20:07:27Z",
           "edition": "",
           "id": 408,
           "indexerFlags": 0,
@@ -275,7 +275,7 @@
       "size": 1106640
     }
   ],
-  "recordedAt": "2026-11-23T17:49:22Z",
+  "recordedAt": "2026-12-21T20:09:27Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/manualimport?movieId=10"

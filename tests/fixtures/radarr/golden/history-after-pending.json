@@ -12,9 +12,9 @@
           }
         ],
         "data": {
-          "age": "13",
-          "ageHours": "319.7660948087778",
-          "ageMinutes": "19185.965688661665",
+          "age": "41",
+          "ageHours": "994.1007429188334",
+          "ageMinutes": "59646.04457526333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -33,7 +33,7 @@
           "size": "6979321856",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:57Z",
+        "date": "2026-12-21T20:06:02Z",
         "downloadId": "SABnzbd_nzo_mock7",
         "eventType": "grabbed",
         "id": 1020,
@@ -74,9 +74,9 @@
           }
         ],
         "data": {
-          "age": "13",
-          "ageHours": "321.76554002791664",
-          "ageMinutes": "19305.93240180833",
+          "age": "41",
+          "ageHours": "996.1001849480556",
+          "ageMinutes": "59766.011096986666",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -95,7 +95,7 @@
           "size": "7516192768",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:55Z",
+        "date": "2026-12-21T20:06:00Z",
         "downloadId": "SABnzbd_nzo_mock6",
         "eventType": "grabbed",
         "id": 1019,
@@ -144,9 +144,9 @@
           }
         ],
         "data": {
-          "age": "14",
-          "ageHours": "355.08165045752776",
-          "ageMinutes": "21304.89902758",
+          "age": "42",
+          "ageHours": "1029.4162986291112",
+          "ageMinutes": "61764.97791789333",
           "customFormatScore": "0",
           "downloadClient": "SABnzbd",
           "downloadClientName": "Mock SABnzbd",
@@ -165,7 +165,7 @@
           "size": "5153960755",
           "tmdbId": "0"
         },
-        "date": "2026-11-23T17:45:53Z",
+        "date": "2026-12-21T20:05:58Z",
         "downloadId": "SABnzbd_nzo_mock5",
         "eventType": "grabbed",
         "id": 1018,
@@ -198,7 +198,7 @@
     "sortKey": "date",
     "totalRecords": 681
   },
-  "recordedAt": "2026-11-23T17:46:09Z",
+  "recordedAt": "2026-12-21T20:06:14Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=3&sortKey=date&sortDirection=descending&includeMovie=false"

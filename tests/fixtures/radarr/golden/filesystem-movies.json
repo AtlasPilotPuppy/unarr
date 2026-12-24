@@ -2,42 +2,42 @@
   "body": {
     "directories": [
       {
-        "lastModified": "2026-11-23T17:48:58Z",
+        "lastModified": "2026-12-21T20:09:03Z",
         "name": "Backcountry (2015)",
         "path": "/movies/Backcountry (2015)/",
         "size": 0,
         "type": "folder"
       },
       {
-        "lastModified": "2026-11-23T17:47:34Z",
+        "lastModified": "2026-12-21T20:07:39Z",
         "name": "BlacKkKlansman (2018)",
         "path": "/movies/BlacKkKlansman (2018)/",
         "size": 0,
         "type": "folder"
       },
       {
-        "lastModified": "2026-11-23T17:47:10Z",
+        "lastModified": "2026-12-21T20:07:15Z",
         "name": "Candyman (1992)",
         "path": "/movies/Candyman (1992)/",
         "size": 0,
         "type": "folder"
       },
       {
-        "lastModified": "2026-11-23T17:49:35Z",
+        "lastModified": "2026-12-21T20:09:39Z",
         "name": "Last Night in Soho (2021)",
         "path": "/movies/Last Night in Soho (2021)/",
         "size": 0,
         "type": "folder"
       },
       {
-        "lastModified": "2026-11-23T17:49:47Z",
+        "lastModified": "2026-12-21T20:09:51Z",
         "name": "Nightmare Alley (2021)",
         "path": "/movies/Nightmare Alley (2021)/",
         "size": 0,
         "type": "folder"
       },
       {
-        "lastModified": "2026-11-23T17:48:26Z",
+        "lastModified": "2026-12-21T20:08:31Z",
         "name": "The Holdovers (2023)",
         "path": "/movies/The Holdovers (2023)/",
         "size": 0,
@@ -47,7 +47,7 @@
     "files": [],
     "parent": "/"
   },
-  "recordedAt": "2026-11-23T17:49:59Z",
+  "recordedAt": "2026-12-21T20:10:03Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/filesystem?path=/movies/&includeFiles=false&allowFoldersWithoutTrailingSlashes=false"

@@ -406,7 +406,7 @@
     "supportsOnUpgrade": true,
     "tags": []
   },
-  "recordedAt": "2026-11-23T17:46:10Z",
+  "recordedAt": "2026-12-21T20:06:14Z",
   "request": {
     "body": "bodies/notification-create-discord.json",
     "method": "POST",

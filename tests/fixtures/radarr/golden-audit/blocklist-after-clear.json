@@ -7,7 +7,7 @@
     "sortKey": "date",
     "totalRecords": 0
   },
-  "recordedAt": "2026-11-23T17:50:37Z",
+  "recordedAt": "2026-12-21T13:22:28Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/blocklist?page=1&pageSize=5"

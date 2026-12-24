@@ -522,7 +522,7 @@
     "sortKey": "movieMetadata.sortTitle",
     "totalRecords": 88
   },
-  "recordedAt": "2026-11-23T17:48:10Z",
+  "recordedAt": "2026-12-21T20:08:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/wanted/missing?page=1&pageSize=5&sortKey=movieMetadata.sortTitle&sortDirection=ascending&monitored=true"

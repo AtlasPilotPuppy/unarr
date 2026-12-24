@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       }
@@ -31,20 +31,26 @@
             },
             "commandName": "Backup",
             "id": 472955,
-            "message": "Backing up database",
+            "message": "Creating backup zip",
             "name": "Backup",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:45Z",
+            "queued": "2026-12-21T13:22:34Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:45Z",
-            "stateChangeTime": "2026-11-23T17:50:45Z",
+            "started": "2026-12-21T13:22:34Z",
+            "stateChangeTime": "2026-12-21T13:22:34Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
           }
         },
         "name": "command"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
+        "name": "health"
       },
       {
         "body": {
@@ -64,26 +70,20 @@
             },
             "commandName": "Backup",
             "id": 472955,
-            "message": "Creating backup zip",
+            "message": "Backup zip created",
             "name": "Backup",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:45Z",
+            "queued": "2026-12-21T13:22:34Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:45Z",
-            "stateChangeTime": "2026-11-23T17:50:45Z",
+            "started": "2026-12-21T13:22:34Z",
+            "stateChangeTime": "2026-12-21T13:22:34Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": false
           }
         },
         "name": "command"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "health"
       },
       {
         "body": {
@@ -108,17 +108,17 @@
               "updateScheduledTask": false
             },
             "commandName": "Backup",
-            "duration": "00:00:02.3003170",
-            "ended": "2026-11-23T17:50:47Z",
+            "duration": "00:00:01.6051182",
+            "ended": "2026-12-21T13:22:36Z",
             "id": 472955,
             "message": "Backup zip created",
             "name": "Backup",
             "priority": "normal",
-            "queued": "2026-11-23T17:50:45Z",
+            "queued": "2026-12-21T13:22:34Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:50:45Z",
-            "stateChangeTime": "2026-11-23T17:50:45Z",
+            "started": "2026-12-21T13:22:34Z",
+            "stateChangeTime": "2026-12-21T13:22:34Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": false

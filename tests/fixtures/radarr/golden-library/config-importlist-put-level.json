@@ -3,7 +3,7 @@
     "id": 1,
     "listSyncLevel": "nonsense"
   },
-  "recordedAt": "2026-12-02T19:12:59Z",
+  "recordedAt": "2026-12-21T19:58:58Z",
   "request": {
     "body": "bodies/config-importlist-put-level.json",
     "method": "PUT",

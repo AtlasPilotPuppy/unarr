@@ -212,6 +212,7 @@ ID 50 does not exist"), since corrected; `GET
 the series' folder is not on disk and an empty list here, left so; `GET
 /api/v3/manualimport?movieId=10` on Radarr 7.0.3.10918 is the same case
 for a movie's folder, left so as well (decided on 2026-11-24, issue #9).
+Radarr 7.1.2.11103 answers as 7.0.3.10918 did (2026-12-21, #192).
 
 Seen with the probes and left as it is: static files (`/Content/…`) are
 `max-age=31536000, public` on the originals and `no-cache` here (row 4.9):

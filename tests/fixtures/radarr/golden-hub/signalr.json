@@ -4,7 +4,7 @@
     "messages": [
       {
         "body": {
-          "version": "7.0.3.10918"
+          "version": "7.1.2.11103"
         },
         "name": "version"
       },
@@ -29,11 +29,11 @@
             "message": "Scanning disk for Backcountry",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:51:44Z",
+            "queued": "2026-12-21T13:23:29Z",
             "result": "unknown",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:51:44Z",
-            "stateChangeTime": "2026-11-23T17:51:44Z",
+            "started": "2026-12-21T13:23:29Z",
+            "stateChangeTime": "2026-12-21T13:23:29Z",
             "status": "started",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -58,7 +58,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:51:46Z",
+            "dateAdded": "2026-12-21T13:23:29Z",
             "edition": "",
             "id": 405,
             "indexerFlags": 0,
@@ -250,7 +250,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:46Z",
+              "dateAdded": "2026-12-21T13:23:29Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -514,7 +514,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:46Z",
+              "dateAdded": "2026-12-21T13:23:29Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -778,7 +778,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:46Z",
+              "dateAdded": "2026-12-21T13:23:29Z",
               "edition": "",
               "id": 405,
               "indexerFlags": 0,
@@ -943,17 +943,17 @@
               "updateScheduledTask": true
             },
             "commandName": "Rescan Movie",
-            "duration": "00:00:01.9315014",
-            "ended": "2026-11-23T17:51:46Z",
+            "duration": "00:00:01.0367800",
+            "ended": "2026-12-21T13:23:30Z",
             "id": 472955,
             "message": "Scanning disk for Backcountry",
             "name": "RescanMovie",
             "priority": "normal",
-            "queued": "2026-11-23T17:51:44Z",
+            "queued": "2026-12-21T13:23:29Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:51:44Z",
-            "stateChangeTime": "2026-11-23T17:51:44Z",
+            "started": "2026-12-21T13:23:29Z",
+            "stateChangeTime": "2026-12-21T13:23:29Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true
@@ -1044,7 +1044,7 @@
                 "name": "Language not Italian"
               }
             ],
-            "dateAdded": "2026-11-23T17:51:56Z",
+            "dateAdded": "2026-12-21T13:23:41Z",
             "edition": "",
             "id": 406,
             "indexerFlags": 0,
@@ -1240,7 +1240,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:56Z",
+              "dateAdded": "2026-12-21T13:23:41Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -1505,7 +1505,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:56Z",
+              "dateAdded": "2026-12-21T13:23:41Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -1770,7 +1770,7 @@
                   "name": "Language not Italian"
                 }
               ],
-              "dateAdded": "2026-11-23T17:51:56Z",
+              "dateAdded": "2026-12-21T13:23:41Z",
               "edition": "",
               "id": 406,
               "indexerFlags": 0,
@@ -1938,6 +1938,12 @@
         "body": {
           "action": "sync"
         },
+        "name": "system/task"
+      },
+      {
+        "body": {
+          "action": "sync"
+        },
         "name": "queue"
       },
       {
@@ -1945,12 +1951,6 @@
           "action": "sync"
         },
         "name": "queue/details"
-      },
-      {
-        "body": {
-          "action": "sync"
-        },
-        "name": "system/task"
       },
       {
         "body": {
@@ -2006,16 +2006,16 @@
               "updateScheduledTask": true
             },
             "commandName": "Messaging Cleanup",
-            "duration": "00:00:00.0064348",
-            "ended": "2026-11-23T17:52:08Z",
+            "duration": "00:00:00.0024489",
+            "ended": "2026-12-21T13:23:53Z",
             "id": 472961,
             "name": "MessagingCleanup",
             "priority": "normal",
-            "queued": "2026-11-23T17:52:08Z",
+            "queued": "2026-12-21T13:23:53Z",
             "result": "successful",
             "sendUpdatesToClient": true,
-            "started": "2026-11-23T17:52:08Z",
-            "stateChangeTime": "2026-11-23T17:52:08Z",
+            "started": "2026-12-21T13:23:53Z",
+            "stateChangeTime": "2026-12-21T13:23:53Z",
             "status": "completed",
             "trigger": "manual",
             "updateScheduledTask": true

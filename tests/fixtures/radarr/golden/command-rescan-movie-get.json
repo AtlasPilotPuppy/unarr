@@ -13,22 +13,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Rescan Movie",
-    "duration": "00:00:00.1324302",
-    "ended": "2026-11-23T17:47:22Z",
+    "duration": "00:00:00.0881772",
+    "ended": "2026-12-21T20:07:27Z",
     "id": 472994,
     "message": "Scanning disk for Backcountry",
     "name": "RescanMovie",
     "priority": "normal",
-    "queued": "2026-11-23T17:47:22Z",
+    "queued": "2026-12-21T20:07:27Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-11-23T17:47:22Z",
-    "stateChangeTime": "2026-11-23T17:47:22Z",
+    "started": "2026-12-21T20:07:27Z",
+    "stateChangeTime": "2026-12-21T20:07:27Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:47:34Z",
+  "recordedAt": "2026-12-21T20:07:39Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/472994"

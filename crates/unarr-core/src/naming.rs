@@ -404,6 +404,7 @@ fn two_letter_language(code: &str) -> Option<&'static str> {
         "swe" => "SV",
         "nor" => "NO",
         "nob" => "NB",
+        "nno" => "NN",
         "dan" => "DA",
         "fin" => "FI",
         "pol" => "PL",
@@ -1537,6 +1538,11 @@ mod tests {
             ("cze", "[CS]"),
             ("ice", "[IS]"),
             ("dut", "[NL]"),
+            // .NET's culture of `nno`, at Sonarr's pin as at Radarr's.
+            ("nno", "[NN]"),
+            // Sonarr's map has no Moldavian at its pin: the code stays
+            // as it is, as before.
+            ("mol", "[mol]"),
         ] {
             assert_eq!(
                 languages_token(&[code.to_string()], None, false, true),

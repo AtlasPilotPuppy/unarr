@@ -16,22 +16,22 @@
       "updateScheduledTask": true
     },
     "commandName": "Rename Files",
-    "duration": "00:00:00.0508671",
-    "ended": "2026-11-23T17:48:58Z",
+    "duration": "00:00:00.0293046",
+    "ended": "2026-12-21T20:09:03Z",
     "id": 473010,
     "message": "1 selected movie files renamed for Backcountry",
     "name": "RenameFiles",
     "priority": "normal",
-    "queued": "2026-11-23T17:48:58Z",
+    "queued": "2026-12-21T20:09:03Z",
     "result": "successful",
     "sendUpdatesToClient": true,
-    "started": "2026-11-23T17:48:58Z",
-    "stateChangeTime": "2026-11-23T17:48:58Z",
+    "started": "2026-12-21T20:09:03Z",
+    "stateChangeTime": "2026-12-21T20:09:03Z",
     "status": "completed",
     "trigger": "manual",
     "updateScheduledTask": true
   },
-  "recordedAt": "2026-11-23T17:49:10Z",
+  "recordedAt": "2026-12-21T20:09:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/command/473010"

@@ -86,8 +86,22 @@ fn resolve_dots(path: &str) -> std::borrow::Cow<'_, str> {
     std::borrow::Cow::Owned(if absolute { format!("/{joined}") } else { joined })
 }
 
-/// The folders `SystemFolders.GetSystemFolders` names on Linux.
+/// The folders `SystemFolders.GetSystemFolders` names on Linux, as
+/// Sonarr's original names them at its pin.
 pub const SYSTEM_FOLDERS: [&str; 6] = ["/bin", "/boot", "/lib", "/sbin", "/proc", "/usr/bin"];
+
+/// Radarr's from 7.1 on: also `/usr/sbin` and the local `bin` and `sbin`.
+pub const RADARR_SYSTEM_FOLDERS: [&str; 9] = [
+    "/bin",
+    "/boot",
+    "/lib",
+    "/sbin",
+    "/proc",
+    "/usr/bin",
+    "/usr/sbin",
+    "/usr/local/bin",
+    "/usr/local/sbin",
+];
 
 /// How `path` stands to `folder`, in the words the originals' validators
 /// put in their messages: `set to` when the two are one, `child of` when
@@ -109,9 +123,14 @@ pub fn relationship_to(folder: &str, path: &str) -> Option<&'static str> {
 }
 
 /// `SystemFolderValidator`: the relationship and the system folder `path`
-/// is or is inside of, the first in the originals' order.
-pub fn system_folder_of(path: &str) -> Option<(&'static str, &'static str)> {
-    SYSTEM_FOLDERS
+/// is or is inside of, the first in the order of `personality`'s original.
+pub fn system_folder_of(personality: crate::Personality, path: &str) -> Option<(&'static str, &'static str)> {
+    let folders: &[&'static str] = if personality == crate::Personality::Radarr {
+        &RADARR_SYSTEM_FOLDERS
+    } else {
+        &SYSTEM_FOLDERS
+    };
+    folders
         .iter()
         .find_map(|system| relationship_to(system, path).map(|relationship| (relationship, *system)))
 }
@@ -371,24 +390,51 @@ mod tests {
     fn a_folder_is_recognised_however_the_path_is_spelled() {
         for path in ["/data/../lib", "/lib/.", "//lib", "/lib//", "/usr/./bin"] {
             assert!(
-                system_folder_of(path).is_some_and(|(r, _)| r == "set to"),
+                system_folder_of(crate::Personality::Sonarr, path).is_some_and(|(r, _)| r == "set to"),
                 "{path}"
             );
         }
         for path in ["//lib/x", "/proc/./1", "/usr//bin/./x"] {
             assert!(
-                system_folder_of(path).is_some_and(|(r, _)| r == "child of"),
+                system_folder_of(crate::Personality::Sonarr, path).is_some_and(|(r, _)| r == "child of"),
                 "{path}"
             );
         }
         // Recorded from Radarr: `..` inside a longer path is walked as a name.
-        assert_eq!(system_folder_of("/downloads/../lib/Interstellar (2014)"), None);
+        assert_eq!(
+            system_folder_of(
+                crate::Personality::Sonarr,
+                "/downloads/../lib/Interstellar (2014)"
+            ),
+            None
+        );
         assert_eq!(relationship_to("/data/bin", "/data/./bin"), Some("set to"));
         assert_eq!(
             relationship_to("/data/bin", "/data//bin/Movie (2001)"),
             Some("child of")
         );
-        assert_eq!(system_folder_of("/library"), None);
+        assert_eq!(system_folder_of(crate::Personality::Sonarr, "/library"), None);
+    }
+
+    /// `SystemFolders` of Radarr 7.1 adds `/usr/sbin` and the local `bin`
+    /// and `sbin`; Sonarr's, at its pin, does not have them.
+    #[test]
+    fn radarr_knows_the_local_system_folders_and_sonarr_does_not() {
+        use crate::Personality::{Radarr, Sonarr};
+        for (path, folder) in [
+            ("/usr/sbin", "/usr/sbin"),
+            ("/usr/local/bin/Movie (2001)", "/usr/local/bin"),
+            ("/usr/local/sbin", "/usr/local/sbin"),
+        ] {
+            assert_eq!(
+                system_folder_of(Radarr, path).map(|(_, s)| s),
+                Some(folder),
+                "{path}"
+            );
+            assert_eq!(system_folder_of(Sonarr, path), None, "{path}");
+        }
+        assert_eq!(system_folder_of(Radarr, "/usr/bin"), Some(("set to", "/usr/bin")));
+        assert_eq!(system_folder_of(Radarr, "/usr/local"), None);
     }
 
     #[test]

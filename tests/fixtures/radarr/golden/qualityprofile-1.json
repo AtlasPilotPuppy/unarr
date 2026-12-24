@@ -684,7 +684,7 @@
     "name": "Any",
     "upgradeAllowed": true
   },
-  "recordedAt": "2026-11-23T17:44:14Z",
+  "recordedAt": "2026-12-21T20:04:19Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/qualityprofile/1"

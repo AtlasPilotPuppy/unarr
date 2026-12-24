@@ -20,7 +20,7 @@
           "sourcePath": "/movies/Backcountry (2015)/Backcountry.2015.1080p.BluRay.x264-GRP.mkv",
           "sourceRelativePath": "Backcountry.2015.1080p.BluRay.x264-GRP.mkv"
         },
-        "date": "2026-11-23T17:48:58Z",
+        "date": "2026-12-21T20:09:03Z",
         "eventType": "movieFileRenamed",
         "id": 1129,
         "languages": [
@@ -52,7 +52,7 @@
     "sortKey": "date",
     "totalRecords": 1
   },
-  "recordedAt": "2026-11-23T17:49:10Z",
+  "recordedAt": "2026-12-21T20:09:15Z",
   "request": {
     "method": "GET",
     "path": "/api/v3/history?page=1&pageSize=5&sortKey=date&sortDirection=descending&eventType=8&includeMovie=false"

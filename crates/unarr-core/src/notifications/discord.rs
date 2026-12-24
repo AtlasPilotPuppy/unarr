@@ -468,6 +468,7 @@ pub async fn on_download(
                 // `FormatVideoCodec(mediaInfo, null)`: no scene name here.
                 let video = media.and_then(|raw| {
                     format::video_codec(
+                        crate::Personality::Sonarr,
                         format::str(raw, "videoFormat"),
                         format::str(raw, "videoCodecID").unwrap_or(""),
                         None,

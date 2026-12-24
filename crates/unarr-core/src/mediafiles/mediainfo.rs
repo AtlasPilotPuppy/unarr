@@ -18,8 +18,9 @@ use crate::mediafiles::format;
 use crate::sync::Recover;
 use crate::Personality;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 
@@ -168,12 +169,46 @@ pub fn ffprobe_version() -> Option<String> {
         .map(str::to_string)
 }
 
-fn run_ffprobe(args: &[&str], file: &Path) -> anyhow::Result<Value> {
-    let out = Command::new(ffprobe_path())
+/// How long Radarr's original (7.1 on) lets the calls of one file's probe
+/// take, all together; Sonarr's, at its pin, waits for ffprobe however
+/// long it takes.
+const RADARR_PROBE_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+
+fn run_ffprobe(args: &[&str], file: &Path, deadline: Option<Instant>) -> anyhow::Result<Value> {
+    run_until(&ffprobe_path(), args, file, deadline)
+}
+
+/// `program` with `args` and `file`, its JSON output; stopped, and an
+/// error, when it is still running at `deadline`.
+fn run_until(program: &Path, args: &[&str], file: &Path, deadline: Option<Instant>) -> anyhow::Result<Value> {
+    let child = Command::new(program)
         .args(args)
         .arg(file)
-        .output()
-        .map_err(|e| anyhow::anyhow!("unable to start ffprobe ({}): {e}", ffprobe_path().display()))?;
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| anyhow::anyhow!("unable to start ffprobe ({}): {e}", program.display()))?;
+    let out = match deadline {
+        None => child.wait_with_output()?,
+        Some(deadline) => {
+            let pid = child.id();
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(child.wait_with_output());
+            });
+            match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                Ok(out) => out?,
+                Err(_) => {
+                    // SAFETY: a plain signal to the child's pid; the thread
+                    // waiting for it has not reaped it, or the answer
+                    // would have come.
+                    unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+                    anyhow::bail!("ffprobe timed out on {}", file.display());
+                }
+            }
+        }
+    };
     if !out.status.success() {
         anyhow::bail!(
             "ffprobe failed on {}: {}",
@@ -186,7 +221,7 @@ fn run_ffprobe(args: &[&str], file: &Path) -> anyhow::Result<Value> {
 
 /// `FFProbe.GetStreamJson`: FFMpegCore's arguments plus the originals' probe
 /// size.
-fn stream_json(file: &Path, extra: &[&str]) -> anyhow::Result<Value> {
+fn stream_json(file: &Path, extra: &[&str], deadline: Option<Instant>) -> anyhow::Result<Value> {
     let mut args = vec![
         "-loglevel",
         "error",
@@ -197,11 +232,11 @@ fn stream_json(file: &Path, extra: &[&str]) -> anyhow::Result<Value> {
         "-show_streams",
     ];
     args.extend_from_slice(extra);
-    run_ffprobe(&args, file)
+    run_ffprobe(&args, file, deadline)
 }
 
 /// `FFProbe.GetFrameJson` of the first frame of one video stream.
-fn frame_json(file: &Path, stream_index: i64) -> anyhow::Result<Value> {
+fn frame_json(file: &Path, stream_index: i64, deadline: Option<Instant>) -> anyhow::Result<Value> {
     let select = format!("v:{stream_index}");
     run_ffprobe(
         &[
@@ -219,6 +254,7 @@ fn frame_json(file: &Path, stream_index: i64) -> anyhow::Result<Value> {
             &select,
         ],
         file,
+        deadline,
     )
 }
 
@@ -298,6 +334,7 @@ fn encoder_tag(file: &Path, stream: &Value, video_position: i64) -> Option<&'sta
                     "stream=extradata",
                 ],
                 file,
+                None,
             )
             .ok()?;
             let extradata = dump["streams"].get(0).and_then(|s| s["extradata"].as_str())?;
@@ -340,8 +377,8 @@ fn first_packet_head(file: &Path, select: &str) -> Option<Vec<u8>> {
     // a frame and costs as much as the probe itself on a 1080p file; an
     // ffprobe without the option is asked the long way.
     let quick: Vec<&str> = std::iter::once("-nofind_stream_info").chain(lookup).collect();
-    let found = run_ffprobe(&quick, file)
-        .or_else(|_| run_ffprobe(&lookup, file))
+    let found = run_ffprobe(&quick, file, None)
+        .or_else(|_| run_ffprobe(&lookup, file, None))
         .ok()?;
     let packet = found["packets"].get(0)?;
     let number = |v: &Value| v.as_u64().or_else(|| v.as_str()?.parse().ok());
@@ -581,7 +618,8 @@ fn probe_inner(file: &Path, personality: Personality) -> anyhow::Result<MediaInf
     if !file.is_file() {
         anyhow::bail!("media file does not exist: {}", file.display());
     }
-    let mut analysis = stream_json(file, &["-probesize", "50000000"])?;
+    let deadline = (personality == Personality::Radarr).then(|| Instant::now() + RADARR_PROBE_TIMEOUT);
+    let mut analysis = stream_json(file, &["-probesize", "50000000"], deadline)?;
     let audio_layout_missing = |a: &Value| {
         a["streams"]
             .as_array()
@@ -592,6 +630,7 @@ fn probe_inner(file: &Path, personality: Personality) -> anyhow::Result<MediaInf
         analysis = stream_json(
             file,
             &["-probesize", "150000000", "-analyzeduration", "150000000"],
+            deadline,
         )?;
     }
     let empty = Vec::new();
@@ -627,7 +666,7 @@ fn probe_inner(file: &Path, personality: Personality) -> anyhow::Result<MediaInf
         .unwrap_or(0) as i64;
     // PQ10 or similar: the first frame says which flavour of HDR it is.
     if transfer.is_some_and(|t| PQ_TRANSFER_FUNCTIONS.contains(&t)) {
-        if let Ok(frames) = frame_json(file, video_position) {
+        if let Ok(frames) = frame_json(file, video_position, deadline) {
             if let Some(first) = frames["frames"].as_array().and_then(|f| f.first()) {
                 side_data.extend(side_data_types(first));
                 if dovi.is_none() {
@@ -953,6 +992,30 @@ mod tests {
 
     fn clip(name: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../tests/fixtures/media/{name}"))
+    }
+
+    /// `VideoFileInfoReader` (Radarr 7.1): a probe still running at the
+    /// deadline is stopped and fails, rather than hold the scan.
+    #[test]
+    fn a_probe_past_its_deadline_is_stopped() {
+        let started = Instant::now();
+        let e = run_until(
+            Path::new("sh"),
+            &["-c", "exec sleep 30"],
+            Path::new("movie.mkv"),
+            Some(Instant::now() + Duration::from_millis(200)),
+        )
+        .unwrap_err();
+        assert_eq!(e.to_string(), "ffprobe timed out on movie.mkv");
+        assert!(started.elapsed() < Duration::from_secs(10));
+        let answered = run_until(
+            Path::new("sh"),
+            &["-c", "echo '{\"a\": 1}'"],
+            Path::new("movie.mkv"),
+            Some(Instant::now() + Duration::from_secs(30)),
+        )
+        .unwrap();
+        assert_eq!(answered, json!({"a": 1}));
     }
 
     #[test]
