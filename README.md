@@ -13,9 +13,9 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 Unarr is one small binary that replaces Sonarr, Radarr, Prowlarr and
-Lidarr: the same APIs, the official web UIs and the same API keys, with
-your existing databases imported at first start, so the tools around them
-keep working unchanged. Each application it replaces runs inside it as a
+Lidarr: the same APIs and the official web UIs, with your existing
+databases imported at first start, so the tools around them keep working
+unchanged. Each application it replaces runs inside it as a
 *personality*, with its own port, database, settings and API key. The
 name reads as *un arr*, Italian for "one arr": one in place of four.
 
