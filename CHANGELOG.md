@@ -11,80 +11,71 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 ## Unreleased
 
-- A connection whose settings are not valid is no longer used, as in the
-  four originals: for example a *Custom Script* that still has arguments,
-  or a webhook with a space in its URL. It stays in the list, and *Test*
-  says what is wrong. **With Radarr, a script in `/usr/local/bin` stops
-  running**: move it, for example under `/config`. Radarr and Lidarr also
-  refuse a system folder as the local path of a remote path mapping.
-- Releases Radarr held back (a delay profile, a download client that could
-  not be reached) are held back after the import too: they were imported in
-  a shape Unarr could not read, and skipped. A database imported before
-  this version keeps the unreadable rows.
-- `history/since` answers a client that asks for a compressed response,
-  with Sonarr and Radarr: the connection was dropped before the end.
-- Sonarr, Radarr, Prowlarr and Lidarr run *Custom Script* connections, for
-  every event, with the original's variables (#205). **If you imported one
-  of them with such a connection, its script starts running after this
-  upgrade**: until now it was kept and did nothing. Turn the connection off
-  first if you do not want that. The default image has no shell, so a shell
-  script needs the full image (tags ending in `-full`); *Test*, the log and
-  a new health warning say so when the script cannot start. *Differs* from
-  the originals: an event waits for its script 5 minutes at most, then goes
-  on while the script keeps running; a script is stopped after 24 hours; at
-  most 256 KB of what it prints is logged (`docs/DESIGN.md`, section 21.22).
-- What a script receives was compared with the four originals, and these
-  follow them now (#205): deleting a Lidarr artist also sends
-  *On Album Delete* for each of its albums, and so does a metadata refresh
-  for an album it removes or merges into another; a release pushed to
-  Lidarr with `"protocol": "torrent"` loses its indexer flags (with
-  `"TorrentDownloadProtocol"` it keeps them), and a torrent pushed to Radarr keeps them;
-  Sonarr and Radarr send *On Manual Interaction Required* for a finished
-  download they did not grab and whose only file is rejected; Lidarr's
-  message for an NZBGet it cannot reach is the original's.
-- Sonarr, Radarr and Lidarr send the notifications of an import, custom
-  scripts included, before the download is removed from its client, as the
-  originals do: a script that reads the download's own files finds them.
-  The same holds for the download's folder when the import itself deletes
-  it, having moved the files: *On File Import* (*On Release Import* in
-  Lidarr) still finds the subtitles or the `.nfo` left there (#205).
-- Lidarr's manual import marks the download as imported at its client, and
-  removes it, at once, as the original does. It never marked it, and
-  removed it at the next check of the downloads (#205).
-- Sonarr's `DownloadedEpisodesScan` for a download it tracks marks it as
-  imported at its client, and removes it, at once, as the original does. It
-  left both to the next check of the downloads (#205).
+## 0.3.0 — 2026-12-24
+
+**Before you upgrade**
+
+- *Custom Script* connections run now. If you imported one, its script
+  starts running after this upgrade: turn the connection off first if you do
+  not want that. The standard image has no shell, so a shell script needs the
+  `-full` image.
+- Radarr does not run a script in `/usr/sbin`, `/usr/local/bin` or
+  `/usr/local/sbin`: move it, for example under `/config`. It refuses these
+  folders for a root folder, a movie and the recycling bin too.
+- A connection whose settings are not valid is no longer used, for example a
+  webhook with a space in its URL or a *Custom Script* that still has
+  arguments. It stays in the list, and *Test* says what is wrong.
+
+**New**
+
+- Sonarr, Radarr, Prowlarr and Lidarr run custom scripts, for every event,
+  with the original's variables. *Test*, the log and a health warning say so
+  when a script cannot start. *Differs* from the originals: an event waits
+  for its script 5 minutes at most, then goes on while the script keeps
+  running; a script is stopped after 24 hours; at most 256 KB of what it
+  prints is logged.
 - A second image, with `-full` at the end of its tags (`latest-full`), adds
   `bash`, `curl`, `jq`, `python3`, `ffmpeg`, `ffprobe` and `fpcalc`: media
-  info and Lidarr's fingerprints work without mounting anything (#205).
-- Prowlarr answers as 3.2.1.5871, with that release's web UI (#193).
-  Housekeeping runs alone; RuTracker, GazelleGames, XSpeeds, SpeedApp and
-  NzbIndex have the release's categories; Toloka keeps the session a
-  search brings; Slack webhook URLs are hidden in the logs. HD-Torrents
-  and Secret Cinema can no longer be added as native indexers: stored ones
-  still run, and a health warning asks to add them again.
-- Radarr answers as 7.1.2.11103, with that release's web UI (#192).
-  **`/usr/sbin`, `/usr/local/bin` and `/usr/local/sbin` are system folders
-  now**: Radarr refuses them for a root folder, a movie, the recycling bin
-  and the script of a *Custom Script* connection. A connection whose script
-  is already there no longer runs it, and can no longer be tested or saved:
-  move the script, for example under `/config`.
-- With Radarr, as in 7.1: housekeeping runs alone; H.266 (VVC), the *Encore*
-  and *Redux* editions and a year inside a movie's title are recognised in
-  release names, and VVC in media info; commentary tracks do not count among
-  a file's languages; ffprobe is stopped after five minutes on a file; TMDb
-  user lists are read newest first; virtiofs mounts are shown in disk space;
-  Slack webhook URLs and the keys in JSON-escaped queries are hidden in the
-  logs.
-- In file names, Norwegian Nynorsk is `NN`, for Sonarr too, as the originals
-  name it.
+  info and Lidarr's fingerprints work without mounting anything.
+- Radarr answers as 7.1.2.11103, with that release's web UI. It recognises
+  H.266 (VVC), the *Encore* and *Redux* editions and a year inside a movie's
+  title; commentary tracks do not count among a file's languages; ffprobe is
+  stopped after five minutes on a file; TMDb user lists are read newest
+  first; virtiofs mounts are shown in disk space; more secrets are hidden in
+  the logs; housekeeping runs alone.
+- Prowlarr answers as 3.2.1.5871, with that release's web UI. RuTracker,
+  GazelleGames, XSpeeds, SpeedApp and NzbIndex have the release's categories;
+  Toloka keeps the session a search brings; Slack webhook URLs are hidden in
+  the logs; housekeeping runs alone. HD-Torrents and Secret Cinema can no
+  longer be added as native indexers: stored ones still run, and a health
+  warning asks to add them again.
+
+**Fixed**
+
+- Releases Radarr held back (a delay profile, a download client that could
+  not be reached) are held back after the import too; they were skipped. A
+  database imported before this version keeps the unreadable rows.
+- Sonarr and Radarr: `history/since` answers a client that asks for a
+  compressed response; the connection was dropped before the end.
+- Sonarr, Radarr and Lidarr send the notifications of an import before the
+  download is removed, so a script still finds the download's own files.
+- Lidarr's manual import, and Sonarr's `DownloadedEpisodesScan` for a
+  download it tracks, mark the download as imported and remove it at once.
+- Sonarr and Radarr send *On Manual Interaction Required* for a finished
+  download they did not grab and whose only file is rejected.
+- Lidarr sends *On Album Delete* for each album of a deleted artist, and for
+  an album a metadata refresh removes or merges; *System > Health* reports a
+  failing connection that has only Lidarr's own events on; the message for an
+  NZBGet it cannot reach is the original's.
+- A torrent pushed to Radarr keeps its indexer flags; a release pushed to
+  Lidarr with `"protocol": "torrent"` loses them, as in the original.
+- Radarr and Lidarr refuse a system folder as the local path of a remote path
+  mapping.
+- In file names, Norwegian Nynorsk is `NN`.
 - Prowlarr answers a command, tag, custom filter or app profile that does not
   exist with the original's error body and headers, and takes a `PUT` without
   an id in the path for applications, app profiles and indexer proxies too.
-  For every personality, the `Allow` of a 405 on a resource's path lists that
-  `PUT`, as the originals' does.
-- Lidarr's *System > Health* reports a failing connection that has only
-  events of Lidarr's own on, such as *On Release Import*.
+  In every application, the `Allow` of a 405 lists that `PUT`.
 
 ## 0.2.1 — 2026-12-21
 

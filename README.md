@@ -5,10 +5,10 @@
 # Unarr
 
 [![Latest release](https://img.shields.io/github/v/release/unarr-hq/unarr?label=release&color=6f42c1)](https://github.com/unarr-hq/unarr/releases/latest)
-[![Sonarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Fsonarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Sonarr&color=007d9e)](https://github.com/Sonarr/Sonarr/releases)
-[![Radarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Fradarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Radarr&color=9a6c00)](https://github.com/Radarr/Radarr/releases)
-[![Prowlarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Fprowlarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Prowlarr&color=c95500)](https://github.com/Prowlarr/Prowlarr/releases)
-[![Lidarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.2.1%2Fupstream%2Flidarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Lidarr&color=00804a)](https://github.com/Lidarr/Lidarr/releases)<br>
+[![Sonarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.3.0%2Fupstream%2Fsonarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Sonarr&color=007d9e)](https://github.com/Sonarr/Sonarr/releases)
+[![Radarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.3.0%2Fupstream%2Fradarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Radarr&color=9a6c00)](https://github.com/Radarr/Radarr/releases)
+[![Prowlarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.3.0%2Fupstream%2Fprowlarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Prowlarr&color=c95500)](https://github.com/Prowlarr/Prowlarr/releases)
+[![Lidarr](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Funarr-hq%2Funarr%2Fv0.3.0%2Fupstream%2Flidarr.pin&search=%5Eversion%20%3D%20%28.%2B%29%24&replace=%241&flags=m&label=Lidarr&color=00804a)](https://github.com/Lidarr/Lidarr/releases)<br>
 [![CI](https://github.com/unarr-hq/unarr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/unarr-hq/unarr/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
@@ -47,8 +47,14 @@ The image is `ghcr.io/unarr-hq/unarr`, for amd64, arm64 and armv7.
 | Tag | Version |
 |---|---|
 | `latest` | Latest stable release (recommended) |
-| `x.y.z` | A specific release, e.g. `0.2.1` |
-| `main` | Development build |
+| `latest-full` | The same, with the tools for custom scripts |
+| `x.y.z`, `x.y.z-full` | A specific release, e.g. `0.3.0` |
+| `main`, `main-full` | Development build |
+
+Choose a `-full` image if you run custom scripts: it adds `bash`, `curl`,
+`jq`, `python3` and `ffmpeg`. It also includes `ffprobe` and `fpcalc`, which
+the standard image needs you to add yourself. It is larger: about 240 MB to
+download, instead of 26.
 
 Each personality listens on the port of the application it replaces, read
 from its `config.xml`: Sonarr 8989, Radarr 7878, Prowlarr 9696, Lidarr 8686
@@ -121,7 +127,7 @@ database read-only and changes none of its data.
          - ./radarr:/import/radarr:ro
          - ./prowlarr:/import/prowlarr:ro
          - ./lidarr:/import/lidarr:ro
-         - ./fpcalc:/usr/local/bin/fpcalc:ro   # Lidarr's fingerprints, below
+         - ./fpcalc:/usr/local/bin/fpcalc:ro   # not needed with latest-full
          - /data:/data
        networks:
          media:
@@ -132,8 +138,9 @@ database read-only and changes none of its data.
        external: true             # the network your other containers use
    ```
 
-   Lidarr needs chromaprint's `fpcalc` to fingerprint downloads, and the
-   image does not include it. Mount a static one at `/usr/local/bin/fpcalc`:
+   Lidarr needs chromaprint's `fpcalc` to fingerprint downloads. The `-full`
+   image includes it. With the standard one, mount a static build at
+   `/usr/local/bin/fpcalc`:
    [chromaprint's own](https://github.com/acoustid/chromaprint/releases/tag/v1.6.0)
    on amd64, [ours](https://github.com/unarr-hq/unarr/releases/tag/fpcalc-1.6.0)
    on arm64 and armv7. Without it, Lidarr imports without fingerprints.
@@ -178,9 +185,11 @@ health check.
 - Indexer search with the originals' qualities, profiles and custom formats.
 - Download clients: SABnzbd, NZBGet, qBittorrent, Transmission.
 - Automatic import and renaming of completed downloads. Media info needs
-  [`ffprobe`](https://johnvansickle.com/ffmpeg/), which the image does not
-  include: mount a static build at `/usr/local/bin/ffprobe`.
+  [`ffprobe`](https://johnvansickle.com/ffmpeg/): the `-full` image includes
+  it; with the standard one, mount a static build at `/usr/local/bin/ffprobe`.
 - Notifications: Discord, webhook, Plex.
+- [Custom scripts](docs/configuration.md#custom-scripts) in all four
+  applications, with the same events and variables as the originals.
 - Import lists: Simkl, plus IMDb and TMDb for Radarr.
 - Prowlarr's indexers, FlareSolverr, proxies, and sync with Sonarr, Radarr
   and Lidarr.
@@ -195,7 +204,7 @@ health check.
 - Other download clients, notifications and import lists (Trakt, Plex, RSS).
   If you have one set up, it is kept but does nothing.
 - Metadata files for Kodi or Emby.
-- Import scripts.
+- The *Import Using Script* setting.
 - HTTPS (use a reverse proxy) and OIDC sign-in.
 - Languages other than English.
 - PostgreSQL.
