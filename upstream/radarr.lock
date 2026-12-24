@@ -7,5 +7,5 @@
 # not finished (nor green) before it does.
 repo = https://github.com/Radarr/Radarr.git
 branch = master
-release = 7.0.3.10918
-commit = af772b051ac27a0615c7f8b7f78622b6dc183be0
+release = 7.1.2.11103
+commit = 20851c9cdf742c91a2d2d44a025ff0bf5d86273b
