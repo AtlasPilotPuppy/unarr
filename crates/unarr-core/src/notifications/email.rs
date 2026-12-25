@@ -141,6 +141,8 @@ fn transport(settings: &Settings, lenient: bool) -> Result<AsyncSmtpTransport<To
     let parameters = || {
         TlsParameters::builder(server.to_string())
             .dangerous_accept_invalid_certs(lenient)
+            // rustls checks the name apart from the chain.
+            .dangerous_accept_invalid_hostnames(lenient)
             .build_rustls()
             .map_err(|e| e.to_string())
     };
