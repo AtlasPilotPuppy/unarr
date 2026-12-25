@@ -324,7 +324,14 @@ mod tests {
     fn radarr_notifications_support_what_their_schema_says() {
         use unarr_core::movies::notifications::{Supports, FLAGS};
         use unarr_core::notifications::Kind;
-        for implementation in ["Discord", "Webhook", "PlexServer", "Telegram", "MediaBrowser"] {
+        for implementation in [
+            "Discord",
+            "Webhook",
+            "PlexServer",
+            "Email",
+            "Telegram",
+            "MediaBrowser",
+        ] {
             let schema = lookup(
                 Personality::Radarr,
                 SchemaKind::Provider(ProviderKind::Notification),
@@ -353,7 +360,14 @@ mod tests {
     fn lidarr_notifications_support_what_their_schema_says() {
         use unarr_core::music::notifications::{supports, FLAGS};
         use unarr_core::notifications::Kind;
-        for implementation in ["Discord", "Webhook", "PlexServer", "Telegram", "MediaBrowser"] {
+        for implementation in [
+            "Discord",
+            "Webhook",
+            "PlexServer",
+            "Email",
+            "Telegram",
+            "MediaBrowser",
+        ] {
             let schema = lookup(
                 Personality::Lidarr,
                 SchemaKind::Provider(ProviderKind::Notification),

@@ -187,7 +187,7 @@ health check.
 - Automatic import and renaming of completed downloads. Media info needs
   [`ffprobe`](https://johnvansickle.com/ffmpeg/): the `-full` image includes
   it; with the standard one, mount a static build at `/usr/local/bin/ffprobe`.
-- Notifications: Discord, Telegram, webhook.
+- Notifications: Discord, email, Telegram, webhook.
 - Library updates in Plex, Emby and Jellyfin.
 - [Custom scripts](docs/configuration.md#custom-scripts) in all four
   applications, with the same events and variables as the originals.

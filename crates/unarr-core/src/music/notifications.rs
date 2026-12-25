@@ -34,8 +34,8 @@ use crate::notifications::plex::{
     Settings as PlexSettings,
 };
 use crate::notifications::{
-    bytes_to_string, media_browser, script::Variables, telegram, timestamp, webhook as base_webhook, Context,
-    Identity, Kind, NotificationDefinition, Notifier, TestOutcome,
+    bytes_to_string, email, media_browser, script::Variables, telegram, timestamp, webhook as base_webhook,
+    Context, Identity, Kind, NotificationDefinition, Notifier, TestOutcome,
 };
 use crate::validation::ValidationFailure;
 
@@ -141,7 +141,7 @@ impl MusicNotificationDefinition {
 pub fn supports(kind: Kind, name: &str) -> Option<bool> {
     let supported = match kind {
         Kind::Discord | Kind::Webhook => true,
-        Kind::Telegram => !matches!(name, "supportsOnRename" | "supportsOnTrackRetag"),
+        Kind::Email | Kind::Telegram => !matches!(name, "supportsOnRename" | "supportsOnTrackRetag"),
         Kind::MediaBrowser => !matches!(name, "supportsOnDownloadFailure" | "supportsOnImportFailure"),
         Kind::PlexServer => matches!(
             name,
@@ -726,6 +726,15 @@ impl MusicNotifier {
                         .await
                         .map_err(base_webhook::send_error_message)
                 }
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Album Grabbed",
+                        &format!("{text} sent to queue."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, "Album Grabbed", &text).await
                 }
@@ -934,6 +943,15 @@ impl MusicNotifier {
                     self.plex_update_if_enabled(&def, &lib.artist).await;
                     Ok(())
                 }
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Album Downloaded",
+                        &format!("{text} Downloaded and sorted."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, "Album Downloaded", &text).await
                 }
@@ -996,6 +1014,7 @@ impl MusicNotifier {
                         .await
                         .map_err(base_webhook::send_error_message)
                 }
+                Some(Kind::Email) => email::send(&self.base, &def.settings, "Import Failed", &message).await,
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, "Import Failed", &message).await
                 }
@@ -1071,7 +1090,7 @@ impl MusicNotifier {
                     media_browser::on_music_event(&self.base, &def.settings, None, true).await
                 }
                 // Telegram is not told of a rename.
-                Some(Kind::Telegram) | None => Ok(()),
+                Some(Kind::Email | Kind::Telegram) | None => Ok(()),
             };
             self.base
                 .deliver_to(def.id, &def.name, "OnRename", now, result)
@@ -1205,6 +1224,9 @@ impl MusicNotifier {
                     base_webhook::send(self.base.http(), &settings, &o.done())
                         .await
                         .map_err(base_webhook::send_error_message)
+                }
+                Some(Kind::Email) => {
+                    email::send(&self.base, &def.settings, "Download Failed", &info.message).await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, "Download Failed", &info.message).await
@@ -1365,6 +1387,7 @@ impl MusicNotifier {
                     }
                     Ok(())
                 }
+                Some(Kind::Email) => email::send(&self.base, &def.settings, content, &text).await,
                 Some(Kind::Telegram) => telegram::send(&self.base, &def.settings, content, &text).await,
                 Some(Kind::MediaBrowser) => {
                     let message = Some((content, text.as_str()));
@@ -1455,6 +1478,7 @@ impl MusicNotifier {
                 )
                 .await
             }
+            Some(Kind::Email) => email::test(&self.base, &def.settings).await,
             Some(Kind::Telegram) => telegram::test(&self.base, &def.settings).await,
             Some(Kind::MediaBrowser) => media_browser::test(&self.base, &def.settings).await,
             None => TestOutcome::Failures(vec![ValidationFailure::error(

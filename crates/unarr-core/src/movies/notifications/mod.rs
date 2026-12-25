@@ -42,7 +42,7 @@ use crate::movies::import::events::{MovieFileRenamed, MovieImportEvent};
 use crate::movies::import::local::{DeletedMovieFile, GrabbedMovieRelease};
 use crate::movies::model::{Movie, MovieFile};
 use crate::notifications::{
-    custom_script as base_script, media_browser, media_browser::UpdateType, plex as base_plex,
+    custom_script as base_script, email, media_browser, media_browser::UpdateType, plex as base_plex,
     restored_message, script::Variables, telegram, ApplicationUpdateMessage, Context, Kind, Notifier,
     TestOutcome, APPLICATION_UPDATE_TITLE, HEALTH_ISSUE_TITLE, HEALTH_RESTORED_TITLE,
 };
@@ -133,7 +133,7 @@ impl Supports {
                 on_application_update: true,
                 on_manual_interaction_required: true,
             },
-            Kind::Telegram => Supports {
+            Kind::Email | Kind::Telegram => Supports {
                 on_rename: false,
                 ..Supports::of(Kind::Webhook)
             },
@@ -559,6 +559,15 @@ impl MovieNotifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_grab(self.base.http(), &def, &message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_grab(self.base.http(), &def, &message, &ctx).await,
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Movie Grabbed",
+                        &format!("{text} sent to queue."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_movie(&self.base, &def.settings, "Movie Grabbed", &text, movie).await
                 }
@@ -678,6 +687,15 @@ impl MovieNotifier {
                     webhook_built = true;
                     webhook::on_download(self.base.http(), &def, message, &ctx).await
                 }
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Movie Downloaded",
+                        &format!("{text} Downloaded and sorted."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     let title = if message.old_files.is_empty() {
                         "Movie Downloaded"
@@ -738,6 +756,15 @@ impl MovieNotifier {
                 }
                 Some(Kind::Webhook) => {
                     webhook::on_movie_file_delete(self.base.http(), &def, message, &ctx).await
+                }
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Movie File Deleted",
+                        &format!("{text} deleted."),
+                    )
+                    .await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send_movie(
@@ -800,6 +827,10 @@ impl MovieNotifier {
                 let result = match def.kind() {
                     Some(Kind::Discord) => discord::on_movie_added(self.base.http(), &def, movie, &ctx).await,
                     Some(Kind::Webhook) => webhook::on_movie_added(self.base.http(), &def, movie, &ctx).await,
+                    Some(Kind::Email) => {
+                        let text = format!("{} added to library.", movie.metadata.title);
+                        email::send(&self.base, &def.settings, "Movie Added", &text).await
+                    }
                     Some(Kind::Telegram) => {
                         let text = format!("{} added to library", movie.metadata.title);
                         telegram::send_movie(&self.base, &def.settings, "Movie Added", &text, movie).await
@@ -863,6 +894,7 @@ impl MovieNotifier {
                     Some(Kind::Webhook) => {
                         webhook::on_movie_delete(self.base.http(), &def, &message, &ctx).await
                     }
+                    Some(Kind::Email) => email::send(&self.base, &def.settings, "Movie Deleted", &text).await,
                     Some(Kind::Telegram) => {
                         telegram::send_movie(&self.base, &def.settings, "Movie Deleted", &text, movie).await
                     }
@@ -921,7 +953,7 @@ impl MovieNotifier {
                     Ok(())
                 }
                 // Telegram is not told of a rename.
-                Some(Kind::Telegram) | None => Ok(()),
+                Some(Kind::Email | Kind::Telegram) | None => Ok(()),
             };
             self.deliver(&def, "OnRename", now, result).await;
         }
@@ -1005,6 +1037,15 @@ impl MovieNotifier {
                     webhook::on_manual_interaction_required(self.base.http(), &def, &message, &ctx).await
                 }
                 // Without links, unlike Sonarr's.
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        "Manual Interaction",
+                        &format!("{text} requires manual interaction."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, "Manual Interaction", &text).await
                 }
@@ -1048,6 +1089,9 @@ impl MovieNotifier {
                         &application_url,
                     )
                     .await
+                }
+                Some(Kind::Email) => {
+                    email::send(&self.base, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
@@ -1096,6 +1140,9 @@ impl MovieNotifier {
                 Some(Kind::Webhook) => {
                     webhook::on_health_restored(self.base.http(), &def, previous, &self.base.identity()).await
                 }
+                Some(Kind::Email) => {
+                    email::send(&self.base, &def.settings, HEALTH_RESTORED_TITLE, &text).await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send(&self.base, &def.settings, HEALTH_RESTORED_TITLE, &text).await
                 }
@@ -1141,6 +1188,15 @@ impl MovieNotifier {
                 }
                 Some(Kind::Webhook) => {
                     webhook::on_application_update(self.base.http(), &def, update, &ctx).await
+                }
+                Some(Kind::Email) => {
+                    email::send(
+                        &self.base,
+                        &def.settings,
+                        APPLICATION_UPDATE_TITLE,
+                        &update.message,
+                    )
+                    .await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send(
@@ -1244,6 +1300,7 @@ impl MovieNotifier {
             Some(Kind::PlexServer) => {
                 plex::test(&self.base, &base_plex::Settings::from_value(&def.settings)).await
             }
+            Some(Kind::Email) => email::test(&self.base, &def.settings).await,
             Some(Kind::Telegram) => telegram::test(&self.base, &def.settings).await,
             Some(Kind::MediaBrowser) => media_browser::test(&self.base, &def.settings).await,
             None if def.is_script() => {

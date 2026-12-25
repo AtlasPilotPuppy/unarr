@@ -1,0 +1,136 @@
+//! Email against a mail server of the test's own, which keeps what it is
+//! told.
+
+use std::sync::{Arc, Mutex};
+
+use serde_json::{json, Value};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+use super::email::Settings;
+use super::far_end::{connection, now};
+use super::{email, Identity, Notifier, TestOutcome};
+use crate::db::Db;
+use crate::health::{HealthCheck, HealthType};
+use crate::sync::Recover;
+
+/// A server without TLS or sign-in; every line it was sent.
+async fn mail_server() -> (u16, Arc<Mutex<Vec<String>>>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let lines = Arc::new(Mutex::new(Vec::new()));
+    let kept = lines.clone();
+    tokio::spawn(async move {
+        loop {
+            let (stream, _) = listener.accept().await.unwrap();
+            let (read, mut write) = stream.into_split();
+            let mut read = BufReader::new(read).lines();
+            write.write_all(b"220 test\r\n").await.unwrap();
+            let mut data = false;
+            while let Ok(Some(line)) = read.next_line().await {
+                kept.lock().recover().push(line.clone());
+                let answer: &[u8] = if data {
+                    if line != "." {
+                        continue;
+                    }
+                    data = false;
+                    b"250 kept\r\n"
+                } else if line == "DATA" {
+                    data = true;
+                    b"354 go on\r\n"
+                } else if line == "QUIT" {
+                    b"221 bye\r\n"
+                } else {
+                    b"250 ok\r\n"
+                };
+                if write.write_all(answer).await.is_err() {
+                    break;
+                }
+            }
+        }
+    });
+    (port, lines)
+}
+
+fn settings(port: u16) -> Value {
+    json!({
+        "server": "127.0.0.1", "port": port, "useEncryption": 2,
+        "from": "unarr@example.com", "to": ["a@example.com"],
+        "cc": [], "bcc": ["hidden@example.com"],
+    })
+}
+
+fn notifier(app: &str, settings: Value, flags: &[&str]) -> Notifier {
+    let db = Db::open_in_memory_for(crate::Personality::Sonarr).unwrap();
+    let provider = connection("Email", settings, flags);
+    db.call_blocking(move |conn| crate::store::providers::insert_provider(conn, &provider))
+        .unwrap();
+    let identity = Identity {
+        app_name: app.into(),
+        ..Identity::default()
+    };
+    Notifier::new(db, identity, now() - chrono::Duration::days(1))
+}
+
+#[tokio::test]
+async fn a_health_issue_is_mailed_to_every_recipient() {
+    let (port, lines) = mail_server().await;
+    let notifier = notifier("Radarr", settings(port), &["onHealthIssue"]);
+    let check = HealthCheck {
+        source: "IndexerRssCheck",
+        kind: HealthType::Error,
+        message: "No indexers".into(),
+        wiki_url: String::new(),
+    };
+    notifier.on_health_issue(&check, now()).await;
+    let lines = lines.lock().recover().clone();
+    for expected in [
+        "MAIL FROM:<unarr@example.com>",
+        "RCPT TO:<a@example.com>",
+        "RCPT TO:<hidden@example.com>",
+        "Subject: Radarr - Health Check Failure",
+        "No indexers",
+    ] {
+        assert!(
+            lines.iter().any(|l| l.starts_with(expected)),
+            "{expected}: {lines:?}"
+        );
+    }
+    assert!(!lines.iter().any(|l| l.starts_with("Bcc:")), "{lines:?}");
+}
+
+#[tokio::test]
+async fn the_test_names_the_server_when_it_cannot_be_reached() {
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let notifier = notifier("Sonarr", settings(port), &[]);
+    let TestOutcome::Failures(failures) = email::test(&notifier, &settings(port)).await else {
+        panic!("an error");
+    };
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0].property_name, "Server");
+    assert!(failures[0]
+        .error_message
+        .starts_with("Unable to send test message: "));
+}
+
+#[test]
+fn the_settings_are_validated_as_the_originals_do() {
+    let properties = |v: Value| {
+        Settings::from_value(&v)
+            .validate()
+            .into_iter()
+            .map(|f| f.property_name)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(properties(settings(25)), Vec::<String>::new());
+    assert_eq!(
+        properties(json!({ "port": 0 })),
+        ["Server", "Port", "From", "To", "Cc", "Bcc"]
+    );
+    let mut bad = settings(25);
+    bad["to"] = json!(["nobody"]);
+    assert_eq!(properties(bad), ["To"]);
+}
