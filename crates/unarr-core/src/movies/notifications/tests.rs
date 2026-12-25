@@ -136,7 +136,7 @@ fn each_implementation_supports_what_the_original_declares() {
     assert_eq!(plex.get("onGrab"), None);
     // An implementation Unarr does not drive supports nothing here.
     let other = MovieNotificationDefinition::from_provider(&Provider {
-        implementation: "Telegram".into(),
+        implementation: "Gotify".into(),
         ..plex_provider_without_flags()
     });
     assert_eq!(other.supports(), Supports::default());

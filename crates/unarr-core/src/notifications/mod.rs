@@ -3,22 +3,24 @@
 //! connections of kind Notification, which of them a given event reaches
 //! (its `on*` flag, its tags against the series', the back-off of one that
 //! keeps failing) and the implementations Unarr drives: Discord, a generic
-//! webhook, a Plex Media Server and a custom script. Other
-//! implementations are stored and listed as the originals would, but send
-//! nothing.
+//! webhook, Telegram, a Plex Media Server, Emby or Jellyfin, and a custom
+//! script. Other implementations are stored and listed as the originals
+//! would, but send nothing.
 //!
 //! The runtime hands the events over as they happen: a grab, the import
 //! pipeline's events (`EpisodeImportedEvent`, `DownloadCompletedEvent`,
 //! `EpisodeFileDeletedEvent`, `SeriesRenamedEvent`,
-//! `ManualInteractionRequiredEvent`) and the health verdicts. Plex updates
-//! are queued per server and flushed on `ProcessQueue`, as the originals
+//! `ManualInteractionRequiredEvent`) and the health verdicts. The updates
+//! of Plex, Emby and Jellyfin are queued per server and flushed on `ProcessQueue`, as the originals
 //! do on `DownloadsProcessedEvent`, `DeleteCompletedEvent`,
 //! `RenameCompletedEvent` and `HealthCheckCompleteEvent`.
 
 pub mod custom_script;
 pub mod discord;
+pub mod media_browser;
 pub mod plex;
 pub mod script;
+pub mod telegram;
 pub mod webhook;
 
 use crate::sync::Recover;
@@ -41,6 +43,12 @@ use crate::model::{Episode, EpisodeFile, Provider, ProviderKind, QualityModel, S
 use crate::store;
 use crate::store::provider_status::ProviderStatus;
 use crate::validation::ValidationFailure;
+use media_browser::UpdateType;
+
+/// `NotificationBase`'s titles of the events every application has.
+pub(crate) const HEALTH_ISSUE_TITLE: &str = "Health Check Failure";
+pub(crate) const HEALTH_RESTORED_TITLE: &str = "Health Check Restored";
+pub(crate) const APPLICATION_UPDATE_TITLE: &str = "Application Updated";
 
 const KIND: ProviderKind = ProviderKind::Notification;
 
@@ -51,6 +59,9 @@ pub enum Kind {
     Discord,
     Webhook,
     PlexServer,
+    Telegram,
+    /// Emby and Jellyfin.
+    MediaBrowser,
 }
 
 impl Kind {
@@ -59,6 +70,8 @@ impl Kind {
             "Discord" => Some(Kind::Discord),
             "Webhook" => Some(Kind::Webhook),
             "PlexServer" => Some(Kind::PlexServer),
+            "Telegram" => Some(Kind::Telegram),
+            "MediaBrowser" => Some(Kind::MediaBrowser),
             _ => None,
         }
     }
@@ -190,6 +203,8 @@ pub(crate) fn validate_settings(
         Some(Kind::Discord) => discord::Settings::from_value(settings).validate(),
         Some(Kind::Webhook) => webhook::Settings::from_value(settings).validate(),
         Some(Kind::PlexServer) => plex::Settings::from_value(settings).validate(),
+        Some(Kind::Telegram) => telegram::Settings::from_value(settings).validate(personality),
+        Some(Kind::MediaBrowser) => media_browser::Settings::from_value(settings).validate(personality),
         None if implementation == "CustomScript" => {
             custom_script::Settings::from_value(settings).validate(personality)
         }
@@ -330,6 +345,8 @@ pub struct ImportCompleteMessage<'a> {
     pub destination_path: String,
     pub release_group: Option<&'a str>,
     pub release_quality: QualityModel,
+    /// `ParsedEpisodeInfo.FullSeason`, for the message's wording.
+    pub full_season: bool,
 }
 
 /// `EpisodeDeleteMessage`.
@@ -387,11 +404,13 @@ pub struct Notifier {
     /// `MediaServerUpdateQueue`: the series whose Plex section awaits a
     /// refresh, per host, in the order they came.
     plex_pending: Mutex<HashMap<String, Vec<Series>>>,
+    /// The same for Emby and Jellyfin, Radarr's movies included.
+    media_browser: media_browser::Queue,
     /// `PlexTvService._cache`: when plex.tv was last pinged with each
     /// token; a day passes before the next ping.
     plex_tv_pings: Mutex<HashMap<String, std::time::Instant>>,
-    /// Where plex.tv is asked: the real host, or the mock of the tests and
-    /// the replay (`set_upstreams`).
+    /// Where plex.tv and Telegram are asked: the real hosts, or the mock of
+    /// the tests and the replay (`set_upstreams`).
     upstreams: std::sync::RwLock<crate::metadata::Upstreams>,
     statuses: Statuses,
     scripts: script::Scripts,
@@ -507,17 +526,19 @@ impl Notifier {
             identity: std::sync::RwLock::new(identity),
             plex_versions: Mutex::new(HashMap::new()),
             plex_pending: Mutex::new(HashMap::new()),
+            media_browser: media_browser::Queue::default(),
             plex_tv_pings: Mutex::new(HashMap::new()),
             upstreams: std::sync::RwLock::new(crate::metadata::Upstreams::real()),
         }
     }
 
-    /// Ask plex.tv through `upstreams`, as the metadata hosts are.
+    /// Ask plex.tv and Telegram through `upstreams`, as the metadata hosts
+    /// are.
     pub fn set_upstreams(&self, upstreams: crate::metadata::Upstreams) {
         *self.upstreams.write().recover() = upstreams;
     }
 
-    /// The URL to ask for `url`, an absolute plex.tv one.
+    /// The URL to ask for `url`, an absolute one of plex.tv or Telegram.
     pub(crate) fn upstream_url(&self, url: &str) -> String {
         self.upstreams.read().recover().url(url)
     }
@@ -756,6 +777,7 @@ impl Notifier {
             tags: &tags,
             now,
         };
+        let text = episode_message(series, &remote.episodes, &quality);
         for def in self.available(now, true).await {
             if !def.on_grab || !def.handles(series) {
                 continue;
@@ -768,6 +790,12 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_grab(&self.http, &def, &message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_grab(&self.http, &def, &message, &ctx).await,
+                Some(Kind::Telegram) => {
+                    telegram::send_series(self, &def.settings, "Episode Grabbed", &text, Some(series)).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(self, &def.settings, "Episode Grabbed", &text, None).await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnGrab", now, result).await;
@@ -832,6 +860,7 @@ impl Notifier {
                         destination_path: crate::mediafiles::longest_common_path(&paths),
                         release_group: parsed.release_group.as_deref(),
                         release_quality: parsed.quality.quality,
+                        full_season: parsed.full_season,
                     };
                     self.on_import_complete(&message, now).await;
                 }
@@ -863,6 +892,7 @@ impl Notifier {
                         destination_path: crate::mediafiles::longest_common_path(&paths),
                         release_group: parsed.release_group.as_deref(),
                         release_quality: parsed.quality.quality,
+                        full_season: parsed.full_season,
                     };
                     self.on_import_complete(&message, now).await;
                 }
@@ -932,6 +962,14 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_series_add(&self.http, &def, series, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_series_add(&self.http, &def, series, &ctx).await,
+                Some(Kind::Telegram) => {
+                    telegram::send_series(self, &def.settings, "Series Added", &series.title, Some(series))
+                        .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((series.into(), UpdateType::Created));
+                    media_browser::on_event(self, &def.settings, "Series Added", &series.title, update).await
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, series).await;
                     Ok(())
@@ -953,6 +991,15 @@ impl Notifier {
             now,
         };
         for one in series {
+            let text = format!(
+                "{} - {}",
+                one.title,
+                if deleted_files {
+                    "Series removed and all files were deleted"
+                } else {
+                    "Series removed, files were not deleted"
+                }
+            );
             for def in self.available(now, true).await {
                 if !def.on_series_delete || !def.handles(one) {
                     continue;
@@ -973,6 +1020,13 @@ impl Notifier {
                     }
                     Some(Kind::Webhook) => {
                         webhook::on_series_delete(&self.http, &def, one, deleted_files, &ctx).await
+                    }
+                    Some(Kind::Telegram) => {
+                        telegram::send_series(self, &def.settings, "Series Deleted", &text, Some(one)).await
+                    }
+                    Some(Kind::MediaBrowser) => {
+                        let update = Some((one.into(), UpdateType::Deleted));
+                        media_browser::on_event(self, &def.settings, "Series Deleted", &text, update).await
                     }
                     Some(Kind::PlexServer) => {
                         if deleted_files {
@@ -996,6 +1050,7 @@ impl Notifier {
             tags: &tags,
             now,
         };
+        let text = episode_message(message.series, message.episodes, &message.file.quality);
         for def in self.available(now, true).await {
             if !def.on_download || !def.handles(message.series) {
                 continue;
@@ -1011,6 +1066,20 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_download(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_download(&self.http, &def, message, &ctx).await,
+                Some(Kind::Telegram) => {
+                    telegram::send_series(
+                        self,
+                        &def.settings,
+                        "Episode Downloaded",
+                        &text,
+                        Some(message.series),
+                    )
+                    .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((message.series.into(), UpdateType::Created));
+                    media_browser::on_event(self, &def.settings, "Episode Downloaded", &text, update).await
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, message.series).await;
                     Ok(())
@@ -1031,6 +1100,11 @@ impl Notifier {
             tags: &tags,
             now,
         };
+        let text = if message.full_season {
+            season_message(message.series, message.episodes, &message.release_quality)
+        } else {
+            episode_message(message.series, message.episodes, &message.release_quality)
+        };
         for def in self.available(now, true).await {
             if !def.on_import_complete || !def.handles(message.series) {
                 continue;
@@ -1048,6 +1122,21 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_import_complete(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_import_complete(&self.http, &def, message, &ctx).await,
+                // Telegram calls it a download, as the original does.
+                Some(Kind::Telegram) => {
+                    telegram::send_series(
+                        self,
+                        &def.settings,
+                        "Episode Downloaded",
+                        &text,
+                        Some(message.series),
+                    )
+                    .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((message.series.into(), UpdateType::Created));
+                    media_browser::on_event(self, &def.settings, "Import Complete", &text, update).await
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, message.series).await;
                     Ok(())
@@ -1067,6 +1156,7 @@ impl Notifier {
             tags: &tags,
             now,
         };
+        let text = episode_message(message.series, message.episodes, &message.file.quality);
         for def in self.available(now, true).await {
             if !def.on_episode_file_delete {
                 continue;
@@ -1090,6 +1180,20 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_episode_file_delete(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_episode_file_delete(&self.http, &def, message, &ctx).await,
+                Some(Kind::Telegram) => {
+                    telegram::send_series(
+                        self,
+                        &def.settings,
+                        "Episode Deleted",
+                        &text,
+                        Some(message.series),
+                    )
+                    .await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let update = Some((message.series.into(), UpdateType::Deleted));
+                    media_browser::on_event(self, &def.settings, "Episode Deleted", &text, update).await
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, message.series).await;
                     Ok(())
@@ -1126,11 +1230,21 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_rename(&self.http, &def, series).await,
                 Some(Kind::Webhook) => webhook::on_rename(&self.http, &def, series, renamed, &ctx).await,
+                Some(Kind::MediaBrowser) => {
+                    media_browser::update_if_enabled(
+                        self,
+                        &def.settings,
+                        series.into(),
+                        UpdateType::Modified,
+                    );
+                    Ok(())
+                }
                 Some(Kind::PlexServer) => {
                     self.plex_update_if_enabled(&def, series).await;
                     Ok(())
                 }
-                None => Ok(()),
+                // Telegram is not told of a rename.
+                Some(Kind::Telegram) | None => Ok(()),
             };
             self.deliver(&def, "OnRename", now, result).await;
         }
@@ -1153,6 +1267,15 @@ impl Notifier {
             application_url: &application_url,
             tags: &tags,
             now,
+        };
+        // The original has no message for a series without an episode, and
+        // tells nobody; the connections here are told, Telegram by the
+        // download's title.
+        let text = match (message.series, message.quality) {
+            (Some(series), Some(quality)) if !message.episodes.is_empty() => {
+                episode_message(series, message.episodes, &quality)
+            }
+            _ => message.tracked.item.title.clone(),
         };
         for def in self.available(now, true).await {
             if !def.on_manual_interaction_required {
@@ -1199,6 +1322,10 @@ impl Notifier {
                 Some(Kind::Webhook) => {
                     webhook::on_manual_interaction_required(&self.http, &def, message, &ctx).await
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send_series(self, &def.settings, "Manual Interaction", &text, message.series)
+                        .await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnManualInteractionRequired", now, result)
@@ -1233,6 +1360,13 @@ impl Notifier {
                     webhook::on_health(&self.http, &def, check, &self.identity(), false, &application_url)
                         .await
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(self, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(self, &def.settings, HEALTH_ISSUE_TITLE, &check.message, None)
+                        .await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnHealthIssue", now, result).await;
@@ -1241,6 +1375,7 @@ impl Notifier {
 
     /// `Handle(HealthCheckRestoredEvent)`, outside the startup grace period.
     pub async fn on_health_restored(&self, previous: &HealthCheck, now: DateTime<Utc>) {
+        let text = restored_message(previous);
         for def in self.available(now, true).await {
             if !def.on_health_restored || !def.handles_health(previous) {
                 continue;
@@ -1264,6 +1399,12 @@ impl Notifier {
                 }
                 Some(Kind::Webhook) => {
                     webhook::on_health(&self.http, &def, previous, &self.identity(), true, "").await
+                }
+                Some(Kind::Telegram) => {
+                    telegram::send(self, &def.settings, HEALTH_RESTORED_TITLE, &text).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    media_browser::on_event(self, &def.settings, HEALTH_RESTORED_TITLE, &text, None).await
                 }
                 _ => Ok(()),
             };
@@ -1307,6 +1448,13 @@ impl Notifier {
                     )
                     .await
                 }
+                Some(Kind::Telegram) => {
+                    telegram::send(self, &def.settings, APPLICATION_UPDATE_TITLE, &update.message).await
+                }
+                Some(Kind::MediaBrowser) => {
+                    let title = APPLICATION_UPDATE_TITLE;
+                    media_browser::on_event(self, &def.settings, title, &update.message, None).await
+                }
                 _ => Ok(()),
             };
             self.deliver(&def, "OnApplicationUpdate", now, result).await;
@@ -1332,9 +1480,13 @@ impl Notifier {
     }
 
     /// `NotificationService.ProcessQueue`: every enabled connection flushes
-    /// what it queued; only Plex queues anything.
+    /// what it queued: Plex, and Emby or Jellyfin.
     pub async fn process_queue(&self, now: DateTime<Utc>) {
         for def in self.available(now, false).await {
+            if def.kind() == Some(Kind::MediaBrowser) {
+                media_browser::process_queue(self, &def.name, &def.settings).await;
+                continue;
+            }
             if def.kind() != Some(Kind::PlexServer) {
                 continue;
             }
@@ -1402,6 +1554,8 @@ impl Notifier {
                 webhook::test(&self.http, def, &ctx).await
             }
             Some(Kind::PlexServer) => plex::test(self, &plex::Settings::from_value(&def.settings), now).await,
+            Some(Kind::Telegram) => telegram::test(self, &def.settings).await,
+            Some(Kind::MediaBrowser) => media_browser::test(self, &def.settings).await,
             None => TestOutcome::Failures(vec![ValidationFailure::error(
                 "",
                 &format!(
@@ -1418,6 +1572,10 @@ impl Notifier {
 
     pub(crate) fn db(&self) -> &Db {
         &self.db
+    }
+
+    pub(crate) fn media_browser_queue(&self) -> &media_browser::Queue {
+        &self.media_browser
     }
 
     pub(crate) fn plex_versions(&self) -> &Mutex<HashMap<String, (String, DateTime<Utc>)>> {
@@ -1459,6 +1617,57 @@ pub fn title(series: &Series, episodes: &[Episode]) -> String {
     } else {
         title
     }
+}
+
+/// `NotificationService.GetMessage`: the text of an event for the
+/// connections that send one, `{Series} - 1x02x03 - {titles} [{quality}]`,
+/// the air date and title for a daily series. Not cut, as [`title`] is.
+fn episode_message(series: &Series, episodes: &[Episode], quality: &QualityModel) -> String {
+    let quality = quality_text(series, quality);
+    let title = |e: &Episode| e.title.clone().unwrap_or_default();
+    if let (SeriesType::Daily, Some(e)) = (series.series_type, episodes.first()) {
+        let air_date = e.air_date.map(|d| d.to_string()).unwrap_or_default();
+        return format!("{} - {air_date} - {} [{quality}]", series.title, title(e));
+    }
+    let season = episodes.first().map_or(0, |e| e.season_number);
+    let numbers: String = episodes
+        .iter()
+        .map(|e| format!("x{:02}", e.episode_number))
+        .collect();
+    let titles: Vec<String> = episodes.iter().map(title).collect();
+    format!(
+        "{} - {season}{numbers} - {} [{quality}]",
+        series.title,
+        titles.join(" + ")
+    )
+}
+
+/// `GetFullSeasonMessage`: `{Series} - Season 1 [{quality}]`.
+fn season_message(series: &Series, episodes: &[Episode], quality: &QualityModel) -> String {
+    format!(
+        "{} - Season {} [{}]",
+        series.title,
+        episodes.first().map_or(0, |e| e.season_number),
+        quality_text(series, quality)
+    )
+}
+
+/// `GetQualityString`: the quality, and a later revision's version for an
+/// anime, `Proper` for the others.
+fn quality_text(series: &Series, quality: &QualityModel) -> String {
+    let name = quality_name(quality);
+    if quality.version <= 1 {
+        name.to_string()
+    } else if series.series_type == SeriesType::Anime {
+        format!("{name} v{}", quality.version)
+    } else {
+        format!("{name} Proper")
+    }
+}
+
+/// The text of `OnHealthRestored`.
+pub(crate) fn restored_message(previous: &HealthCheck) -> String {
+    format!("The following issue is now resolved: {}", previous.message)
 }
 
 /// `BytesToString`: one decimal, .NET's rounding to even, the unit of the
@@ -1571,6 +1780,33 @@ fn ipv6(address: &str) -> Option<std::net::Ipv6Addr> {
     address.split('%').next()?.parse().ok()
 }
 
+/// `ValidHost`: a name, or an address with or without brackets and zone.
+fn valid_host(host: &str) -> Vec<ValidationFailure> {
+    let mut f = Vec::new();
+    if host.trim().is_empty() {
+        f.push(ValidationFailure::setting_not_empty(
+            "Host",
+            serde_json::json!(host),
+        ));
+    }
+    let name_ok = !host.is_empty()
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.');
+    // `IPAddress.TryParse`, which takes brackets and a zone. An IPv4
+    // address passes as a name.
+    let bare = host.strip_prefix('[').and_then(|h| h.strip_suffix(']'));
+    let ip_ok = ipv6(bare.unwrap_or(host)).is_some_and(|ip| !ip.is_multicast());
+    if !name_ok && !ip_ok {
+        f.push(ValidationFailure::setting(
+            "Host",
+            "must be valid Host without http://",
+            serde_json::json!(host),
+        ));
+    }
+    f
+}
+
 /// `IsValidUrl` as a settings rule: `Invalid Url: '{url}'` unless the
 /// value is an absolute, well-formed URL without surrounding spaces.
 pub fn valid_url(property: &str, url: &str) -> Option<ValidationFailure> {
@@ -1679,7 +1915,16 @@ pub(crate) fn transport_message(e: &reqwest::Error) -> String {
 pub(crate) mod custom_script_tests;
 
 #[cfg(test)]
+mod far_end;
+
+#[cfg(test)]
+mod media_browser_tests;
+
+#[cfg(test)]
 mod parity_tests;
+
+#[cfg(test)]
+mod telegram_tests;
 
 #[cfg(test)]
 mod tests {

@@ -18,6 +18,23 @@ an original (issue #9) is an entry of its own. How a version is cut:
   they should not, or did not when they should: the release got the wrong
   score. They match as in the originals.
 
+**Before you upgrade**
+
+- *Telegram* and *Emby / Jellyfin* connections run now. If you imported one,
+  it starts sending messages and updating the library after this upgrade:
+  turn the connection off first if you do not want that.
+
+**New**
+
+- Sonarr, Radarr, Prowlarr and Lidarr send Telegram messages, for every event
+  the originals send one for, with the same texts, links, topic and silent
+  mode. *Test* says which setting Telegram refused.
+- Sonarr, Radarr and Lidarr update the library of Emby and Jellyfin after an
+  import, a rename and a deletion, path mapping included, and send Emby's
+  notifications. *Differs* from the originals: an item in the server's
+  library whose TVDb, TMDb or TVmaze id is not a number is passed over; the
+  originals stop there and update nothing.
+
 ## 0.3.0 — 2026-12-24
 
 **Before you upgrade**

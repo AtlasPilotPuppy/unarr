@@ -100,7 +100,7 @@ const CLIENT: &[(&str, &str)] = &[
     ("radarr_download_id", "SABnzbd_nzo_1"),
 ];
 
-fn movie() -> Movie {
+pub(crate) fn movie() -> Movie {
     let mut movie = plain_movie(7, "Serenity", 2005);
     movie.path = "/data/movies/Serenity (2005)".into();
     movie.tags = vec![1, 2];
@@ -156,7 +156,7 @@ fn quality(id: i64, version: i64) -> QualityModel {
     }
 }
 
-fn file(media_info: Option<Value>) -> MovieFile {
+pub(crate) fn file(media_info: Option<Value>) -> MovieFile {
     MovieFile {
         id: 31,
         movie_id: 7,
@@ -429,7 +429,7 @@ fn download_gives_the_originals_variables() {
     );
 }
 
-fn renamed(movie: &Movie, file: MovieFile, original: &str) -> MovieFileRenamed {
+pub(crate) fn renamed(movie: &Movie, file: MovieFile, original: &str) -> MovieFileRenamed {
     MovieFileRenamed {
         movie: movie.clone(),
         file,
@@ -626,7 +626,7 @@ fn application_update_gives_the_originals_variables() {
     );
 }
 
-fn tracked(remote: Option<RemoteMovie>) -> TrackedMovieDownload {
+pub(crate) fn tracked(remote: Option<RemoteMovie>) -> TrackedMovieDownload {
     let mut item = DownloadClientItem::new(client(), "SABnzbd_nzo_1", "Serenity.2005.1080p-GROUP");
     item.total_size = 4_294_967_296;
     TrackedMovieDownload {
