@@ -3,7 +3,7 @@
 //! connections of kind Notification, which of them a given event reaches
 //! (its `on*` flag, its tags against the series', the back-off of one that
 //! keeps failing) and the implementations Unarr drives: Discord, a generic
-//! webhook, Telegram, a Plex Media Server, Emby or Jellyfin, and a custom
+//! webhook, email, Telegram, a Plex Media Server, Emby or Jellyfin, and a custom
 //! script. Other implementations are stored and listed as the originals
 //! would, but send nothing.
 //!
@@ -17,6 +17,7 @@
 
 pub mod custom_script;
 pub mod discord;
+pub mod email;
 pub mod media_browser;
 pub mod plex;
 pub mod script;
@@ -59,6 +60,7 @@ pub enum Kind {
     Discord,
     Webhook,
     PlexServer,
+    Email,
     Telegram,
     /// Emby and Jellyfin.
     MediaBrowser,
@@ -70,6 +72,7 @@ impl Kind {
             "Discord" => Some(Kind::Discord),
             "Webhook" => Some(Kind::Webhook),
             "PlexServer" => Some(Kind::PlexServer),
+            "Email" => Some(Kind::Email),
             "Telegram" => Some(Kind::Telegram),
             "MediaBrowser" => Some(Kind::MediaBrowser),
             _ => None,
@@ -203,6 +206,7 @@ pub(crate) fn validate_settings(
         Some(Kind::Discord) => discord::Settings::from_value(settings).validate(),
         Some(Kind::Webhook) => webhook::Settings::from_value(settings).validate(),
         Some(Kind::PlexServer) => plex::Settings::from_value(settings).validate(),
+        Some(Kind::Email) => email::Settings::from_value(settings).validate(),
         Some(Kind::Telegram) => telegram::Settings::from_value(settings).validate(personality),
         Some(Kind::MediaBrowser) => media_browser::Settings::from_value(settings).validate(personality),
         None if implementation == "CustomScript" => {
@@ -558,6 +562,15 @@ impl Notifier {
         }
     }
 
+    /// `ShouldByPassValidationError` for `host`, by the certificate setting
+    /// saved in this personality's database.
+    pub(crate) async fn certificate_let_through(&self, host: &str) -> bool {
+        let outbound = self.db.call(|conn| crate::outbound::Outbound::load(conn)).await;
+        let handle = crate::outbound::Handle::default();
+        handle.set(outbound.unwrap_or_default());
+        handle.lets_through(host)
+    }
+
     pub fn identity(&self) -> Identity {
         self.identity.read().recover().clone()
     }
@@ -790,6 +803,15 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_grab(&self.http, &def, &message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_grab(&self.http, &def, &message, &ctx).await,
+                Some(Kind::Email) => {
+                    email::send(
+                        self,
+                        &def.settings,
+                        "Episode Grabbed",
+                        &format!("{text} sent to queue."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_series(self, &def.settings, "Episode Grabbed", &text, Some(series)).await
                 }
@@ -962,6 +984,7 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_series_add(&self.http, &def, series, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_series_add(&self.http, &def, series, &ctx).await,
+                Some(Kind::Email) => email::send(self, &def.settings, "Series Added", &series.title).await,
                 Some(Kind::Telegram) => {
                     telegram::send_series(self, &def.settings, "Series Added", &series.title, Some(series))
                         .await
@@ -1021,6 +1044,7 @@ impl Notifier {
                     Some(Kind::Webhook) => {
                         webhook::on_series_delete(&self.http, &def, one, deleted_files, &ctx).await
                     }
+                    Some(Kind::Email) => email::send(self, &def.settings, "Series Deleted", &text).await,
                     Some(Kind::Telegram) => {
                         telegram::send_series(self, &def.settings, "Series Deleted", &text, Some(one)).await
                     }
@@ -1066,6 +1090,15 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_download(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_download(&self.http, &def, message, &ctx).await,
+                Some(Kind::Email) => {
+                    email::send(
+                        self,
+                        &def.settings,
+                        "Episode Downloaded",
+                        &format!("{text} Downloaded and sorted."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_series(
                         self,
@@ -1123,6 +1156,15 @@ impl Notifier {
                 Some(Kind::Discord) => discord::on_import_complete(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_import_complete(&self.http, &def, message, &ctx).await,
                 // Telegram calls it a download, as the original does.
+                Some(Kind::Email) => {
+                    email::send(
+                        self,
+                        &def.settings,
+                        "Import Complete",
+                        &format!("All expected episode files in {text} downloaded and sorted."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_series(
                         self,
@@ -1180,6 +1222,15 @@ impl Notifier {
             let result = match def.kind() {
                 Some(Kind::Discord) => discord::on_episode_file_delete(&self.http, &def, message, &ctx).await,
                 Some(Kind::Webhook) => webhook::on_episode_file_delete(&self.http, &def, message, &ctx).await,
+                Some(Kind::Email) => {
+                    email::send(
+                        self,
+                        &def.settings,
+                        "Episode Deleted",
+                        &format!("{text} deleted."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_series(
                         self,
@@ -1244,7 +1295,7 @@ impl Notifier {
                     Ok(())
                 }
                 // Telegram is not told of a rename.
-                Some(Kind::Telegram) | None => Ok(()),
+                Some(Kind::Email | Kind::Telegram) | None => Ok(()),
             };
             self.deliver(&def, "OnRename", now, result).await;
         }
@@ -1322,6 +1373,15 @@ impl Notifier {
                 Some(Kind::Webhook) => {
                     webhook::on_manual_interaction_required(&self.http, &def, message, &ctx).await
                 }
+                Some(Kind::Email) => {
+                    email::send(
+                        self,
+                        &def.settings,
+                        "Manual Interaction",
+                        &format!("{text} requires manual interaction."),
+                    )
+                    .await
+                }
                 Some(Kind::Telegram) => {
                     telegram::send_series(self, &def.settings, "Manual Interaction", &text, message.series)
                         .await
@@ -1359,6 +1419,9 @@ impl Notifier {
                     let (application_url, _) = self.context_parts().await;
                     webhook::on_health(&self.http, &def, check, &self.identity(), false, &application_url)
                         .await
+                }
+                Some(Kind::Email) => {
+                    email::send(self, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send(self, &def.settings, HEALTH_ISSUE_TITLE, &check.message).await
@@ -1400,6 +1463,7 @@ impl Notifier {
                 Some(Kind::Webhook) => {
                     webhook::on_health(&self.http, &def, previous, &self.identity(), true, "").await
                 }
+                Some(Kind::Email) => email::send(self, &def.settings, HEALTH_RESTORED_TITLE, &text).await,
                 Some(Kind::Telegram) => {
                     telegram::send(self, &def.settings, HEALTH_RESTORED_TITLE, &text).await
                 }
@@ -1447,6 +1511,9 @@ impl Notifier {
                         &application_url,
                     )
                     .await
+                }
+                Some(Kind::Email) => {
+                    email::send(self, &def.settings, APPLICATION_UPDATE_TITLE, &update.message).await
                 }
                 Some(Kind::Telegram) => {
                     telegram::send(self, &def.settings, APPLICATION_UPDATE_TITLE, &update.message).await
@@ -1554,6 +1621,7 @@ impl Notifier {
                 webhook::test(&self.http, def, &ctx).await
             }
             Some(Kind::PlexServer) => plex::test(self, &plex::Settings::from_value(&def.settings), now).await,
+            Some(Kind::Email) => email::test(self, &def.settings).await,
             Some(Kind::Telegram) => telegram::test(self, &def.settings).await,
             Some(Kind::MediaBrowser) => media_browser::test(self, &def.settings).await,
             None => TestOutcome::Failures(vec![ValidationFailure::error(
@@ -1917,6 +1985,8 @@ pub(crate) mod custom_script_tests;
 #[cfg(test)]
 mod far_end;
 
+#[cfg(test)]
+mod email_tests;
 #[cfg(test)]
 mod media_browser_tests;
 

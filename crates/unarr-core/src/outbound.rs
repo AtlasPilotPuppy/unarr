@@ -331,7 +331,7 @@ impl Handle {
     }
 
     /// `ShouldByPassValidationError`, for a certificate that failed.
-    fn lets_through(&self, host: &str) -> bool {
+    pub(crate) fn lets_through(&self, host: &str) -> bool {
         if host == "localhost" || host == "127.0.0.1" {
             return true;
         }

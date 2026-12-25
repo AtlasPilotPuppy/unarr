@@ -13,12 +13,17 @@ an original (issue #9) is an entry of its own. How a version is cut:
 
 **Before you upgrade**
 
+- *Email* connections run now. If you imported one, it starts sending mail
+  after this upgrade: turn the connection off first if you do not want that.
 - *Telegram* and *Emby / Jellyfin* connections run now. If you imported one,
   it starts sending messages and updating the library after this upgrade:
   turn the connection off first if you do not want that.
 
 **New**
 
+- Sonarr, Radarr, Prowlarr and Lidarr send email, for every event the
+  originals send one for, with the same subjects and texts. The server's
+  certificate is judged by *Certificate Validation*, as in the originals.
 - Sonarr, Radarr, Prowlarr and Lidarr send Telegram messages, for every event
   the originals send one for, with the same texts, links, topic and silent
   mode. *Test* says which setting Telegram refused.
