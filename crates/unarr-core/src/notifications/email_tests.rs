@@ -134,3 +134,34 @@ fn the_settings_are_validated_as_the_originals_do() {
     bad["to"] = json!(["nobody"]);
     assert_eq!(properties(bad), ["To"]);
 }
+
+#[test]
+fn lidarrs_require_encryption_is_the_others_always() {
+    let encryption = |v: Value| Settings::from_value(&v).use_encryption;
+    assert_eq!(encryption(json!({ "requireEncryption": true })), 1);
+    assert_eq!(encryption(json!({ "requireEncryption": false })), 0);
+    assert_eq!(encryption(json!({ "useEncryption": 2 })), 2);
+}
+
+/// A server that offers no STARTTLS gets neither the password nor the
+/// message when encryption is required.
+#[tokio::test]
+async fn required_encryption_sends_nothing_in_the_clear() {
+    let (port, lines) = mail_server().await;
+    let mut required = settings(port);
+    required.as_object_mut().unwrap().remove("useEncryption");
+    required["requireEncryption"] = json!(true);
+    required["username"] = json!("user");
+    required["password"] = json!("secret");
+    let notifier = notifier("Lidarr", required.clone(), &[]);
+    assert!(email::send(&notifier, &required, "Album Grabbed", "text")
+        .await
+        .is_err());
+    let lines = lines.lock().recover().clone();
+    assert!(
+        !lines
+            .iter()
+            .any(|l| l.starts_with("AUTH") || l.starts_with("MAIL")),
+        "{lines:?}"
+    );
+}

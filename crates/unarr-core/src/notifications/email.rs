@@ -49,7 +49,15 @@ impl Settings {
         Settings {
             server: text("server"),
             port: v["port"].as_i64().unwrap_or(587),
-            use_encryption: v["useEncryption"].as_i64().unwrap_or(0),
+            // Lidarr's settings have a `requireEncryption` checkbox
+            // instead, which asks for what `Always` does.
+            use_encryption: v["useEncryption"].as_i64().unwrap_or_else(|| {
+                if v["requireEncryption"].as_bool().unwrap_or(false) {
+                    ENCRYPTION_ALWAYS
+                } else {
+                    0
+                }
+            }),
             username: text("username"),
             password: text("password"),
             from: text("from"),
