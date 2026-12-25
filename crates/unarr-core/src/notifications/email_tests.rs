@@ -165,3 +165,78 @@ async fn required_encryption_sends_nothing_in_the_clear() {
         "{lines:?}"
     );
 }
+
+/// STARTTLS with a certificate made for another name, as a relay or a bridge
+/// on this machine has.
+async fn tls_mail_server() -> u16 {
+    use tokio::io::AsyncRead;
+    use tokio_rustls::rustls::{crypto::ring, pki_types::PrivateKeyDer, ServerConfig};
+
+    /// The next command, read one line at a time so that nothing of the
+    /// handshake is buffered away.
+    async fn line<S: AsyncRead + Unpin>(stream: &mut BufReader<S>) -> String {
+        let mut line = String::new();
+        stream.read_line(&mut line).await.unwrap_or(0);
+        line.trim_end().to_string()
+    }
+
+    let made = rcgen::generate_simple_self_signed(vec!["mail.example".to_string()]).unwrap();
+    let key = PrivateKeyDer::Pkcs8(made.signing_key.serialize_der().into());
+    let config = ServerConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(vec![made.cert.der().clone()], key)
+        .unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut plain = BufReader::new(stream);
+        plain.write_all(b"220 test\r\n").await.unwrap();
+        line(&mut plain).await;
+        plain.write_all(b"250-test\r\n250 STARTTLS\r\n").await.unwrap();
+        line(&mut plain).await;
+        plain.write_all(b"220 go on\r\n").await.unwrap();
+        let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
+        let Ok(tls) = acceptor.accept(plain.into_inner()).await else {
+            return;
+        };
+        let mut tls = BufReader::new(tls);
+        let mut data = false;
+        loop {
+            let command = line(&mut tls).await;
+            let answer: &[u8] = if data {
+                if command != "." {
+                    continue;
+                }
+                data = false;
+                b"250 kept\r\n"
+            } else if command == "DATA" {
+                data = true;
+                b"354 go on\r\n"
+            } else if command == "QUIT" || command.is_empty() {
+                let _ = tls.write_all(b"221 bye\r\n").await;
+                break;
+            } else {
+                b"250 ok\r\n"
+            };
+            if tls.write_all(answer).await.is_err() {
+                break;
+            }
+        }
+    });
+    port
+}
+
+/// *Certificate Validation* lets a local server's certificate through even
+/// when it is made for another name.
+#[tokio::test]
+async fn a_local_certificate_for_another_name_is_let_through() {
+    let mut settings = settings(tls_mail_server().await);
+    settings["useEncryption"] = json!(1);
+    let notifier = notifier("Sonarr", settings.clone(), &[]);
+    email::send(&notifier, &settings, "Test Notification", "text")
+        .await
+        .unwrap();
+}
